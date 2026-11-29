@@ -20,14 +20,18 @@
 //   rapido        un toque por ronda (elegir estilo, tocar la celda…)
 //   construccion  varias acciones por ronda (sentar 4 instrumentos, poner su
 //                 proceso a 3 flechas…): el bonus es por acción acertada
+//   pasos         una ronda de varios pasos que se cierra con un botón
+//   largo         rondas de calcular o escribir (más de ~20 s cada una)
 
 export const PERFILES = {
+  // 29-nov: 45 s se quedaba corto («se acaba súper rápido», el usuario en
+  // ¿Qué estilo es?): 60 s + hasta 30 s de bonus.
   rapido: {
-    base: 45,          // s de juego al empezar
+    base: 60,          // s de juego al empezar
     porAcierto: 1,     // s por ronda acertada
     porAccion: 0,      // (no se usa: una acción por ronda)
     porFallo: 5,       // s que quita un fallo
-    bonusMax: 20,      // s de bonus como mucho en toda la partida
+    bonusMax: 30,      // s de bonus como mucho en toda la partida
     revelarOkMs: 1000, // confirmación del acierto, reloj parado
     autoSeguirMs: null,// tras un fallo: null = solo con «Seguir»
   },
@@ -38,6 +42,29 @@ export const PERFILES = {
     porFallo: 5,
     bonusMax: 30,
     revelarOkMs: 1100,
+    autoSeguirMs: null,
+  },
+  // Rondas de varios pasos que se resuelven con un botón (vacunar y simular,
+  // rellenar una tabla, montar una fracción…): la mayoría de juegos de la
+  // plantilla de nov-2026, que antes iban a 90 s y +6 s sin tope.
+  pasos: {
+    base: 90,
+    porAcierto: 3,
+    porAccion: 0,
+    porFallo: 5,
+    bonusMax: 30,
+    revelarOkMs: 1400,
+    autoSeguirMs: null,
+  },
+  // Rondas largas de calcular o escribir (antes 120-150 s): sistemas, gases,
+  // tablas de verdad, el átomo…
+  largo: {
+    base: 120,
+    porAcierto: 5,
+    porAccion: 0,
+    porFallo: 5,
+    bonusMax: 40,
+    revelarOkMs: 1500,
     autoSeguirMs: null,
   },
 }

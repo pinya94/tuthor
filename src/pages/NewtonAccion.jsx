@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,13 +9,15 @@ import PreguntaNewton from '../components/newtonAccion/PreguntaNewton'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
 
-const GAME_TIME = 60
-const WRONG_TIME = 5
-const CORRECT_TIME = 4
-const REVEAL_MS = 5000 // da tiempo a ver las fuerzas resueltas y la cuenta
+// Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
+// tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
+const PERFIL = 'pasos'
+const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -39,70 +41,54 @@ export default function NewtonAccion() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
+  const [jugado, setJugado] = useState(0)
+  const nivelRef = useRef('facil')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda(genRonda(niv))
     setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivelRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setJugado(jugadoSeg)
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'newton-accion', category: 'dinamica',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('newton-accion', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((niv = 'facil') => {
-    setNivel(niv); setScreen('playing')
-    setAciertos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    setNivel(niv); nivelRef.current = niv
+    setScreen('playing')
+    aciertosRef.current = 0
+    setAciertos(0); setStreak(0); setJugado(0)
+    empezar()
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'newton-accion', category: 'dinamica',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('newton-accion', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
-    if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
-      setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
+    if (ritmo.fase !== 'jugando' || !ronda) return
+    setElegida(r)
+    const bien = esCorrecta(ronda, r)
+    if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -154,7 +140,7 @@ export default function NewtonAccion() {
                 <li>{tr({ es: '🎯 Dibujas las fuerzas tocando cada lado del cuerpo: P, N, F, Fr, T o ninguna.', en: '🎯 You draw the forces by tapping each side of the body: W, N, F, Fr, T or none.', ca: '🎯 Dibuixes les forces tocant cada costat del cos: P, N, F, Fr, T o cap.' })}</li>
               </ul>
               <p>{tr({ es: 'Ojo con las trampas: la masa no cambia en la Luna (el peso sí); una pelota que sube ya no tiene «fuerza del lanzamiento»; en un plano inclinado la normal no es el peso; y en un ascensor que acelera hacia arriba la báscula marca más.', en: 'Watch the traps: mass does not change on the Moon (weight does); a rising ball no longer has a «force of the throw»; on a slope the normal force is not the weight; and in a lift accelerating upwards the scales read more.', ca: 'Compte amb els paranys: la massa no canvia a la Lluna (el pes sí); una pilota que puja ja no té «força del llançament»; en un pla inclinat la normal no és el pes; i en un ascensor que accelera cap amunt la bàscula marca més.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: `Acierto +10 y +${CORRECT_TIME}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${CORRECT_TIME}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${CORRECT_TIME}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -180,51 +166,25 @@ export default function NewtonAccion() {
     ]
     return (
       <GameEndScreen game="newton-accion" emoji="🍎" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
-        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' }]}
+        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' },
+          { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />
     )
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaNewton key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
-        {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
-        )}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
   )

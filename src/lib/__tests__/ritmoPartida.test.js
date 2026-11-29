@@ -52,18 +52,18 @@ describe('ritmo de partida', () => {
 
   it('un fallo que deja el reloj a 0 acaba la partida al seguir', () => {
     const r = new RelojPartida('rapido').empezar(0)
-    r.fallo(42_000) // quedaban 3 s, el fallo quita 5
-    expect(r.restante(42_000)).toBe(0)
-    r.seguir(50_000)
+    r.fallo(57_000) // quedaban 3 s, el fallo quita 5
+    expect(r.restante(57_000)).toBe(0)
+    r.seguir(65_000)
     expect(r.estado).toBe('fin')
-    expect(r.jugado(60_000)).toBeCloseTo(42)
+    expect(r.jugado(75_000)).toBeCloseTo(57)
   })
 
   it('el reloj se agota solo mientras corre', () => {
     const r = new RelojPartida('rapido').empezar(0)
-    expect(r.agotado(44_999)).toBe(false)
-    expect(r.agotado(45_000)).toBe(true)
-    r.terminar(50_000)
-    expect(r.jugado(50_000)).toBeCloseTo(45)
+    expect(r.agotado(59_999)).toBe(false)
+    expect(r.agotado(60_000)).toBe(true)
+    r.terminar(65_000)
+    expect(r.jugado(65_000)).toBeCloseTo(60)
   })
 })
