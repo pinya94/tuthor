@@ -3,7 +3,8 @@
 // más moderno. La usan el juego (contra reloj) y el examen (MechanicExam).
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import { enunciado, explicacion, nombreDe, fotoDe, textoOpcion } from '../../lib/queEstilo'
+import IconoPieza from './IconoPieza'
+import { enunciado, explicacion, nombreDe, fotoDe, textoOpcion, PIEZAS, N_BUENAS, nombrePieza, estiloDePieza, ideConstruye, fotoEdificio } from '../../lib/queEstilo'
 
 function Dibujo({ r, it, t }) {
   return (
@@ -30,6 +31,60 @@ function Elige({ r, revelado, elegida, onResponder, l, t }) {
           )
         })}
       </div>
+    </>
+  )
+}
+
+// Construye el edificio: elegir las N_BUENAS piezas del estilo entre seis o
+// siete y pulsar «Construir». Al corregir, cada pieza dice ✓/✗ (y de qué
+// estilo es la trampa) y se ve el edificio montado.
+function Construye({ r, revelado, elegida, onResponder, l, tr, t }) {
+  const [sel, setSel] = useState([])
+  const marcadas = revelado ? String(elegida ?? '').split('+').filter(Boolean) : sel
+  const toca = k => {
+    if (revelado) return
+    setSel(s => (s.includes(k) ? s.filter(x => x !== k) : s.length >= N_BUENAS ? s : [...s, k]))
+  }
+  const lista = sel.length === N_BUENAS
+  return (
+    <>
+      {revelado && (
+        <div className="mx-auto mb-3 w-full max-w-[260px] rounded-xl overflow-hidden border-2 border-amber-300/60 bg-[#0b1226]">
+          <img src={`/que-estilo/${fotoEdificio(r)}.webp`} alt={t.aria} className="block w-full h-auto" draggable={false} />
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        {r.piezas.map(k => {
+          const p = PIEZAS[k]
+          const on = marcadas.includes(k)
+          const buena = r.buenas.includes(k)
+          const tono = revelado
+            ? buena ? (on ? 'border-green-400 bg-green-500/15' : 'border-green-400/70 border-dashed bg-green-500/5')
+              : on ? 'border-red-400 bg-red-500/15' : 'border-white/10 opacity-45'
+            : on ? 'border-amber-300 bg-amber-300/15' : 'border-white/15 bg-white/[0.05] hover:bg-white/10'
+          return (
+            <button key={k} type="button" disabled={revelado} aria-pressed={on} onClick={() => toca(k)}
+              className={`relative rounded-xl border-2 p-1.5 flex items-center gap-2 text-left transition-all active:scale-[0.98] ${tono}`}>
+              {p.foto
+                ? <img src={`/que-estilo/${p.foto}.webp`} alt="" className="w-12 h-12 rounded-md object-cover shrink-0 bg-[#0b1226]" draggable={false} />
+                : <IconoPieza id={k} className="w-12 h-12 rounded-md shrink-0 bg-[#0b1226] p-1" />}
+              <span className="min-w-0 text-white text-[13px] font-bold leading-tight">
+                {nombrePieza(k, l)}
+                {revelado && !buena && on && <span className="block text-[11px] font-semibold text-red-300">✗ {estiloDePieza(k, l)}</span>}
+                {revelado && buena && !on && <span className="block text-[11px] font-semibold text-green-300">✓ {tr({ es: 'faltaba', en: 'missing', ca: 'hi faltava' })}</span>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {!revelado && (
+        <button type="button" disabled={!lista} onClick={() => onResponder(ideConstruye(sel))}
+          className="mt-3 w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black text-base disabled:opacity-35 transition-opacity">
+          {lista
+            ? tr({ es: '🏛️ Construir', en: '🏛️ Build', ca: '🏛️ Construir' })
+            : tr({ es: `Elige ${N_BUENAS - sel.length} más`, en: `Pick ${N_BUENAS - sel.length} more`, ca: `Tria’n ${N_BUENAS - sel.length} més` })}
+        </button>
+      )}
     </>
   )
 }
@@ -124,7 +179,7 @@ export default function PreguntaEstilo({ ronda, revelado, elegida, onResponder }
   return (
     <div className="w-full">
       <p className="text-white font-bold text-center mb-3 leading-snug">{enunciado(ronda, l)}</p>
-      {ronda.mecanica === 'elige' ? <Elige {...props} /> : ronda.mecanica === 'ordena' ? <Ordena {...props} /> : <Empareja {...props} />}
+      {ronda.mecanica === 'elige' ? <Elige {...props} /> : ronda.mecanica === 'construye' ? <Construye {...props} /> : ronda.mecanica === 'ordena' ? <Ordena {...props} /> : <Empareja {...props} />}
       {revelado && <p className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {explicacion(ronda, l)}</p>}
     </div>
   )

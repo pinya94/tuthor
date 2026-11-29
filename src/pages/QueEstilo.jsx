@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, genFoto, esCorrecta } from '../lib/queEstilo'
+import { NIVELES, genJuego, esCorrecta } from '../lib/queEstilo'
 import PreguntaEstilo from '../components/queEstilo/PreguntaEstilo'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -49,9 +49,14 @@ export default function QueEstilo() {
   const nivelRef = useRef('facil')
 
   const aciertosRef = useRef(0)
+  const rondaRef = useRef(null)
 
   const next = useCallback(niv => {
-    setRonda(prev => genFoto(niv, { evitar: prev?.clave }))
+    // Fuera de un updater de setState: StrictMode lo llamaría dos veces y
+    // genJuego lleva cuenta de la ronda anterior (nunca dos de construir seguidas)
+    const r = genJuego(niv, { evitar: rondaRef.current?.clave })
+    rondaRef.current = r
+    setRonda(r)
     setElegida(null)
   }, [])
 
@@ -132,7 +137,7 @@ export default function QueEstilo() {
           </button>
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
-              <p>{tr({ es: 'Sale un edificio y tocas su estilo entre tres (griego, romano, hispanomusulmán, románico, gótico, renacentista, barroco o neoclásico). Otras rondas preguntan el tipo de arco, el orden de una columna o la época. Rápido: el reloj corre y cada acierto solo devuelve un segundo.', en: 'A building appears and you tap its style out of three (Greek, Roman, Islamic Spain, Romanesque, Gothic, Renaissance, Baroque or Neoclassical). Other rounds ask for the type of arch, the order of a column or the period. Be quick: the clock is running and each correct answer only gives back one second.', ca: 'Surt un edifici i toques el seu estil entre tres (grec, romà, hispanomusulmà, romànic, gòtic, renaixentista, barroc o neoclàssic). Altres rondes pregunten el tipus d’arc, l’ordre d’una columna o l’època. Ràpid: el rellotge corre i cada encert només torna un segon.' })}</p>
+              <p>{tr({ es: 'Sale un edificio y tocas su estilo entre tres (griego, romano, hispanomusulmán, románico, gótico, renacentista, barroco o neoclásico). Otras rondas preguntan el tipo de arco, el orden de una columna o la época, y en otras construyes un edificio: eliges sus tres piezas (arcos, columnas, rosetón, cúpula…) entre seis. Rápido: el reloj corre y cada acierto solo devuelve un segundo.', en: 'A building appears and you tap its style out of three (Greek, Roman, Islamic Spain, Romanesque, Gothic, Renaissance, Baroque or Neoclassical). Other rounds ask for the type of arch, the order of a column or the period, and in others you build a building: pick its three pieces (arches, columns, rose window, dome…) out of six. Be quick: the clock is running and each correct answer only gives back one second.', ca: 'Surt un edifici i toques el seu estil entre tres (grec, romà, hispanomusulmà, romànic, gòtic, renaixentista, barroc o neoclàssic). Altres rondes pregunten el tipus d’arc, l’ordre d’una columna o l’època, i en d’altres construeixes un edifici: tries les seves tres peces (arcs, columnes, rosassa, cúpula…) entre sis. Ràpid: el rellotge corre i cada encert només torna un segon.' })}</p>
               <p>{tr({ es: 'Busca el rasgo que delata cada estilo: el arco (medio punto, apuntado, herradura), las columnas, el rosetón, los arbotantes, las curvas. En el difícil, los edificios de la ronda son de estilos que se parecen entre sí.', en: 'Look for the feature that gives each style away: the arch (round, pointed, horseshoe), the columns, the rose window, the flying buttresses, the curves. On hard, the buildings in a round are from styles that look alike.', ca: 'Busca el tret que delata cada estil: l’arc (mig punt, apuntat, ferradura), les columnes, la rosassa, els arcbotants, les corbes. Al difícil, els edificis de la ronda són d’estils que s’assemblen entre si.' })}</p>
               <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
