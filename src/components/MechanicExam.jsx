@@ -10,6 +10,7 @@
  *   metaPath      string  — p.ej. '/examen/balanza-test'
  *   subjectSchema string  — materia para QuizSchema
  *   backGamePath  string  — ruta del juego (arcade)
+ *   backGameState object  — (opcional) state para el enlace al juego, p.ej. { tema } para abrirlo ya en ese mapa
  *   playLabel     {es,en,ca} — etiqueta del botón "modo arcade"
  *   genRound      () => round
  *   isCorrect     (round, answer) => boolean
@@ -114,7 +115,7 @@ function ComoEsExamen({ desc, levels, ejemplos, slug, titulo, l }) {
   )
 }
 
-function Intro({ badge, title, sub, levels, onSelect, backGamePath, backLabel, arte, l, desc, ejemplos, slug, gameId }) {
+function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameState, backLabel, arte, l, desc, ejemplos, slug, gameId }) {
   // Un solo nivel = la mecánica no tiene un eje de dificultad real que
   // ofrecer (p.ej. Órbita: acierto/fallo binario, no hay "más o menos
   // preciso" con sentido). En ese caso no tiene sentido la pantalla de
@@ -168,7 +169,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backLabel, a
           </>
         )}
         <ConAmigos gameId={gameId} levels={levels} title={title} />
-        <Link to={backGamePath} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
+        <Link to={backGamePath} state={backGameState} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
           {backLabel ? tr(backLabel, l) : tr(L.back, l)}
         </Link>
         <DescubreTuthor className="mt-6" />
@@ -178,7 +179,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backLabel, a
   )
 }
 
-function ExamEnd({ score, results, onRetry, backGamePath, playLabel, title, arte, l }) {
+function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLabel, title, arte, l }) {
   const pct = score / TOTAL
   const msg = {
     es: score === TOTAL ? '¡Perfecto! Dominas el tema.' : pct >= 0.8 ? 'Muy bien. Repasa los fallos y lo clavas.' : pct >= 0.6 ? 'Bien encaminado. Sigue practicando.' : pct >= 0.4 ? 'Hay margen de mejora. ¡Repasa!' : 'Practica un poco más. ¡Tú puedes!',
@@ -214,7 +215,7 @@ function ExamEnd({ score, results, onRetry, backGamePath, playLabel, title, arte
           <button onClick={onRetry} className="w-full py-4 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
             {tr(L.retry, l)}
           </button>
-          <Link to={backGamePath} className="w-full py-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/80 font-bold hover:bg-white/[0.12] hover:text-white transition-colors text-center">
+          <Link to={backGamePath} state={backGameState} className="w-full py-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/80 font-bold hover:bg-white/[0.12] hover:text-white transition-colors text-center">
             {tr(playLabel, l)}
           </Link>
         </div>
@@ -226,7 +227,7 @@ function ExamEnd({ score, results, onRetry, backGamePath, playLabel, title, arte
 
 export default function MechanicExam({
   gameId, badge, title, sub, metaTitle, metaDesc, metaPath, subjectSchema,
-  backGamePath, backLabel, playLabel, levels, genRound, isCorrect, renderQuestion,
+  backGamePath, backGameState, backLabel, playLabel, levels, genRound, isCorrect, renderQuestion,
   schemaQuestion,
 }) {
   const { lang } = useLang()
@@ -346,10 +347,10 @@ export default function MechanicExam({
   const codigoReto = new URLSearchParams(search).get('reto')
   if (codigoReto) return <ExamenReto codigo={codigoReto} gameId={gameId} title={title} levels={levels} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} pageMeta={pageMeta} />
 
-  if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backLabel={backLabel} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} /></>
+  if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backGameState={backGameState} backLabel={backLabel} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} /></>
   if (screen === 'end') return (
     <>{pageMeta}{quizSchema}
-      <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} playLabel={playLabel} title={title} arte={arte} l={l} />
+      <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} backGameState={backGameState} playLabel={playLabel} title={title} arte={arte} l={l} />
       {score > 0 && <CoinsAnimation coins={Math.round((score / TOTAL) * 200)} />}
     </>
   )

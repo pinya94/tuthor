@@ -302,6 +302,26 @@ export const EXAMS = {
     emoji: '🌍', subject: 'geografia',
     path: 'examen/continentes-oceanos-test', page: () => import('../pages/ContinentesOceanosExamen'),
   },
+  'puzle-mapa-comarques-test': {
+    label: { es: 'Comarcas de Cataluña (Puzle de Mapas)', en: 'Comarques of Catalonia (Map Puzzle)', ca: 'Comarques de Catalunya (Puzle de Mapes)' },
+    emoji: '🧩', subject: 'geografia',
+    path: 'examen/puzle-mapa-comarques-test', page: () => import('../pages/PuzleMapaExamenComarques'),
+  },
+  'puzle-mapa-provincias-test': {
+    label: { es: 'Provincias de España (Puzle de Mapas)', en: 'Provinces of Spain (Map Puzzle)', ca: 'Províncies d’Espanya (Puzle de Mapes)' },
+    emoji: '📍', subject: 'geografia',
+    path: 'examen/puzle-mapa-provincias-test', page: () => import('../pages/PuzleMapaExamenProvincias'),
+  },
+  'puzle-mapa-comunidades-test': {
+    label: { es: 'Comunidades autónomas (Puzle de Mapas)', en: 'Spain’s regions (Map Puzzle)', ca: 'Comunitats autònomes (Puzle de Mapes)' },
+    emoji: '🗺️', subject: 'geografia',
+    path: 'examen/puzle-mapa-comunidades-test', page: () => import('../pages/PuzleMapaExamenComunidades'),
+  },
+  'puzle-mapa-estados-test': {
+    label: { es: 'Estados de EE. UU. (Puzle de Mapas)', en: 'US states (Map Puzzle)', ca: 'Estats dels EUA (Puzle de Mapes)' },
+    emoji: '🗽', subject: 'geografia',
+    path: 'examen/puzle-mapa-estados-test', page: () => import('../pages/PuzleMapaExamenEstados'),
+  },
   'que-hora-es-test': {
     label: { es: '¿Qué Hora Es Allí? (con el juego)', en: 'What Time Is It There? (with the game)', ca: 'Quina Hora És Allà? (amb el joc)' },
     emoji: '🕒', subject: 'geografia',
@@ -1420,6 +1440,8 @@ const EXAM_GROUPS = [
     label: { es: 'Analiza la Frase (señalar)', en: 'Sentence Detective (spot them)', ca: 'Analitza la Frase (assenyalar)' } },
   { match: id => id.startsWith('espanol-gramatica-'),
     label: { es: 'Gramática (tipo test)', en: 'Grammar (quiz)', ca: 'Gramàtica (tipus test)' } },
+  { match: id => id.startsWith('puzle-mapa-'),
+    label: { es: 'Puzle de Mapas (por mapa)', en: 'Map Puzzle (by map)', ca: 'Puzle de Mapes (per mapa)' } },
   { match: id => id.startsWith('estadistico-'),
     label: { es: 'Estadístico Exprés (por medida)', en: 'Quick Statistician (by measure)', ca: 'Estadístic Exprés (per mesura)' } },
   { match: id => id.startsWith('espanol-ortografia-'),

@@ -2,12 +2,14 @@
 // proyectadas y simplificadas, centro y tamaño de cada pieza y a qué grupo
 // pertenece (vegueria o comunidad). Se ejecuta a mano, no en el build:
 //
-//   node scripts/gen-mapas-puzle.mjs <carpeta-icgc> <es-atlas/es/provinces.json>
+//   node scripts/gen-mapas-puzle.mjs <carpeta-icgc> <es-atlas/es/provinces.json> <us-atlas/states-albers-10m.json>
 //
 // Fuentes (descargadas el 30-nov-2026):
 // - Comarques y vegueries: ICGC, «Divisions administratives» v2r2 (20260120),
 //   JSON 1:1.000.000 — https://www.icgc.cat (CC BY 4.0, cita obligatoria).
 // - Provincias y comunidades: paquete npm es-atlas 0.6.0 (MIT), datos del IGN.
+// - Estados de EE. UU.: paquete npm us-atlas 3.0.1 (ISC), datos del Census
+//   Bureau, ya proyectado (Albers USA, Alaska y Hawái en recuadro).
 //
 // Simplificación propia (Douglas-Peucker en píxeles) que conserva la
 // topología: los vértices donde cambia el conjunto de piezas que los usan
@@ -18,8 +20,8 @@ import path from 'path'
 import { geoMercator } from 'd3-geo'
 import { feature } from 'topojson-client'
 
-const [, , dirIcgc, provJson] = process.argv
-if (!dirIcgc || !provJson) { console.error('uso: node scripts/gen-mapas-puzle.mjs <carpeta-icgc> <provinces.json>'); process.exit(1) }
+const [, , dirIcgc, provJson, usJson] = process.argv
+if (!dirIcgc || !provJson || !usJson) { console.error('uso: node scripts/gen-mapas-puzle.mjs <carpeta-icgc> <provinces.json>'); process.exit(1) }
 const OUT = 'src/data/puzleMapa'
 fs.mkdirSync(OUT, { recursive: true })
 
@@ -166,4 +168,33 @@ function escribe(nombre, cab, datos) {
   const marco = `export const W = ${W}, H = ${H}\nexport const RECUADRO_CANARIAS = ${JSON.stringify(RECUADRO)}`
   hazMapa(prov.features, FUERA_P, id => CANARIAS_P.has(id), 'provincias.js', `// Provincias de España (es-atlas, IGN). grupo = id de comunidad (INE).\n${marco}`, regionDe)
   hazMapa(ccaa.features, FUERA_C, id => id === CANARIAS_C, 'comunidades.js', `// Comunidades y ciudades autónomas (es-atlas, IGN).\n${marco}`)
+}
+
+// ── Estados Unidos (us-atlas, ya proyectado a 975×610) ──────────────────────
+{
+  const topo = JSON.parse(fs.readFileSync(usJson, 'utf8'))
+  const est = feature(topo, topo.objects.states)
+  // División del Census Bureau de cada estado (FIPS). DC va dibujado, no es pieza.
+  const DIV = {
+    'nueva-inglaterra': ['09', '23', '25', '33', '44', '50'],
+    'atlantico-medio': ['34', '36', '42'],
+    'centro-noreste': ['17', '18', '26', '39', '55'],
+    'centro-noroeste': ['19', '20', '27', '29', '31', '38', '46'],
+    'atlantico-sur': ['10', '11', '12', '13', '24', '37', '45', '51', '54'],
+    'centro-sureste': ['01', '21', '28', '47'],
+    'centro-suroeste': ['05', '22', '40', '48'],
+    montana: ['04', '08', '16', '30', '32', '35', '49', '56'],
+    pacifico: ['02', '06', '15', '41', '53'],
+  }
+  const divDe = id => Object.keys(DIV).find(k => DIV[k].includes(id))
+  const W = 975, H = 610
+  const piezas = est.features.map(f => ({ id: f.id, nombre: f.properties.name, geometry: f.geometry }))
+  const sim = simplifica(piezas, () => v => v, 0.5)
+  const out = piezas.map(p => {
+    const g = divDe(p.id)
+    if (!g) throw new Error('sin división: ' + p.nombre)
+    return { id: p.id, nombre: p.nombre, grupo: g, d: d(sim[p.id]), ...medidas(sim[p.id]) }
+  })
+  escribe('estados-unidos.js', `// Estados de EE. UU. (us-atlas, Census Bureau). grupo = división del Census.
+export const W = ${W}, H = ${H}`, out)
 }

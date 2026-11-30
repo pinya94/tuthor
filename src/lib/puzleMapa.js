@@ -58,11 +58,39 @@ const COMUNIDAD = {
   '17': T('La Rioja', 'La Rioja', 'la Rioja'), '18': T('Ceuta', 'Ceuta', 'Ceuta'), '19': T('Melilla', 'Melilla', 'Melilla'),
 }
 
+// Estados de EE. UU. (FIPS): solo los que cambian de forma en castellano o catalán
+const ESTADO = {
+  '05': T('Arkansas', 'Arkansas', 'Arkansas'), '06': T('California', 'California', 'Califòrnia'),
+  '12': T('Florida', 'Florida', 'Florida'), '13': T('Georgia', 'Georgia', 'Geòrgia'),
+  '15': T('Hawái', 'Hawaii', 'Hawaii'), '22': T('Luisiana', 'Louisiana', 'Louisiana'),
+  '26': T('Míchigan', 'Michigan', 'Michigan'), '28': T('Misisipi', 'Mississippi', 'Mississipí'),
+  '29': T('Misuri', 'Missouri', 'Missouri'), '33': T('Nuevo Hampshire', 'New Hampshire', 'Nou Hampshire'),
+  '34': T('Nueva Jersey', 'New Jersey', 'Nova Jersey'), '35': T('Nuevo México', 'New Mexico', 'Nou Mèxic'),
+  '36': T('Nueva York', 'New York', 'Nova York'), '37': T('Carolina del Norte', 'North Carolina', 'Carolina del Nord'),
+  '38': T('Dakota del Norte', 'North Dakota', 'Dakota del Nord'), '41': T('Oregón', 'Oregon', 'Oregon'),
+  '42': T('Pensilvania', 'Pennsylvania', 'Pennsilvània'), '45': T('Carolina del Sur', 'South Carolina', 'Carolina del Sud'),
+  '46': T('Dakota del Sur', 'South Dakota', 'Dakota del Sud'), '51': T('Virginia', 'Virginia', 'Virgínia'),
+  '54': T('Virginia Occidental', 'West Virginia', 'Virgínia de l’Oest'), '11': T('Distrito de Columbia', 'District of Columbia', 'Districte de Colúmbia'),
+}
+// Divisiones del Census Bureau (las genera scripts/gen-mapas-puzle.mjs)
+const DIVISION = {
+  'nueva-inglaterra': T('Nueva Inglaterra', 'New England', 'Nova Anglaterra'),
+  'atlantico-medio': T('Atlántico Medio', 'Mid-Atlantic', 'Atlàntic Mitjà'),
+  'centro-noreste': T('Centro Noreste', 'East North Central', 'Centre Nord-est'),
+  'centro-noroeste': T('Centro Noroeste', 'West North Central', 'Centre Nord-oest'),
+  'atlantico-sur': T('Atlántico Sur', 'South Atlantic', 'Atlàntic Sud'),
+  'centro-sureste': T('Centro Sureste', 'East South Central', 'Centre Sud-est'),
+  'centro-suroeste': T('Centro Suroeste', 'West South Central', 'Centre Sud-oest'),
+  montana: T('Montaña', 'Mountain', 'Muntanya'),
+  pacifico: T('Pacífico', 'Pacific', 'Pacífic'),
+}
+
 // ── Mapas ──────────────────────────────────────────────────────────────────
 // Ceuta y Melilla salen dibujadas pero no son pieza: son tan pequeñas que no
 // se pueden arrastrar con el dedo. Ojo: los códigos son de cada capa (18 es
 // Ceuta entre las comunidades y Granada entre las provincias).
-const DECORADO = { comarques: new Set(), provincias: new Set(['51', '52']), comunidades: new Set(['18', '19']) }
+// Washington D. C. tampoco: no es un estado y es un punto en el mapa.
+const DECORADO = { comarques: new Set(), provincias: new Set(['51', '52']), comunidades: new Set(['18', '19']), 'estados-unidos': new Set(['11']) }
 
 export const MAPAS = {
   comarques: {
@@ -96,7 +124,29 @@ export const MAPAS = {
     },
     fuente: T('Mapa: es-atlas, a partir de datos del IGN', 'Map: es-atlas, from IGN data', 'Mapa: es-atlas, a partir de dades de l’IGN'),
   },
+  'estados-unidos': {
+    emoji: '🗽', cargar: () => import('../data/puzleMapa/estados-unidos.js'),
+    label: T('Estados de EE. UU.', 'US states', 'Estats dels EUA'),
+    pieza: T('estado', 'state', 'estat'),
+    nombre: p => ESTADO[p.id] ?? T(p.nombre, p.nombre, p.nombre),
+    grupo: g => DIVISION[g],
+    dato: p => T(`División: ${DIVISION[p.grupo].es}`, `Census division: ${DIVISION[p.grupo].en}`, `Divisió: ${DIVISION[p.grupo].ca}`),
+    fuente: T('Mapa: us-atlas, a partir de datos del Census Bureau', 'Map: us-atlas, from US Census Bureau data', 'Mapa: us-atlas, a partir de dades del Census Bureau'),
+  },
 }
+
+// Sin selector: cada idioma empieza por el mapa que le toca de cerca, y al
+// acabar «Otro mapa» pasa al siguiente. Los temas y exámenes entran con el
+// mapa ya elegido (location.state.tema).
+// El orden depende del idioma: primero lo cercano, lo más lejano al final.
+export const ORDEN_POR_IDIOMA = {
+  es: ['provincias', 'comunidades', 'comarques', 'estados-unidos'],
+  ca: ['comarques', 'provincias', 'comunidades', 'estados-unidos'],
+  en: ['estados-unidos', 'provincias', 'comunidades', 'comarques'],
+}
+export const ORDEN_MAPAS = ORDEN_POR_IDIOMA.es
+export const mapaPorDefecto = l => (ORDEN_POR_IDIOMA[l] ?? ORDEN_MAPAS)[0]
+export const siguienteMapa = (m, l = 'es') => { const o = ORDEN_POR_IDIOMA[l] ?? ORDEN_MAPAS; return o[(o.indexOf(m) + 1) % o.length] }
 export const NUM_PROVINCIAS = { '01': 8, '02': 3, '03': 1, '04': 1, '05': 2, '06': 1, '07': 9, '08': 5, '09': 4, '10': 3, '11': 2, '12': 4, '13': 1, '14': 1, '15': 1, '16': 3, '17': 1 }
 
 export const esPieza = (mapa, p) => !DECORADO[mapa].has(p.id)
@@ -131,8 +181,20 @@ const HECHOS_CCAA = [
 ]
 export const HECHOS_COMUNIDADES = HECHOS_CCAA
 
+// EE. UU.: divisiones del Census de tamaño razonable y la frontera con México.
+const HECHOS_EEUU = [
+  { id: 'mexico', ids: ['06', '04', '35', '48'], t: T('Pinta los estados que limitan con México', 'Colour the states that border Mexico', 'Pinta els estats que limiten amb Mèxic') },
+  ...['nueva-inglaterra', 'atlantico-medio', 'montana', 'pacifico', 'centro-sureste', 'centro-suroeste'].map(g => ({
+    id: g, grupo: g,
+    t: T(`Pinta los estados de la división ${DIVISION[g].es}`, `Colour the states in the ${DIVISION[g].en} division`, `Pinta els estats de la divisió ${DIVISION[g].ca}`),
+  })),
+]
+
 export function opcionesPinta(mapa, piezas) {
   if (mapa === 'comunidades') return HECHOS_CCAA.map(h => ({ clave: h.id, ids: h.ids, t: h.t }))
+  if (mapa === 'estados-unidos') {
+    return HECHOS_EEUU.map(h => ({ clave: h.id, t: h.t, ids: h.ids ?? piezas.filter(p => p.grupo === h.grupo && esPieza(mapa, p)).map(p => p.id) }))
+  }
   const por = {}
   for (const p of piezas.filter(p => esPieza(mapa, p))) (por[p.grupo] ??= []).push(p.id)
   return Object.entries(por).filter(([, ids]) => ids.length >= 2).map(([g, ids]) => {
@@ -180,4 +242,27 @@ export function colorDe(mapa, p, piezas) {
   const claves = mapa === 'comunidades' ? piezas.map(x => x.id) : [...new Set(piezas.map(x => x.grupo))].sort()
   const i = claves.indexOf(mapa === 'comunidades' ? p.id : p.grupo)
   return PALETA[(i < 0 ? 0 : i) % PALETA.length]
+}
+
+// ── Examen (MechanicExam): las mismas rondas, una a una, sin mapa que se llena
+export function genRondaExamen(mapa, piezas, nivel, rand = Math.random) {
+  if (rand() < 0.25) return genPinta(mapa, piezas, { rand })
+  const jug = piezas.filter(p => esPieza(mapa, p))
+  return { tipo: 'puzle', id: jug[Math.floor(rand() * jug.length)].id }
+}
+
+// Pregunta para los datos estructurados (Google): ¿a qué grupo pertenece?
+export function schemaPregunta(mapa, piezas, r, l) {
+  if (r.tipo !== 'puzle' || mapa === 'comunidades') return null
+  const p = piezas.find(x => x.id === r.id)
+  const grupos = [...new Set(piezas.filter(x => esPieza(mapa, x)).map(x => x.grupo))]
+  const nombreG = g => tx(MAPAS[mapa].grupo(g), l)
+  const malas = grupos.filter(g => g !== p.grupo).slice(0, 3).map(nombreG)
+  const n = nombrePieza(mapa, p, l)
+  const question = mapa === 'comarques'
+    ? tx(T(`¿En qué veguería está la comarca de ${n}?`, `Which vegueria is the comarque of ${n} in?`, `A quina vegueria és ${ambArticle(p.nombre)}?`), l)
+    : mapa === 'provincias'
+      ? tx(T(`¿En qué comunidad autónoma está la provincia de ${n}?`, `Which region of Spain is the province of ${n} in?`, `A quina comunitat autònoma és la província de ${n}?`), l)
+      : tx(T(`¿En qué división del Census está ${n}?`, `Which Census division is ${n} in?`, `A quina divisió del Census és ${n}?`), l)
+  return { question, correctAnswer: nombreG(p.grupo), wrongAnswers: malas }
 }
