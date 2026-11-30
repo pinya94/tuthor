@@ -1,27 +1,23 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, genFoto, esCorrecta } from '../lib/queEstilo'
+import { NIVELES, genJuego, esCorrecta } from '../lib/queEstilo'
 import PreguntaEstilo from '../components/queEstilo/PreguntaEstilo'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
 
-// Tres o cuatro dibujos por ronda: 90 s y +6 s por acierto.
-// 21-nov-2026: una foto y tres opciones, rápido; el tiempo se acaba siempre
-// (cada respuesta cuesta ~3 s y un acierto devuelve 1 s)
-const GAME_TIME = 45
-const WRONG_TIME = 5
-const CORRECT_TIME = 1
-// Pausa tras responder (el reloj no corre): corta si aciertas; si fallas,
-// tiempo para leer los rasgos del estilo
-const REVEAL_OK_MS = 1100
-const REVEAL_MAL_MS = 3800
+// Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
+// tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
+const PERFIL = 'rapido'
+const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -45,71 +41,59 @@ export default function QueEstilo() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
+  const [jugado, setJugado] = useState(0)
+  const nivelRef = useRef('facil')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
+  const rondaRef = useRef(null)
 
   const next = useCallback(niv => {
-    setRonda(prev => genFoto(niv, { evitar: prev?.clave }))
+    // Fuera de un updater de setState: StrictMode lo llamaría dos veces y
+    // genJuego lleva cuenta de la ronda anterior (nunca dos de construir seguidas)
+    const r = genJuego(niv, { evitar: rondaRef.current?.clave })
+    rondaRef.current = r
+    setRonda(r)
     setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivelRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setJugado(jugadoSeg)
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'que-estilo', category: 'arquitectura',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('que-estilo', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((niv = 'facil') => {
-    setNivel(niv); setScreen('playing')
-    setAciertos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    setNivel(niv); nivelRef.current = niv
+    setScreen('playing')
+    aciertosRef.current = 0
+    setAciertos(0); setStreak(0); setJugado(0)
+    empezar()
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'que-estilo', category: 'arquitectura',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('que-estilo', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
+    if (ritmo.fase !== 'jugando' || !ronda) return
+    setElegida(r)
     const bien = esCorrecta(ronda, r)
-    if (bien) {
-      setAciertos(a => a + 1)
-      setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel), bien ? REVEAL_OK_MS : REVEAL_MAL_MS)
+    if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -153,9 +137,9 @@ export default function QueEstilo() {
           </button>
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
-              <p>{tr({ es: 'Sale un edificio y tocas su estilo entre tres (griego, romano, hispanomusulmán, románico, gótico, renacentista, barroco o neoclásico). Otras rondas preguntan el tipo de arco, el orden de una columna o la época. Rápido: el reloj corre y cada acierto solo devuelve un segundo.', en: 'A building appears and you tap its style out of three (Greek, Roman, Islamic Spain, Romanesque, Gothic, Renaissance, Baroque or Neoclassical). Other rounds ask for the type of arch, the order of a column or the period. Be quick: the clock is running and each correct answer only gives back one second.', ca: 'Surt un edifici i toques el seu estil entre tres (grec, romà, hispanomusulmà, romànic, gòtic, renaixentista, barroc o neoclàssic). Altres rondes pregunten el tipus d’arc, l’ordre d’una columna o l’època. Ràpid: el rellotge corre i cada encert només torna un segon.' })}</p>
+              <p>{tr({ es: 'Sale un edificio y tocas su estilo entre tres (griego, romano, hispanomusulmán, románico, gótico, renacentista, barroco o neoclásico). Otras rondas preguntan el tipo de arco, el orden de una columna o la época, y en otras construyes un edificio: eliges sus tres piezas (arcos, columnas, rosetón, cúpula…) entre seis. Rápido: el reloj corre y cada acierto solo devuelve un segundo.', en: 'A building appears and you tap its style out of three (Greek, Roman, Islamic Spain, Romanesque, Gothic, Renaissance, Baroque or Neoclassical). Other rounds ask for the type of arch, the order of a column or the period, and in others you build a building: pick its three pieces (arches, columns, rose window, dome…) out of six. Be quick: the clock is running and each correct answer only gives back one second.', ca: 'Surt un edifici i toques el seu estil entre tres (grec, romà, hispanomusulmà, romànic, gòtic, renaixentista, barroc o neoclàssic). Altres rondes pregunten el tipus d’arc, l’ordre d’una columna o l’època, i en d’altres construeixes un edifici: tries les seves tres peces (arcs, columnes, rosassa, cúpula…) entre sis. Ràpid: el rellotge corre i cada encert només torna un segon.' })}</p>
               <p>{tr({ es: 'Busca el rasgo que delata cada estilo: el arco (medio punto, apuntado, herradura), las columnas, el rosetón, los arbotantes, las curvas. En el difícil, los edificios de la ronda son de estilos que se parecen entre sí.', en: 'Look for the feature that gives each style away: the arch (round, pointed, horseshoe), the columns, the rose window, the flying buttresses, the curves. On hard, the buildings in a round are from styles that look alike.', ca: 'Busca el tret que delata cada estil: l’arc (mig punt, apuntat, ferradura), les columnes, la rosassa, els arcbotants, les corbes. Al difícil, els edificis de la ronda són d’estils que s’assemblen entre si.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: `Acierto +10 y +${CORRECT_TIME}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${CORRECT_TIME}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${CORRECT_TIME}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -181,51 +165,25 @@ export default function QueEstilo() {
     ]
     return (
       <GameEndScreen game="que-estilo" emoji="⛪" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
-        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' }]}
+        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' },
+          { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />
     )
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaEstilo key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
-        {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
-        )}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
   )

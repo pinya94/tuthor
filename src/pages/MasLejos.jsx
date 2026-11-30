@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,15 +9,15 @@ import PreguntaDistancia from '../components/masLejos/PreguntaDistancia'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
 
-// Cada comparación se decide en segundos: 90 s y +5 s por acierto. Las
-// rondas se encadenan: el trayecto nuevo pasa a ser el que hay que superar.
-const GAME_TIME = 90
-const WRONG_TIME = 5
-const CORRECT_TIME = 5
-const REVEAL_MS = 3500 // los kilómetros y el mapa se leen rápido
+// Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
+// tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
+const PERFIL = 'pasos'
+const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -41,71 +41,52 @@ export default function MasLejos() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
-  const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
+  const [jugado, setJugado] = useState(0)
+  const nivelRef = useRef('facil')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   // encadenar: el trayecto que acaba de salir es el «anterior» de la siguiente
   const next = useCallback((niv, encadenar = true) => {
     setRonda(prev => ({ ...genRonda(niv, { anterior: encadenar ? prev?.actual : null }), uid: Math.random() }))
-    setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivelRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setJugado(jugadoSeg)
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'mas-lejos', category: 'distancias',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('mas-lejos', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((niv = 'facil') => {
-    setNivel(niv); setScreen('playing')
-    setAciertos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
-    next(niv, false)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'mas-lejos', category: 'distancias',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('mas-lejos', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+    setNivel(niv); nivelRef.current = niv
+    setScreen('playing')
+    aciertosRef.current = 0
+    setAciertos(0); setStreak(0); setJugado(0)
+    empezar()
+    next(niv)
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
-    if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
-      setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
+    if (ritmo.fase !== 'jugando' || !ronda) return
+    const bien = esCorrecta(ronda, r)
+    if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -151,7 +132,7 @@ export default function MasLejos() {
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Sale un trayecto con sus kilómetros, por ejemplo Cataluña → Andalucía, y después otro: ¿está más lejos o más cerca? Al responder ves sus kilómetros en el mapa, y ese trayecto pasa a ser el que hay que superar. Se mezclan escalas: comunidades, ciudades, países y continentes enteros.', en: 'A trip appears with its distance, for example Catalonia → Andalusia, and then another: is it further or closer? When you answer you see its distance on the map, and that trip becomes the one to beat. Scales are mixed: regions, cities, countries and whole continents.', ca: 'Surt un trajecte amb els seus quilòmetres, per exemple Catalunya → Andalusia, i després un altre: és més lluny o més a prop? En respondre veus els quilòmetres al mapa, i aquest trajecte passa a ser el que cal superar. Es barregen escales: comunitats, ciutats, països i continents sencers.' })}</p>
               <p>{tr({ es: 'Las distancias son en línea recta sobre la Tierra. Los países y las comunidades se miden desde su capital (lo verás escrito: «China · Pekín»). Ojo con el mapa: cerca de los polos estira las distancias, así que no te fíes solo de lo largas que parecen las líneas.', en: 'Distances are in a straight line over the Earth. Countries and regions are measured from their capital (you will see it written: «China · Beijing»). Watch out for the map: near the poles it stretches distances, so do not just trust how long the lines look.', ca: 'Les distàncies són en línia recta sobre la Terra. Els països i les comunitats es mesuren des de la capital (ho veuràs escrit: «Xina · Pequín»). Compte amb el mapa: a prop dels pols estira les distàncies, així que no et fiïs només de com de llargues semblen les línies.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: `Acierto +10 y +${CORRECT_TIME}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${CORRECT_TIME}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${CORRECT_TIME}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -177,51 +158,25 @@ export default function MasLejos() {
     ]
     return (
       <GameEndScreen game="mas-lejos" emoji="✈️" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
-        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' }]}
+        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' },
+          { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />
     )
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaDistancia key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
-        {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
-        )}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
   )

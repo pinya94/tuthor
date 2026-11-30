@@ -125,6 +125,8 @@ export function cifrasTuthor() {
 
 // ── Buscador ────────────────────────────────────────────────────────────────
 const normaliza = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+// Cómo lo escribe un alumno → cómo se llama aquí.
+const SINONIMOS = { mates: 'matematicas', mate: 'matematicas', maths: 'maths', cono: 'conocimiento', fyq: 'fisica', lengua: 'lengua', catala: 'catala', bio: 'biologia', geo: 'geografia', profe: 'profe', segundo: '2', primer: '1', primero: '1', tercer: '3' }
 
 function indice(lang) {
   const key = `idx-${lang}`
@@ -137,28 +139,41 @@ function indice(lang) {
       // Su examen, para quien busca «el examen de <tema>».
       const conExamen = t.formatos.find(f => f.game && EXAMS[f.game])
       const examen = conExamen ? rutaDirecta(conExamen) : null
-      if (ruta) out.push({ tipo: 'tema', label: t.label, sub: m.label, emoji: m.emoji, ruta, examen })
+      if (ruta) out.push({ tipo: 'tema', label: t.label, sub: m.label, emoji: m.emoji, ruta, examen, extra: t.formatos.map(f => f.label || '').join(' ') })
+      // Y cada formato del tema (29-nov): «ecuaciones» no salía porque el
+      // tema se llama «Álgebra»; sus exámenes sí dicen «Ecuaciones de 2.º grado».
+      for (const f of t.formatos) {
+        const rf = rutaDirecta(f)
+        if (!rf || !f.label || (f.game && GAMES[f.game] && !disponibleEn(f.game, lang))) continue
+        out.push({ tipo: 'tema', formato: true, label: f.label, sub: `${m.label} · ${t.label}`, emoji: f.emoji || m.emoji, ruta: rf })
+      }
     }
   }
   for (const g of Object.values(GAMES)) {
     if (!g.route || (g.idiomas && !g.idiomas.includes(lang))) continue
     out.push({ tipo: 'juego', label: tx(g.label, lang), sub: tx({ es: 'Juego', en: 'Game', ca: 'Joc' }, lang), emoji: g.emoji, ruta: g.route })
   }
-  for (const e of out) e.clave = normaliza(`${e.label} ${e.sub}`)
+  // Un formato solo se encuentra por su propio nombre: si no, «fracciones»
+  // sacaría «Teoría (tipo test)» y el resto de formatos del tema.
+  for (const e of out) e.clave = normaliza(e.formato ? e.label : `${e.label} ${e.sub} ${e.extra || ''}`)
   cache[key] = out
   return out
 }
 
 export function buscarEnTuthor(q, lang = 'es', max = 8) {
-  const palabras = normaliza(q).split(/\s+/).filter(w => w.length > 1)
+  const palabras = normaliza(q).split(/\s+/).filter(w => w.length > 1).map(w => SINONIMOS[w] || w)
   if (!palabras.length) return []
   const vistos = new Set()
+  // Plurales: «ecuaciones» también encuentra «ecuación», «verbs» «verb».
+  const casa = (clave, w) => clave.includes(w) || (w.length > 4 && clave.includes(w.replace(/(es|s)$/, '')))
   return indice(lang)
-    .filter(e => palabras.every(w => e.clave.includes(w)))
-    .map(e => ({ e, peso: normaliza(e.label).startsWith(palabras[0]) ? 0 : 1 }))
+    .filter(e => palabras.every(w => casa(e.clave, w)))
+    // Primero lo que empieza por lo escrito; dentro, materias/temas/juegos
+    // antes que los formatos sueltos de un tema.
+    .map(e => ({ e, peso: (normaliza(e.label).startsWith(palabras[0]) ? 0 : 2) + (e.formato ? 1 : 0) }))
     .sort((a, b) => a.peso - b.peso || a.e.label.length - b.e.label.length)
     .map(x => x.e)
-    .filter(e => !vistos.has(e.ruta) && vistos.add(e.ruta))
+    .filter(e => !vistos.has(e.ruta) && vistos.add(e.ruta) && !vistos.has('L' + e.label) && vistos.add('L' + e.label))
     .slice(0, max)
 }
 

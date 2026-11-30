@@ -113,6 +113,13 @@ export const NOMBRE_ESTILO = {
   barroco: T('Barroco', 'Baroque', 'Barroc'),
   neoclasico: T('Neoclásico', 'Neoclassical', 'Neoclàssic'),
 }
+// Para «un edificio gótico / renacentista» (el nombre del estilo no siempre es adjetivo)
+const ADJ_ESTILO = {
+  griego: T('griego', 'Greek', 'grec'), romano: T('romano', 'Roman', 'romà'),
+  islamico: T('hispanomusulmán', 'Islamic (al-Andalus)', 'hispanomusulmà'), romanico: T('románico', 'Romanesque', 'romànic'),
+  gotico: T('gótico', 'Gothic', 'gòtic'), renacimiento: T('renacentista', 'Renaissance', 'renaixentista'),
+  barroco: T('barroco', 'Baroque', 'barroc'), neoclasico: T('neoclásico', 'Neoclassical', 'neoclàssic'),
+}
 export const NOMBRE_EPOCA = {
   griego: T('Siglos VI-IV a. C.', '6th-4th centuries BC', 'Segles VI-IV aC'),
   romano: T('Siglo I a. C. - siglo IV', '1st century BC - 4th century AD', 'Segle I aC - segle IV'),
@@ -302,6 +309,7 @@ export function nombreDe(r, k, l) {
 }
 
 export function respuestaBuena(r) {
+  if (r.mecanica === 'construye') return r.buenas.join('+')
   if (r.mecanica === 'empareja') return 'empareja:0'
   if (r.mecanica === 'ordena') return r.orden.join('>')
   return r.bueno // 'elige' (juego) y las rondas viejas
@@ -315,6 +323,7 @@ export const isCorrect = esCorrecta
 
 export function enunciado(r, l) {
   if (r.mecanica === 'elige') return enunciadoViejo(r, l)
+  if (r.mecanica === 'construye') { const e = tx(ADJ_ESTILO[r.estilo], l); return tx(T(`Construye un edificio ${e}: elige sus ${N_BUENAS} piezas`, `Build a building in the ${e} style: pick its ${N_BUENAS} pieces`, `Construeix un edifici ${e}: tria les seves ${N_BUENAS} peces`), l) }
   switch (r.pregunta) {
     case 'estilo': return tx(T('Toca un edificio y después el nombre de su estilo', 'Tap a building and then the name of its style', 'Toca un edifici i després el nom del seu estil'), l)
     case 'arco': return tx(T('Toca un arco y después su nombre', 'Tap an arch and then its name', 'Toca un arc i després el seu nom'), l)
@@ -328,6 +337,7 @@ const ejemploDe = (e, l) => { const m = tx(RASGOS[e], l).match(/(?:^|[.,]\s)((?:
 
 export function explicacion(r, l) {
   if (r.mecanica === 'elige') return explicacionVieja(r, l)
+  if (r.mecanica === 'construye') return `${tx(NOMBRE_ESTILO[r.estilo], l)}: ${tx(RASGOS[r.estilo], l)}`
   if (r.pregunta === 'estilo') {
     // Corto: cada estilo con su obra de ejemplo («Griego, como el Partenón»)
     return r.items.map(it => { const e = estiloDe(it); return `${tx(NOMBRE_ESTILO[e], l)}, ${ejemploDe(e, l)}` }).join(' · ')
@@ -336,4 +346,93 @@ export function explicacion(r, l) {
   if (r.pregunta === 'columna') return r.orden.map(c => tx(NOMBRE_COLUMNA[c], l)).join(' → ') + '. ' + tx(T('Los tres órdenes clásicos nacen en Grecia en ese orden (el dórico, el más sencillo; el corintio, el más decorado); la salomónica es del Barroco.', 'The three classical orders appear in Greece in that order (Doric, the plainest; Corinthian, the most decorated); the Solomonic column is Baroque.', 'Els tres ordres clàssics neixen a Grècia en aquest ordre (el dòric, el més senzill; el corinti, el més decorat); la salomònica és del Barroc.'), l)
   if (r.pregunta === 'epoca') return r.orden.map(it => `${tx(NOMBRE_ESTILO[estiloDe(it)], l)} (${tx(NOMBRE_EPOCA[estiloDe(it)], l).toLowerCase()})`).join(' → ')
   return explicacionVieja(r, l)
+}
+
+// ── «Construye el edificio» (29-nov-2026, idea del usuario) ─────────────────
+// «Con una foto y tres opciones la partida se acaba súper rápido: que haya
+// que montar algo con fichas». Sale un estilo y seis piezas: hay que elegir
+// las tres que lleva. Al acertar se ve el edificio montado.
+//
+// Cada pieza tiene `de` (estilos de los que es RASGO típico: de ahí salen las
+// buenas) y `vale` (estilos en los que también aparece). Una pieza solo puede
+// ser trampa de un estilo que no esté en su `vale`: nunca se marca mal algo
+// que un libro daría por bueno (el frontón triangular no es trampa del
+// Renacimiento; el arco de medio punto solo es trampa del griego).
+export const PIEZAS = {
+  'medio-punto': { foto: 'arco-medio-punto', de: ['romano', 'romanico'], vale: ['romano', 'romanico', 'islamico', 'gotico', 'renacimiento', 'barroco', 'neoclasico'], t: T('Arco de medio punto', 'Round arch', 'Arc de mig punt') },
+  apuntado: { foto: 'arco-apuntado', de: ['gotico'], vale: ['gotico', 'islamico', 'romanico'], t: T('Arco apuntado', 'Pointed arch', 'Arc apuntat') },
+  herradura: { foto: 'arco-herradura', de: ['islamico'], vale: ['islamico', 'romanico'], t: T('Arco de herradura', 'Horseshoe arch', 'Arc de ferradura') },
+  lobulado: { foto: 'arco-lobulado', de: ['islamico'], vale: ['islamico', 'gotico'], t: T('Arco lobulado', 'Lobed arch', 'Arc lobulat') },
+  dorica: { foto: 'columna-dorica', de: ['griego'], vale: ['griego', 'romano', 'renacimiento', 'neoclasico'], t: T('Columna dórica', 'Doric column', 'Columna dòrica') },
+  jonica: { foto: 'columna-jonica', de: ['griego'], vale: ['griego', 'romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Columna jónica', 'Ionic column', 'Columna jònica') },
+  corintia: { foto: 'columna-corintia', de: ['romano'], vale: ['griego', 'romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Columna corintia', 'Corinthian column', 'Columna coríntia') },
+  salomonica: { foto: 'columna-salomonica', de: ['barroco'], vale: ['barroco'], t: T('Columna salomónica', 'Solomonic column', 'Columna salomònica') },
+  gradas: { foto: 'pieza-gradas', de: ['griego'], vale: ['griego', 'romano', 'neoclasico'], t: T('Templo sobre gradas, sin arcos', 'Temple on steps, no arches', 'Temple sobre graderies, sense arcs') },
+  fronton: { foto: 'pieza-fronton', de: ['griego', 'neoclasico'], vale: ['griego', 'romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Frontón triangular', 'Triangular pediment', 'Frontó triangular') },
+  pisos: { foto: 'pieza-pisos', de: ['romano'], vale: ['romano'], t: T('Arcos en varios pisos, como el Coliseo', 'Tiers of arches, like the Colosseum', 'Arcs en diversos pisos, com el Colosseu') },
+  adosadas: { foto: 'pieza-adosadas', de: ['romano'], vale: ['romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Columnas adosadas de adorno', 'Decorative engaged columns', 'Columnes adossades d’ornament') },
+  alminar: { de: ['islamico'], vale: ['islamico'], t: T('Alminar', 'Minaret', 'Minaret') },
+  bicolor: { foto: 'pieza-bicolor', de: ['islamico'], vale: ['islamico', 'romanico'], t: T('Dovelas de dos colores', 'Two-coloured voussoirs', 'Dovelles de dos colors') },
+  alfiz: { foto: 'pieza-alfiz', de: ['islamico'], vale: ['islamico'], t: T('Alfiz que enmarca el arco', 'Alfiz framing the arch', 'Alfís que emmarca l’arc') },
+  gruesos: { foto: 'pieza-gruesos', de: ['romanico'], vale: ['romanico', 'romano'], t: T('Muros gruesos y ventanas pequeñas', 'Thick walls and small windows', 'Murs gruixuts i finestres petites') },
+  arquivoltas: { foto: 'pieza-arquivoltas', de: ['romanico', 'gotico'], vale: ['romanico', 'gotico'], t: T('Portada con arquivoltas', 'Doorway with archivolts', 'Portada amb arquivoltes') },
+  maciza: { foto: 'pieza-maciza', de: ['romanico'], vale: ['romanico'], t: T('Torre maciza y oscura', 'Solid, dark tower', 'Torre massissa i fosca') },
+  roseton: { foto: 'pieza-roseton', de: ['gotico'], vale: ['gotico', 'romanico', 'renacimiento'], t: T('Rosetón', 'Rose window', 'Rosassa') },
+  arbotantes: { foto: 'pieza-arbotantes', de: ['gotico'], vale: ['gotico'], t: T('Arbotantes por fuera', 'Flying buttresses outside', 'Arcbotants per fora') },
+  vidrieras: { foto: 'pieza-vidrieras', de: ['gotico'], vale: ['gotico'], t: T('Muros altos llenos de vidrieras', 'Tall walls full of stained glass', 'Murs alts plens de vitralls') },
+  agujas: { foto: 'pieza-agujas', de: ['gotico'], vale: ['gotico'], t: T('Agujas y pináculos', 'Spires and pinnacles', 'Agulles i pinacles') },
+  cupula: { foto: 'pieza-cupula', de: ['renacimiento'], vale: ['renacimiento', 'barroco', 'neoclasico'], t: T('Cúpula sobre tambor', 'Dome on a drum', 'Cúpula sobre tambor') },
+  almohadillado: { foto: 'pieza-almohadillado', de: ['renacimiento'], vale: ['renacimiento', 'barroco', 'neoclasico', 'romano'], t: T('Almohadillado en el muro', 'Rusticated walls', 'Encoixinat al mur') },
+  pilastras: { foto: 'pieza-pilastras', de: ['renacimiento'], vale: ['romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Pilastras y simetría', 'Pilasters and symmetry', 'Pilastres i simetria') },
+  partido: { foto: 'pieza-partido', de: ['barroco'], vale: ['barroco'], t: T('Frontones partidos y curvos', 'Broken, curved pediments', 'Frontons partits i corbs') },
+  ondulado: { foto: 'pieza-ondulado', de: ['barroco'], vale: ['barroco'], t: T('Fachada que se ondula', 'A façade that undulates', 'Façana que s’ondula') },
+  portico: { foto: 'pieza-portico', de: ['neoclasico'], vale: ['neoclasico', 'renacimiento', 'romano'], t: T('Pórtico de templo como entrada', 'Temple portico as the entrance', 'Pòrtic de temple com a entrada') },
+  sobrio: { foto: 'pieza-sobrio', de: ['neoclasico'], vale: ['neoclasico', 'griego', 'renacimiento'], t: T('Sobrio, recto, sin curvas', 'Plain and straight, no curves', 'Sobri, recte, sense corbes') },
+}
+export const N_BUENAS = 3
+
+const recientesC = []
+export function genConstruye(nivel = 'facil', { rand = Math.random } = {}) {
+  for (let intento = 0; ; intento++) {
+    const estilo = elige(rand, ESTILOS)
+    if (intento < 20 && recientesC.includes(estilo)) continue
+    const buenas = baraja(rand, Object.keys(PIEZAS).filter(k => PIEZAS[k].de.includes(estilo))).slice(0, N_BUENAS)
+    // Trampas: piezas que en este estilo no valen. En fácil, de estilos
+    // lejanos; en medio y difícil, alguna del estilo con el que más se confunde.
+    const posibles = Object.keys(PIEZAS).filter(k => !PIEZAS[k].vale.includes(estilo))
+    const deVecino = k => PIEZAS[k].de.some(e => PARECIDO[estilo].includes(e))
+    const nTrampas = nivel === 'dificil' ? 4 : 3
+    let trampas
+    if (nivel === 'facil') trampas = baraja(rand, posibles.filter(k => !deVecino(k))).slice(0, nTrampas)
+    else {
+      const v = baraja(rand, posibles.filter(deVecino)).slice(0, nivel === 'medio' ? 1 : 2)
+      trampas = [...v, ...baraja(rand, posibles.filter(k => !v.includes(k)))].slice(0, nTrampas)
+    }
+    if (buenas.length < N_BUENAS || trampas.length < nTrampas) continue
+    recientesC.push(estilo)
+    if (recientesC.length > 3) recientesC.shift()
+    const variante = elige(rand, VARIANTES[estilo])
+    return {
+      id: `c${++seq}`, clave: `construye:${estilo}`, pregunta: 'construye', mecanica: 'construye',
+      estilo, variante, semilla: Math.floor(rand() * 1000),
+      piezas: baraja(rand, [...buenas, ...trampas]), buenas: [...buenas].sort(),
+    }
+  }
+}
+export const ideConstruye = sel => [...sel].sort().join('+')
+export const nombrePieza = (k, l) => tx(PIEZAS[k].t, l)
+// De qué estilo es típica una pieza (para corregir las trampas)
+export const estiloDePieza = (k, l) => PIEZAS[k].de.map(e => tx(NOMBRE_ESTILO[e], l)).join(' / ')
+export const fotoEdificio = r => {
+  const id = `${r.estilo}-${r.variante}`
+  return `${id}${CON_SEGUNDA_VISTA.has(id) && r.semilla % 2 === 1 ? '-2' : ''}`
+}
+
+// La ronda del JUEGO: más o menos una de cada tres es de construir (nunca dos
+// seguidas); el resto, foto y tres opciones.
+let ultimaConstruye = true
+export function genJuego(nivel = 'facil', { rand = Math.random, evitar } = {}) {
+  const toca = !ultimaConstruye && rand() < 0.4
+  ultimaConstruye = toca
+  return toca ? genConstruye(nivel, { rand }) : genFoto(nivel, { rand, evitar })
 }

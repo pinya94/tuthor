@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import JuegoDestacado from '../components/JuegoDestacado'
 import CatalogoJuegos from '../components/CatalogoJuegos'
+import BuscadorTuthor from '../components/BuscadorTuthor'
 import SEOHead from '../components/SEOHead'
 import AdSlot from '../components/AdSlot'
 import { cifrasTuthor } from '../lib/descubre'
@@ -63,6 +64,10 @@ export default function Home() {
           🎮 {tr({ es: 'Juegos educativos gratis', en: 'Free educational games', ca: 'Jocs educatius gratis' })}
           <span className="text-white/45 font-semibold text-sm sm:text-base"> · {tr({ es: 'aprende jugando, sin registrarte', en: 'learn by playing, no sign-up', ca: 'aprèn jugant, sense registrar-te' })}</span>
         </h1>
+
+        {/* 29-nov: vuelve el buscador (se quitó el 19-nov con la portada de
+            juegos); el usuario lo echaba de menos para ir directo a «ecuaciones» */}
+        <BuscadorTuthor className="mb-3 max-w-2xl" />
 
         {user && <Saludo user={user} />}
 

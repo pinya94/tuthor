@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,14 +9,15 @@ import PreguntaPlacas from '../components/placasMovimiento/PreguntaPlacas'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
 
-// Se clasifica, se monta el borde o se toca la placa: 90 s y +6 s por acierto.
-const GAME_TIME = 90
-const WRONG_TIME = 5
-const CORRECT_TIME = 6
-const REVEAL_MS = 5000 // da tiempo a ver el relieve dibujado y leer la explicación
+// Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
+// tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
+const PERFIL = 'pasos'
+const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -40,70 +41,54 @@ export default function PlacasMovimiento() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
+  const [jugado, setJugado] = useState(0)
+  const nivelRef = useRef('facil')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda(genRonda(niv))
     setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivelRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setJugado(jugadoSeg)
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'placas-movimiento', category: 'placas-tectonicas',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('placas-movimiento', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((niv = 'facil') => {
-    setNivel(niv); setScreen('playing')
-    setAciertos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    setNivel(niv); nivelRef.current = niv
+    setScreen('playing')
+    aciertosRef.current = 0
+    setAciertos(0); setStreak(0); setJugado(0)
+    empezar()
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'placas-movimiento', category: 'placas-tectonicas',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('placas-movimiento', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
-    if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
-      setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
+    if (ritmo.fase !== 'jugando' || !ronda) return
+    setElegida(r)
+    const bien = esCorrecta(ronda, r)
+    if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -150,7 +135,7 @@ export default function PlacasMovimiento() {
               <p>{tr({ es: 'Sale un corte de la Tierra: el manto abajo, dos placas encima (la oceánica, fina y bajo el mar; la continental, gruesa) y unas flechas que dicen hacia dónde se mueve cada una. Si se acercan, el borde es convergente; si se separan, divergente; si se deslizan de lado, transformante (ese se ve desde arriba).', en: 'You see a cross-section of the Earth: the mantle below, two plates on top (oceanic, thin and under the sea; continental, thick) and arrows showing which way each one moves. If they move together the boundary is convergent; if they move apart, divergent; if they slide sideways, transform (that one is shown from above).', ca: 'Surt un tall de la Terra: el mantell a baix, dues plaques a sobre (l’oceànica, prima i sota el mar; la continental, gruixuda) i unes fletxes que diuen cap on es mou cadascuna. Si s’acosten, la vora és convergent; si se separen, divergent; si llisquen de costat, transformant (aquesta es veu des de dalt).' })}</p>
               <p>{tr({ es: 'No hay opciones: pones cada borde en la caja de su tipo, montas el borde (tocas cada placa para hacerla oceánica o continental y eliges si se separan, chocan o se deslizan) o tocas la placa que se hunde. Al responder se dibuja lo que se forma de verdad: una dorsal, un valle de rift, una fosa con volcanes, un arco de islas, una cordillera plegada o una falla que parte una carretera. Y la explicación cuenta dónde pasa en el mundo real.', en: 'There are no options: you put each boundary in the box for its type, build the boundary (tap each plate to make it oceanic or continental and choose whether they move apart, collide or slide) or tap the plate that sinks. When you answer, what really forms is drawn: a ridge, a rift valley, a trench with volcanoes, an island arc, folded mountains or a fault that splits a road. The explanation tells you where it happens in the real world.', ca: 'No hi ha opcions: poses cada vora a la caixa del seu tipus, muntes la vora (toques cada placa per fer-la oceànica o continental i tries si se separen, xoquen o llisquen) o toques la placa que s’enfonsa. En respondre es dibuixa el que es forma de debò: una dorsal, una vall de rift, una fossa amb volcans, un arc d’illes, una serralada plegada o una falla que parteix una carretera. I l’explicació explica on passa al món real.' })}</p>
               <p>{tr({ es: 'La clave está en qué placas se encuentran: la oceánica es más densa y se hunde bajo la continental (subducción) y ahí salen volcanes; dos continentales no se hunden, chocan y levantan montañas altísimas casi sin volcanes.', en: 'The key is which plates meet: oceanic crust is denser and sinks under continental crust (subduction), and that is where volcanoes appear; two continental plates do not sink, they collide and push up huge mountains with almost no volcanoes.', ca: 'La clau és quines plaques es troben: l’oceànica és més densa i s’enfonsa sota la continental (subducció) i allà surten volcans; dues continentals no s’enfonsen, xoquen i aixequen muntanyes altíssimes gairebé sense volcans.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: `Acierto +10 y +${CORRECT_TIME}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${CORRECT_TIME}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${CORRECT_TIME}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -176,51 +161,25 @@ export default function PlacasMovimiento() {
     ]
     return (
       <GameEndScreen game="placas-movimiento" emoji="🌋" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
-        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' }]}
+        stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' },
+          { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />
     )
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaPlacas key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
-        {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
-        )}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
   )
