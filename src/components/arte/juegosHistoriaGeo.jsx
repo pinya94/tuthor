@@ -275,6 +275,33 @@ function Europa27(p) {
   )
 }
 
+function PuzleMapa(p) {
+  // Un mapa a medio montar: piezas ya encajadas de colores, un hueco y la
+  // pieza que se está arrastrando hacia él.
+  return (
+    <Lienzo {...p}>
+      <rect x="14" y="10" width="212" height="115" rx="12" fill="#0E2A47" />
+      {/* silueta del territorio */}
+      <path d="M40 30L78 18L110 24L132 16L150 30L146 52L160 70L150 96L120 112L84 116L56 104L38 82L44 58Z" fill="#1E293B" stroke="#94A3B8" strokeWidth="2.5" strokeLinejoin="round" />
+      {/* piezas ya colocadas */}
+      <path d="M40 30L78 18L84 46L60 56L44 58Z" fill="#22C55E" stroke="#0E2A47" strokeWidth="1.5" />
+      <path d="M78 18L110 24L104 50L84 46Z" fill="#38BDF8" stroke="#0E2A47" strokeWidth="1.5" />
+      <path d="M110 24L132 16L150 30L146 52L104 50Z" fill="#A78BFA" stroke="#0E2A47" strokeWidth="1.5" />
+      <path d="M44 58L60 56L70 84L56 104L38 82Z" fill="#F472B6" stroke="#0E2A47" strokeWidth="1.5" />
+      <path d="M104 50L146 52L160 70L150 96L118 84Z" fill="#2DD4BF" stroke="#0E2A47" strokeWidth="1.5" />
+      {/* el hueco */}
+      <path d="M60 56L84 46L104 50L118 84L96 92L70 84Z" fill="#0b1226" stroke="#FBBF24" strokeWidth="2" strokeDasharray="4 3" />
+      {/* la pieza arrastrada */}
+      <g transform="translate(118 -4) rotate(-8 82 70)">
+        <path d="M60 56L84 46L104 50L118 84L96 92L70 84Z" fill="#FBBF24" stroke="#fff" strokeWidth="2" />
+      </g>
+      <path d="M182 96Q150 110 112 78" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="2 5" strokeLinecap="round" />
+      <Punta x={112} y={78} ang={215} c="#FBBF24" />
+      <circle cx="196" cy="84" r="6" fill="#F8FAFC" stroke="#0E2A47" strokeWidth="2" />
+    </Lienzo>
+  )
+}
+
 function ContinentesOceanos(p) {
   // Mapamundi sencillo: un continente ya tocado (verde), puntos de océano y
   // la etiqueta del que se acaba de acertar.
@@ -504,6 +531,7 @@ export const ARTE_HISTORIA_GEO = {
   'europa-27': Europa27,
   'que-hora-es': QueHoraEs,
   'continentes-oceanos': ContinentesOceanos,
+  'puzle-mapa': PuzleMapa,
   'mas-lejos': MasLejos,
   'mas-o-menos': MasOMenos,
   'rios-montanas': RiosMontanas,

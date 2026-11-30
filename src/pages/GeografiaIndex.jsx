@@ -173,6 +173,14 @@ export default function GeografiaIndex() {
         </span>
         <span className="text-white/30">→</span>
       </Link>
+      <Link to={localPath('/juegos/puzle-mapa')} state={{ tema: lang === 'ca' ? 'comarques' : 'provincias' }}
+        className="max-w-3xl mx-auto w-full mt-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/5 hover:bg-amber-300/10 px-4 py-3 text-left transition-colors">
+        <span>
+          <span className="block text-white font-bold">🧩 {tr({ es: 'Puzle de Mapas', en: 'Map Puzzle', ca: 'Puzle de Mapes' })}</span>
+          <span className="block text-white/40 text-sm">{tr({ es: 'Monta el mapa de provincias, comunidades o comarcas pieza a pieza', en: 'Build the map of Spain’s provinces and regions piece by piece', ca: 'Munta el mapa de comarques, províncies o comunitats peça a peça' })}</span>
+        </span>
+        <span className="text-white/30">→</span>
+      </Link>
       <Link to={localPath('/estudiar/geografia/relieve-de-espana')}
         className="max-w-3xl mx-auto w-full mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 px-4 py-3 text-left transition-colors">
         <span>
