@@ -267,6 +267,14 @@ export const GAMES = {
     // aciertos × 10 puntos → hasta 200 monedas
     coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 10), 200),
   },
+  'puzle-mapa': {
+    label: { es: 'Puzle de Mapas', en: 'Map Puzzle', ca: 'Puzle de Mapes' },
+    emoji: '🧩',
+    subject: 'geografia',
+    route: '/juegos/puzle-mapa',
+    // piezas colocadas × 10 puntos → hasta 200 monedas
+    coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 10), 200),
+  },
   'que-hora-es': {
     label: { es: '¿Qué Hora Es Allí?', en: 'What Time Is It There?', ca: 'Quina Hora És Allà?' },
     emoji: '🕒',

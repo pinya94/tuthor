@@ -137,6 +137,7 @@ const RecursoEnsayo          = lazy(() => import('./pages/RecursoEnsayo'))
 const QuienDesafina          = lazy(() => import('./pages/QuienDesafina'))
 const QueHoraEs              = lazy(() => import('./pages/QueHoraEs'))
 const ContinentesOceanos     = lazy(() => import('./pages/ContinentesOceanos'))
+const PuzleMapa              = lazy(() => import('./pages/PuzleMapa'))
 const MasLejos               = lazy(() => import('./pages/MasLejos'))
 const MasOMenos              = lazy(() => import('./pages/MasOMenos'))
 const Reaccion               = lazy(() => import('./pages/Reaccion'))
@@ -431,6 +432,7 @@ function AppRoutes() {
       <Route path="juegos/quien-desafina" element={<QuienDesafina />} />
       <Route path="juegos/que-hora-es" element={<QueHoraEs />} />
       <Route path="juegos/continentes-oceanos" element={<ContinentesOceanos />} />
+      <Route path="juegos/puzle-mapa" element={<PuzleMapa />} />
       <Route path="juegos/mas-lejos" element={<MasLejos />} />
       <Route path="juegos/mas-o-menos" element={<MasOMenos />} />
       <Route path="juegos/reaccion" element={<Reaccion />} />
