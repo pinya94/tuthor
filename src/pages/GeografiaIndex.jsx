@@ -173,11 +173,11 @@ export default function GeografiaIndex() {
         </span>
         <span className="text-white/30">→</span>
       </Link>
-      <Link to={localPath('/juegos/puzle-mapa')} state={{ tema: lang === 'ca' ? 'comarques' : 'provincias' }}
+      <Link to={localPath('/juegos/puzle-mapa')}
         className="max-w-3xl mx-auto w-full mt-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/5 hover:bg-amber-300/10 px-4 py-3 text-left transition-colors">
         <span>
           <span className="block text-white font-bold">🧩 {tr({ es: 'Puzle de Mapas', en: 'Map Puzzle', ca: 'Puzle de Mapes' })}</span>
-          <span className="block text-white/40 text-sm">{tr({ es: 'Monta el mapa de provincias, comunidades o comarcas pieza a pieza', en: 'Build the map of Spain’s provinces and regions piece by piece', ca: 'Munta el mapa de comarques, províncies o comunitats peça a peça' })}</span>
+          <span className="block text-white/40 text-sm">{tr({ es: 'Monta el mapa de provincias, comunidades, comarcas o EE. UU. pieza a pieza', en: 'Build the map of the US states or Spain piece by piece', ca: 'Munta el mapa de comarques, províncies, comunitats o els EUA peça a peça' })}</span>
         </span>
         <span className="text-white/30">→</span>
       </Link>

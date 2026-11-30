@@ -4,9 +4,10 @@ import { describe, it, expect } from 'vitest'
 import * as COM from '../../data/puzleMapa/comarques.js'
 import * as PROV from '../../data/puzleMapa/provincias.js'
 import * as CCAA from '../../data/puzleMapa/comunidades.js'
-import { ambArticle, VEGUERIA, NUM_PROVINCIAS, esPieza, nombrePieza, datoPieza, opcionesPinta, genPinta, esCorrectaPinta, ordenPiezas, cercaDeSuSitio } from '../puzleMapa'
+import * as EEUU from '../../data/puzleMapa/estados-unidos.js'
+import { ORDEN_POR_IDIOMA, ORDEN_MAPAS, MAPAS, mapaPorDefecto, siguienteMapa, genRondaExamen, schemaPregunta, ambArticle, VEGUERIA, NUM_PROVINCIAS, esPieza, nombrePieza, datoPieza, opcionesPinta, genPinta, esCorrectaPinta, ordenPiezas, cercaDeSuSitio } from '../puzleMapa'
 
-const DATOS = { comarques: COM.default, provincias: PROV.default, comunidades: CCAA.default }
+const DATOS = { comarques: COM.default, provincias: PROV.default, comunidades: CCAA.default, 'estados-unidos': EEUU.default }
 const L = ['es', 'en', 'ca']
 
 // Llei 30/2010 de vegueries, con el Moianès (2015) y el Lluçanès (2023)
@@ -39,6 +40,39 @@ describe('Puzle de Mapas · datos', () => {
       expect(PROV.default.filter(p => p.grupo === ccaa), `comunidad ${ccaa}`).toHaveLength(n)
     }
     expect(CCAA.default.filter(p => esPieza('comunidades', p))).toHaveLength(17)
+  })
+
+  it('50 estados (más DC dibujado) en las 9 divisiones del Census', () => {
+    expect(EEUU.default.filter(p => esPieza('estados-unidos', p))).toHaveLength(50)
+    const por = {}
+    for (const p of EEUU.default.filter(p => esPieza('estados-unidos', p))) por[p.grupo] = (por[p.grupo] ?? 0) + 1
+    expect(por).toEqual({ 'nueva-inglaterra': 6, 'atlantico-medio': 3, 'centro-noreste': 5, 'centro-noroeste': 7, 'atlantico-sur': 8, 'centro-sureste': 4, 'centro-suroeste': 4, montana: 8, pacifico: 5 })
+    const mexico = EEUU.default.filter(p => ['06', '04', '35', '48'].includes(p.id)).map(p => p.nombre).sort()
+    expect(mexico).toEqual(['Arizona', 'California', 'New Mexico', 'Texas'])
+  })
+
+  it('sin selector: cada idioma tiene su mapa y «Otro mapa» los recorre todos', () => {
+    expect(mapaPorDefecto('ca')).toBe('comarques')
+    expect(mapaPorDefecto('es')).toBe('provincias')
+    expect(mapaPorDefecto('en')).toBe('estados-unidos')
+    expect(ORDEN_MAPAS.slice().sort()).toEqual(Object.keys(MAPAS).sort())
+    for (const [l, orden] of Object.entries(ORDEN_POR_IDIOMA)) {
+      expect(orden.slice().sort(), l).toEqual(Object.keys(MAPAS).sort())
+      const vistos = new Set(); let m = mapaPorDefecto(l)
+      for (let i = 0; i < orden.length; i++) { vistos.add(m); m = siguienteMapa(m, l) }
+      expect(vistos.size, l).toBe(orden.length)
+    }
+  })
+
+  it('examen: rondas válidas y preguntas para Google con la respuesta correcta', () => {
+    for (const [mapa, piezas] of Object.entries(DATOS)) {
+      for (let i = 0; i < 60; i++) {
+        const r = genRondaExamen(mapa, piezas, 'medio')
+        if (r.tipo === 'puzle') expect(esPieza(mapa, piezas.find(p => p.id === r.id))).toBe(true)
+        const q = schemaPregunta(mapa, piezas, r, 'es')
+        if (q) { expect(q.wrongAnswers).not.toContain(q.correctAnswer); expect(q.wrongAnswers.length).toBeGreaterThanOrEqual(2) }
+      }
+    }
   })
 
   it('cada pieza tiene nombre, dato y geometría en los tres idiomas', () => {

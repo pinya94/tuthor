@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, MAPAS, ordenPiezas, genPinta, tocaPintar, esPieza, tx } from '../lib/puzleMapa'
+import { NIVELES, MAPAS, ordenPiezas, genPinta, tocaPintar, esPieza, mapaPorDefecto, siguienteMapa, tx } from '../lib/puzleMapa'
 import TableroMapa from '../components/puzleMapa/TableroMapa'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -38,7 +38,10 @@ export default function PuzleMapa() {
   const navigate = useNavigate()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
   const backPath = location.state?.backPath
-  const temaInicial = MAPAS[location.state?.tema] ? location.state.tema : l === 'ca' ? 'comarques' : 'provincias'
+  // Sin selector de mapa (29-nov, el usuario: «si tienes que elegir entre 50
+  // mapas…»): el del tema si se entra por un tema o un examen; si no, el que
+  // toca por idioma. Al acabar, «Otro mapa» pasa al siguiente.
+  const temaInicial = MAPAS[location.state?.tema] ? location.state.tema : mapaPorDefecto(l)
 
   const [screen, setScreen] = useState('intro')
   const [mapa, setMapa] = useState(temaInicial)
@@ -140,13 +143,18 @@ export default function PuzleMapa() {
     ritmo.responder(bien)
   }
 
-  const elegirMapa = m => { setMapa(m); mapaRef.current = m }
+  const otroMapa = () => {
+    const m = siguienteMapa(mapaRef.current, l)
+    mapaRef.current = m
+    setMapa(m)
+    startGame(nivelRef.current)
+  }
 
   const seo = {
-    title: tr({ es: 'Puzle de Mapas — Comarcas de Cataluña, provincias y comunidades de España', en: 'Map Puzzle — Spain’s provinces and regions, and the comarques of Catalonia', ca: 'Puzle de Mapes — Comarques de Catalunya, províncies i comunitats d’Espanya' }),
+    title: tr({ es: 'Puzle de Mapas — Comarcas de Cataluña, provincias y comunidades de España', en: 'Map Puzzle — US states, and Spain’s provinces and regions', ca: 'Puzle de Mapes — Comarques de Catalunya, províncies i comunitats d’Espanya' }),
     desc: tr({
-      es: 'Juego de mapas: arrastra cada comarca de Cataluña, provincia o comunidad autónoma de España a su sitio y pinta las que forman cada veguería o comunidad. Tres niveles, para Primaria y ESO. Gratis y sin registro.',
-      en: 'Map game: drag each province or region of Spain, or each comarque of Catalonia, into place, and colour the ones that make up each region. Three levels. Free, no sign-up.',
+      es: 'Juego de mapas: arrastra cada comarca de Cataluña, provincia o comunidad autónoma de España, o cada estado de EE. UU., a su sitio y pinta las que forman cada veguería o comunidad. Tres niveles, para Primaria y ESO. Gratis y sin registro.',
+      en: 'US states map game: drag each state into place and colour the states of each Census division or those that border Mexico. Also Spain’s provinces and regions. Three levels. Free, no sign-up.',
       ca: 'Joc de mapes: arrossega cada comarca de Catalunya, província o comunitat autònoma d’Espanya al seu lloc i pinta les que formen cada vegueria o comunitat. Tres nivells, per a Primària i ESO. Gratis i sense registre.',
     }),
     path: '/juegos/puzle-mapa',
@@ -166,15 +174,7 @@ export default function PuzleMapa() {
             titulo={tr({ es: '🧩 Puzle de Mapas', en: '🧩 Map Puzzle', ca: '🧩 Puzle de Mapes' })}
             sub={tr({ es: 'Encaja cada pieza en su sitio antes de que se acabe el tiempo', en: 'Fit each piece into place before time runs out', ca: 'Encaixa cada peça al seu lloc abans que s’acabi el temps' })} />
 
-          <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr({ es: 'Elige el mapa', en: 'Choose the map', ca: 'Tria el mapa' })}</p>
-          <div className="grid gap-1.5 mb-4">
-            {Object.entries(MAPAS).map(([id, m]) => (
-              <button key={id} onClick={() => elegirMapa(id)}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 text-left text-sm font-bold transition-all ${mapa === id ? 'border-amber-300 bg-amber-300/10 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:text-white'}`}>
-                <span className="text-lg">{m.emoji}</span>{tx(m.label, l)}
-              </button>
-            ))}
-          </div>
+          <p className="text-center text-white/70 text-sm font-bold mb-4">{MAPAS[mapa].emoji} {tx(MAPAS[mapa].label, l)}</p>
 
           <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr({ es: 'Elige nivel', en: 'Choose a level', ca: 'Tria nivell' })}</p>
           <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2">
@@ -193,7 +193,7 @@ export default function PuzleMapa() {
           </button>
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
-              <p>{tr({ es: 'Elige un mapa: las 43 comarcas de Cataluña, las 50 provincias de España o las comunidades autónomas. Abajo aparece una pieza con su forma real: arrástrala hasta su sitio en el mapa (o tócala y luego toca el mapa). Si encaja, se queda pintada; el mapa se va llenando a lo largo de la partida.', en: 'Choose a map: the 43 comarques of Catalonia, Spain’s 50 provinces or its regions. A piece with its real shape appears below the map: drag it into place (or tap it, then tap the map). If it fits, it stays coloured in, and the map fills up as you play.', ca: 'Tria un mapa: les 43 comarques de Catalunya, les 50 províncies d’Espanya o les comunitats autònomes. A sota apareix una peça amb la seva forma real: arrossega-la fins al seu lloc del mapa (o toca-la i després toca el mapa). Si encaixa, es queda pintada; el mapa es va omplint al llarg de la partida.' })}</p>
+              <p>{tr({ es: 'Hay cuatro mapas: las comarcas de Cataluña, las provincias y las comunidades de España y los estados de EE. UU.; al acabar la partida se pasa al siguiente. Abajo aparece una pieza con su forma real: arrástrala hasta su sitio en el mapa (o tócala y luego toca el mapa). Si encaja, se queda pintada; el mapa se va llenando a lo largo de la partida.', en: 'There are four maps: the US states, Spain’s provinces and regions, and the comarques of Catalonia; when the game ends you can move on to the next one. A piece with its real shape appears below the map: drag it into place (or tap it, then tap the map). If it fits, it stays coloured in, and the map fills up as you play.', ca: 'Hi ha quatre mapes: les comarques de Catalunya, les províncies i les comunitats d’Espanya i els estats dels EUA; en acabar la partida es passa al següent. A sota apareix una peça amb la seva forma real: arrossega-la fins al seu lloc del mapa (o toca-la i després toca el mapa). Si encaixa, es queda pintada; el mapa es va omplint al llarg de la partida.' })}</p>
               <p>{tr({ es: 'De vez en cuando toca pintar: todas las comarcas de una veguería, las provincias de una comunidad o las comunidades que limitan con Portugal. Toca las piezas que lo forman y pulsa Comprobar.', en: 'Every so often you have to colour a set: the provinces of a region, or the regions that border Portugal. Tap the pieces that make it up and press Check.', ca: 'De tant en tant toca pintar: totes les comarques d’una vegueria, les províncies d’una comunitat o les comunitats que limiten amb Portugal. Toca les peces que el formen i prem Comprovar.' })}</p>
               <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
@@ -217,7 +217,8 @@ export default function PuzleMapa() {
       ca: `He col·locat ${aciertos} peces del mapa (${etiqueta}) a Tuthor 🧩 — em pots superar? https://tuthor.es/ca/juegos/puzle-mapa`,
     })
     const secondary = [
-      { label: tr({ es: 'Cambiar mapa o nivel', en: 'Change map or level', ca: 'Canviar mapa o nivell' }), onClick: () => setScreen('intro') },
+      { label: `${MAPAS[siguienteMapa(mapa, l)].emoji} ${tr({ es: 'Otro mapa', en: 'Another map', ca: 'Un altre mapa' })}: ${tx(MAPAS[siguienteMapa(mapa, l)].label, l)}`, onClick: otroMapa },
+      { label: tr({ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' }), onClick: () => setScreen('intro') },
       ...(backPath ? [{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (

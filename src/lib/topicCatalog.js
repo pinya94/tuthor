@@ -411,8 +411,9 @@ export const TOPIC_CATALOG = {
       asia: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['eso', 'bachillerato'] }),
       africa: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['bachillerato'] }),
       oceania: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['bachillerato'] }),
-      espana: examTema({ mapa: 'geomapa-espana-examen' }, { niveles: ['primaria'] }),
-      eeuu: examTema({ mapa: 'geomapa-eeuu-examen' }, { niveles: ['primaria', 'eso'] }),
+      // Puzle de Mapas: cada mapa es su propio examen (el juego no tiene selector)
+      espana: examTema({ mapa: 'geomapa-espana-examen', puzleProvincias: 'puzle-mapa-provincias-test', puzleComunidades: 'puzle-mapa-comunidades-test', puzleComarques: 'puzle-mapa-comarques-test' }, { niveles: ['primaria'] }),
+      eeuu: examTema({ mapa: 'geomapa-eeuu-examen', puzleEstados: 'puzle-mapa-estados-test' }, { niveles: ['primaria', 'eso'] }),
       // El único tema de geografía que no es una región: aquí no se señala
       // nada en el mapa, se pregunta por los conceptos (relieve, ríos, clima).
       fisica: examTema({ teoria: 'geografia-fisica-test', masOMenos: 'mas-o-menos-test', climograma: 'climograma-test', rios: 'rios-montanas-test', riosMundo: 'rios-montanas-mundo-test', riosEeuu: 'rios-montanas-eeuu-test', riosEuropa: 'rios-montanas-europa-test', riosReinoUnido: 'rios-montanas-reino-unido-test' }, { niveles: ['primaria', 'eso'] }),
@@ -427,6 +428,10 @@ export const TOPIC_CATALOG = {
     formatos: {
       pistas: examFormato({ es: 'Adivina por pistas', en: 'Guess from clues', ca: 'Endevina per pistes' }, '🌍'),
       mapa: examFormato({ es: 'Señala en el mapa', en: 'Point on the map', ca: 'Assenyala al mapa' }, '🗺️'),
+      puzleProvincias: examFormato({ es: 'Puzle de las provincias (con el juego)', en: 'Provinces puzzle (with the game)', ca: 'Puzle de les províncies (amb el joc)' }, '📍'),
+      puzleComunidades: examFormato({ es: 'Puzle de las comunidades (con el juego)', en: 'Regions puzzle (with the game)', ca: 'Puzle de les comunitats (amb el joc)' }, '🧩'),
+      puzleComarques: examFormato({ es: 'Puzle de las comarcas de Cataluña (con el juego)', en: 'Comarques of Catalonia puzzle (with the game)', ca: 'Puzle de les comarques de Catalunya (amb el joc)' }, '🧩'),
+      puzleEstados: examFormato({ es: 'Puzle de los estados (con el juego)', en: 'US states puzzle (with the game)', ca: 'Puzle dels estats (amb el joc)' }, '🗽'),
       // España y EE. UU. no lo tienen: Coordenadas trabaja con el pool de
       // PAÍSES curado (coordenadasPaises.js), no con comunidades autónomas
       // ni estados — esa sería una mecánica distinta con datos que aún no
