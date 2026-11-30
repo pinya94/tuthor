@@ -371,7 +371,7 @@ export const PIEZAS = {
   fronton: { foto: 'pieza-fronton', de: ['griego', 'neoclasico'], vale: ['griego', 'romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Frontón triangular', 'Triangular pediment', 'Frontó triangular') },
   pisos: { foto: 'pieza-pisos', de: ['romano'], vale: ['romano'], t: T('Arcos en varios pisos, como el Coliseo', 'Tiers of arches, like the Colosseum', 'Arcs en diversos pisos, com el Colosseu') },
   adosadas: { foto: 'pieza-adosadas', de: ['romano'], vale: ['romano', 'renacimiento', 'barroco', 'neoclasico'], t: T('Columnas adosadas de adorno', 'Decorative engaged columns', 'Columnes adossades d’ornament') },
-  alminar: { de: ['islamico'], vale: ['islamico'], t: T('Alminar', 'Minaret', 'Minaret') },
+  alminar: { foto: 'pieza-alminar', de: ['islamico'], vale: ['islamico'], t: T('Alminar', 'Minaret', 'Minaret') },
   bicolor: { foto: 'pieza-bicolor', de: ['islamico'], vale: ['islamico', 'romanico'], t: T('Dovelas de dos colores', 'Two-coloured voussoirs', 'Dovelles de dos colors') },
   alfiz: { foto: 'pieza-alfiz', de: ['islamico'], vale: ['islamico'], t: T('Alfiz que enmarca el arco', 'Alfiz framing the arch', 'Alfís que emmarca l’arc') },
   gruesos: { foto: 'pieza-gruesos', de: ['romanico'], vale: ['romanico', 'romano'], t: T('Muros gruesos y ventanas pequeñas', 'Thick walls and small windows', 'Murs gruixuts i finestres petites') },
