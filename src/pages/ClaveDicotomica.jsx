@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, genRonda, esCorrecta } from '../lib/claveDicotomica'
+import { NIVELES, genRonda, esCorrecta, nuevaBolsa } from '../lib/claveDicotomica'
 import PreguntaClave from '../components/claveDicotomica/PreguntaClave'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -49,8 +49,11 @@ export default function ClaveDicotomica() {
 
   const aciertosRef = useRef(0)
 
+  // Bolsa de variedad por partida; se genera fuera del setState (StrictMode
+  // llama dos veces a los actualizadores y gastaría la bolsa el doble).
+  const bolsaRef = useRef(nuevaBolsa())
   const next = useCallback(niv => {
-    setRonda(prev => genRonda(niv, { evitar: prev?.ser }))
+    setRonda(genRonda(niv, { bolsa: bolsaRef.current }))
   }, [])
 
   const ritmo = useRitmoPartida(PERFIL, {
@@ -76,6 +79,7 @@ export default function ClaveDicotomica() {
     setNivel(niv); nivelRef.current = niv
     setScreen('playing')
     aciertosRef.current = 0
+    bolsaRef.current = nuevaBolsa()
     setAciertos(0); setStreak(0); setJugado(0)
     empezar()
     next(niv)

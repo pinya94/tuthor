@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
+import fs from 'fs'
 import {
-  GRUPOS, NODOS, NIVELES, SERES, gruposNivel, camino, genRonda, esCorrecta, explicacion, conclusion, schemaQuestion, esUn,
+  GRUPOS, NODOS, NIVELES, SERES, gruposNivel, camino, genRonda, esCorrecta, explicacion, conclusion, schemaQuestion, esUn, nuevaBolsa, imagenSer,
 } from '../claveDicotomica'
 
 function semilla(s) { return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646 }
@@ -80,6 +81,30 @@ describe('Clave dicotómica · rondas', () => {
         grupos.add(r.grupo)
       }
       expect([...grupos].sort()).toEqual([...gruposNivel(nivel)].sort())
+    })
+  }
+})
+
+describe('Clave dicotómica · imágenes y bolsa de variedad', () => {
+  it('cada ser vivo tiene su ilustración', () => {
+    for (const id of Object.keys(SERES)) expect(fs.existsSync(`public${imagenSer(id)}`), id).toBe(true)
+  })
+
+  for (const nivel of Object.keys(NIVELES)) {
+    it(`${nivel}: 1000 partidas de 20 rondas sin grupo ni ser repetido seguido y con todos los grupos en cada vuelta`, () => {
+      const grupos = gruposNivel(nivel)
+      for (let p = 0; p < 1000; p++) {
+        const rand = semilla(p + 1), bolsa = nuevaBolsa()
+        let ant = null
+        const vistos = []
+        for (let i = 0; i < 20; i++) {
+          const r = genRonda(nivel, { rand, bolsa })
+          if (ant) { expect(r.grupo).not.toBe(ant.grupo); expect(r.ser).not.toBe(ant.ser) }
+          vistos.push(r.grupo)
+          ant = r
+        }
+        expect(new Set(vistos.slice(0, grupos.length)).size).toBe(grupos.length)
+      }
     })
   }
 })

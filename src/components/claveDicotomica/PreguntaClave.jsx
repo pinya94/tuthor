@@ -6,12 +6,13 @@
 // el índice del paso fallado.
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import { SERES, nombreSer, rasgosSer, nombreGrupo, pregunta, conclusion } from '../../lib/claveDicotomica'
+import { SERES, nombreSer, rasgosSer, nombreGrupo, pregunta, conclusion, imagenSer } from '../../lib/claveDicotomica'
 
 export default function PreguntaClave({ ronda, revelado, onResponder }) {
   const { tr, lang } = useLang()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
   const [hechos, setHechos] = useState([]) // respuestas dadas ('si'|'no'), en orden
+  const [sinImagen, setSinImagen] = useState(false) // si la imagen no carga, el emoji
   const ser = SERES[ronda.ser]
   const paso = hechos.length
   const fallo = hechos.findIndex((r, i) => r !== ronda.pasos[i].resp)
@@ -33,9 +34,18 @@ export default function PreguntaClave({ ronda, revelado, onResponder }) {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-3 mb-3 flex items-start gap-3">
-        <span className="shrink-0 w-14 h-14 rounded-xl bg-white/[0.06] grid place-items-center text-4xl leading-none">{ser.emoji ?? '🔍'}</span>
-        <div className="min-w-0">
+      {/* La ficha del ser vivo: la imagen grande manda (30-nov); los rasgos
+          escritos siguen ahí porque la clave pregunta cosas que no se ven en
+          una foto (si mama leche, si pone huevos). La leyenda no dice el grupo. */}
+      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] overflow-hidden mb-3">
+        <div className="relative w-full h-52 sm:h-60 bg-black/30">
+          {sinImagen
+            ? <span className="absolute inset-0 grid place-items-center text-7xl">{ser.emoji ?? '🔍'}</span>
+            : <img src={imagenSer(ronda.ser)} alt={nombreSer(ronda, l)} className="w-full h-full object-contain" draggable={false}
+                onError={() => setSinImagen(true)} />}
+          <span className="absolute bottom-1 right-2 text-[9px] text-white/35">{tr({ es: 'Ilustración', en: 'Illustration', ca: 'Il·lustració' })}</span>
+        </div>
+        <div className="p-3">
           <p className="text-white font-black text-lg leading-tight">{nombreSer(ronda, l)}</p>
           <p className="text-white/70 text-[13.5px] leading-snug mt-0.5">{rasgosSer(ronda, l)}</p>
         </div>

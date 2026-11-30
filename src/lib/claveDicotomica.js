@@ -147,8 +147,38 @@ export function camino(raiz, grupo) {
 const elige = (rand, xs) => xs[Math.floor(rand() * xs.length)]
 let seq = 0
 
-export function genRonda(nivel = 'facil', { rand = Math.random, evitar = null } = {}) {
+// Bolsa de variedad (30-nov-2026): por partida, no se repite un grupo hasta
+// que han salido todos los del nivel, ni un ser vivo hasta agotar los de su
+// grupo; al rellenar, el primero nunca es el último que salió. Vive en un ref
+// de la partida (no en el módulo) y se mutan aquí, fuera de los setState.
+export const nuevaBolsa = () => ({ grupos: [], seres: {}, ultimoGrupo: null, ultimoSer: null })
+function baraja(rand, xs) {
+  const a = [...xs]
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a
+}
+function sacaDeBolsa(bolsa, nivel, rand) {
+  if (!bolsa.grupos.length) {
+    bolsa.grupos = baraja(rand, gruposNivel(nivel))
+    if (bolsa.grupos.length > 1 && bolsa.grupos[0] === bolsa.ultimoGrupo) bolsa.grupos.push(bolsa.grupos.shift())
+  }
+  const grupo = bolsa.grupos.shift()
+  if (!bolsa.seres[grupo]?.length) {
+    bolsa.seres[grupo] = baraja(rand, Object.keys(SERES).filter(id => SERES[id].grupo === grupo))
+    const l = bolsa.seres[grupo]
+    if (l.length > 1 && l[0] === bolsa.ultimoSer) l.push(l.shift())
+  }
+  const ser = bolsa.seres[grupo].shift()
+  bolsa.ultimoGrupo = grupo; bolsa.ultimoSer = ser
+  return { grupo, ser }
+}
+
+export function genRonda(nivel = 'facil', { rand = Math.random, evitar = null, bolsa = null } = {}) {
   const cfg = NIVELES[nivel] ?? NIVELES.facil
+  if (bolsa) {
+    const { grupo, ser } = sacaDeBolsa(bolsa, nivel, rand)
+    return { id: ++seq, nivel, raiz: cfg.raiz, ser, grupo, pasos: camino(cfg.raiz, grupo) }
+  }
   const grupos = gruposNivel(nivel)
   // Primero el grupo y luego el ser: si no, los grupos con muchos ejemplos
   // (aves, insectos) saldrían mucho más que la esponja.
@@ -163,7 +193,11 @@ export function genRonda(nivel = 'facil', { rand = Math.random, evitar = null } 
 // La ronda se juega en varios pasos; al terminar, el componente responde
 // 'ok' (llegó al grupo) o el índice del paso en que se equivocó.
 export const esCorrecta = (ronda, r) => r === 'ok'
-export const genRound = difficulty => genRonda(difficulty)
+// El examen pide sus 10 rondas seguidas: una bolsa por nivel reparte los grupos
+const bolsasExamen = {}
+export const genRound = difficulty => genRonda(difficulty, { bolsa: (bolsasExamen[difficulty] ??= nuevaBolsa()) })
+// Imagen de cada ser vivo (ilustraciones; ver public/images/clave-dicotomica)
+export const imagenSer = id => `/images/clave-dicotomica/${id}.webp`
 export const isCorrect = esCorrecta
 
 // ── Textos ───────────────────────────────────────────────────────────────
