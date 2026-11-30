@@ -25,7 +25,7 @@ const DIFS = {
   medio:   { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' },
              desc: { es: 'Solo el contorno: las fronteras aparecen al ir colocando', en: 'Only the outline: borders appear as you place the pieces', ca: 'Només el contorn: les fronteres apareixen a mesura que col·loques' } },
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' },
-             desc: { es: 'Sin nombre: reconoce cada pieza por su forma', en: 'No names: recognise each piece by its shape', ca: 'Sense nom: reconeix cada peça per la forma' } },
+             desc: { es: 'Sin fronteras ni referencias: lo que colocas no se queda pintado', en: 'No borders or landmarks: what you place does not stay coloured in', ca: 'Sense fronteres ni referències: el que col·loques no es queda pintat' } },
 }
 if (import.meta.env.DEV && Object.keys(DIFS).join() !== Object.keys(NIVELES).join()) {
   console.warn('[puzle-mapa] los niveles de la pantalla no coinciden con NIVELES')

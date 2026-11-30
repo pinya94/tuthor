@@ -1226,7 +1226,7 @@ export const FICHAS_ES = {
     path: '/juegos/puzle-mapa',
     intro: 'Un juego de geografía para aprender el mapa político montándolo como un puzle. Se elige un mapa (las 43 comarcas de Cataluña, las 50 provincias de España o las comunidades autónomas) y aparece una pieza con su forma real: hay que arrastrarla hasta su sitio. Si encaja, se queda pintada del color de su veguería o comunidad, y el mapa se va llenando a lo largo de la partida. De vez en cuando toca pintar un conjunto: las comarcas de una veguería, las provincias de una comunidad o las comunidades que limitan con Portugal.',
     beneficios: [
-      { titulo: 'Forma y sitio a la vez', texto: 'En un mapa mudo no basta con saber el nombre: hay que reconocer la forma y saber qué tiene alrededor. Arrastrar cada pieza obliga a mirar las dos cosas, y en el nivel difícil la pieza sale sin nombre y se reconoce solo por la forma.' },
+      { titulo: 'Forma y sitio a la vez', texto: 'En un mapa mudo no basta con saber el nombre: hay que reconocer la forma y saber qué tiene alrededor. Arrastrar cada pieza obliga a mirar las dos cosas, y en el nivel difícil el mapa no guarda lo que ya has colocado: cada comarca o provincia se sitúa sin referencias.' },
       { titulo: 'De qué está hecha cada zona', texto: 'Las rondas de pintar unen los dos niveles del mapa: qué provincias forman Castilla y León, qué comarcas son de la veguería de Girona. Es la relación que se pregunta en los exámenes de organización territorial.' },
       { titulo: 'Mapas oficiales', texto: 'Las comarcas y veguerías son las del Institut Cartogràfic i Geològic de Catalunya, con el Lluçanès incluido, y las provincias y comunidades salen de los datos del Instituto Geográfico Nacional.' },
     ],
@@ -4308,7 +4308,7 @@ export const FICHAS_EN = {
     path: '/juegos/puzle-mapa',
     intro: 'A geography game for learning the political map by building it like a jigsaw. Choose a map (Spain’s 50 provinces, its autonomous regions or the 43 comarques of Catalonia) and a piece with its real shape appears: drag it into place. If it fits, it stays coloured in with the colour of its region, and the map fills up as you play. Every so often you colour a set instead: the provinces of a region, or the regions that border Portugal.',
     beneficios: [
-      { titulo: 'Shape and place together', texto: 'On a blank map, knowing the name is not enough: you have to recognise the shape and know what lies around it. Dragging each piece makes you look at both, and on the hard level the piece has no name, so you recognise it by its shape alone.' },
+      { titulo: 'Shape and place together', texto: 'On a blank map, knowing the name is not enough: you have to recognise the shape and know what lies around it. Dragging each piece makes you look at both, and on the hard level the map does not keep what you have already placed, so each piece is placed with no landmarks.' },
       { titulo: 'What each region is made of', texto: 'The colouring rounds link the two levels of the map: which provinces make up Castile and León, which regions border France. It is the relationship that territorial-organisation exams ask about.' },
       { titulo: 'Official maps', texto: 'The comarques and vegueries come from the Cartographic and Geological Institute of Catalonia (ICGC), and the provinces and regions from Spain’s National Geographic Institute (IGN).' },
     ],
@@ -7093,7 +7093,7 @@ export const FICHAS_CA = {
     path: '/juegos/puzle-mapa',
     intro: 'Un joc de geografia per aprendre el mapa polític muntant-lo com un trencaclosques. Es tria un mapa (les 43 comarques de Catalunya, les 50 províncies d’Espanya o les comunitats autònomes) i apareix una peça amb la seva forma real: cal arrossegar-la fins al seu lloc. Si encaixa, es queda pintada del color de la seva vegueria o comunitat, i el mapa es va omplint al llarg de la partida. De tant en tant toca pintar un conjunt: les comarques d’una vegueria, les províncies d’una comunitat o les comunitats que limiten amb Portugal.',
     beneficios: [
-      { titulo: 'Forma i lloc alhora', texto: 'En un mapa mut no n’hi ha prou de saber el nom: cal reconèixer la forma i saber què hi ha al voltant. Arrossegar cada peça obliga a mirar les dues coses, i en el nivell difícil la peça surt sense nom i es reconeix només per la forma.' },
+      { titulo: 'Forma i lloc alhora', texto: 'En un mapa mut no n’hi ha prou de saber el nom: cal reconèixer la forma i saber què hi ha al voltant. Arrossegar cada peça obliga a mirar les dues coses, i en el nivell difícil el mapa no guarda el que ja has col·locat: cada comarca o província se situa sense referències.' },
       { titulo: 'De què està feta cada zona', texto: 'Les rondes de pintar uneixen els dos nivells del mapa: quines comarques formen la vegueria de Girona, quines províncies té Castella i Lleó. És la relació que es pregunta als exàmens d’organització territorial.' },
       { titulo: 'Mapes oficials', texto: 'Les comarques i vegueries són les de l’Institut Cartogràfic i Geològic de Catalunya, amb el Lluçanès inclòs, i les províncies i comunitats surten de les dades de l’Instituto Geográfico Nacional.' },
     ],

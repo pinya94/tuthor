@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import * as COM from '../../data/puzleMapa/comarques.js'
 import * as PROV from '../../data/puzleMapa/provincias.js'
 import * as CCAA from '../../data/puzleMapa/comunidades.js'
-import { VEGUERIA, NUM_PROVINCIAS, esPieza, nombrePieza, datoPieza, opcionesPinta, genPinta, esCorrectaPinta, ordenPiezas, cercaDeSuSitio } from '../puzleMapa'
+import { ambArticle, VEGUERIA, NUM_PROVINCIAS, esPieza, nombrePieza, datoPieza, opcionesPinta, genPinta, esCorrectaPinta, ordenPiezas, cercaDeSuSitio } from '../puzleMapa'
 
 const DATOS = { comarques: COM.default, provincias: PROV.default, comunidades: CCAA.default }
 const L = ['es', 'en', 'ca']
@@ -81,6 +81,14 @@ describe('Puzle de Mapas · rondas', () => {
       }
       for (const p of piezas) expect(cercaDeSuSitio(p, p.cx, p.cy, 'dificil'), `${mapa} ${p.id}`).toBe(true)
     }
+  })
+
+  it('en catalán cada comarca lleva su artículo en la frase', () => {
+    expect(ambArticle('Alta Ribagorça')).toBe("l'Alta Ribagorça")
+    expect(ambArticle('Garrigues')).toBe('les Garrigues')
+    expect(ambArticle('Noguera')).toBe('la Noguera')
+    expect(ambArticle('Segrià')).toBe('el Segrià')
+    expect(ambArticle('Osona')).toBe('Osona')
   })
 
   it('puzle: soltar la pieza en otra lejana no cuenta', () => {

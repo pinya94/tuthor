@@ -75,7 +75,7 @@ export const MAPAS = {
     fuente: T('Mapa: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0', 'Map: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0', 'Mapa: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0'),
   },
   provincias: {
-    emoji: '🇪🇸', cargar: () => import('../data/puzleMapa/provincias.js'),
+    emoji: '📍', cargar: () => import('../data/puzleMapa/provincias.js'),
     label: T('Provincias de España', 'Provinces of Spain', 'Províncies d’Espanya'),
     pieza: T('provincia', 'province', 'província'),
     nombre: p => PROVINCIA[p.id] ?? T(p.nombre, p.nombre, p.nombre),
@@ -101,6 +101,20 @@ export const NUM_PROVINCIAS = { '01': 8, '02': 3, '03': 1, '04': 1, '05': 2, '06
 
 export const esPieza = (mapa, p) => !DECORADO[mapa].has(p.id)
 export const nombrePieza = (mapa, p, l) => tx(MAPAS[mapa].nombre(p), l)
+// En catalán las comarques llevan artículo en la frase: «On és l'Alta
+// Ribagorça?», «Col·loca les Garrigues». Osona va sin artículo.
+const ART_CA = {
+  la: ['Cerdanya', 'Conca de Barberà', 'Garrotxa', 'Noguera', "Ribera d'Ebre", 'Segarra', 'Selva', 'Terra Alta', "Val d'Aran"],
+  les: ['Garrigues'], cap: ['Osona'],
+}
+export function ambArticle(nombre) {
+  if (ART_CA.cap.includes(nombre)) return nombre
+  if (ART_CA.les.includes(nombre)) return `les ${nombre}`
+  if (/^[AEIOUÀÈÉÍÒÓÚaeiou]/.test(nombre)) return `l'${nombre}`
+  return `${ART_CA.la.includes(nombre) ? 'la' : 'el'} ${nombre}`
+}
+// El nombre tal como va dentro de una frase
+export const nombreEnFrase = (mapa, p, l) => (mapa === 'comarques' && l === 'ca' ? ambArticle(p.nombre) : nombrePieza(mapa, p, l))
 export const datoPieza = (mapa, p, l) => tx(MAPAS[mapa].dato(p), l)
 
 // ── Rondas de pintar ───────────────────────────────────────────────────────
@@ -146,7 +160,7 @@ export const esCorrectaPinta = (ronda, sel) => [...sel].sort().join() === ronda.
 // se castiga soltar una comarca larga y estrecha medio dedo más allá.
 export function tolerancia(p, nivel) {
   const base = Math.max(16, 0.45 * Math.sqrt(p.area))
-  return nivel === 'facil' ? base * 1.35 : base
+  return nivel === 'facil' ? base * 1.35 : nivel === 'dificil' ? base * 0.8 : base
 }
 export const cercaDeSuSitio = (p, x, y, nivel) => Math.hypot(x - p.cx, y - p.cy) <= tolerancia(p, nivel)
 

@@ -2,7 +2,7 @@
 // tocar el mapa) y las rondas de pintar un conjunto de piezas.
 import { useRef, useState, useMemo } from 'react'
 import { useLang } from '../../context/LangContext'
-import { MAPAS, esPieza, nombrePieza, datoPieza, cercaDeSuSitio, colorDe, tx } from '../../lib/puzleMapa'
+import { MAPAS, esPieza, nombrePieza, nombreEnFrase, datoPieza, cercaDeSuSitio, colorDe, tx } from '../../lib/puzleMapa'
 
 const BASE = '#1E293B'
 const BORDE = '#94A3B8'
@@ -53,7 +53,10 @@ function Puzle({ mapa, datos, nivel, ronda, colocadas, revelado, resultado, onRe
   const piezas = datos.piezas
   const p = piezas.find(x => x.id === ronda.id)
   const nombre = nombrePieza(mapa, p, l)
-  const oculto = nivel === 'dificil' && !revelado
+  const enFrase = nombreEnFrase(mapa, p, l)
+  // El nombre sale siempre: se pregunta dónde está, no cómo se llama.
+  // Difícil: las colocadas no se quedan pintadas (sin referencias).
+  const sinReferencias = nivel === 'dificil'
 
   function soltar(x, y) {
     const dentro = (() => { try { return destinoRef.current?.isPointInFill(new DOMPoint(x, y)) ?? false } catch { return false } })()
@@ -97,9 +100,7 @@ function Puzle({ mapa, datos, nivel, ronda, colocadas, revelado, resultado, onRe
   return (
     <>
       <p className="text-white font-bold text-center mb-2 leading-snug">
-        {oculto
-          ? tr({ es: `¿Dónde va esta ${tx(MAPAS[mapa].pieza, 'es')}?`, en: `Where does this ${tx(MAPAS[mapa].pieza, 'en')} go?`, ca: `On va aquesta ${tx(MAPAS[mapa].pieza, 'ca')}?` })
-          : <>{tr({ es: 'Coloca', en: 'Place', ca: 'Col·loca' })} <span className="text-amber-300">{nombre}</span></>}
+        {tr({ es: '¿Dónde está', en: 'Where is', ca: 'On és' })} <span className="text-amber-300">{enFrase}</span>?
       </p>
       <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0b1226]">
         <svg ref={svgRef} viewBox={`0 0 ${datos.W} ${datos.H}`} className="block w-full h-auto select-none"
@@ -107,7 +108,7 @@ function Puzle({ mapa, datos, nivel, ronda, colocadas, revelado, resultado, onRe
           <Recuadro datos={datos} />
           <Fondo piezas={piezas} fronteras={nivel === 'facil'} />
           {piezas.filter(x => !esPieza(mapa, x)).map(x => <path key={`d${x.id}`} d={x.d} fill="#334155" />)}
-          {piezas.filter(x => colocadas[x.id]).map(x => (
+          {piezas.filter(x => colocadas[x.id] && !sinReferencias).map(x => (
             <path key={`c${x.id}`} d={x.d} fill={colorDe(mapa, x, piezas)} fillOpacity={colocadas[x.id] === 'ok' ? 0.85 : 0.45}
               stroke="#0b1226" strokeWidth="0.8" />
           ))}
@@ -127,7 +128,7 @@ function Puzle({ mapa, datos, nivel, ronda, colocadas, revelado, resultado, onRe
       {!revelado && (
         <div className="mt-2 flex items-center gap-3">
           <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { inicio.current = null; setDrag(null) }}
-            role="button" tabIndex={0} aria-label={oculto ? tr({ es: 'Pieza', en: 'Piece', ca: 'Peça' }) : nombre}
+            role="button" tabIndex={0} aria-label={nombre}
             className={`shrink-0 w-28 h-28 rounded-xl border-2 bg-[#0b1226] cursor-grab active:cursor-grabbing ${elegida ? 'border-amber-300 ring-2 ring-amber-300/40' : 'border-white/20'} ${drag ? 'opacity-30' : ''}`}
             style={{ touchAction: 'none' }}>
             <svg viewBox={vb} className="w-full h-full pointer-events-none">
