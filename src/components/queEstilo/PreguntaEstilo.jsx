@@ -64,11 +64,12 @@ function Construye({ r, revelado, elegida, onResponder, l, tr, t }) {
             : on ? 'border-amber-300 bg-amber-300/15' : 'border-white/15 bg-white/[0.05] hover:bg-white/10'
           return (
             <button key={k} type="button" disabled={revelado} aria-pressed={on} onClick={() => toca(k)}
-              className={`relative rounded-xl border-2 p-1.5 flex items-center gap-2 text-left transition-all active:scale-[0.98] ${tono}`}>
+              className={`relative rounded-xl border-2 p-1.5 flex flex-col gap-1.5 text-left transition-all active:scale-[0.98] ${tono}`}>
+              {/* Foto realista grande (30-nov): a 48 px no se distinguía el rasgo */}
               {p.foto
-                ? <img src={`/que-estilo/${p.foto}.webp`} alt="" className="w-12 h-12 rounded-md object-cover shrink-0 bg-[#0b1226]" draggable={false} />
-                : <IconoPieza id={k} className="w-12 h-12 rounded-md shrink-0 bg-[#0b1226] p-1" />}
-              <span className="min-w-0 text-white text-[13px] font-bold leading-tight">
+                ? <img src={`/que-estilo/${p.foto}.webp`} alt="" className="w-full h-24 sm:h-28 rounded-md object-cover bg-[#0b1226]" draggable={false} />
+                : <span className="w-full h-24 sm:h-28 rounded-md bg-[#0b1226] flex items-center justify-center"><IconoPieza id={k} className="h-20 w-20" /></span>}
+              <span className="min-w-0 px-0.5 text-white text-[13px] font-bold leading-tight">
                 {nombrePieza(k, l)}
                 {revelado && !buena && on && <span className="block text-[11px] font-semibold text-red-300">✗ {estiloDePieza(k, l)}</span>}
                 {revelado && buena && !on && <span className="block text-[11px] font-semibold text-green-300">✓ {tr({ es: 'faltaba', en: 'missing', ca: 'hi faltava' })}</span>}
