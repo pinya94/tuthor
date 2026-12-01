@@ -4,356 +4,199 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevoMazo, CENTROS, evaluarLanzamiento } from '../lib/orbita'
-import { PLANETAS } from '../data/planetas'
+import { genMisionOrbita, nuevaBolsaOrbita, MISIONES_POR_PARTIDA } from '../lib/orbitaMisiones'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
-import BarraOrbita from '../components/BarraOrbita'
-import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
+import PreguntaOrbita from '../components/orbita/PreguntaOrbita'
+import { IconoIntro, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
-import PlanetaDibujo from '../components/orbita/PlanetaDibujo'
 
-// Roguelike corto y cerrado: 8 rondas como máximo (un lanzamiento por
-// planeta, sin repetir). Sin reloj ni sonda animada: el jugador arrastra el
-// slider a su ritmo y confirma cuando esté seguro — el reto es SABER dónde
-// está el planeta, no ser rápido de dedos (mismo slider deliberado que
-// epocasHistoricas.js, sin la parte de reflejos). Las posiciones de los
-// planetas no se enseñan hasta después de lanzar.
+// Órbita 2.0 (1-dic-2026): campaña de 10 misiones variadas sin reloj, con
+// 3 vidas (ver lib/orbitaMisiones). La sonda y el lanzamiento deliberado
+// siguen siendo el centro; el reto es SABER, no ser rápido de dedos.
 const VIDAS_INICIALES = 3
-const SLIDER_MAX = 1000
-const IDX = Object.fromEntries(PLANETAS.map((p, i) => [p.id, i]))
-
-const UI = {
-  es: {
-    titulo: 'Órbita',
-    desc: 'Decide a qué distancia del Sol crees que está el planeta pedido y lanza la sonda. Cuanto más precisa, más puntos. Si aciertas la zona de otro planeta, pierdes una vida.',
-    volver: '← Volver', empezar: '¡Empezar misión! →',
-    comoFunciona: 'Cómo funciona',
-    paso1: 'Arrastra el slider a lo largo de la barra: representa la distancia al Sol',
-    paso2: 'Sin prisa ni reloj — decide dónde crees que está el planeta pedido y confirma',
-    paso3: 'Cuanto más cerca del centro real, más puntos. Fuera de su zona, pierdes una vida',
-    paso4: `Tienes ${VIDAS_INICIALES} vidas — la misión acaba si se agotan o al lanzar a los 8 planetas`,
-    salir: '← Salir',
-    lanzar: '¡Lanzar aquí!',
-    objetivo: 'Envía la sonda a:',
-    perfecto: '¡Órbita perfecta!', orbita: 'En órbita', fallo: 'Fuera de órbita',
-    siguiente: 'Siguiente planeta →', verResultado: 'Ver resultado →',
-    finPartida: 'Misión terminada', reintentar: '🚀 Nueva misión', volverMenu: '← Volver al menú',
-    planetasLbl: 'Planetas', rachaLbl: 'Mejor racha',
-    examen: 'Examen con la mecánica del juego →',
-    cerca: 'Sol', lejos: 'Muy lejos',
-  },
-  en: {
-    titulo: 'Orbit',
-    desc: 'Decide how far from the Sun you think the requested planet is and launch the probe. The more precise, the more points. Land on another planet\'s zone and you lose a life.',
-    volver: '← Back', empezar: 'Start mission! →',
-    comoFunciona: 'How it works',
-    paso1: 'Drag the slider along the bar: it represents the distance to the Sun',
-    paso2: 'No rush, no clock — decide where you think the requested planet is and confirm',
-    paso3: 'The closer to the real centre, the more points. Outside its zone, you lose a life',
-    paso4: `You have ${VIDAS_INICIALES} lives — the mission ends when they run out, or once you have launched to all 8 planets`,
-    salir: '← Exit',
-    lanzar: 'Launch here!',
-    objetivo: 'Send the probe to:',
-    perfecto: 'Perfect orbit!', orbita: 'In orbit', fallo: 'Off course',
-    siguiente: 'Next planet →', verResultado: 'See result →',
-    finPartida: 'Mission over', reintentar: '🚀 New mission', volverMenu: '← Back to menu',
-    planetasLbl: 'Planets', rachaLbl: 'Best streak',
-    examen: 'Exam using the game mechanic →',
-    cerca: 'Sun', lejos: 'Very far',
-  },
-  ca: {
-    titulo: 'Òrbita',
-    desc: 'Decideix a quina distància del Sol creus que és el planeta demanat i llança la sonda. Com més precisa, més punts. Si encertes la zona d\'un altre planeta, perds una vida.',
-    volver: '← Enrere', empezar: 'Comença la missió! →',
-    comoFunciona: 'Com funciona',
-    paso1: 'Arrossega el slider al llarg de la barra: representa la distància al Sol',
-    paso2: 'Sense presses ni rellotge — decideix on creus que és el planeta demanat i confirma',
-    paso3: 'Com més a prop del centre real, més punts. Fora de la seva zona, perds una vida',
-    paso4: `Tens ${VIDAS_INICIALES} vides — la missió acaba si s'acaben o en llançar als 8 planetes`,
-    salir: '← Sortir',
-    lanzar: 'Llança aquí!',
-    objetivo: 'Envia la sonda a:',
-    perfecto: 'Òrbita perfecta!', orbita: 'En òrbita', fallo: 'Fora d\'òrbita',
-    siguiente: 'Planeta següent →', verResultado: 'Veure resultat →',
-    finPartida: 'Missió acabada', reintentar: '🚀 Nova missió', volverMenu: '← Torna al menú',
-    planetasLbl: 'Planetes', rachaLbl: 'Millor ratxa',
-    examen: 'Examen amb la mecànica del joc →',
-    cerca: 'Sol', lejos: 'Molt lluny',
-  },
-}
-
-// ── Fila de planetas en orden (referencia visual, resalta el objetivo) ──────
-function FilaPlanetas({ objetivoId, l }) {
-  return (
-    <div className="flex justify-between gap-1 w-full mb-1">
-      {PLANETAS.map((p, i) => {
-        const activo = p.id === objetivoId
-        return (
-          <div key={p.id}
-            className={`flex-1 flex flex-col items-center py-1.5 rounded-lg border text-center transition-all ${
-              activo ? 'bg-[#EDAE49]/15 border-[#EDAE49]/50 scale-105' : 'bg-white/5 border-white/10 opacity-50'
-            }`}>
-            <span className={`text-[8px] sm:text-[9px] font-bold ${activo ? 'text-[#EDAE49]' : 'text-white/25'}`}>{i + 1}</span>
-            <PlanetaDibujo id={p.id} className="w-6 h-6" />
-            <span className={`text-[9px] sm:text-[10px] mt-0.5 font-semibold ${activo ? 'text-[#EDAE49]' : 'text-white/40'}`}>
-              {(p.nombre[l] ?? p.nombre.es).slice(0, 4)}
-            </span>
-          </div>
-        )
-      })}
-    </div>
-  )
+const T = (es, en, ca) => ({ es, en, ca })
+const NIVELES = {
+  facil: { emoji: '💚', label: T('Fácil', 'Easy', 'Fàcil'), desc: T('Los 8 planetas en orden, sus lunas, los anillos y quién es más grande', 'The 8 planets in order, their moons, rings and which is bigger', 'Els 8 planetes en ordre, les seves llunes, els anells i qui és més gran') },
+  medio: { emoji: '💛', label: T('Medio', 'Medium', 'Mitjà'), desc: T('Distancias reales en UA y km (la Luna, los satélites), lunas de cada planeta y planetas enanos', 'Real distances in AU and km (the Moon, satellites), which moon goes where and dwarf planets', 'Distàncies reals en UA i km (la Lluna, els satèl·lits), llunes de cada planeta i planetes nans') },
+  dificil: { emoji: '🔴', label: T('Difícil', 'Hard', 'Difícil'), desc: T('Años luz: estrellas y galaxias, lo que tarda la luz y las lunas de los gigantes', 'Light years: stars and galaxies, how long light takes and the giants’ moons', 'Anys llum: estrelles i galàxies, el que triga la llum i les llunes dels gegants') },
 }
 
 export default function Orbita() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
-  const t = UI[l]
 
-  const [fase, setFase]     = useState('intro') // intro | jugando | resultado | fin
-  const [cola, setCola]     = useState([])
-  const [planeta, setPlaneta] = useState(null)
-  const [vidas, setVidas]   = useState(VIDAS_INICIALES)
+  const [fase, setFase] = useState('intro') // intro | jugando | resultado | fin
+  const [nivel, setNivel] = useState('facil')
+  const [mision, setMision] = useState(null)
+  const [num, setNum] = useState(0)
+  const [vidas, setVidas] = useState(VIDAS_INICIALES)
   const [puntos, setPuntos] = useState(0)
-  const [racha, setRacha]   = useState(0)
+  const [racha, setRacha] = useState(0)
   const [mejorRacha, setMejorRacha] = useState(0)
-  const [rondas, setRondas] = useState(0)
-  const [sliderVal, setSliderVal] = useState(Math.round(SLIDER_MAX / 2))
+  const [aciertos, setAciertos] = useState(0)
   const [feedback, setFeedback] = useState(null)
-  const [saved, setSaved]   = useState(false)
+  const [cambio, setCambio] = useState(null)
+  const bolsaRef = useRef(nuevaBolsaOrbita())
+  const inicioRef = useRef(null)
+  const guardadoRef = useRef(false)
 
-  const gameStartRef = useRef(null)
-  const pos = sliderVal / (SLIDER_MAX / 100) // 0-100
-
-  function iniciar() {
-    const mazo = nuevoMazo()
-    setPlaneta(mazo[0])
-    setCola(mazo.slice(1))
-    setVidas(VIDAS_INICIALES)
-    setPuntos(0)
-    setRacha(0)
-    setMejorRacha(0)
-    setRondas(0)
-    setFeedback(null)
-    setSaved(false)
-    setSliderVal(Math.round(SLIDER_MAX / 2))
+  function iniciar(niv = nivel) {
+    setNivel(niv)
+    bolsaRef.current = nuevaBolsaOrbita()
+    // Solo en desarrollo: ?mecanica=lunas fuerza un tipo de misión para revisarlo
+    if (import.meta.env.DEV) { const m = new URLSearchParams(window.location.search).get('mecanica'); if (m) { bolsaRef.current.mecs = Array(200).fill(m); bolsaRef.current.ultima = '-' } }
+    setMision({ ...genMisionOrbita(niv, { bolsa: bolsaRef.current }), uid: Math.random() })
+    setNum(1); setVidas(VIDAS_INICIALES); setPuntos(0); setRacha(0); setMejorRacha(0); setAciertos(0)
+    setFeedback(null); setCambio(null)
+    guardadoRef.current = false
+    inicioRef.current = Date.now()
     setFase('jugando')
-    gameStartRef.current = Date.now()
   }
 
-  // Guardar actividad al terminar la misión.
   useEffect(() => {
-    if (fase !== 'fin' || saved || !user) return
-    setSaved(true)
-    const timeSpent = gameStartRef.current ? Math.round((Date.now() - gameStartRef.current) / 1000) : 0
+    if (fase !== 'fin' || guardadoRef.current || !user) return
+    guardadoRef.current = true
+    const timeSpent = inicioRef.current ? Math.round((Date.now() - inicioRef.current) / 1000) : 0
     saveActivity(user.uid, {
       type: 'juego', game: 'orbita', category: 'geologia',
-      score: puntos, passed: rondas >= 5, timeSpent,
+      score: puntos, passed: aciertos >= 5, timeSpent,
       coinsEarned: computeCoins('orbita', { score: puntos }),
       userName: user.displayName, userPhoto: user.photoURL,
     }).catch(() => {})
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fase])
+  }, [fase, user, puntos, aciertos])
 
-  function lanzar() {
-    if (fase !== 'jugando' || !planeta) return
-    const objetivoIdx = IDX[planeta.id]
-    const resultado = evaluarLanzamiento(pos, objetivoIdx)
-    const gano = resultado !== 'fallo'
-    const base = resultado === 'perfecto' ? 100 : resultado === 'orbita' ? 50 : 0
+  function responder(resultado, elegida) {
+    if (fase !== 'jugando') return
+    const acierto = resultado !== 'fallo'
+    const base = resultado === 'perfecto' ? 100 : resultado === 'bien' || resultado === 'orbita' ? 50 : 0
     const bonus = resultado === 'perfecto' ? Math.min(racha * 10, 50) : 0
-    const pts = base + bonus
-    const nuevaRacha = resultado === 'perfecto' ? racha + 1 : 0
-    const vidasRestantes = gano ? vidas : vidas - 1
-
-    if (gano) setPuntos(p => p + pts)
-    setRondas(r => r + 1)
-    setRacha(nuevaRacha)
-    setMejorRacha(m => Math.max(m, nuevaRacha))
+    const nuevaRacha = resultado === 'perfecto' ? racha + 1 : acierto ? racha : 0
+    setPuntos(p => p + base + bonus)
+    setRacha(nuevaRacha); setMejorRacha(m => Math.max(m, nuevaRacha))
+    if (acierto) setAciertos(a => a + 1)
+    const vidasRestantes = acierto ? vidas : vidas - 1
     setVidas(vidasRestantes)
-    setFeedback({ resultado, pts, vidasRestantes, planeta, posLanzada: pos, objetivoIdx })
+    setFeedback({ resultado, elegida, pts: base + bonus, vidasRestantes })
     setFase('resultado')
   }
 
   function siguiente() {
-    if (feedback && feedback.vidasRestantes <= 0) { setFase('fin'); return }
-    if (cola.length === 0) { setFase('fin'); return } // los 8 planetas ya lanzados
-    setPlaneta(cola[0])
-    setCola(cola.slice(1))
+    if (feedback.vidasRestantes <= 0 || num >= MISIONES_POR_PARTIDA) { setFase('fin'); return }
+    setMision({ ...genMisionOrbita(nivel, { bolsa: bolsaRef.current }), uid: Math.random() })
+    setNum(n => n + 1)
     setFeedback(null)
-    setSliderVal(Math.round(SLIDER_MAX / 2))
     setFase('jugando')
   }
 
   const seo = {
-    es: { title: 'Órbita — Lanza la sonda al planeta correcto', desc: 'Decide a qué distancia del Sol está cada planeta y lanza la sonda. Aprende el orden y la distancia de los 8 planetas jugando, sin reloj ni reflejos. Juego de geología gratis.', path: '/juegos/orbita' },
-    en: { title: 'Orbit — Launch the probe to the right planet', desc: "Decide how far from the Sun each planet is and launch the probe. Learn the order and distance of the 8 planets by playing, no clock or reflexes needed. Free geology game.", path: '/en/juegos/orbita' },
-    ca: { title: 'Òrbita — Llança la sonda al planeta correcte', desc: 'Decideix a quina distància del Sol és cada planeta i llança la sonda. Aprèn l\'ordre i la distància dels 8 planetes jugant, sense rellotge ni reflexos. Joc de geologia gratis.', path: '/ca/juegos/orbita' },
-  }[l]
+    title: tr(T('Órbita — Juego del sistema solar: distancias, lunas, tamaños y años luz', 'Orbit — Solar system game: distances, moons, sizes and light years', 'Òrbita — Joc del sistema solar: distàncies, llunes, mides i anys llum')),
+    desc: tr(T('Juego del sistema solar sin reloj: lanza la sonda a cada planeta, a la Luna o a Andrómeda con distancias reales, cuenta las lunas, ordena planetas por tamaño, coloca los planetas enanos y descubre cuánto tarda la luz. Gratis.',
+      'A solar system game with no clock: launch the probe to each planet, the Moon or Andromeda using real distances, count the moons, order planets by size, place the dwarf planets and find out how long light takes. Free.',
+      'Joc del sistema solar sense rellotge: llança la sonda a cada planeta, a la Lluna o a Andròmeda amb distàncies reals, compta les llunes, ordena planetes per mida, col·loca els planetes nans i descobreix quant triga la llum. Gratis.')),
+    path: '/juegos/orbita',
+  }
+  const head = <SEOHead title={seo.title} description={seo.desc} path={seo.path} />
 
-  // ── INTRO ──────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
+        {head}
         <div className="max-w-xl w-full flex flex-col items-center">
-          <Link to={localPath('/juegos')}
-            className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {t.volver}
-          </Link>
-
-
-          <div className="text-center mb-7">
+          <Link to={localPath('/juegos')} className="text-center text-white/30 hover:text-white/60 text-sm mb-6">{tr(T('← Volver', '← Back', '← Enrere'))}</Link>
+          <div className="text-center mb-6">
             <ArteJuego slug="orbita" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{t.titulo}</h1>
-            <p className="text-white/40">{t.desc}</p>
+            <h1 className="text-4xl font-black text-white mb-2">{tr(T('Órbita', 'Orbit', 'Òrbita'))}</h1>
+            <p className="text-white/50">{tr(T(`${MISIONES_POR_PARTIDA} misiones por el sistema solar y más allá. Sin reloj: piensa, lanza y aprende.`, `${MISIONES_POR_PARTIDA} missions across the solar system and beyond. No clock: think, launch and learn.`, `${MISIONES_POR_PARTIDA} missions pel sistema solar i més enllà. Sense rellotge: pensa, llança i aprèn.`))}</p>
           </div>
-
-
-          <button onClick={iniciar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
-            {t.empezar}
+          <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(T('Elige nivel', 'Choose a level', 'Tria nivell'))}</p>
+          <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2">
+            {Object.entries(NIVELES).map(([id, d], i) => (
+              <button key={id} type="button" onClick={() => setNivel(id)}
+                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40 hover:text-white/70'}`}>
+                <NivelBarras clave={id} i={i} />{tr(d.label)}
+              </button>
+            ))}
+          </div>
+          <p className="text-white/40 text-xs text-center mb-5">{tr(NIVELES[nivel].desc)}</p>
+          <button type="button" onClick={() => iniciar(nivel)}
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl shadow-lg shadow-amber-500/30 mb-3">
+            {tr(T('¡Empezar misión! →', 'Start mission! →', 'Comença la missió! →'))}
           </button>
           <ComoSeJuega>
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 w-full">
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{t.comoFunciona}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {[
-              ['↔️', t.paso1],
-              ['🤔', t.paso2],
-              ['🎯', t.paso3],
-              ['❤️', t.paso4],
-            ].map(([e, txt]) => (
-              <div key={txt} className="flex items-start gap-2 text-sm text-white/50">
-                <IconoIntro emoji={e} />
-                <span>{txt}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-          </ComoSeJuega>
-          <Link to={localPath('/examen/orbita-test')}
-            className="inline-block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
-            {t.examen}
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  // ── JUGANDO ────────────────────────────────────────────────────────────────
-  if (fase === 'jugando' && planeta) {
-    return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
-        <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
-        <div className="flex items-center justify-between mb-4">
-          <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-            {t.salir}
-          </button>
-          <div className="flex items-center gap-3 text-sm text-white/50">
-            {racha >= 2 && <span className="text-amber-400 font-bold">🔥 ×{racha}</span>}
-            <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-            <span className="flex gap-0.5">
-              {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-                <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white/5 border border-white/10 rounded-2xl p-5 w-full">
+              {[
+                ['🛰️', T('Lanza la sonda a su distancia: en fácil, en el orden de los planetas; después, con distancias reales en UA, km y años luz.', 'Launch the probe to the right distance: on easy, in planet order; then with real distances in AU, km and light years.', 'Llança la sonda a la seva distància: en fàcil, en l’ordre dels planetes; després, amb distàncies reals en UA, km i anys llum.')],
+                ['🌙', T('Cuenta lunas, ordena por tamaño, lleva cada luna a su planeta y coloca los planetas enanos.', 'Count moons, order by size, take each moon to its planet and place the dwarf planets.', 'Compta llunes, ordena per mida, porta cada lluna al seu planeta i col·loca els planetes nans.')],
+                ['🤔', T('Sin reloj ni prisas: decide y confirma cuando estés seguro.', 'No clock, no rush: decide and confirm when you are sure.', 'Sense rellotge ni presses: decideix i confirma quan n’estiguis segur.')],
+                ['❤️', T(`${VIDAS_INICIALES} vidas: cada misión fallida resta una.`, `${VIDAS_INICIALES} lives: each failed mission costs one.`, `${VIDAS_INICIALES} vides: cada missió fallida en resta una.`)],
+              ].map(([e, txt]) => (
+                <div key={e} className="flex items-start gap-2 text-sm text-white/55"><IconoIntro emoji={e} /><span>{tr(txt)}</span></div>
               ))}
-            </span>
-          </div>
+            </div>
+          </ComoSeJuega>
+          <Link to={localPath('/examen/orbita-test')} className="inline-block text-center text-white/30 hover:text-white/60 text-sm">{tr(T('Examen con la mecánica del juego →', 'Exam using the game mechanic →', 'Examen amb la mecànica del joc →'))}</Link>
         </div>
-
-        <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-1">{t.objetivo}</p>
-        <p className="text-center text-2xl font-black text-white mb-5">
-          <PlanetaDibujo id={planeta.id} className="inline-block w-8 h-8 align-[-6px] mr-1" />{planeta.nombre[l] ?? planeta.nombre.es}
-        </p>
-
-        <BarraOrbita pos={pos} objetivoIdx={null} resultado={null} />
-
-        <input
-          type="range" min={0} max={SLIDER_MAX} value={sliderVal}
-          onChange={e => setSliderVal(Number(e.target.value))}
-          className="w-full mt-4 accent-[#EDAE49]"
-        />
-        <div className="flex justify-between text-[10px] text-white/30 uppercase tracking-widest px-0.5 mb-2">
-          <span>{t.cerca}</span>
-          <span>{t.lejos}</span>
-        </div>
-
-        <button onClick={lanzar}
-          className="w-full mt-3 py-5 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20">
-          {t.lanzar}
-        </button>
       </div>
     )
   }
 
-  // ── RESULTADO ──────────────────────────────────────────────────────────────
-  if (fase === 'resultado' && feedback) {
-    const { resultado, pts, vidasRestantes, planeta: p, posLanzada, objetivoIdx } = feedback
-    const color = resultado === 'perfecto' ? 'text-green-400' : resultado === 'orbita' ? 'text-yellow-400' : 'text-red-400'
-    return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-4 text-sm text-white/50">
-          <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-          <span className="flex gap-0.5">
-            {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-              <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
-            ))}
-          </span>
-        </div>
-
-        <p className={`text-center text-2xl font-black mb-1 ${color}`}>
-          {t[resultado]} {resultado !== 'fallo' && pts > 0 && `· +${pts}`}
-        </p>
-        <p className="text-center text-white/40 text-sm mb-4">
-          {t.objetivo} {p.nombre[l] ?? p.nombre.es}
-        </p>
-
-        <FilaPlanetas objetivoId={p.id} l={l} />
-        <BarraOrbita pos={posLanzada} objetivoIdx={objetivoIdx} resultado={resultado} />
-
-
-        <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-3 text-sm text-white/60 leading-relaxed">
-        {p.dato[l] ?? p.dato.es}
-        </div>
-        <button onClick={siguiente}
-          className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02]">
-          {vidasRestantes <= 0 || cola.length === 0 ? t.verResultado : t.siguiente}
-        </button>
-        <SupportBlock variant="top" className="mt-4" />
-      </div>
-    )
-  }
-
-  // ── FIN ────────────────────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const emoji = rondas >= 8 ? '🏆' : rondas >= 5 ? '🛰️' : rondas >= 3 ? '🚀' : '☄️'
-    const shareText = l === 'en'
-      ? `I launched ${rondas} probes and scored ${puntos.toLocaleString()} pts in Orbit 🛰️ — can you beat me? https://tuthor.es/juegos/orbita`
-      : l === 'ca'
-      ? `He llançat ${rondas} sondes i he fet ${puntos.toLocaleString()} pts a Òrbita 🛰️ — pots superar-me? https://tuthor.es/juegos/orbita`
-      : `He lanzado ${rondas} sondas y conseguido ${puntos.toLocaleString()} pts en Órbita 🛰️ — ¿puedes superarme? https://tuthor.es/juegos/orbita`
+    const emoji = aciertos >= 9 ? '🏆' : aciertos >= 6 ? '🛰️' : aciertos >= 3 ? '🚀' : '☄️'
+    const shareText = tr(T(
+      `He completado ${aciertos} misiones de ${MISIONES_POR_PARTIDA} en Órbita 🛰️ (${puntos} pts) — ¿puedes superarme? https://tuthor.es/juegos/orbita`,
+      `I completed ${aciertos} of ${MISIONES_POR_PARTIDA} missions in Orbit 🛰️ (${puntos} pts) — can you beat me? https://tuthor.es/en/juegos/orbita`,
+      `He completat ${aciertos} missions de ${MISIONES_POR_PARTIDA} a Òrbita 🛰️ (${puntos} pts) — em pots superar? https://tuthor.es/ca/juegos/orbita`))
     return (
-      <GameEndScreen
-        game="orbita"
-        emoji={emoji}
-        title={t.finPartida}
-        score={puntos}
+      <GameEndScreen game="orbita" emoji={emoji} title={tr(T('Misión terminada', 'Mission over', 'Missió acabada'))} score={puntos}
         stats={[
-          { label: t.planetasLbl, value: `${rondas}/8`, emoji: '🛰️' },
-          { label: t.rachaLbl, value: `×${mejorRacha}`, emoji: '🔥' },
+          { label: tr(T('Misiones', 'Missions', 'Missions')), value: `${aciertos}/${MISIONES_POR_PARTIDA}`, emoji: '🛰️' },
+          { label: tr(T('Mejor racha', 'Best streak', 'Millor ratxa')), value: `×${mejorRacha}`, emoji: '🔥' },
         ]}
-        shareText={shareText}
-        onPlayAgain={iniciar}
-        playAgainLabel={t.reintentar}
-        secondaryActions={[{ label: t.volverMenu, onClick: () => setFase('intro') }]}
-        user={user} lang={l}
-      />
+        shareText={shareText} onPlayAgain={() => iniciar(nivel)} playAgainLabel={tr(T('🚀 Nueva misión', '🚀 New mission', '🚀 Nova missió'))}
+        secondaryActions={[{ label: tr(T('Cambiar nivel', 'Change level', 'Canviar nivell')), onClick: () => setFase('intro') }]}
+        user={user} lang={l} />
     )
   }
 
-  return null
+  if (!mision) return null
+  const revelado = fase === 'resultado'
+  const color = feedback?.resultado === 'perfecto' ? 'text-green-400' : feedback?.resultado === 'fallo' ? 'text-red-400' : 'text-yellow-400'
+  const titulo = { perfecto: T('¡Misión perfecta!', 'Perfect mission!', 'Missió perfecta!'), bien: T('Misión cumplida', 'Mission complete', 'Missió complerta'), orbita: T('En órbita', 'In orbit', 'En òrbita'), fallo: T('Misión fallida', 'Mission failed', 'Missió fallida') }
+
+  return (
+    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
+      {head}
+      <div className="flex items-center justify-between gap-2 mb-2 text-sm">
+        <div className="flex gap-1 p-0.5 bg-white/5 border border-white/10 rounded-lg">
+          {Object.entries(NIVELES).map(([id, d]) => (
+            <button key={id} type="button" onClick={() => id !== nivel && setCambio(id)} className={`px-2 py-1 rounded-md text-xs font-semibold ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40'}`}>{d.emoji} {tr(d.label)}</button>
+          ))}
+        </div>
+        <span className="flex gap-0.5">{Array.from({ length: VIDAS_INICIALES }).map((_, i) => <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />)}</span>
+      </div>
+      {cambio && (
+        <div className="rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 mb-2 flex items-center gap-2 text-sm text-white">
+          <span className="flex-1">{tr(T(`¿Pasar a ${NIVELES[cambio].label.es}? La campaña empieza de cero.`, `Switch to ${NIVELES[cambio].label.en}? The campaign starts again.`, `Passar a ${NIVELES[cambio].label.ca}? La campanya comença de zero.`))}</span>
+          <button type="button" onClick={() => iniciar(cambio)} className="px-3 py-1.5 rounded-lg bg-amber-300 text-black font-bold">{tr(T('Sí', 'Yes', 'Sí'))}</button>
+          <button type="button" onClick={() => setCambio(null)} className="px-3 py-1.5 rounded-lg bg-white/10 font-bold">{tr(T('No', 'No', 'No'))}</button>
+        </div>
+      )}
+      <div className="flex items-center justify-between mb-4 text-sm text-white/50">
+        <span>{tr(T('Misión', 'Mission', 'Missió'))} <b className="text-white">{num}/{MISIONES_POR_PARTIDA}</b>{racha >= 2 && <span className="text-amber-400 font-bold ml-2">🔥 ×{racha}</span>}</span>
+        <span className="text-white font-bold tabular-nums">{puntos} pts</span>
+        <button type="button" onClick={() => setFase('fin')} className="text-white/40 hover:text-white/70 underline text-xs">{tr(T('Terminar', 'Finish', 'Acabar'))}</button>
+      </div>
+
+      {revelado && <p className={`text-center text-xl font-black mb-2 ${color}`}>{tr(titulo[feedback.resultado])}{feedback.pts > 0 && ` · +${feedback.pts}`}</p>}
+      <PreguntaOrbita key={mision.uid} ronda={mision} revelado={revelado} elegida={feedback?.elegida} resultado={feedback?.resultado} onResponder={responder} />
+      {revelado && (
+        <button type="button" onClick={siguiente} className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg">
+          {feedback.vidasRestantes <= 0 || num >= MISIONES_POR_PARTIDA ? tr(T('Ver resultado →', 'See result →', 'Veure resultat →')) : tr(T('Siguiente misión →', 'Next mission →', 'Missió següent →'))}
+        </button>
+      )}
+    </div>
+  )
 }

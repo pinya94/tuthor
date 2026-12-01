@@ -1557,11 +1557,11 @@ export const FICHAS_ES = {
   },
   'orbita': {
     titulo: 'Órbita',
-    subtitulo: 'Juego de Distancias y Orden de los Planetas',
+    subtitulo: 'Juego del sistema solar: distancias, lunas, tamaños y años luz',
     emoji: '🛰️', gradient: 'from-indigo-600 to-slate-900',
     path: '/juegos/orbita',
     examPath: '/examen/orbita-test',
-    intro: 'Un juego de geología para aprender el sistema solar sin memorizar una lista de números: arrastras un slider a lo largo de una barra que representa la distancia al Sol y lanzas la sonda donde creas que está el planeta pedido. Sin reloj ni reflejos — el reto es saber, no ser rápido. Cuanto más centrado el lanzamiento, más puntos, y cada intento, acierte o no, enseña un dato real sobre ese planeta.',
+    intro: 'Un juego de geología para aprender el sistema solar sin memorizar una lista de números: arrastras un slider a lo largo de una barra que representa la distancia al Sol y lanzas la sonda donde creas que está el planeta pedido. Sin reloj ni reflejos — el reto es saber, no ser rápido. Cuanto más centrado el lanzamiento, más puntos, y cada intento, acierte o no, enseña un dato real sobre ese planeta. Desde diciembre de 2026 cada partida es una campaña de 10 misiones variadas: además de la sonda (con distancias reales en UA, kilómetros y años luz en los niveles medio y difícil), hay que contar las lunas de cada planeta, ordenar cuerpos por tamaño, llevar cada luna a su planeta, colocar los planetas enanos y averiguar cuánto tarda la luz en llegar.',
     beneficios: [
       { titulo: 'El orden se aprende jugando, no memorizando', texto: 'En vez de repetir "Mercurio, Venus, Tierra, Marte…" de carrerilla, cada ronda obliga a situar un planeta concreto en la barra. El orden se queda porque se ha usado, no porque se ha recitado.' },
       { titulo: 'Proporciones reales, no una lista plana', texto: 'La barra no reparte los 8 planetas a partes iguales: los 4 rocosos quedan apretados al principio y los gigantes gaseosos muy separados, como en la realidad. Se nota, jugando, que Mercurio y Venus están mucho más cerca entre sí que Saturno y Neptuno.' },
@@ -4643,7 +4643,7 @@ export const FICHAS_EN = {
   },
   'orbita': {
     titulo: 'Orbit',
-    subtitulo: 'Planet Order & Distance Game',
+    subtitulo: 'Solar system game: distances, moons, sizes and light years',
     emoji: '🛰️', gradient: 'from-indigo-600 to-slate-900',
     path: '/juegos/orbita',
     examPath: '/examen/orbita-test',
@@ -4655,7 +4655,7 @@ export const FICHAS_EN = {
     ],
     ejemplo: "It's time to launch the probe to Jupiter. The row above marks it as the 5th planet from the Sun; the player waits for the probe, swinging along the bar, to reach that zone and launches. Landing near the centre gives \"Perfect orbit!\" and 100 points plus the streak bonus; landing in Mars' or Saturn's stretch costs a life and teaches where Jupiter actually sits.",
     enPapel: {
-      titulo: 'Ordering the solar system on paper',
+      titulo: 'Ordering the solar system on paper Since December 2026 every game is a campaign of 10 varied missions: as well as the probe (with real distances in AU, kilometres and light years on the medium and hard levels), students count each planet’s moons, order bodies by size, match moons to their planets, place the dwarf planets and work out how long light takes to arrive.',
       pasos: [
         'Draw a straight line and mark the Sun at one end.',
         'Write the 8 planets in a separate list, unordered.',
@@ -7455,11 +7455,11 @@ export const FICHAS_CA = {
   },
   'orbita': {
     titulo: 'Òrbita',
-    subtitulo: 'Joc de Distàncies i Ordre dels Planetes',
+    subtitulo: 'Joc del sistema solar: distàncies, llunes, mides i anys llum',
     emoji: '🛰️', gradient: 'from-indigo-600 to-slate-900',
     path: '/juegos/orbita',
     examPath: '/examen/orbita-test',
-    intro: 'Un joc de geologia per aprendre el sistema solar sense memoritzar una llista de números: arrossegues un slider al llarg d\'una barra que representa la distància al Sol i llances la sonda on creguis que és el planeta demanat. Sense rellotge ni reflexos — el repte és saber-ho, no ser ràpid. Com més centrat el llançament, més punts, i cada intent, encerti o no, ensenya una dada real sobre aquell planeta.',
+    intro: 'Un joc de geologia per aprendre el sistema solar sense memoritzar una llista de números: arrossegues un slider al llarg d\'una barra que representa la distància al Sol i llances la sonda on creguis que és el planeta demanat. Sense rellotge ni reflexos — el repte és saber-ho, no ser ràpid. Com més centrat el llançament, més punts, i cada intent, encerti o no, ensenya una dada real sobre aquell planeta. Des de desembre de 2026 cada partida és una campanya de 10 missions variades: a més de la sonda (amb distàncies reals en UA, quilòmetres i anys llum als nivells mitjà i difícil), cal comptar les llunes de cada planeta, ordenar cossos per mida, portar cada lluna al seu planeta, col·locar els planetes nans i esbrinar quant triga la llum a arribar.',
     beneficios: [
       { titulo: 'L\'ordre s\'aprèn jugant, no memoritzant', texto: 'En comptes de repetir "Mercuri, Venus, Terra, Mart…" de memòria, cada ronda obliga a situar un planeta concret a la barra. L\'ordre queda perquè s\'ha fet servir, no perquè s\'ha recitat.' },
       { titulo: 'Proporcions reals, no una llista plana', texto: 'La barra no reparteix els 8 planetes a parts iguals: els 4 rocosos queden apretats al principi i els gegants gasosos molt separats, com a la realitat. Es nota, jugant, que Mercuri i Venus estan molt més a prop l\'un de l\'altre que Saturn i Neptú.' },
