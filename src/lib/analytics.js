@@ -21,4 +21,7 @@ export function trackEvent(name, params = {}) {
 export function trackFin(tipo, id, extra = {}) {
   const lang = typeof window === 'undefined' ? 'es' : window.location.pathname.startsWith('/en') ? 'en' : window.location.pathname.startsWith('/ca') ? 'ca' : 'es'
   trackEvent(tipo === 'examen' ? 'exam_complete' : 'game_complete', { item_id: id, language: lang, ...extra })
+  // Y el contador interno del día (/admin → «Qué se juega»). Import dinámico:
+  // así Firebase no entra en el bundle de quien solo usa trackEvent.
+  import('./estadisticasInternas').then(m => m.registrarPartida(tipo, id, lang)).catch(() => {})
 }

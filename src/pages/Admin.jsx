@@ -8,6 +8,7 @@ import { listarSolicitudes, resolverSolicitud } from '../lib/solicitudesProfe'
 import { getTeacherClasses } from '../lib/classes'
 import { NOMBRE_IDIOMA } from '../lib/idiomaUsuario'
 import MensajesAdmin from '../components/admin/MensajesAdmin'
+import QueSeJuega from '../components/admin/QueSeJuega'
 import { listarSuscritos, aCsv } from '../lib/novedades'
 
 const ADMIN_EMAILS = [
@@ -440,6 +441,8 @@ export default function Admin() {
             ↻ Actualizar
           </button>
         </div>
+
+        <QueSeJuega />
 
         <SolicitudesProfe />
 

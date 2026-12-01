@@ -78,7 +78,7 @@ export function apodoTexto(clave, lang = 'es') {
 }
 
 // Fecha en España (el «hoy» del ranking no cambia a la 1:00 por UTC)
-function fechaEspana(d = new Date()) {
+export function fechaEspana(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 }
 export function periodos(d = new Date()) {
@@ -104,13 +104,18 @@ export async function sumarAlRanking(uid, puntos, nombre = null) {
 // acceso anónimo no está activado en Firebase, falla en silencio y devuelve
 // null: el invitado ve el ranking pero no sale en él.
 let invitando = null
+// La sesión anónima del invitado, compartida (ranking y estadísticas internas):
+// si dos llamadas llegan a la vez, esperan a la misma y no abren dos.
+export async function sesionInvitado() {
+  if (!auth.currentUser) {
+    invitando ??= signInAnonymously(auth).finally(() => { invitando = null })
+    await invitando
+  }
+  return auth.currentUser
+}
 export async function sumarComoInvitado(puntos) {
   try {
-    if (!auth.currentUser) {
-      invitando ??= signInAnonymously(auth).finally(() => { invitando = null })
-      await invitando
-    }
-    const u = auth.currentUser
+    const u = await sesionInvitado()
     if (!u?.isAnonymous) return null
     await sumarAlRanking(u.uid, puntos)
     return u.uid
