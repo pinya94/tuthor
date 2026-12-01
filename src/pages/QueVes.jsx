@@ -4,8 +4,10 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, TEMAS, genRonda, esCorrecta } from '../lib/queVes'
+import { NIVELES, TEMAS } from '../lib/queVes'
+import { genMision, esCorrectaMision, nuevaBolsaQV } from '../lib/queVesMisiones'
 import PreguntaQueVes from '../components/queVes/PreguntaQueVes'
+import PreguntaMision from '../components/queVes/PreguntaMision'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -21,11 +23,11 @@ const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
-             desc: { es: 'Un hueco por frase: is o are, has got, can…', en: 'One gap per sentence: is or are, has got, can…', ca: 'Un buit per frase: is o are, has got, can…' } },
+             desc: { es: 'Mira la lámina, encuentra, cuenta y completa frases de un hueco', en: 'Look at the scene, find, count and fill one-gap sentences', ca: 'Mira la làmina, troba, compta i completa frases d’un buit' } },
   medio:   { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' },
-             desc: { es: 'Dos huecos: la gramática y lo que ves en el dibujo (cuántos, quién, qué hace)', en: 'Two gaps: the grammar and what you see in the picture (how many, who, what they are doing)', ca: 'Dos buits: la gramàtica i el que veus al dibuix (quants, qui, què fa)' } },
+             desc: { es: 'Y dónde está cada cosa (on, under, next to), frases de dos huecos y más preguntas de las láminas', en: 'Plus where things are (on, under, next to), two-gap sentences and more scene questions', ca: 'I on és cada cosa (on, under, next to), frases de dos buits i més preguntes de les làmines' } },
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' },
-             desc: { es: 'Preguntas y negativas: Is Tom swimming? — No, he isn’t.', en: 'Questions and negatives: Is Tom swimming? — No, he isn’t.', ca: 'Preguntes i negatives: Is Tom swimming? — No, he isn’t.' } },
+             desc: { es: 'Preguntas y negativas (Is Tom swimming? — No, he isn’t.), is/are con la lámina y contar cuando no hay ninguno', en: 'Questions and negatives (Is Tom swimming? — No, he isn’t.), is/are with the scene and counting when there are none', ca: 'Preguntes i negatives (Is Tom swimming? — No, he isn’t.), is/are amb la làmina i comptar quan no n’hi ha cap' } },
 }
 if (import.meta.env.DEV && Object.keys(DIFS).join() !== Object.keys(NIVELES).join()) {
   console.warn('[que-ves] los niveles de la pantalla no coinciden con NIVELES')
@@ -52,8 +54,11 @@ export default function QueVes() {
 
   const aciertosRef = useRef(0)
 
+  // Bolsa de variedad por partida (mecánicas, láminas y preguntas); se usa
+  // fuera de los setState porque StrictMode llama dos veces a los updaters.
+  const bolsaRef = useRef(nuevaBolsaQV())
   const next = useCallback(niv => {
-    setRonda({ ...genRonda(niv, { tema: temaFijo }), uid: Math.random() })
+    setRonda({ ...genMision(niv, { tema: temaFijo, bolsa: bolsaRef.current }), uid: Math.random() })
   }, [temaFijo])
 
   const ritmo = useRitmoPartida(PERFIL, {
@@ -77,6 +82,9 @@ export default function QueVes() {
   // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((niv = 'facil') => {
     setNivel(niv); nivelRef.current = niv
+    bolsaRef.current = nuevaBolsaQV()
+    // Solo en desarrollo: ?mecanica=count fuerza un tipo de ronda para revisarlo
+    if (import.meta.env.DEV) { const m = new URLSearchParams(window.location.search).get('mecanica'); if (m) bolsaRef.current.mecs = Array(200).fill(m) }
     setScreen('playing')
     aciertosRef.current = 0
     setAciertos(0); setStreak(0); setJugado(0)
@@ -84,9 +92,11 @@ export default function QueVes() {
     next(niv)
   }, [next, empezar])
 
+  const [elegida, setElegida] = useState(null)
   function responder(r) {
     if (ritmo.fase !== 'jugando' || !ronda) return
-    const bien = esCorrecta(ronda, r)
+    setElegida(r)
+    const bien = esCorrectaMision(ronda, r)
     if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
     ritmo.responder(bien)
   }
@@ -94,9 +104,9 @@ export default function QueVes() {
   const seo = {
     title: tr({ es: '¿Qué Ves? — Juego de inglés para Primaria: there is, have got, can, -ing', en: 'What Can You See? — English game: there is, have got, can, -ing', ca: 'Què Hi Veus? — Joc d’anglès per a Primària: there is, have got, can, -ing' }),
     desc: tr({
-      es: 'Juego de inglés para Primaria y 1.º de ESO: mira el dibujo del parque y completa frases con there is / there are, has got, can, el present continuous y los posesivos. Gratis.',
-      en: 'English game for young learners: look at the park picture and complete sentences with there is / there are, has got, can, the present continuous and possessives. Free.',
-      ca: 'Joc d’anglès per a Primària i 1r d’ESO: mira el dibuix del parc i completa frases amb there is / there are, has got, can, el present continuous i els possessius. Gratis.',
+      es: 'Juego de inglés para Primaria y 1.º de ESO tipo «veo veo»: mira láminas ilustradas (el parque, la clase, la granja, el zoo…), encuentra y cuenta objetos, colócalos (on, under, next to) y completa frases con there is / there are, has got, can, el present continuous y los posesivos. Gratis.',
+      en: 'An I-spy English game for young learners: look at illustrated scenes (the park, the classroom, the farm, the zoo…), find and count things, put them in place (on, under, next to) and complete sentences with there is / there are, has got, can, the present continuous and possessives. Free.',
+      ca: 'Joc d’anglès per a Primària i 1r d’ESO tipus «veig veig»: mira làmines il·lustrades (el parc, la classe, la granja, el zoo…), troba i compta objectes, col·loca’ls (on, under, next to) i completa frases amb there is / there are, has got, can, el present continuous i els possessius. Gratis.',
     }),
     path: '/juegos/que-ves',
   }
@@ -132,7 +142,7 @@ export default function QueVes() {
           </button>
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
-              <p>{tr({ es: 'Sale un parque con niños, sus mascotas, pájaros, patos, flores y mariposas. Debajo hay una frase en inglés sobre el dibujo con huecos: tócalos en orden con las fichas. Para acertar tienes que mirar bien (cuántos pájaros hay, de quién es el conejo, qué está haciendo cada niño) y elegir la forma correcta.', en: 'A park appears with children, their pets, birds, ducks, flowers and butterflies. Below is a sentence about the picture with gaps: fill them in order with the tiles. To get it right you need to look carefully (how many birds there are, whose rabbit it is, what each child is doing) and choose the right form.', ca: 'Surt un parc amb nens, les seves mascotes, ocells, ànecs, flors i papallones. A sota hi ha una frase en anglès sobre el dibuix amb buits: omple’ls en ordre amb les fitxes. Per encertar has de mirar bé (quants ocells hi ha, de qui és el conill, què fa cada nen) i triar la forma correcta.' })}</p>
+              <p>{tr({ es: 'Un «veo veo» en inglés con rondas de cinco tipos: una lámina (el parque, la clase, la cocina, el zoo…) con una pregunta que respondes montando las palabras; «Find the…», tocar el dibujo que se pide (con el botón 🔊 lo oyes); «How many…?», tocar todos los que haya; «Put the cat under the table», ponerlo en su sitio; y frases del parque con huecos.', en: 'An English I-spy game with five kinds of round: a scene (the park, the classroom, the kitchen, the zoo…) with a question you answer by putting the words together; “Find the…”, tap the right picture (press 🔊 to hear it); “How many…?”, tap every one you can see; “Put the cat under the table”, put it in the right place; and park sentences with gaps.', ca: 'Un «veig veig» en anglès amb rondes de cinc tipus: una làmina (el parc, la classe, la cuina, el zoo…) amb una pregunta que respons muntant les paraules; «Find the…», tocar el dibuix que es demana (amb el botó 🔊 l’escoltes); «How many…?», tocar tots els que hi hagi; «Put the cat under the table», posar-lo al seu lloc; i frases del parc amb buits.' })}</p>
               <p>{tr({ es: 'Practica cinco temas: there is / there are, has got / have got, can, el present continuous (is running) y los posesivos (his, her, its). Entre las fichas hay trampas: is en vez de are, have en vez de has, cans…', en: 'It practises five topics: there is / there are, has got / have got, can, the present continuous (is running) and possessives (his, her, its). Some tiles are traps: is instead of are, have instead of has, cans…', ca: 'Practica cinc temes: there is / there are, has got / have got, can, el present continuous (is running) i els possessius (his, her, its). Entre les fitxes hi ha paranys: is en lloc d’are, have en lloc de has, cans…' })}</p>
               <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
@@ -177,7 +187,9 @@ export default function QueVes() {
         restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
-        <PreguntaQueVes key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
+        {ronda.mecanica === 'grammar'
+          ? <PreguntaQueVes key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
+          : <PreguntaMision key={ronda.uid} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />}
         <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
