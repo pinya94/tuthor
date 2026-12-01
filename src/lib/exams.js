@@ -541,6 +541,11 @@ export const EXAMS = {
     emoji: '📈', subject: 'matematicas',
     path: 'examen/funciones-grafica-test', page: () => import('../pages/FuncionesGraficaExamen'),
   },
+  'la-fiesta-test': {
+    label: { es: 'Proporcionalidad (La Fiesta)', en: 'Proportion (Party Planner)', ca: 'Proporcionalitat (La Festa)' },
+    emoji: '🎉', subject: 'matematicas',
+    path: 'examen/la-fiesta-test', page: () => import('../pages/LaFiestaExamen'),
+  },
   'cruce-rectas-test': {
     label: { es: 'Sistemas por el método gráfico (con el juego)', en: 'Simultaneous equations: graphical method (with the game)', ca: 'Sistemes pel mètode gràfic (amb el joc)' },
     emoji: '✖️', subject: 'matematicas',

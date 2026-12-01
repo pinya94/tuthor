@@ -424,6 +424,23 @@ function CruceRectas(p) {
   )
 }
 
+function LaFiesta(p) {
+  // La receta es para 4 y vienen 6: el bol se llena con bolsitas de 100 g
+  return (
+    <Lienzo {...p}>
+      <rect x="24" y="20" width="84" height="96" rx="10" fill="#FDF4FF" stroke="#D946EF" strokeWidth="2.5" />
+      <T x={66} y={42} s={13} c="#86198F">× 4</T>
+      <path d="M38 56H94M38 72H86M38 88H90" stroke="#E879F9" strokeWidth="5" strokeLinecap="round" />
+      <Flecha x1={114} y1={68} x2={136} y2={68} c="#FBBF24" />
+      <path d="M144 70H220Q216 112 182 112Q148 112 144 70Z" fill="#F59E0B" stroke="#2A1410" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="152" y="40" width="24" height="24" rx="5" fill="#FDE68A" stroke="#2A1410" strokeWidth="2.5" />
+      <rect x="186" y="30" width="24" height="24" rx="5" fill="#FDE68A" stroke="#2A1410" strokeWidth="2.5" />
+      <T x={182} y={96} s={14} c="#2A1410">× 6</T>
+      <circle cx="226" cy="22" r="7" fill="#F472B6" /><path d="M226 29V44" stroke="#F472B6" strokeWidth="2" />
+    </Lienzo>
+  )
+}
+
 function Rebajas(p) {
   return (
     <Lienzo {...p}>
@@ -543,6 +560,7 @@ export const ARTE_MATES = {
   'tablas-multiplicar': TablasMultiplicar,
   'reparte-pastel': RepartePastel,
   rebajas: Rebajas,
+  'la-fiesta': LaFiesta,
   'salta-recta': SaltaRecta,
   'lee-el-grafico': LeeElGrafico,
   'estadistico-expres': EstadisticoExpres,

@@ -12,7 +12,7 @@ export const RETOS_EXAMENES = [
   'estadistico-rango-test', 'rebajas-test', 'sigue-serie-test', 'escala-universo-test', 'angulo-recto-test',
   'bloques-primos-test', 'reparte-pastel-test', 'reloj-horas-test', 'el-cambio-test', 'numeros-romanos-test',
   'escalera-unidades-test', 'redondeo-test', 'tablas-multiplicar-test', 'figuras-compuestas', 'funciones-grafica-test',
-  'balanza-algebraica-test', 'cruce-rectas-test', 'fuerza-neta-test', 'balanza-test', 'balanza-ecuaciones-test', 'genetica-test',
+  'balanza-algebraica-test', 'cruce-rectas-test', 'la-fiesta-test', 'fuerza-neta-test', 'balanza-test', 'balanza-ecuaciones-test', 'genetica-test',
   'rayos-x-test', 'microscopio-test', 'cadena-alimentaria-test', 'circuito-cerrado-test', 'rayo-de-luz-test',
   'placas-movimiento-test', 'brote-test', 'arbol-vida-test', 'ciclo-rocas-test', 'el-tiempo-test',
   'newton-accion-test', 'termometro-test', 'cadena-energia-test', 'lee-el-movimiento-test', 'engranajes-test',

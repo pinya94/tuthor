@@ -54,6 +54,7 @@ const MATH_CAT_LABELS = {
   'conversion-unidades': { es: 'Conversión de Unidades', en: 'Unit Conversion', ca: 'Conversió d\'Unitats' },
   'redondeo': { es: 'Redondeo', en: 'Rounding', ca: 'Arrodoniment' },
   'tablas-multiplicar': { es: 'Tablas de Multiplicar', en: 'Times Tables', ca: 'Taules de Multiplicar' },
+  proporcionalidad: { es: 'Proporcionalidad', en: 'Proportion', ca: 'Proporcionalitat' },
 }
 
 // ── Juegos reales, derivados del registro central (src/lib/games.js) ──────
