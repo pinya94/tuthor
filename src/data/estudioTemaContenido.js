@@ -10,6 +10,7 @@
 // más y su URL ×3 idiomas al sitemap; el test de invariantes obliga a ambas.
 
 import { AMPLIACION } from './temaAmpliado.js'
+import { AMPLIACION_DIC } from './temaSeoDic.js'
 import { ORTOGRAFIA_TEMA } from './temaOrtografia.js'
 import { INGLES_TEMA } from './temaIngles.js'
 import { MATEMATICAS_TEMA } from './temaMatematicas.js'
@@ -4568,6 +4569,17 @@ for (const [tema, extra] of Object.entries(AMPLIACION)) {
   if (!c) throw new Error(`temaAmpliado: el tema «${tema}» no existe en CONTENIDO_TEMA`)
   if (extra.metaTitle) c.metaTitle = extra.metaTitle
   if (extra.secciones) c.secciones = [...(c.secciones ?? []), ...extra.secciones]
+  if (extra.preguntas) c.preguntas = [...(c.preguntas ?? []), ...extra.preguntas]
+  if (extra.ejercicios) c.ejercicios = [...(c.ejercicios ?? []), ...extra.ejercicios]
+}
+
+// Diciembre de 2026: segunda ampliación de páginas que Google enseña muy abajo
+// (temaSeoDic.js). Va aparte porque algunas ya estaban en AMPLIACION.
+for (const [tema, extra] of Object.entries(AMPLIACION_DIC)) {
+  const c = CONTENIDO_TEMA[tema]
+  if (!c) throw new Error(`temaSeoDic: el tema «${tema}» no existe en CONTENIDO_TEMA`)
+  // alPrincipio: la respuesta a lo que se busca va antes que el resto
+  if (extra.secciones) c.secciones = extra.alPrincipio ? [...extra.secciones, ...(c.secciones ?? [])] : [...(c.secciones ?? []), ...extra.secciones]
   if (extra.preguntas) c.preguntas = [...(c.preguntas ?? []), ...extra.preguntas]
   if (extra.ejercicios) c.ejercicios = [...(c.ejercicios ?? []), ...extra.ejercicios]
 }
