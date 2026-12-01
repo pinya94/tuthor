@@ -53,6 +53,7 @@ export const STATIC_META = {
   '/estudiar/matematicas': {
     es: { title: 'Matemáticas — práctica y exámenes', desc: 'Cálculo mental, fracciones, álgebra, geometría, estadística y funciones. Practica en modo libre o ponte a prueba con exámenes con nota.' },
     en: { title: 'Maths — practice and exams', desc: 'Mental arithmetic, fractions, algebra, geometry, statistics and functions. Practise freely or test yourself with graded exams.' },
+    ca: { title: 'Matemàtiques — pràctica i exàmens', desc: 'Càlcul mental, fraccions, àlgebra, geometria, estadística i funcions. Practica en mode lliure o posa’t a prova amb exàmens amb nota.' },
   },
   '/estudiar/geografia': {
     es: { title: 'Geografía — mapas y exámenes', desc: 'Aprende países, capitales y banderas de todos los continentes con mapas interactivos y exámenes tipo test. España y EE. UU. incluidos.' },
@@ -152,94 +153,117 @@ export const STATIC_META = {
   '/recursos/funciones': {
     es: { title: 'Calculadora de funciones: gráfica, cortes y vértice', desc: 'Escribe una función y mira su gráfica con los cortes con los ejes, el vértice y la pendiente, resueltos paso a paso con fracciones exactas. Gratis y sin registro.' },
     en: { title: 'Function calculator: graph, intercepts and vertex', desc: 'Type a function and see its graph with the axis crossings, vertex and slope, solved step by step in exact fractions. Free, no sign-up.' },
+    ca: { title: 'Calculadora de funcions: gràfica, talls i vèrtex', desc: 'Escriu una funció i mira’n la gràfica amb els talls amb els eixos, el vèrtex i el pendent, resolts pas a pas amb fraccions exactes. Gratis i sense registre.' },
   },
   '/recursos/funciones/punto-de-corte': {
     es: { title: 'Punto de corte de dos funciones, paso a paso', desc: 'Calcula dónde se cortan dos rectas, o una recta y una parábola: igualamos, resolvemos y lo dibujamos. Con fracciones y raíces exactas, gratis y sin registro.' },
     en: { title: 'Where two functions cross, step by step', desc: 'Find where two lines, or a line and a parabola, cross: set them equal, solve and see it on the graph. Exact fractions and roots, free, no sign-up.' },
+    ca: { title: 'Punt de tall de dues funcions, pas a pas', desc: 'Calcula on es tallen dues rectes, o una recta i una paràbola: igualem, resolem i ho dibuixem. Amb fraccions i arrels exactes, gratis i sense registre.' },
   },
   '/recursos/funciones/recta-dos-puntos': {
     es: { title: 'Recta que pasa por dos puntos, paso a paso', desc: 'Escribe dos puntos y obtén la ecuación de la recta: pendiente, ordenada en el origen y comprobación, con la gráfica y sus cortes. Gratis y sin registro.' },
     en: { title: 'Line through two points, step by step', desc: 'Enter two points and get the equation of the line: slope, y-intercept and a check, with the graph and its axis crossings. Free, no sign-up.' },
+    ca: { title: 'Recta que passa per dos punts, pas a pas', desc: 'Escriu dos punts i obtén l’equació de la recta: pendent, ordenada a l’origen i comprovació, amb la gràfica i els talls. Gratis i sense registre.' },
   },
   '/recursos/funciones/recta-pendiente-punto': {
     es: { title: 'Recta con pendiente y un punto, paso a paso', desc: 'Ecuación de la recta a partir de su pendiente y un punto con la forma punto-pendiente, más sus cortes con los ejes y la gráfica. Gratis y sin registro.' },
     en: { title: 'Line from a slope and a point, step by step', desc: 'Equation of a line from its slope and one point using point-slope form, plus its axis crossings and the graph. Free, no sign-up.' },
+    ca: { title: 'Recta amb pendent i un punt, pas a pas', desc: 'Equació de la recta a partir del pendent i un punt amb la forma punt-pendent, més els talls amb els eixos i la gràfica. Gratis i sense registre.' },
   },
   '/recursos/funciones/punto-pertenece': {
     es: { title: '¿Está el punto en la gráfica de la función?', desc: 'Comprueba si un punto está en la gráfica de una función sustituyendo paso a paso, y mira en el dibujo dónde cae. Gratis y sin registro.' },
     en: { title: 'Is the point on the graph of the function?', desc: 'Check whether a point lies on the graph of a function by substituting step by step, and see where it falls on the graph. Free, no sign-up.' },
+    ca: { title: 'El punt és a la gràfica de la funció?', desc: 'Comprova si un punt és a la gràfica d’una funció substituint pas a pas, i mira al dibuix on cau. Gratis i sense registre.' },
   },
   '/recursos/ecuaciones': {
     es: { title: 'Resolver ecuaciones paso a paso, con comprobación', desc: 'Escribe tu ecuación de primer o segundo grado y mira cómo se resuelve paso a paso, con la comprobación y la gráfica. Fracciones exactas, gratis y sin registro.' },
     en: { title: 'Solve equations step by step, with the check', desc: 'Type a linear or quadratic equation and see it solved step by step, with the check and the graph. Exact fractions, free, no sign-up.' },
+    ca: { title: 'Resoldre equacions pas a pas, amb comprovació', desc: 'Escriu la teva equació de primer o segon grau i mira com es resol pas a pas, amb la comprovació i la gràfica. Fraccions exactes, gratis i sense registre.' },
   },
   '/recursos/ecuaciones/segundo-grado': {
     es: { title: 'Resolver ecuaciones de segundo grado paso a paso', desc: 'Escribe tu ecuación de segundo grado (ax² + bx + c = 0) y resuélvela con la fórmula general paso a paso, con la comprobación y la gráfica. Gratis y sin registro.' },
     en: { title: 'Solve quadratic equations step by step', desc: 'Type your quadratic equation (ax² + bx + c = 0) and solve it with the quadratic formula step by step, with the check and the graph. Free, no sign-up.' },
+    ca: { title: 'Resoldre equacions de segon grau pas a pas', desc: 'Escriu la teva equació de segon grau (ax² + bx + c = 0) i resol-la amb la fórmula general pas a pas, amb la comprovació i la gràfica. Gratis i sense registre.' },
   },
   '/recursos/ecuaciones/primer-grado': {
     es: { title: 'Resolver ecuaciones de primer grado paso a paso', desc: 'Escribe tu ecuación de primer grado, con x a los dos lados o con paréntesis, y despeja la x paso a paso, con la comprobación. Gratis y sin registro.' },
     en: { title: 'Solve linear equations step by step', desc: 'Type your linear equation, with x on both sides or with brackets, and isolate x step by step, with the check. Free, no sign-up.' },
+    ca: { title: 'Resoldre equacions de primer grau pas a pas', desc: 'Escriu la teva equació de primer grau, amb x als dos costats o amb parèntesis, i aïlla la x pas a pas, amb la comprovació. Gratis i sense registre.' },
   },
   '/recursos/ecuaciones/con-fracciones': {
     es: { title: 'Ecuaciones con fracciones, resueltas paso a paso', desc: 'Escribe tu ecuación con fracciones: se quitan los denominadores con el mínimo común múltiplo y se resuelve paso a paso, con fracciones exactas. Gratis y sin registro.' },
     en: { title: 'Equations with fractions, solved step by step', desc: 'Type your equation with fractions: clear the denominators with the lowest common multiple and solve step by step, with exact fractions. Free, no sign-up.' },
+    ca: { title: 'Equacions amb fraccions, resoltes pas a pas', desc: 'Escriu la teva equació amb fraccions: es treuen els denominadors amb el mínim comú múltiple i es resol pas a pas, amb fraccions exactes. Gratis i sense registre.' },
   },
   '/recursos/ecuaciones/con-parentesis': {
     es: { title: 'Ecuaciones con paréntesis, paso a paso', desc: 'Escribe tu ecuación con paréntesis: se aplica la propiedad distributiva para quitarlos y se despeja la x paso a paso, con la comprobación. Gratis y sin registro.' },
     en: { title: 'Equations with brackets, step by step', desc: 'Type your equation with brackets: apply the distributive property to remove them and isolate x step by step, with the check. Free, no sign-up.' },
+    ca: { title: 'Equacions amb parèntesis, pas a pas', desc: 'Escriu la teva equació amb parèntesis: s’aplica la propietat distributiva per treure’ls i s’aïlla la x pas a pas, amb la comprovació. Gratis i sense registre.' },
   },
   '/recursos/estadistica': {
     es: { title: 'Calculadora de media, mediana y moda, paso a paso', desc: 'Escribe tus datos o tu tabla de frecuencias y calcula media, mediana, moda, rango y desviación típica paso a paso, con el diagrama de barras. Gratis y sin registro.' },
     en: { title: 'Mean, median and mode calculator, step by step', desc: 'Enter your data or frequency table and get the mean, median, mode, range and standard deviation step by step, with a bar chart. Free, no sign-up.' },
+    ca: { title: 'Calculadora de mitjana, mediana i moda, pas a pas', desc: 'Escriu les teves dades o la taula de freqüències i calcula mitjana, mediana, moda, rang i desviació típica pas a pas, amb el diagrama de barres. Gratis i sense registre.' },
   },
   '/recursos/estadistica/desviacion-tipica': {
     es: { title: 'Calcular la desviación típica y la varianza paso a paso', desc: 'Escribe tus datos y calcula la varianza y la desviación típica paso a paso: la media, las diferencias al cuadrado y la raíz. Con media, mediana y moda. Gratis y sin registro.' },
     en: { title: 'Standard deviation and variance calculator, step by step', desc: 'Enter your data and get the variance and standard deviation step by step: the mean, the squared differences and the root. Plus mean, median and mode. Free, no sign-up.' },
+    ca: { title: 'Calcular la desviació típica i la variància pas a pas', desc: 'Escriu les teves dades i calcula la variància i la desviació típica pas a pas: la mitjana, les diferències al quadrat i l’arrel. Amb mitjana, mediana i moda. Gratis i sense registre.' },
   },
   '/recursos/estadistica/tabla-de-frecuencias': {
     es: { title: 'Estadística con tabla de frecuencias, paso a paso', desc: 'Escribe tu tabla de frecuencias (valor y fᵢ) y calcula media, mediana, moda, rango y desviación típica con la frecuencia acumulada, paso a paso. Gratis y sin registro.' },
     en: { title: 'Statistics from a frequency table, step by step', desc: 'Enter your frequency table (value and fᵢ) and get the mean, median, mode, range and standard deviation from the cumulative frequency, step by step. Free, no sign-up.' },
+    ca: { title: 'Estadística amb taula de freqüències, pas a pas', desc: 'Escriu la teva taula de freqüències (valor i fᵢ) i calcula mitjana, mediana, moda, rang i desviació típica amb la freqüència acumulada, pas a pas. Gratis i sense registre.' },
   },
   '/recursos/mcm-mcd': {
     es: { title: 'Calcular el m.c.m. y el m.c.d. paso a paso', desc: 'Escribe tus números y obtén la factorización en primos, el mínimo común múltiplo y el máximo común divisor, paso a paso y exactos. Gratis y sin registro.' },
     en: { title: 'LCM and GCD calculator, step by step', desc: 'Type your numbers and get the prime factorisation, the lowest common multiple and the greatest common divisor, step by step and exact. Free, no sign-up.' },
+    ca: { title: 'Calcular el m.c.m. i el m.c.d. pas a pas', desc: 'Escriu els teus nombres i obtén la factorització en primers, el mínim comú múltiple i el màxim comú divisor, pas a pas i exactes. Gratis i sense registre.' },
   },
   '/recursos/mcm-mcd/minimo-comun-multiplo': {
     es: { title: 'Calcular el mínimo común múltiplo (m.c.m.) paso a paso', desc: 'Escribe tus números y calcula el mínimo común múltiplo: factorización en primos y cada factor al mayor exponente, paso a paso. Con el m.c.d. Gratis y sin registro.' },
     en: { title: 'Lowest common multiple (LCM) calculator, step by step', desc: 'Type your numbers and get the lowest common multiple: prime factorisation with every factor to its highest power, step by step. Plus the GCD. Free, no sign-up.' },
+    ca: { title: 'Calcular el mínim comú múltiple (m.c.m.) pas a pas', desc: 'Escriu els teus nombres i calcula el mínim comú múltiple: factorització en primers i cada factor al màxim exponent, pas a pas. Amb el m.c.d. Gratis i sense registre.' },
   },
   '/recursos/mcm-mcd/maximo-comun-divisor': {
     es: { title: 'Calcular el máximo común divisor (m.c.d.) paso a paso', desc: 'Escribe tus números y calcula el máximo común divisor: factorización en primos y los factores comunes al menor exponente, paso a paso. Con el m.c.m. Gratis y sin registro.' },
     en: { title: 'Greatest common divisor (GCD) calculator, step by step', desc: 'Type your numbers and get the greatest common divisor: prime factorisation with the common factors to their lowest power, step by step. Plus the LCM. Free, no sign-up.' },
+    ca: { title: 'Calcular el màxim comú divisor (m.c.d.) pas a pas', desc: 'Escriu els teus nombres i calcula el màxim comú divisor: factorització en primers i els factors comuns al mínim exponent, pas a pas. Amb el m.c.m. Gratis i sense registre.' },
   },
   '/recursos/porcentajes': {
     es: { title: 'Calculadora de porcentajes y regla de tres, paso a paso', desc: 'Calcula el X % de una cantidad, qué porcentaje es un número de otro, la regla de tres y aumentos o descuentos, paso a paso y exacto. Gratis y sin registro.' },
     en: { title: 'Percentage and rule of three calculator, step by step', desc: 'Work out X% of an amount, what percentage one number is of another, the rule of three and increases or discounts, step by step and exact. Free, no sign-up.' },
+    ca: { title: 'Calculadora de percentatges i regla de tres, pas a pas', desc: 'Calcula l’X % d’una quantitat, quin percentatge és un nombre d’un altre, la regla de tres i augments o descomptes, pas a pas i exacte. Gratis i sense registre.' },
   },
   '/recursos/porcentajes/regla-de-tres': {
     es: { title: 'Regla de tres online, paso a paso', desc: 'Resuelve una regla de tres directa: si una cantidad corresponde a otra, calcula cuánto le toca a una tercera, paso a paso y exacto. Gratis y sin registro.' },
     en: { title: 'Rule of three calculator online, step by step', desc: 'Solve a direct rule of three: if one amount matches another, work out the value for a third, step by step and exact. Free, no sign-up.' },
+    ca: { title: 'Regla de tres en línia, pas a pas', desc: 'Resol una regla de tres directa: si una quantitat correspon a una altra, calcula quant li toca a una tercera, pas a pas i exacte. Gratis i sense registre.' },
   },
   '/recursos/porcentajes/aumento-y-descuento': {
     es: { title: 'Calcular aumentos y descuentos porcentuales', desc: 'Sube o baja una cantidad un porcentaje: el precio con el descuento, el sueldo con la subida, el IVA. Verás las dos, paso a paso. Gratis y sin registro.' },
     en: { title: 'Percentage increase and discount calculator', desc: 'Raise or lower an amount by a percentage: the price with the discount, the salary with the rise, the VAT. You get both, step by step. Free, no sign-up.' },
+    ca: { title: 'Calcular augments i descomptes percentuals', desc: 'Puja o baixa una quantitat un percentatge: el preu amb el descompte, el sou amb la pujada, l’IVA. Veuràs les dues coses, pas a pas. Gratis i sense registre.' },
   },
   '/recursos/porcentajes/que-porcentaje-es': {
     es: { title: '¿Qué porcentaje es un número de otro?', desc: 'Averigua qué porcentaje representa una parte sobre un total: tu nota sobre el máximo, qué parte del total es una cantidad, paso a paso y exacto. Gratis y sin registro.' },
     en: { title: 'What percentage is one number of another?', desc: 'Find out what percentage a part is of a total: your score out of the maximum, what share of the total an amount is, step by step. Free, no sign-up.' },
+    ca: { title: 'Quin percentatge és un nombre d’un altre?', desc: 'Esbrina quin percentatge representa una part sobre un total: la teva nota sobre el màxim, quina part del total és una quantitat, pas a pas i exacte. Gratis i sense registre.' },
   },
   '/recursos/fracciones': {
     es: { title: 'Operar con fracciones paso a paso: sumar, restar…', desc: 'Suma, resta, multiplica, divide y simplifica fracciones paso a paso, con el denominador común y la forma irreducible. Exacto, gratis y sin registro.' },
     en: { title: 'Fraction calculator step by step: add, subtract…', desc: 'Add, subtract, multiply, divide and simplify fractions step by step, with the common denominator and lowest terms. Exact, free, no sign-up.' },
+    ca: { title: 'Operar amb fraccions pas a pas: sumar, restar…', desc: 'Suma, resta, multiplica, divideix i simplifica fraccions pas a pas, amb el denominador comú i la forma irreductible. Exacte, gratis i sense registre.' },
   },
   '/recursos/fracciones/multiplicar-y-dividir': {
     es: { title: 'Multiplicar y dividir fracciones paso a paso', desc: 'Escribe dos fracciones y multiplícalas o divídelas: multiplicar en línea, dividir por el inverso y simplificar, paso a paso. Gratis y sin registro.' },
     en: { title: 'Multiply and divide fractions, step by step', desc: 'Type two fractions and multiply or divide them: multiply straight across, divide by the reciprocal and simplify, step by step. Free, no sign-up.' },
+    ca: { title: 'Multiplicar i dividir fraccions pas a pas', desc: 'Escriu dues fraccions i multiplica-les o divideix-les: multiplicar en línia, dividir per l’invers i simplificar, pas a pas. Gratis i sense registre.' },
   },
   '/recursos/fracciones/simplificar': {
     es: { title: 'Simplificar fracciones paso a paso', desc: 'Escribe una fracción y obtén su forma irreducible dividiendo entre el máximo común divisor, paso a paso y con el decimal. Gratis y sin registro.' },
     en: { title: 'Simplify fractions to lowest terms, step by step', desc: 'Type a fraction and get its lowest terms by dividing by the greatest common divisor, step by step and with the decimal. Free, no sign-up.' },
+    ca: { title: 'Simplificar fraccions pas a pas', desc: 'Escriu una fracció i obtén la seva forma irreductible dividint pel màxim comú divisor, pas a pas i amb el decimal. Gratis i sense registre.' },
   },
   '/recursos/ensayo-orquesta': {
     es: { title: 'Ensayo con la orquesta: el Himno de la alegría para tocar en clase', desc: 'Partitura de todas las voces en el proyector: flauta dulce, láminas, ukelele y percusión, o versión de orquesta. Silencia o deja sola cada voz, tempo y bucle. Gratis.' },
@@ -249,10 +273,12 @@ export const STATIC_META = {
   '/recursos/sistema-solar': {
     es: { title: 'Sistema solar en 3D: dónde están hoy los planetas', desc: 'Gira el sistema solar en 3D y mira dónde están los planetas en cualquier fecha, con distancias, tamaños y datos de cada uno. Posiciones reales, gratis y sin registro.' },
     en: { title: 'Solar system in 3D: where the planets are today', desc: 'Rotate the solar system in 3D and see where the planets are on any date, with distances, sizes and facts for each one. Real positions, free, no sign-up.' },
+    ca: { title: 'Sistema solar en 3D: on són avui els planetes', desc: 'Gira el sistema solar en 3D i mira on són els planetes en qualsevol data, amb distàncies, mides i dades de cadascun. Posicions reals, gratis i sense registre.' },
   },
   '/recursos/globo-terraqueo': {
     es: { title: 'Globo terráqueo en 3D: países, coordenadas y día y noche', desc: 'Gira la Tierra en 3D, toca un país para ver su capital y sus datos, lee la latitud y la longitud de cualquier punto y mira dónde es de día ahora. Gratis y sin registro.' },
     en: { title: 'Globe in 3D: countries, coordinates, day and night', desc: 'Spin the Earth in 3D, tap a country to see its capital and facts, read the latitude and longitude of any point and see where it is daytime now. Free, no sign-up.' },
+    ca: { title: 'Globus terraqüi en 3D: països, coordenades i dia i nit', desc: 'Gira la Terra en 3D, toca un país per veure’n la capital i les dades, llegeix la latitud i la longitud de qualsevol punt i mira on és de dia ara. Gratis i sense registre.' },
   },
   '/profesores': {
     es: { title: 'Herramientas gratis para profesores', desc: 'Pasa lista, pon notas, crea tus propios exámenes y gestiona toda la clase desde el móvil. Gratis durante la beta, sin tarjeta ni permanencia.' },
