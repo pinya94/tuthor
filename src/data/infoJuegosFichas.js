@@ -393,6 +393,34 @@ export const FICHAS_ES = {
     ],
     asignatura: 'Matemáticas', niveles: 'ESO',
   },
+  'la-fiesta': {
+    titulo: 'La Fiesta',
+    subtitulo: 'Juego de proporcionalidad directa e inversa (regla de tres)',
+    emoji: '🎉', gradient: 'from-fuchsia-500 to-amber-500',
+    path: '/juegos/la-fiesta',
+    intro: 'Un juego de matemáticas para practicar la proporcionalidad directa e inversa preparando una fiesta de cumpleaños. La receta es para 4 personas y vienen 6: el alumno llena el bol echando bolsitas de 100, 50 y 10 gramos hasta tener la cantidad justa. Después hace la compra metiendo en el carro los productos que puede pagar con el dinero exacto, completa tablas de proporcionalidad, decide si cada situación es directa, inversa o ninguna y reparte el premio de la rifa en las huchas según las papeletas de cada uno.',
+    beneficios: [
+      { titulo: 'Reducir a la unidad', texto: 'Casi todos los problemas de proporcionalidad se resuelven igual: cuánto para una persona, cuánto cuesta uno. Cada corrección enseña ese paso con los números de la ronda, que es lo que luego se pide en el examen.' },
+      { titulo: 'Directa o inversa, sin trucos', texto: 'Más invitados, más pizza; más amigos inflando globos, menos minutos. El alumno lo decide en situaciones de verdad y también aprende cuándo no hay proporcionalidad: el taxi con bajada de bandera, el área del cuadrado o la edad y la altura.' },
+      { titulo: 'Construir la respuesta', texto: 'No hay opciones donde elegir: la cantidad se monta con bolsitas, la compra con productos y el reparto con monedas. Así se ve el error al momento: si el bol se pasa, la regla de tres estaba al revés.' },
+    ],
+    ejemplo: 'La receta de pizzas es para 4 personas y lleva 480 g de harina, pero venís 6. Para una persona: 480 ÷ 4 = 120 g. Para 6: 120 × 6 = 720 g. El alumno echa siete bolsitas de 100 g y dos de 10 g, y el bol marca 720 g.',
+    enPapel: {
+      titulo: 'Proporcionalidad en clase',
+      pasos: [
+        'Lleva a clase una receta de verdad y pide adaptarla a los alumnos que sois.',
+        'Escribid una tabla con las personas y los gramos y buscad el número por el que se multiplica siempre.',
+        'Plantea la versión inversa: si 4 alumnos tardan 30 minutos en decorar el aula, ¿cuánto tardan 6?',
+        'Termina con un reparto: un premio de 60 € entre tres alumnos que pusieron 2, 3 y 5 papeletas.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'El examen de La Fiesta', desc: 'Diez problemas con la misma mecánica, sin reloj y con nota.' },
+      { nombre: 'Rebajas', desc: 'Porcentajes, descuentos e IVA: la proporcionalidad aplicada a los precios.' },
+      { nombre: 'Proporcionalidad (teoría)', desc: 'La regla de tres directa e inversa explicada, con ejemplos y tabla.' },
+    ],
+    asignatura: 'Matemáticas', niveles: 'Primaria y ESO',
+  },
   'cruce-rectas': {
     titulo: 'Cruce de Rectas',
     subtitulo: 'Juego de sistemas de ecuaciones por el método gráfico',
@@ -3576,6 +3604,33 @@ export const FICHAS_EN = {
     ],
     asignatura: 'Mathematics', niveles: 'Secondary',
   },
+  'la-fiesta': {
+    titulo: 'Party Planner',
+    subtitulo: 'Direct and inverse proportion game',
+    emoji: '🎉', gradient: 'from-fuchsia-500 to-amber-500', path: '/juegos/la-fiesta',
+    intro: 'A maths game for practising direct and inverse proportion while planning a birthday party. The recipe serves 4 but 6 people are coming: the student fills the bowl with 100, 50 and 10 gram bags until it holds exactly the right amount. Then they do the shopping by putting in the trolley what the exact money will buy, complete proportion tables, decide whether each situation is direct, inverse or neither, and share out the raffle prize into piggy banks according to everyone’s tickets.',
+    beneficios: [
+      { titulo: 'Working out one', texto: 'Almost every proportion problem is solved the same way: how much for one person, how much one costs. Every correction shows that step with the round’s own numbers, which is exactly what exams ask for.' },
+      { titulo: 'Direct or inverse, no tricks', texto: 'More guests, more pizza; more friends blowing up balloons, fewer minutes. Students decide in real situations and also learn when there is no proportion at all: a taxi with a fixed starting charge, the area of a square, or age and height.' },
+      { titulo: 'Building the answer', texto: 'There are no options to pick from: the amount is built with bags, the shopping with products and the sharing with coins. Mistakes show straight away: if the bowl overflows, the proportion was the wrong way round.' },
+    ],
+    ejemplo: 'The pizza recipe serves 4 and uses 480 g of flour, but there are 6 of you. For one person: 480 ÷ 4 = 120 g. For 6: 120 × 6 = 720 g. The student adds seven 100 g bags and two 10 g bags, and the bowl reads 720 g.',
+    enPapel: {
+      titulo: 'Proportion in class',
+      pasos: [
+        'Bring a real recipe to class and ask students to scale it for the whole group.',
+        'Write a table of people and grams and look for the number you always multiply by.',
+        'Try the inverse version: if 4 students take 30 minutes to decorate the classroom, how long do 6 take?',
+        'Finish with sharing: a 60 € prize between three students who bought 2, 3 and 5 tickets.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'The Party Planner exam', desc: 'Ten problems with the same mechanic, no timer and a final mark.' },
+      { nombre: 'Sale!', desc: 'Percentages, discounts and VAT: proportion applied to prices.' },
+      { nombre: 'Proportion (theory)', desc: 'Direct and inverse proportion explained, with examples and a table.' },
+    ],
+    asignatura: 'Mathematics', niveles: 'Primary and Secondary',
+  },
   'cruce-rectas': {
     titulo: 'Line Crossing',
     subtitulo: 'Simultaneous equations game: the graphical method',
@@ -6282,6 +6337,33 @@ export const FICHAS_CA = {
       { nombre: 'Caça la Funció', desc: 'Ajusta a, b i c fins que la paràbola encaixi amb la gràfica.' },
     ],
     asignatura: 'Matemàtiques', niveles: 'ESO',
+  },
+  'la-fiesta': {
+    titulo: 'La Festa',
+    subtitulo: 'Joc de proporcionalitat directa i inversa (regla de tres)',
+    emoji: '🎉', gradient: 'from-fuchsia-500 to-amber-500', path: '/juegos/la-fiesta',
+    intro: 'Un joc de matemàtiques per practicar la proporcionalitat directa i inversa preparant una festa d’aniversari. La recepta és per a 4 persones i en vénen 6: l’alumne omple el bol tirant-hi bossetes de 100, 50 i 10 grams fins a tenir la quantitat justa. Després fa la compra posant al carro els productes que pot pagar amb els diners exactes, completa taules de proporcionalitat, decideix si cada situació és directa, inversa o cap i reparteix el premi de la rifa a les guardioles segons les paperetes de cadascú.',
+    beneficios: [
+      { titulo: 'Reduir a la unitat', texto: 'Gairebé tots els problemes de proporcionalitat es resolen igual: quant per a una persona, quant costa un. Cada correcció ensenya aquest pas amb els nombres de la ronda, que és el que després es demana a l’examen.' },
+      { titulo: 'Directa o inversa, sense trucs', texto: 'Més convidats, més pizza; més amics inflant globus, menys minuts. L’alumne ho decideix en situacions reals i també aprèn quan no hi ha proporcionalitat: el taxi amb baixada de bandera, l’àrea del quadrat o l’edat i l’alçada.' },
+      { titulo: 'Construir la resposta', texto: 'No hi ha opcions per triar: la quantitat es munta amb bossetes, la compra amb productes i el repartiment amb monedes. Així l’error es veu de seguida: si el bol es passa, la regla de tres era al revés.' },
+    ],
+    ejemplo: 'La recepta de pizzes és per a 4 persones i porta 480 g de farina, però sou 6. Per a una persona: 480 ÷ 4 = 120 g. Per a 6: 120 × 6 = 720 g. L’alumne hi tira set bossetes de 100 g i dues de 10 g, i el bol marca 720 g.',
+    enPapel: {
+      titulo: 'Proporcionalitat a classe',
+      pasos: [
+        'Porta a classe una recepta de veritat i demana adaptar-la als alumnes que sou.',
+        'Escriviu una taula amb les persones i els grams i busqueu el nombre pel qual sempre es multiplica.',
+        'Planteja la versió inversa: si 4 alumnes triguen 30 minuts a decorar l’aula, quant hi triguen 6?',
+        'Acaba amb un repartiment: un premi de 60 € entre tres alumnes que van posar 2, 3 i 5 paperetes.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'L’examen de La Festa', desc: 'Deu problemes amb la mateixa mecànica, sense rellotge i amb nota.' },
+      { nombre: 'Rebaixes', desc: 'Percentatges, descomptes i IVA: la proporcionalitat aplicada als preus.' },
+      { nombre: 'Proporcionalitat (teoria)', desc: 'La regla de tres directa i inversa explicada, amb exemples i taula.' },
+    ],
+    asignatura: 'Matemàtiques', niveles: 'Primària i ESO',
   },
   'cruce-rectas': {
     titulo: 'Encreuament de Rectes',

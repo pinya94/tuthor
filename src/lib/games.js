@@ -687,6 +687,14 @@ export const GAMES = {
     // aciertos × 10 puntos → hasta 200 monedas
     coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 10), 200),
   },
+  'la-fiesta': {
+    label: { es: 'La Fiesta', en: 'Party Planner', ca: 'La Festa' },
+    emoji: '🎉',
+    subject: 'matematicas',
+    route: '/juegos/la-fiesta',
+    // aciertos × 10 puntos → hasta 200 monedas
+    coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 10), 200),
+  },
   'cruce-rectas': {
     label: { es: 'Cruce de Rectas', en: 'Line Crossing', ca: 'Encreuament de Rectes' },
     emoji: '✖️',

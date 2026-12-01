@@ -149,6 +149,7 @@ const BalanzaEcuaciones      = lazy(() => import('./pages/BalanzaEcuaciones'))
 const FuncionesGrafica       = lazy(() => import('./pages/FuncionesGrafica'))
 const BalanzaAlgebraica      = lazy(() => import('./pages/BalanzaAlgebraica'))
 const CruceRectas            = lazy(() => import('./pages/CruceRectas'))
+const LaFiesta               = lazy(() => import('./pages/LaFiesta'))
 const CazaRaiz               = lazy(() => import('./pages/CazaRaiz'))
 const CuantoCabe             = lazy(() => import('./pages/CuantoCabe'))
 const ConstruyeFigura        = lazy(() => import('./pages/ConstruyeFigura'))
@@ -444,6 +445,7 @@ function AppRoutes() {
       <Route path="juegos/funciones-grafica" element={<FuncionesGrafica />} />
       <Route path="juegos/balanza-algebraica" element={<BalanzaAlgebraica />} />
       <Route path="juegos/cruce-rectas" element={<CruceRectas />} />
+      <Route path="juegos/la-fiesta" element={<LaFiesta />} />
       <Route path="juegos/caza-la-raiz" element={<CazaRaiz />} />
       <Route path="juegos/cuanto-cabe" element={<CuantoCabe />} />
       <Route path="juegos/construye-figura" element={<ConstruyeFigura />} />
