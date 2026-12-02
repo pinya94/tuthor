@@ -11,7 +11,6 @@ import ReferralCard from './ReferralCard'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
 import { Acierto, IconoDeEmoji } from './Iconos'
 import PieJuego from './PieJuego'
-import SuscribirNovedades from './SuscribirNovedades'
 import SiguienteJuego from './SiguienteJuego'
 import PuestoRanking from './PuestoRanking'
 
@@ -144,9 +143,6 @@ export default function GameEndScreen({
             </button>
           ))}
         </div>
-
-        {/* «¿Te avisamos cuando haya juegos nuevos?» (en un paso) */}
-        <SuscribirNovedades origen={`fin:${game ?? ''}`} className="mt-5" />
 
         {/* La siguiente partida concreta y «mañana toca…» (ver SiguienteJuego) */}
         <SiguienteJuego />

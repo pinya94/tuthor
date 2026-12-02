@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { authErrorKey } from '../lib/authErrors'
 import { CHILD_CODE_LOGIN_ENABLED } from '../lib/childCode'
+import { auth } from '../lib/firebase'
+import { setNovedades } from '../lib/novedades'
 
 // Una sola forma de entrar mientras CHILD_CODE_LOGIN_ENABLED esté a false
 // (ver lib/childCode.js): Google. El modo código —el hijo entra en la misma
@@ -23,7 +25,10 @@ const ERRORS = {
 // usuario acaba donde estaba: el niño que teclea su código se queda mirando la
 // landing de venta, y quien inicia sesión para pagar tiene que volver a pulsar
 // el plan. Cerrar el modal no es lo mismo que haber entrado.
-export default function AuthModal({ onClose, onSuccess, defaultMode = 'login' }) {
+// `novedadesInicial`: la casilla de novedades sale marcada solo si la persona
+// ya lo ha pedido (botón «Crea tu cuenta y te avisamos»); si no, desmarcada,
+// como exige el consentimiento (RGPD: nada premarcado).
+export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', novedadesInicial = false }) {
   const { loginWithGoogle, loginWithChildCode } = useAuth()
   const done = onSuccess ?? onClose
   // Puede montarse fuera del LangProvider: tr cae al español
@@ -37,6 +42,7 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login' })
   const [code, setCode]         = useState('')
   const [loading, setLoading]   = useState(false)
   const [errorKey, setErrorKey] = useState('')
+  const [novedades, setNovedadesCasilla] = useState(!!novedadesInicial)
 
   // Escape cierra. Antes solo se salía clicando el fondo, que no es evidente
   // ni alcanzable con teclado: quien abría el modal sin querer (los botones
@@ -54,7 +60,12 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login' })
 
   async function handleGoogle() {
     setLoading(true); setErrorKey('')
-    try { await loginWithGoogle(); done() }
+    try {
+      await loginWithGoogle()
+      // Solo apunta si la casilla está marcada; desmarcada no da de baja a nadie
+      if (novedades && auth.currentUser && !auth.currentUser.isAnonymous) await setNovedades(auth.currentUser.uid, true).catch(() => {})
+      done()
+    }
     catch { setErrorKey('google') }
     finally { setLoading(false) }
   }
@@ -134,6 +145,15 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login' })
                   ? tr({ es: 'Entrando...', en: 'Signing in...', ca: 'Entrant...' })
                   : tr({ es: 'Continuar con Google', en: 'Continue with Google', ca: 'Continuar amb Google' })}
               </button>
+
+              <label className="mt-4 flex items-start gap-2.5 text-left cursor-pointer rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
+                <input type="checkbox" checked={novedades} onChange={e => setNovedadesCasilla(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-violet-500 shrink-0" />
+                <span className="text-white/70 text-xs leading-snug">
+                  <strong className="text-white/90">{tr({ es: 'Avisadme de juegos nuevos', en: 'Tell me about new games', ca: 'Aviseu-me de jocs nous' })}</strong>
+                  {' · '}{tr({ es: 'Solo correos informativos, sin publicidad. Te das de baja cuando quieras.', en: 'Only informative emails, no advertising. Unsubscribe whenever you like.', ca: 'Només correus informatius, sense publicitat. Et dones de baixa quan vulguis.' })}
+                </span>
+              </label>
 
               {errorKey && (
                 <p className="mt-4 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">

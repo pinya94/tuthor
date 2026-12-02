@@ -482,19 +482,6 @@ service cloud.firestore {
     // Qué se juega cada día (src/lib/estadisticasInternas.js): contadores sin
     // datos personales. Lo lee solo el admin; suma cualquier sesión (también
     // la anónima del invitado), con el día bien formado y solo estos campos.
-    // Novedades sin cuenta (lib/novedades.js, suscribirCorreo): cualquiera puede
-    // apuntarse con un correo bien formado; solo el admin lee o borra (bajas).
-    match /suscripcionesNovedades/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['email', 'idioma', 'origen', 'at'])
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][a-z]{2,24}$')
-        && request.resource.data.idioma in ['es', 'en', 'ca']
-        && request.resource.data.origen is string && request.resource.data.origen.size() <= 60
-        && request.resource.data.at == request.time;
-      allow read, delete: if isAdmin();
-    }
-
     match /_estadisticas/{dia} {
       allow read: if isAdmin();
       allow create, update: if request.auth != null
