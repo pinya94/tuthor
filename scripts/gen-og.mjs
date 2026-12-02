@@ -10,6 +10,7 @@
 // NO va en el build (cada despliegue no tiene por qué rehacerlas). Se lanza a
 // mano cuando hay juegos nuevos:  npx vite-node scripts/gen-og.mjs
 import fs from 'node:fs'
+import path from 'node:path'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { chromium } from 'playwright'
@@ -19,7 +20,11 @@ import { GAMES } from '../src/data/constants.js'
 const SALIDA = 'public/og'
 fs.mkdirSync(SALIDA, { recursive: true })
 const logo = fs.readFileSync('public/logo.svg', 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '')
-const arte = slug => renderToStaticMarkup(React.createElement(ARTE_JUEGOS[slug], { className: 'arte' }))
+// Las imágenes del dibujo (href="/que-ves/…") viven en public/: la página en
+// blanco de Playwright no tiene servidor, así que se incrustan como data URI.
+const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' }
+const incrusta = ruta => `data:${MIME[ruta.split('.').pop()] ?? 'application/octet-stream'};base64,${fs.readFileSync(path.join('public', ruta)).toString('base64')}`
+const arte = slug => renderToStaticMarkup(React.createElement(ARTE_JUEGOS[slug], { className: 'arte' })).replace(/href="(\/[^"]+)"/g,(_, r) => `href="${incrusta(r)}"`)
 
 const BASE = `
   * { margin: 0; box-sizing: border-box; }
@@ -68,8 +73,10 @@ async function foto(html, ruta) {
   await p.setContent(html, { waitUntil: 'load' })
   await p.screenshot({ path: ruta, type: 'jpeg', quality: 84 })
 }
-await foto(htmlGeneral(['portadas', 'clave-dicotomica', 'escalera-unidades', 'fuerza-neta', 'corrige-el-texto', 'climograma', 'numpath', 'europa-27'].filter(s => ARTE_JUEGOS[s])), `${SALIDA}/tuthor.jpg`)
-for (const s of slugs) await foto(htmlJuego(s), `${SALIDA}/${s}.jpg`)
+// Con slugs en la línea de órdenes solo se rehacen esos (sin tocar el resto)
+const solo = process.argv.slice(2)
+if (!solo.length) await foto(htmlGeneral(['portadas', 'clave-dicotomica', 'escalera-unidades', 'fuerza-neta', 'corrige-el-texto', 'climograma', 'numpath', 'europa-27'].filter(s => ARTE_JUEGOS[s])), `${SALIDA}/tuthor.jpg`)
+for (const s of slugs) if (!solo.length || solo.includes(s)) await foto(htmlJuego(s), `${SALIDA}/${s}.jpg`)
 await b.close()
 
 fs.writeFileSync('src/data/ogJuegos.js', `// GENERADO por scripts/gen-og.mjs: juegos con imagen propia para compartir

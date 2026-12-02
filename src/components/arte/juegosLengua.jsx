@@ -231,20 +231,37 @@ function MideElVerso(p) {
 }
 
 function QueVes(p) {
-  // Una escena del parque: cielo, pájaros, un niño corriendo, su perro y patos
+  // La lámina del parque del propio juego (ilustración) con una lupa que
+  // agranda la cometa y la ficha de la respuesta: el «veo veo» en inglés.
+  // Sin hooks (el arte se pinta también en seco): si hay varias copias en la
+  // página comparten el id del recorte, que es idéntico en todas.
+  const id = 'a'
+  const lamina = '/que-ves/escenas/park.webp'
+  // La lámina (299×221) entera, de alto completo y centrada
+  const W = 183, H = 135, X0 = 28
+  const kx = X0 + W * 200 / 299, ky = H * 22 / 221 // la cometa
+  const lx = 176, ly = 40, r = 27 // la lupa
+  const zoom = 2.4
   return (
     <Lienzo {...p}>
-      <rect x="14" y="10" width="212" height="116" rx="10" fill="#1F5130" />
-      <rect x="14" y="10" width="212" height="46" rx="10" fill="#1D3B63" />
-      <circle cx="204" cy="26" r="9" fill="#FCD34D" />
-      <path d="M40 32q6-6 12 0q6-6 12 0M78 26q6-6 12 0q6-6 12 0M116 34q6-6 12 0q6-6 12 0" fill="none" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
-      <ellipse cx="178" cy="104" rx="38" ry="13" fill="#2563EB" />
-      <circle cx="166" cy="102" r="5" fill="#FDE68A" /><circle cx="186" cy="104" r="5" fill="#FDE68A" />
-      <circle cx="74" cy="66" r="9" fill="#FBCFA8" />
-      <path d="M74 75V96M74 82L62 90M74 82L88 76M74 96L64 112M74 96L86 110" stroke="#F472B6" strokeWidth="5" strokeLinecap="round" />
-      <ellipse cx="112" cy="104" rx="12" ry="8" fill="#C08457" /><circle cx="122" cy="96" r="6" fill="#C08457" />
-      <rect x="28" y="114" width="70" height="16" rx="5" fill="#FBBF24" />
-      <T x={63} y={126} s={11} c="#422006">is running</T>
+      <defs>
+        <clipPath id={`qv-marco-${id}`}><rect x={X0} y="0" width={W} height={H} rx="12" /></clipPath>
+        <clipPath id={`qv-lente-${id}`}><circle cx={lx} cy={ly} r={r} /></clipPath>
+      </defs>
+      <rect x="0" y="0" width="240" height="135" rx="14" fill="#0F1A33" />
+      <image href={lamina} x={X0} y="0" width={W} height={H} preserveAspectRatio="xMidYMid slice" clipPath={`url(#qv-marco-${id})`} />
+      {/* Dentro de la lupa, la misma lámina más grande y centrada en la cometa */}
+      <g clipPath={`url(#qv-lente-${id})`}>
+        <circle cx={lx} cy={ly} r={r} fill="#BFE3F5" />
+        <image href={lamina} x={lx - (kx - X0) * zoom} y={ly - ky * zoom} width={W * zoom} height={H * zoom} preserveAspectRatio="xMidYMid slice" />
+      </g>
+      <circle cx={lx} cy={ly} r={r} stroke="#F8FAFC" strokeWidth="5" />
+      <circle cx={lx} cy={ly} r={r + 3} stroke="#0F172A" strokeWidth="1.5" opacity=".5" />
+      <path d={`M${lx + r * 0.72} ${ly + r * 0.72}L${lx + r + 22} ${ly + r + 22}`} stroke="#7C2D12" strokeWidth="9" strokeLinecap="round" />
+      <path d={`M${lx + r * 0.72} ${ly + r * 0.72}L${lx + r + 6} ${ly + r + 6}`} stroke="#F8FAFC" strokeWidth="6" strokeLinecap="round" />
+      {/* La ficha de la respuesta */}
+      <rect x="10" y="98" width="86" height="28" rx="9" fill="#FBBF24" stroke="#78350F" strokeWidth="2" />
+      <T x={53} y={117} s={15} c="#422006">a kite!</T>
     </Lienzo>
   )
 }
