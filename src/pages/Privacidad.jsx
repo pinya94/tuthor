@@ -11,6 +11,7 @@ const SECTIONS = [
     content: `Recopilamos únicamente los datos necesarios para el funcionamiento del servicio:
 • Cuenta de usuario: nombre y foto de perfil cuando te registras con Google (gestionado por Firebase Authentication).
 • Datos de uso: progreso, rachas y resultados de exámenes, almacenados en Firestore asociados a tu cuenta.
+• Correo para novedades, si nos lo dejas sin tener cuenta: solo el correo, el idioma y la fecha, para avisarte de novedades.
 • Voz (solo en el juego «Dilo en Inglés» y solo si pulsas el micrófono): el reconocimiento de voz lo hace tu navegador. En Chrome el audio lo convierte en texto Google y en Edge, Microsoft, según sus propias políticas. Tuthor no recibe ni guarda el audio ni el texto: la respuesta se comprueba en tu dispositivo y se descarta. Solo si envías tu opinión sobre el juego y marcas la casilla de adjuntarlas, se guardan las frases que el juego no te aceptó, para revisarlas.
 • Micrófono en «Toca con la Orquesta» (solo si eliges tocar con micro): el sonido de tu instrumento se analiza en tu propio dispositivo para saber qué nota tocas y cuándo. No se graba, no se envía a ningún servidor y se descarta al momento. Solo se guarda, si tienes cuenta, el porcentaje de notas bien, como en cualquier juego.
 • Analítica anónima: mediante Vercel Analytics y Google Analytics recopilamos métricas de uso agregadas (páginas visitadas, dispositivo, país) sin identificarte de forma personal.
@@ -21,7 +22,7 @@ const SECTIONS = [
     content: `Tratamos tus datos para:
 • Prestar el servicio educativo y personalizar tu experiencia (base: ejecución de contrato / interés legítimo).
 • Mejorar la aplicación mediante analítica agregada, solo con tu consentimiento previo (base: consentimiento, art. 6.1.a RGPD).
-• Enviarte por correo electrónico novedades de Tuthor y, de vez en cuando, pedirte tu opinión, solo si lo activas en tu perfil («Recibir novedades de Tuthor por correo») (base: consentimiento, art. 6.1.a RGPD y art. 21 LSSI). Puedes darte de baja en cualquier momento desactivando esa opción o respondiendo a cualquiera de esos correos; tu correo no se cede a terceros.`,
+• Enviarte por correo electrónico novedades de Tuthor y, de vez en cuando, pedirte tu opinión, solo si lo pides: con cuenta, activando «Recibir novedades de Tuthor por correo» (en tu perfil o con el botón «Avisadme»); sin cuenta, dejando tu correo en la tarjeta «¿Te avisamos?» (base: consentimiento, art. 6.1.a RGPD y art. 21 LSSI). Solo son correos informativos (juegos nuevos y otras novedades). Puedes darte de baja en cualquier momento desactivando esa opción o respondiendo a cualquiera de esos correos; tu correo no se cede a terceros. Si tienes menos de 14 años, pide a tu madre, padre o tutor que te apunte.`,
   },
   {
     title: '4. Cookies y tecnologías similares',

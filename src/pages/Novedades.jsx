@@ -8,6 +8,7 @@ import { GAMES } from '../data/constants'
 import { disponibleEn } from '../lib/games'
 import { NOVEDADES, marcarNovedadesVistas } from '../data/novedades'
 import { useLang } from '../context/LangContext'
+import SuscribirNovedades from '../components/SuscribirNovedades'
 
 const POR_SLUG = Object.fromEntries(GAMES.filter(g => g.path).map(g => [slugDeRuta(g.path), g]))
 
@@ -33,6 +34,7 @@ export default function Novedades() {
       <div className="max-w-2xl mx-auto">
         <h1 className="text-white font-black text-2xl sm:text-3xl">✨ {tr({ es: 'Novedades', en: 'What’s new', ca: 'Novetats' })}</h1>
         <p className="text-white/55 text-sm mt-1">{tr({ es: 'Lo que hemos añadido y mejorado, de lo más reciente a lo más antiguo.', en: 'What we have added and improved, newest first.', ca: 'El que hem afegit i millorat, del més recent al més antic.' })}</p>
+        <SuscribirNovedades origen="novedades" className="mt-4" />
 
         {porFecha.map(grupo => (
           <section key={grupo.fecha} className="mt-6">
