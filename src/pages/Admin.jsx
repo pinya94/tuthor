@@ -21,15 +21,6 @@ function isAdmin(user) {
   return user && ADMIN_EMAILS.includes(user.email)
 }
 
-const GAME_LABELS = {
-  'linea-temporal':    '📜 Línea del Tiempo',
-  'orden-temporal':    '🔀 Orden Temporal',
-  'tuthor-time':       '⚡ Tuthor Time',
-  'pregunta-diaria':   '🧠 Pregunta Diaria',
-  'quien-es-quien':    '🕵️ ¿Quién es quién?',
-  'juego-fechas':      '📅 Juego de Fechas',
-}
-
 // Lista de correo de novedades: solo quien lo activó en su perfil. Se genera
 // al pulsar, desde Firestore, y se descarga como CSV: no queda copia en
 // ningún sitio más que en el ordenador de quien la descarga.
@@ -308,22 +299,6 @@ function StatCard({ label, value, sub }) {
   )
 }
 
-function MiniBar({ label, value, max }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0
-  return (
-    <div className="flex items-center gap-3">
-      <p className="text-white/60 text-sm w-44 truncate shrink-0">{label}</p>
-      <div className="flex-1 bg-white/5 rounded-full h-2">
-        <div
-          className="h-2 rounded-full bg-violet-500 transition-all"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <p className="text-white font-bold text-sm w-10 text-right shrink-0">{value}</p>
-    </div>
-  )
-}
-
 function DevTools({ uid }) {
   const [status, setStatus] = useState('')
 
@@ -408,20 +383,6 @@ export default function Admin() {
 
   if (!isAdmin(user)) return null
 
-  // Stats procesadas
-  const playsByGame = globalStats?.playsByGame ?? {}
-  const maxPlays = Math.max(...Object.values(playsByGame), 1)
-  const gamesSorted = Object.entries(playsByGame).sort((a, b) => b[1] - a[1])
-
-  const dailySessions = globalStats?.dailySessions ?? {}
-  const last7days = Array.from({ length: 7 }).map((_, i) => {
-    const d = new Date(Date.now() - i * 86400000)
-    const key = d.toISOString().slice(0, 10)
-    return { key, label: d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' }), count: dailySessions[key] ?? 0 }
-  }).reverse()
-  const maxDay = Math.max(...last7days.map(d => d.count), 1)
-
-  const totalSessions = globalStats?.totalSessions ?? 0
   const totalUsers    = globalStats?.totalUsers ?? 0
 
   return (
@@ -449,47 +410,9 @@ export default function Admin() {
         <ListaNovedades />
 
         {/* KPIs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <StatCard label="Usuarios registrados" value={totalUsers.toLocaleString()} />
-          <StatCard label="Sesiones totales" value={totalSessions.toLocaleString()} />
           <StatCard label="Usuarios recientes" value={users.length} sub="últimos 50 por login" />
-          <StatCard label="Juegos distintos" value={Object.keys(playsByGame).length} />
-        </div>
-
-        {/* Actividad últimos 7 días */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <h2 className="text-white font-bold mb-4">Sesiones — últimos 7 días</h2>
-          <div className="flex items-end gap-2 h-24">
-            {last7days.map(d => (
-              <div key={d.key} className="flex-1 flex flex-col items-center gap-1">
-                <p className="text-white/50 text-[10px]">{d.count || ''}</p>
-                <div
-                  className="w-full rounded-t bg-violet-500/70 transition-all"
-                  style={{ height: `${Math.max(4, (d.count / maxDay) * 72)}px` }}
-                />
-                <p className="text-white/30 text-[9px] text-center leading-tight">{d.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Juegos más jugados */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <h2 className="text-white font-bold mb-4">Juegos más jugados</h2>
-          {gamesSorted.length === 0 ? (
-            <p className="text-white/30 text-sm">Sin datos todavía</p>
-          ) : (
-            <div className="space-y-3">
-              {gamesSorted.map(([game, count]) => (
-                <MiniBar
-                  key={game}
-                  label={GAME_LABELS[game] ?? game}
-                  value={count}
-                  max={maxPlays}
-                />
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Mensajes de contacto */}

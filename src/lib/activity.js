@@ -88,23 +88,16 @@ export async function getUserRank(game, score) {
 }
 
 // Actualiza contadores globales (sin datos personales)
+// Son los contadores antiguos (solo partidas CON cuenta): /admin ya no los usa
+// para «qué se juega» (ver estadisticasInternas.js, que cuenta a todos). Antes,
+// si updateDoc fallaba una sola vez, el catch hacía setDoc SIN merge y borraba
+// todo lo acumulado; ahora siempre se suma con merge.
 async function incrementGlobalStats(game, today) {
-  const ref = doc(db, '_stats', 'global')
-  try {
-    await updateDoc(ref, {
-      totalSessions: increment(1),
-      [`playsByGame.${game}`]: increment(1),
-      [`dailySessions.${today}`]: increment(1),
-    })
-  } catch {
-    // Documento no existe aún → crearlo
-    await setDoc(ref, {
-      totalUsers: 0,
-      totalSessions: 1,
-      playsByGame: { [game]: 1 },
-      dailySessions: { [today]: 1 },
-    })
-  }
+  await setDoc(doc(db, '_stats', 'global'), {
+    totalSessions: increment(1),
+    playsByGame: { [game]: increment(1) },
+    dailySessions: { [today]: increment(1) },
+  }, { merge: true })
 }
 
 function todayStr() {
@@ -317,11 +310,8 @@ export async function upsertUserProfile(user) {
 
   if (isNew) {
     const statsRef = doc(db, '_stats', 'global')
-    try {
-      await updateDoc(statsRef, { totalUsers: increment(1) })
-    } catch {
-      await setDoc(statsRef, { totalUsers: 1, totalSessions: 0, playsByGame: {}, dailySessions: {} })
-    }
+    // Con merge: nunca machaca lo acumulado (antes el catch lo borraba todo)
+    await setDoc(statsRef, { totalUsers: increment(1) }, { merge: true }).catch(() => {})
   }
 }
 
