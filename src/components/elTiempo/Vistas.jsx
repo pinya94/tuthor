@@ -53,7 +53,7 @@ export function IconoCielo({ cielo, className = 'w-16 h-16' }) {
   return <svg viewBox="0 0 64 64" className={className} aria-hidden="true"><ContenidoCielo cielo={cielo} /></svg>
 }
 // El mismo icono colocado dentro de otro SVG (el mapa del tiempo).
-function CieloEn({ cielo, x, y, size }) {
+export function CieloEn({ cielo, x, y, size }) {
   return <svg x={x - size / 2} y={y - size / 2} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><ContenidoCielo cielo={cielo} /></svg>
 }
 
