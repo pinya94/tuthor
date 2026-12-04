@@ -13,7 +13,8 @@ describe('El Tiempo · reglas', () => {
     expect(prendaPara(10)).toBe('chaqueta')
     expect(prendaPara(18)).toBe('chaqueta')
     expect(prendaPara(19)).toBe('camiseta')
-    expect(sensacion(12, 40)).toBe(8)
+    expect(sensacion(8, 40)).toBe(3) // índice de enfriamiento por viento
+    expect(sensacion(12, 40)).toBe(12) // por encima de 10 °C no se aplica
     expect(sensacion(12, 20)).toBe(12)
   })
 })

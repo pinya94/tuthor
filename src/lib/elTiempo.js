@@ -5,7 +5,9 @@
 // corregir (lo que se aprende es a leer la previsión, no un gusto personal):
 //   · prenda por temperatura: menos de 10 °C abrigo, de 10 a 18 chaqueta,
 //     más de 18 camiseta;
-//   · con viento de 30 km/h o más se siente unos 4 grados menos (sensación);
+//   · con frío (10 °C o menos) y viento, la sensación térmica real
+//     (índice de enfriamiento por viento, lib/meteo.js); antes se restaban
+//     4 grados fijos con 30 km/h, que no es lo que dicen las apps del tiempo;
 //   · paraguas si la probabilidad de lluvia llega al 50 % mientras estás fuera;
 //   · gafas de sol y crema si el índice UV es 6 o más.
 // Los generadores evitan los valores justo en el límite (10, 18, 50 %, UV 6):
@@ -29,6 +31,7 @@
 // Con 2 °C o menos no se genera lluvia: sería nieve, y la nieve tiene su
 // propio símbolo en el mapa.
 import { genMapa, genIsobaras, PREGUNTAS_MAPA, nombreCiudad, RESP_TIEMPO, RESP_CONCEPTO } from './elTiempoMapas'
+import { sensacionViento } from './meteo'
 
 export const PRENDAS = ['abrigo', 'chaqueta', 'camiseta']
 export const VIENTO_FUERTE = 30
@@ -45,7 +48,7 @@ export const NIVELES = {
 }
 
 export const prendaPara = t => (t < 10 ? 'abrigo' : t <= 18 ? 'chaqueta' : 'camiseta')
-export const sensacion = (t, viento = 0) => (viento >= VIENTO_FUERTE ? t - BAJADA_VIENTO : t)
+export const sensacion = (t, viento = 0) => sensacionViento(t, viento)
 export const cieloDe = prob => (prob >= 60 ? 'lluvia' : prob >= 30 ? 'nube' : prob >= 15 ? 'solNube' : 'sol')
 export const claveTraje = t => `${t.prenda}|${t.paraguas ? 1 : 0}|${t.sol ? 1 : 0}`
 
@@ -324,7 +327,7 @@ export function explicacion(ronda, l) {
   const cfg = NIVELES[ronda.nivel]
   const sens = cfg.viento ? sensacion(temp, viento) : temp
   const partes = []
-  if (cfg.viento && viento >= VIENTO_FUERTE) {
+  if (cfg.viento && sens !== temp) {
     partes.push(tx(`${temp} °C con viento de ${viento} km/h se sienten como ${sens} °C`, `${temp} °C with a ${viento} km/h wind feels like ${sens} °C`, `${temp} °C amb vent de ${viento} km/h se senten com ${sens} °C`))
   } else {
     partes.push(tx(`${ronda.tipo === 'horas' ? 'La temperatura más baja mientras estás fuera es ' : ''}${temp} °C`, `${ronda.tipo === 'horas' ? 'The lowest temperature while you are out is ' : ''}${temp} °C`, `${ronda.tipo === 'horas' ? 'La temperatura més baixa mentre ets fora és ' : ''}${temp} °C`))

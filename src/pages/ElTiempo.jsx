@@ -4,8 +4,10 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { NIVELES, genRonda, esCorrecta } from '../lib/elTiempo'
+import { NIVELES } from '../lib/elTiempo'
+import { genMisionMeteo, esCorrectaMeteo, nuevaBolsaMeteo } from '../lib/meteoMisiones'
 import PreguntaTiempo from '../components/elTiempo/PreguntaTiempo'
+import PreguntaMeteo, { esMisionMeteo } from '../components/elTiempo/PreguntaMeteo'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -21,11 +23,11 @@ const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
-             desc: { es: 'Temperatura, lluvia y el mapa del tiempo con sus símbolos', en: 'Temperature, rain and the weather map with its symbols', ca: 'Temperatura, pluja i el mapa del temps amb els seus símbols' } },
+             desc: { es: 'Qué ponerte, el mapa del tiempo, presentar el parte y organizar la excursión', en: 'What to wear, the weather map, presenting the forecast and planning a trip', ca: 'Què posar-te, el mapa del temps, presentar el parte i organitzar l’excursió' } },
   medio:   { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' },
-             desc: { es: 'Con viento, previsión por horas, radar y mapa del tiempo', en: 'With wind, hourly forecast, radar and weather map', ca: 'Amb vent, previsió per hores, radar i mapa del temps' } },
+             desc: { es: 'Con viento y previsión por horas, alertas, isobaras y comparar hoy con mañana', en: 'With wind and hourly forecasts, warnings, isobars and comparing today with tomorrow', ca: 'Amb vent i previsió per hores, avisos, isòbares i comparar avui amb demà' } },
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' },
-             desc: { es: 'Además UV, isobaras (borrascas y anticiclones) y radar a dos horas', en: 'Plus UV, isobars (depressions and anticyclones) and radar two hours ahead', ca: 'A més UV, isòbares (borrasques i anticiclons) i radar a dues hores' } },
+             desc: { es: 'Dirección del viento, dibujar isobaras, alertas y el frente frío', en: 'Wind direction, drawing isobars, warnings and the cold front', ca: 'Direcció del vent, dibuixar isòbares, avisos i el front fred' } },
 }
 if (import.meta.env.DEV && Object.keys(DIFS).join() !== Object.keys(NIVELES).join()) {
   console.warn('[el-tiempo] los niveles de la pantalla no coinciden con NIVELES')
@@ -49,15 +51,12 @@ export default function ElTiempo() {
   const nivelRef = useRef('facil')
 
   const aciertosRef = useRef(0)
-  const ultimoTipoRef = useRef(null)
-
-  // Alterna formatos: no repite el de la ronda anterior si el nivel tiene varios.
+  // Bolsa de variedad por partida (lib/meteoMisiones): todas las misiones del
+  // nivel antes de repetir, nunca la misma dos veces seguidas. Fuera del
+  // setState (StrictMode llama dos veces a los updaters).
+  const bolsaRef = useRef(nuevaBolsaMeteo())
   const next = useCallback(niv => {
-    const tipos = NIVELES[niv].tipos
-    const pool = tipos.length > 1 ? tipos.filter(x => x !== ultimoTipoRef.current) : tipos
-    const tipo = pool[Math.floor(Math.random() * pool.length)]
-    ultimoTipoRef.current = tipo
-    setRonda(genRonda(niv, { tipo }))
+    setRonda(genMisionMeteo(niv, { bolsa: bolsaRef.current }))
     setElegida(null)
   }, [])
 
@@ -85,6 +84,9 @@ export default function ElTiempo() {
     setScreen('playing')
     aciertosRef.current = 0
     setAciertos(0); setStreak(0); setJugado(0)
+    bolsaRef.current = nuevaBolsaMeteo()
+    // Solo en desarrollo: ?mecanica=alertas fuerza un tipo para revisarlo
+    if (import.meta.env.DEV) { const m = new URLSearchParams(window.location.search).get('mecanica'); if (m) bolsaRef.current.mecs = Array(200).fill(m) }
     empezar()
     next(niv)
   }, [next, empezar])
@@ -92,7 +94,7 @@ export default function ElTiempo() {
   function responder(r) {
     if (ritmo.fase !== 'jugando' || !ronda) return
     setElegida(r)
-    const bien = esCorrecta(ronda, r)
+    const bien = esCorrectaMeteo(ronda, r)
     if (bien) { aciertosRef.current += 1; setAciertos(aciertosRef.current); setStreak(s => s + 1) } else setStreak(0)
     ritmo.responder(bien)
   }
@@ -100,9 +102,9 @@ export default function ElTiempo() {
   const seo = {
     title: tr({ es: 'El Tiempo — Juego de leer la previsión meteorológica', en: 'The Weather — Reading the weather forecast game', ca: 'El Temps — Joc de llegir la previsió meteorològica' }),
     desc: tr({
-      es: 'Lee la previsión del tiempo y decide qué ponerte y si llevar paraguas. Previsión simple, por horas y radar de lluvia, en tres niveles. Juego gratis de ciencias.',
-      en: 'Read the weather forecast and decide what to wear and whether to take an umbrella. Simple, hourly and rain radar forecasts, in three levels. Free science game.',
-      ca: 'Llegeix la previsió del temps i decideix què et poses i si t’emportes paraigua. Previsió simple, per hores i radar de pluja, en tres nivells. Joc gratis de ciències.',
+      es: 'Juego del tiempo atmosférico sobre el mapa real de España: presenta el parte, activa las alertas, lee las isobaras y el viento, el frente frío y qué ponerte según la previsión. Tres niveles. Gratis.',
+      en: 'A weather game on the real map of Spain: present the forecast, issue warnings, read isobars and the wind, track a cold front and decide what to wear. Three levels. Free.',
+      ca: 'Joc del temps atmosfèric sobre el mapa real d’Espanya: presenta el parte, activa els avisos, llegeix les isòbares i el vent, el front fred i què posar-te segons la previsió. Tres nivells. Gratis.',
     }),
     path: '/juegos/el-tiempo',
   }
@@ -139,8 +141,8 @@ export default function ElTiempo() {
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Sale una situación —vas al cole, tienes partido, sales a pasear al perro— y la previsión del tiempo para ese momento. Vistes al chaval: eliges la prenda y, si hace falta, le das el paraguas. No hay opciones hechas: lo montas tú.', en: 'A situation appears — going to school, a match, walking the dog — with the weather forecast for that time. You dress the kid: pick the right layer and, if needed, hand over the umbrella. There are no ready-made options: you put it together.', ca: 'Surt una situació —vas a l’escola, tens partit, surts a passejar el gos— i la previsió del temps per a aquell moment. Vesteixes el noi: tries la peça i, si cal, li dones el paraigua. No hi ha opcions fetes: ho muntes tu.' })}</p>
-              <p>{tr({ es: 'Las reglas: con menos de 10 °C, abrigo; de 10 a 18 °C, chaqueta; con más de 18 °C, camiseta. Si el viento llega a 30 km/h se siente unos 4 grados menos. Paraguas si la probabilidad de lluvia llega al 50 %, y en difícil, gafas de sol y crema si el índice UV es 6 o más.', en: 'The rules: below 10 °C, a coat; 10 to 18 °C, a jacket; above 18 °C, a T-shirt. If the wind reaches 30 km/h it feels about 4 degrees colder. An umbrella if the chance of rain reaches 50%, and on hard, sunglasses and sun cream if the UV index is 6 or more.', ca: 'Les regles: amb menys de 10 °C, abric; de 10 a 18 °C, jaqueta; amb més de 18 °C, samarreta. Si el vent arriba a 30 km/h se sent uns 4 graus menys. Paraigua si la probabilitat de pluja arriba al 50 %, i en difícil, ulleres de sol i crema si l’índex UV és 6 o més.' })}</p>
-              <p>{tr({ es: 'En medio y difícil la previsión cambia de forma: a veces es una gráfica por horas (solo cuentan las horas en que estás fuera: puede llover por la mañana y no por la tarde) y a veces un radar, donde hay que mover la lluvia a la velocidad que indica para saber si llegará a tu ciudad. En todos los niveles sale también el mapa del tiempo de España: con sus símbolos hay que encontrar dónde hará día de playa, dónde nevará o dónde hace falta paraguas (ojo: una nube no es lluvia). En difícil, además, el mapa de isobaras: la B es una borrasca, con nubes, lluvia y viento; la A, un anticiclón, con cielo despejado; y donde las líneas van juntas sopla más viento.', en: 'On medium and hard the forecast changes format: sometimes it is an hourly chart (only the hours you are out count: it may rain in the morning but not in the afternoon) and sometimes a radar, where you move the rain at the speed shown to see whether it will reach your city. Every level also has the weather map of Spain: from its symbols you find where it is a beach day, where it will snow or where you need an umbrella (careful: a cloud is not rain). On hard there is also the isobar map: B (low) is a depression, with clouds, rain and wind; A (high) is an anticyclone, with clear skies; and where the lines are close together, the wind is stronger.', ca: 'En mitjà i difícil la previsió canvia de forma: de vegades és una gràfica per hores (només compten les hores que ets fora: pot ploure al matí i no a la tarda) i de vegades un radar, on cal moure la pluja a la velocitat que indica per saber si arribarà a la teva ciutat. A tots els nivells surt també el mapa del temps d’Espanya: amb els seus símbols cal trobar on farà dia de platja, on nevarà o on cal paraigua (compte: un núvol no és pluja). En difícil, a més, el mapa d’isòbares: la B és una borrasca, amb núvols, pluja i vent; l’A, un anticicló, amb cel serè; i on les línies van juntes bufa més vent.' })}</p>
+              <p>{tr({ es: 'Las reglas de la ropa: con menos de 10 °C, abrigo; de 10 a 18 °C, chaqueta; con más de 18 °C, camiseta. Con frío y viento cuenta la sensación térmica (la que dan las apps del tiempo). Paraguas si la probabilidad de lluvia llega al 50 %, y en difícil, gafas de sol y crema si el índice UV es 6 o más.', en: 'The clothing rules: below 10 °C, a coat; 10 to 18 °C, a jacket; above 18 °C, a T-shirt. In cold, windy weather the wind chill counts (the "feels like" figure weather apps show). An umbrella if the chance of rain reaches 50%, and on hard, sunglasses and sun cream if the UV index is 6 or more.', ca: 'Les regles de la roba: amb menys de 10 °C, abric; de 10 a 18 °C, jaqueta; amb més de 18 °C, samarreta. Amb fred i vent compta la sensació tèrmica (la que donen les apps del temps). Paraigua si la probabilitat de pluja arriba al 50 %, i en difícil, ulleres de sol i crema si l’índex UV és 6 o més.' })}</p>
+              <p>{tr({ es: 'Además, misiones sobre el mapa real de España: presenta el tiempo poniendo cada símbolo en su ciudad, activa las alertas pintando las provincias, organiza una excursión con la previsión por horas y compara el mapa de hoy con el de mañana. En los niveles altos, las isobaras: dónde sopla más viento (líneas juntas), hacia dónde sopla (gira alrededor de la borrasca al revés que las agujas del reloj), dibujar una isobara y leer un frente frío: sus triángulos marcan hacia dónde avanza y detrás queda el aire frío.', en: 'There are also missions on the real map of Spain: present the weather by putting each symbol on its city, issue warnings by colouring the provinces, plan a trip using the hourly forecast and compare today’s map with tomorrow’s. On the higher levels, isobars: where the wind is strongest (lines close together), which way it blows (anticlockwise around a low), drawing an isobar and reading a cold front: its triangles show which way it is moving, with cold air behind it.', ca: 'A més, missions sobre el mapa real d’Espanya: presenta el temps posant cada símbol a la seva ciutat, activa els avisos pintant les províncies, organitza una excursió amb la previsió per hores i compara el mapa d’avui amb el de demà. Als nivells alts, les isòbares: on bufa més vent (línies juntes), cap on bufa (gira al voltant de la borrasca al revés de les agulles del rellotge), dibuixar una isòbara i llegir un front fred: els triangles marquen cap on avança i darrere queda l’aire fred.' })}</p>
               <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
             </div>
           </ComoSeJuega>
@@ -184,7 +186,9 @@ export default function ElTiempo() {
         restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
-        <PreguntaTiempo key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
+        {esMisionMeteo(ronda)
+          ? <PreguntaMeteo key={ronda.uid} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
+          : <PreguntaTiempo key={ronda.uid} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />}
         <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
