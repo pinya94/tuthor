@@ -1,5 +1,5 @@
 // Misiones de El Tiempo 2.0 sobre el mapa real (ver lib/meteoMisiones.js).
-// Cada una se resuelve con las manos: arrastrar la tormenta, poner símbolos,
+// Cada una se resuelve con las manos: poner símbolos,
 // pintar provincias, girar la flecha del viento, tocar puntos o ciudades.
 // Llama a onResponder(respuesta); con `revelado` enseña la solución.
 import { useMemo, useState } from 'react'
@@ -8,7 +8,7 @@ import MapaMeteo, { Ciudad } from './MapaMeteo'
 import { CieloEn, IconoCielo } from './Vistas'
 import { cieloDe, explicacion as explicacionClasica } from '../../lib/elTiempo'
 import { PREGUNTAS_MAPA } from '../../lib/elTiempoMapas'
-import { CIUDADES, isobaras, celdasRadar, NIVELES_LLUVIA, viento as vientoEn, RUMBOS, VISTA } from '../../lib/meteo'
+import { CIUDADES, isobaras, viento as vientoEn, RUMBOS, VISTA } from '../../lib/meteo'
 import {
   esCorrectaMeteo, enunciadoMeteo, explicacionMeteo, NOMBRE_CIELO, ALERTAS, NIVELES_AVISO, nivelAviso,
   FRANJAS, REGLAS_EXCURSION, NOMBRE_RUMBO,
@@ -22,14 +22,6 @@ const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabl
 
 function Comprobar({ listo, onClick, tr, texto }) {
   return <button type="button" className={`${boton} mt-3`} disabled={!listo} onClick={onClick}>{texto ?? tr(T('Comprobar', 'Check', 'Comprovar'))}</button>
-}
-
-function Celdas({ celdas, opacidad = 1, contorno = false }) {
-  return (
-    <g opacity={opacidad}>
-      {celdas.map(([x, y, n], i) => <rect key={i} x={x} y={y} width="6" height="6" fill={NIVELES_LLUVIA[n - 1].color} stroke={contorno ? '#F8FAFC' : 'none'} strokeWidth={contorno ? 0.4 : 0} />)}
-    </g>
-  )
 }
 
 function Isobaras({ campo, solo = null, tenue = false }) {
@@ -60,44 +52,6 @@ function Flecha({ x, y, ang, color = '#FBBF24', largo = 46 }) {
       <path d={`M${x} ${y}L${x2} ${y2}`} />
       <path d={`M${x2 + Math.cos(a1) * 14} ${y2 + Math.sin(a1) * 14}L${x2} ${y2}L${x2 + Math.cos(a2) * 14} ${y2 + Math.sin(a2) * 14}`} />
     </g>
-  )
-}
-
-// ── Persigue la tormenta ────────────────────────────────────────────────
-function Tormenta({ r, revelado, elegida, onResponder, tr }) {
-  const { tormenta, v, candidatas } = r.datos
-  const [sel, setSel] = useState(null)
-  const actual = revelado ? elegida : sel
-  // El radar de hace 2 h, hace 1 h y ahora; al corregir, por dónde seguirá
-  const frames = useMemo(() => [-2, -1, 0].map(k => celdasRadar(tormenta, v[0] * k, v[1] * k)), [tormenta, v])
-  const futuro = useMemo(() => [1, 2].map(k => celdasRadar(tormenta, v[0] * k * 1.6, v[1] * k * 1.6)), [tormenta, v])
-  const c = k => [tormenta.x + v[0] * k, tormenta.y + v[1] * k]
-  return (
-    <>
-      <MapaMeteo>
-        <Celdas celdas={frames[0]} opacidad={0.25} />
-        <Celdas celdas={frames[1]} opacidad={0.5} />
-        <Celdas celdas={frames[2]} opacidad={0.95} />
-        {revelado && futuro.map((f, i) => <Celdas key={i} celdas={f} opacidad={0.3} />)}
-        <g pointerEvents="none">
-          <path d={`M${c(-2).join(' ')}L${c(0).join(' ')}`} stroke="#F8FAFC" strokeWidth="2.5" strokeDasharray="5 5" />
-          {[-2, -1, 0].map(k => <circle key={k} cx={c(k)[0]} cy={c(k)[1]} r={k === 0 ? 6 : 4.5} fill={k === 0 ? '#F8FAFC' : '#94A3B8'} stroke="#0B1220" strokeWidth="2" />)}
-          <text x={c(-2)[0]} y={c(-2)[1] - 14} textAnchor="middle" fontSize="16" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke">{tr(T('hace 2 h', '2 h ago', 'fa 2 h'))}</text>
-          <text x={c(0)[0]} y={c(0)[1] + 28} textAnchor="middle" fontSize="16" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke">{tr(T('ahora', 'now', 'ara'))}</text>
-          {revelado && <Flecha x={c(0)[0]} y={c(0)[1]} ang={Math.atan2(v[1], v[0])} color="#38BDF8" largo={90} />}
-        </g>
-        {CIUDADES.map(ci => {
-          const opcion = candidatas.includes(ci.id)
-          return <Ciudad key={ci.id} id={ci.id} rotulo={opcion} activa={actual === ci.id}
-            marca={revelado ? (ci.id === r.bueno ? '#22C55E' : ci.id === actual ? '#F87171' : null) : null}
-            onClick={!revelado && opcion ? () => setSel(ci.id) : undefined} />
-        })}
-      </MapaMeteo>
-      <div className="flex items-center justify-end mt-2 text-xs text-white/60 gap-1">
-        {NIVELES_LLUVIA.map((n, i) => <span key={i} className="w-4 h-3 rounded-sm" style={{ background: n.color }} />)}<span className="ml-1">{tr(T('débil → muy fuerte', 'light → very heavy', 'feble → molt forta'))}</span>
-      </div>
-      {!revelado && <Comprobar listo={!!sel} onClick={() => onResponder(sel)} tr={tr} />}
-    </>
   )
 }
 
@@ -450,7 +404,7 @@ function MapaClasico({ r, revelado, elegida, onResponder, tr }) {
   )
 }
 
-const VISTAS = { tormenta: Tormenta, presenta: Presenta, alertas: Alertas, viento: Viento, direccion: Direccion, dibuja: Dibuja, excursion: Excursion, compara: Compara, frente: FrenteFrio, mapa: MapaClasico }
+const VISTAS = { presenta: Presenta, alertas: Alertas, viento: Viento, direccion: Direccion, dibuja: Dibuja, excursion: Excursion, compara: Compara, frente: FrenteFrio, mapa: MapaClasico }
 export const esMisionMeteo = r => r.tipo in VISTAS
 
 export default function PreguntaMeteo({ ronda: r, revelado, elegida, onResponder, enunciado = null }) {

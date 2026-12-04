@@ -3,8 +3,6 @@
 // gráfica por horas, lib/elTiempo.js) siguen; el radar, el mapa y las isobaras
 // se rehacen sobre el mapa real, y se suman misiones nuevas:
 //
-//   tormenta   Persigue la tormenta: rastro de radar (hace 2 h, hace 1 h, ahora);
-//              ¿qué ciudad se mojará después? (sin cuentas de kilómetros)
 //   presenta   Presenta el tiempo: coloca cada símbolo en su ciudad según el parte
 //   mapa       el mapa del tiempo de siempre (playa, paraguas, nieve…)
 //   alertas    Activa las alertas: pinta cada provincia de verde/amarillo/naranja/rojo
@@ -17,17 +15,17 @@
 import { genRonda as genRondaClasica, esCorrecta as esCorrectaClasica, respuestaBuena as buenaClasica } from './elTiempo'
 import { genMapa } from './elTiempoMapas'
 import {
-  CIUDADES, ciudad, proyecta, KM_PX, VISTA, genCampo, viento, presion, RUMBOS, rumboDe,
-  genTormenta, lluvia, nivelLluvia, entre, elige, baraja,
+  CIUDADES, ciudad, proyecta, VISTA, genCampo, viento, presion, RUMBOS, rumboDe,
+  entre, elige, baraja,
 } from './meteo'
 
 const T = (es, en, ca) => ({ es, en, ca })
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 export const MECANICAS = {
-  facil: ['simple', 'mapa', 'presenta', 'tormenta', 'excursion'],
-  medio: ['horas', 'mapa', 'presenta', 'tormenta', 'viento', 'alertas', 'excursion', 'compara'],
-  dificil: ['horas', 'tormenta', 'direccion', 'dibuja', 'alertas', 'frente', 'compara', 'viento'],
+  facil: ['simple', 'mapa', 'presenta', 'excursion'],
+  medio: ['horas', 'mapa', 'presenta', 'viento', 'alertas', 'excursion', 'compara'],
+  dificil: ['horas', 'direccion', 'dibuja', 'alertas', 'frente', 'compara', 'viento'],
 }
 export const nuevaBolsaMeteo = () => ({ mecs: [], ultima: null })
 function saca(b, nivel, rand) {
@@ -38,46 +36,11 @@ function saca(b, nivel, rand) {
   const m = b.mecs.shift(); b.ultima = m; return m
 }
 
-// ── Persigue la tormenta ────────────────────────────────────────────────
-const DIR_TORMENTA = { este: [1, 0], noreste: [0.71, -0.71], sureste: [0.71, 0.71], norte: [0, -1] }
+// Nombres de los rumbos (Predice el viento)
 export const NOMBRE_RUMBO = {
   este: T('el este', 'the east', 'l’est'), oeste: T('el oeste', 'the west', 'l’oest'), norte: T('el norte', 'the north', 'el nord'), sur: T('el sur', 'the south', 'el sud'),
   noreste: T('el noreste', 'the north-east', 'el nord-est'), noroeste: T('el noroeste', 'the north-west', 'el nord-oest'), sureste: T('el sureste', 'the south-east', 'el sud-est'), suroeste: T('el suroeste', 'the south-west', 'el sud-oest'),
 }
-// Se lee el rastro (hace 2 h → hace 1 h → ahora) y se toca la siguiente
-// ciudad en su camino: es saber que la tormenta sigue avanzando en la misma
-// dirección, arrastrada por el viento, no calcular kilómetros (decisión del
-// usuario, 4-dic: «es matemático, no es de esto»).
-function genPersigue(rand, nivel) {
-  for (let k = 0; k < 500; k++) {
-    const dir = elige(rand, Object.keys(DIR_TORMENTA))
-    const kmh = elige(rand, [50, 60, 70])
-    const pxh = kmh / KM_PX
-    const [ux, uy] = DIR_TORMENTA[dir]
-    const v = [ux * pxh, uy * pxh]
-    const ahora = [entre(rand, 200, 700), entre(rand, 60, 520)]
-    const atras = [ahora[0] - 2 * v[0], ahora[1] - 2 * v[1]]
-    if (atras[0] < VISTA.x + 30 || atras[1] < VISTA.y + 30 || atras[1] > VISTA.y + VISTA.h - 30) continue
-    // Ninguna ciudad mojada ya: la pregunta es cuál será la SIGUIENTE
-    const tormenta = genTormenta(rand, ahora)
-    if (CIUDADES.some(c => nivelLluvia(lluvia(tormenta, c.xy[0], c.xy[1])) > 0)) continue
-    const pos = CIUDADES.map(c => {
-      const dx = c.xy[0] - ahora[0], dy = c.xy[1] - ahora[1]
-      // lejos: fuera de la mancha de ahora y del rastro (si no, parece que ya llueve allí)
-      const lejos = [0, 1, 2].every(k => Math.hypot(c.xy[0] - (ahora[0] - v[0] * k), c.xy[1] - (ahora[1] - v[1] * k)) > 62)
-      return { id: c.id, a: dx * ux + dy * uy, d: Math.abs(dx * uy - dy * ux), r: Math.hypot(dx, dy), lejos }
-    }).filter(p => p.lejos)
-    const camino = pos.filter(p => p.a > 70 && p.d < 40).sort((p, q) => p.a - q.a)
-    if (!camino.length || (camino[1] && camino[1].a - camino[0].a < 45)) continue
-    // Distractores: ciudades cercanas que la tormenta deja atrás o que quedan a un lado
-    const otras = baraja(rand, pos.filter(p => p.r < 330 && (p.a < -15 || p.d > (nivel === 'dificil' ? 70 : 95))))
-    if (otras.length < 3) continue
-    const candidatas = baraja(rand, [camino[0].id, ...otras.slice(0, 3).map(p => p.id)])
-    return { tipo: 'tormenta', datos: { tormenta, v: [Math.round(v[0] * 10) / 10, Math.round(v[1] * 10) / 10], dir, kmh, candidatas }, bueno: camino[0].id }
-  }
-  throw new Error('genPersigue')
-}
-
 // ── Presenta el tiempo ──────────────────────────────────────────────────
 const ESTACION = {
   invierno: { base: { norte: 10, meseta: 6, este: 14, sur: 15 }, cielos: ['sol', 'solNube', 'nube', 'lluvia', 'nieve'] },
@@ -253,7 +216,7 @@ export function genMisionMeteo(nivel = 'facil', { rand = Math.random, bolsa = nu
   let r
   if (m === 'simple' || m === 'horas') r = genRondaClasica(nivel, { rand, tipo: m })
   else if (m === 'mapa') r = { ...genMapa(rand), nivel }
-  else r = { tormenta: genPersigue, presenta: genPresenta, alertas: genAlertas, viento: genViento, direccion: genDireccion, dibuja: genDibuja, excursion: genExcursion, compara: genCompara, frente: genFrente }[m](rand, nivel)
+  else r = { presenta: genPresenta, alertas: genAlertas, viento: genViento, direccion: genDireccion, dibuja: genDibuja, excursion: genExcursion, compara: genCompara, frente: genFrente }[m](rand, nivel)
   return { ...r, nivel, uid: ++seq }
 }
 // El examen pide sus rondas seguidas
@@ -266,7 +229,6 @@ export function esCorrectaMeteo(r, x) {
   if (x == null) return false
   switch (r.tipo) {
     case 'simple': case 'horas': case 'mapa': return esCorrectaClasica(r, x)
-    case 'tormenta': return x === r.bueno
     case 'presenta': return r.datos.parte.every(p => x[p.id] === p.cielo)
     case 'alertas': return r.datos.provincias.every(p => (x[p.id] ?? 0) === nivelAviso(r.datos.fen, p.valor))
     case 'viento': return x === r.bueno
@@ -296,7 +258,6 @@ const s = (l, o) => o[l] ?? o.es
 const nom = id => ciudad(id)?.nombre ?? id
 export function enunciadoMeteo(r, l) {
   switch (r.tipo) {
-    case 'tormenta': return s(l, T('Persigue la tormenta: mira por dónde ha venido. ¿Qué ciudad se mojará después?', 'Chase the storm: see where it has come from. Which city will get wet next?', 'Persegueix la tempesta: mira per on ha vingut. Quina ciutat es mullarà després?'))
     case 'presenta': return s(l, T('Presenta el tiempo: pon cada símbolo en su ciudad según el parte', 'Present the weather: put each symbol on its city using the report', 'Presenta el temps: posa cada símbol a la seva ciutat segons el parte'))
     case 'alertas': return s(l, T(`Activa las alertas: ${ALERTAS[r.datos.fen].nombre.es.toLowerCase()}. Toca cada provincia hasta su color.`, `Issue the warnings: ${ALERTAS[r.datos.fen].nombre.en.toLowerCase()}. Tap each province until it shows its colour.`, `Activa els avisos: ${ALERTAS[r.datos.fen].nombre.ca.toLowerCase()}. Toca cada província fins al seu color.`))
     case 'viento': return s(l, T('¿En qué ciudad soplará más el viento?', 'In which city will the wind blow hardest?', 'A quina ciutat bufarà més el vent?'))
@@ -313,12 +274,6 @@ export function enunciadoMeteo(r, l) {
 
 export function explicacionMeteo(r, l) {
   switch (r.tipo) {
-    case 'tormenta': {
-      const { kmh, dir } = r.datos
-      return s(l, T(`La tormenta avanza hacia ${NOMBRE_RUMBO[dir].es} (unos ${kmh} km/h), arrastrada por el viento, y sigue en la misma dirección mientras no cambie el viento: la siguiente ciudad en su camino es ${nom(r.bueno)}. En la Península la mayoría de las borrascas llegan del Atlántico, por el oeste.`,
-        `The storm is moving towards ${NOMBRE_RUMBO[dir].en} (about ${kmh} km/h), carried by the wind, and keeps the same direction as long as the wind does: the next city in its path is ${nom(r.bueno)}. Most depressions reach the Iberian Peninsula from the Atlantic, from the west.`,
-        `La tempesta avança cap a ${NOMBRE_RUMBO[dir].ca} (uns ${kmh} km/h), arrossegada pel vent, i segueix en la mateixa direcció mentre el vent no canviï: la següent ciutat en el seu camí és ${nom(r.bueno)}. A la Península la majoria de borrasques arriben de l’Atlàntic, per l’oest.`))
-    }
     case 'presenta': return r.datos.parte.map(p => `${nom(p.id)}: ${s(l, NOMBRE_CIELO[p.cielo])}, ${p.temp} °C`).join(' · ')
     case 'alertas': {
       const A = ALERTAS[r.datos.fen]

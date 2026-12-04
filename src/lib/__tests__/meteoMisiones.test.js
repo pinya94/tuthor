@@ -68,11 +68,6 @@ describe('El Tiempo 2.0 · misiones', () => {
           expect(t, `${r.tipo} ${l}`).not.toMatch(/undefined|NaN/)
         }
         const d = r.datos
-        if (r.tipo === 'tormenta') {
-          // Una sola respuesta entre 4 ciudades, y ninguna mojada ya
-          expect(d.candidatas).toHaveLength(4); expect(d.candidatas).toContain(r.bueno)
-          for (const c of d.candidatas) if (c !== r.bueno) expect(esCorrectaMeteo(r, c)).toBe(false)
-        }
         if (r.tipo === 'presenta') expect(new Set(d.parte.map(p => p.cielo)).size).toBe(4)
         if (r.tipo === 'alertas') {
           const A = ALERTAS[d.fen]
