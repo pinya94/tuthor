@@ -2,7 +2,7 @@
 // Cada una se resuelve con las manos: arrastrar la tormenta, poner símbolos,
 // pintar provincias, girar la flecha del viento, tocar puntos o ciudades.
 // Llama a onResponder(respuesta); con `revelado` enseña la solución.
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import MapaMeteo, { Ciudad } from './MapaMeteo'
 import { CieloEn, IconoCielo } from './Vistas'
@@ -10,7 +10,7 @@ import { cieloDe, explicacion as explicacionClasica } from '../../lib/elTiempo'
 import { PREGUNTAS_MAPA } from '../../lib/elTiempoMapas'
 import { CIUDADES, isobaras, celdasRadar, NIVELES_LLUVIA, viento as vientoEn, RUMBOS, VISTA } from '../../lib/meteo'
 import {
-  esCorrectaMeteo, enunciadoMeteo, explicacionMeteo, toleranciaTormenta, NOMBRE_CIELO, ALERTAS, NIVELES_AVISO, nivelAviso,
+  esCorrectaMeteo, enunciadoMeteo, explicacionMeteo, NOMBRE_CIELO, ALERTAS, NIVELES_AVISO, nivelAviso,
   FRANJAS, REGLAS_EXCURSION, NOMBRE_RUMBO,
 } from '../../lib/meteoMisiones'
 
@@ -22,13 +22,6 @@ const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabl
 
 function Comprobar({ listo, onClick, tr, texto }) {
   return <button type="button" className={`${boton} mt-3`} disabled={!listo} onClick={onClick}>{texto ?? tr(T('Comprobar', 'Check', 'Comprovar'))}</button>
-}
-
-// Punto del SVG bajo el dedo
-function puntoSvg(svg, e) {
-  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY
-  const m = svg.getScreenCTM(); if (!m) return [0, 0]
-  const p = pt.matrixTransform(m.inverse()); return [p.x, p.y]
 }
 
 function Celdas({ celdas, opacidad = 1, contorno = false }) {
@@ -72,68 +65,38 @@ function Flecha({ x, y, ang, color = '#FBBF24', largo = 46 }) {
 
 // ── Persigue la tormenta ────────────────────────────────────────────────
 function Tormenta({ r, revelado, elegida, onResponder, tr }) {
-  const { tormenta, v, meta, mojadas } = r.datos
-  const [off, setOff] = useState([0, 0])
-  const svgRef = useRef(null)
-  const arrastre = useRef(null)
+  const { tormenta, v, candidatas } = r.datos
+  const [sel, setSel] = useState(null)
+  const actual = revelado ? elegida : sel
+  // El radar de hace 2 h, hace 1 h y ahora; al corregir, por dónde seguirá
   const frames = useMemo(() => [-2, -1, 0].map(k => celdasRadar(tormenta, v[0] * k, v[1] * k)), [tormenta, v])
-  const pos = revelado ? elegida ?? [0, 0] : off
-  const tol = toleranciaTormenta(r)
-  const down = e => { if (revelado) return; const p = puntoSvg(svgRef.current, e); arrastre.current = { p, off }; e.currentTarget.setPointerCapture?.(e.pointerId) }
-  const move = e => {
-    if (!arrastre.current) return
-    const p = puntoSvg(svgRef.current, e)
-    setOff([Math.round(arrastre.current.off[0] + p[0] - arrastre.current.p[0]), Math.round(arrastre.current.off[1] + p[1] - arrastre.current.p[1])])
-  }
-  const up = () => { arrastre.current = null }
-  const mueve = (dx, dy) => setOff(o => [o[0] + dx, o[1] + dy])
-  // Rastro del centro de la tormenta: hace 2 h → hace 1 h → ahora (rótulos
-  // alternados arriba y abajo para que no se pisen)
+  const futuro = useMemo(() => [1, 2].map(k => celdasRadar(tormenta, v[0] * k * 1.6, v[1] * k * 1.6)), [tormenta, v])
   const c = k => [tormenta.x + v[0] * k, tormenta.y + v[1] * k]
-  const rastro = (
-    <g pointerEvents="none">
-      <path d={`M${c(-2).join(' ')}L${c(0).join(' ')}`} stroke="#F8FAFC" strokeWidth="2.5" strokeDasharray="5 5" />
-      {[-2, -1, 0].map(k => <circle key={k} cx={c(k)[0]} cy={c(k)[1]} r={k === 0 ? 6 : 4.5} fill={k === 0 ? '#F8FAFC' : '#94A3B8'} stroke="#0B1220" strokeWidth="2" />)}
-      {[[-2, tr(T('hace 2 h', '2 h ago', 'fa 2 h')), -14], [0, tr(T('ahora', 'now', 'ara')), 28]].map(([k, txt, dy]) => (
-        <text key={k} x={c(k)[0]} y={c(k)[1] + dy} textAnchor="middle" fontSize="16" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke">{txt}</text>
-      ))}
-    </g>
-  )
   return (
     <>
-      <MapaMeteo svgRef={svgRef} onPointerDown={down} onPointerMove={move} onPointerUp={up}>
-        {CIUDADES.map(c => <Ciudad key={c.id} id={c.id} marca={revelado && mojadas.includes(c.id) ? '#38BDF8' : null} activa={revelado && mojadas.includes(c.id)} />)}
-        <Celdas celdas={frames[0]} opacidad={0.22} />
-        <Celdas celdas={frames[1]} opacidad={0.45} />
-        <Celdas celdas={frames[2]} opacidad={revelado ? 0.5 : 0.9} />
-        {revelado && (
-          <g>
-            <circle cx={tormenta.x + meta[0]} cy={tormenta.y + meta[1]} r={tol} fill="#22C55E" fillOpacity="0.12" stroke="#22C55E" strokeDasharray="6 5" strokeWidth="2.5" />
-            <g transform={`translate(${meta[0]} ${meta[1]})`}><Celdas celdas={frames[2]} opacidad={0.85} /></g>
-          </g>
-        )}
-        {/* La tormenta que se arrastra */}
-        <g transform={`translate(${pos[0]} ${pos[1]})`} style={{ cursor: revelado ? 'default' : 'grab' }}>
-          <circle cx={tormenta.x} cy={tormenta.y} r="55" fill={revelado ? 'none' : '#F8FAFC'} fillOpacity="0.06" stroke={revelado ? (esCorrectaMeteo(r, pos) ? '#22C55E' : '#F87171') : '#F8FAFC'} strokeWidth="2.5" strokeDasharray="7 6" />
-          {!revelado && <Celdas celdas={frames[2]} opacidad={0.95} contorno />}
-          {!revelado && <text x={tormenta.x} y={tormenta.y + 74} textAnchor="middle" fontSize="17" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3" paintOrder="stroke">{tr(T('arrástrame', 'drag me', 'arrossega’m'))}</text>}
+      <MapaMeteo>
+        <Celdas celdas={frames[0]} opacidad={0.25} />
+        <Celdas celdas={frames[1]} opacidad={0.5} />
+        <Celdas celdas={frames[2]} opacidad={0.95} />
+        {revelado && futuro.map((f, i) => <Celdas key={i} celdas={f} opacidad={0.3} />)}
+        <g pointerEvents="none">
+          <path d={`M${c(-2).join(' ')}L${c(0).join(' ')}`} stroke="#F8FAFC" strokeWidth="2.5" strokeDasharray="5 5" />
+          {[-2, -1, 0].map(k => <circle key={k} cx={c(k)[0]} cy={c(k)[1]} r={k === 0 ? 6 : 4.5} fill={k === 0 ? '#F8FAFC' : '#94A3B8'} stroke="#0B1220" strokeWidth="2" />)}
+          <text x={c(-2)[0]} y={c(-2)[1] - 14} textAnchor="middle" fontSize="16" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke">{tr(T('hace 2 h', '2 h ago', 'fa 2 h'))}</text>
+          <text x={c(0)[0]} y={c(0)[1] + 28} textAnchor="middle" fontSize="16" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke">{tr(T('ahora', 'now', 'ara'))}</text>
+          {revelado && <Flecha x={c(0)[0]} y={c(0)[1]} ang={Math.atan2(v[1], v[0])} color="#38BDF8" largo={90} />}
         </g>
-        {rastro}
+        {CIUDADES.map(ci => {
+          const opcion = candidatas.includes(ci.id)
+          return <Ciudad key={ci.id} id={ci.id} rotulo={opcion} activa={actual === ci.id}
+            marca={revelado ? (ci.id === r.bueno ? '#22C55E' : ci.id === actual ? '#F87171' : null) : null}
+            onClick={!revelado && opcion ? () => setSel(ci.id) : undefined} />
+        })}
       </MapaMeteo>
-      <div className="flex items-center justify-between mt-2 text-xs text-white/60">
-        <span>{tr(T(`Velocidad: ${r.datos.kmh} km/h`, `Speed: ${r.datos.kmh} km/h`, `Velocitat: ${r.datos.kmh} km/h`))}</span>
-        <span className="flex gap-1">{NIVELES_LLUVIA.map((n, i) => <span key={i} className="w-4 h-3 rounded-sm" style={{ background: n.color }} />)}<span className="ml-1">{tr(T('débil → muy fuerte', 'light → very heavy', 'feble → molt forta'))}</span></span>
+      <div className="flex items-center justify-end mt-2 text-xs text-white/60 gap-1">
+        {NIVELES_LLUVIA.map((n, i) => <span key={i} className="w-4 h-3 rounded-sm" style={{ background: n.color }} />)}<span className="ml-1">{tr(T('débil → muy fuerte', 'light → very heavy', 'feble → molt forta'))}</span>
       </div>
-      {!revelado && (
-        <>
-          <div className="grid grid-cols-4 gap-1.5 mt-2">
-            {[['←', -8, 0], ['↑', 0, -8], ['↓', 0, 8], ['→', 8, 0]].map(([t, dx, dy]) => (
-              <button key={t} type="button" onClick={() => mueve(dx, dy)} className="h-11 rounded-xl bg-white/10 text-white font-black text-lg" aria-label={t}>{t}</button>
-            ))}
-          </div>
-          <Comprobar listo onClick={() => onResponder(off)} tr={tr} texto={tr(T('¡Aquí estará!', 'It will be here!', 'Serà aquí!'))} />
-        </>
-      )}
+      {!revelado && <Comprobar listo={!!sel} onClick={() => onResponder(sel)} tr={tr} />}
     </>
   )
 }
@@ -260,17 +223,40 @@ function Direccion({ r, revelado, elegida, onResponder, tr }) {
   const [x, y] = xyDe(ciudad)
   const rumbo = revelado ? elegida : RUMBOS[i]
   const angDe = ru => RUMBOS.indexOf(ru) * (Math.PI / 4)
+  // Al corregir, flechitas por todo el mapa: se ve el giro alrededor de B y A
+  const campoFlechas = useMemo(() => {
+    const out = []
+    for (let yy = VISTA.y + 40; yy < VISTA.y + VISTA.h; yy += 75) for (let xx = VISTA.x + 40; xx < VISTA.x + VISTA.w; xx += 75) {
+      const w = vientoEn(campo, xx, yy); if (w.kmh >= 8) out.push([xx, yy, w.ang, w.kmh])
+    }
+    return out
+  }, [campo])
   return (
     <>
+      <div className="grid grid-cols-2 gap-2 mb-2">
+        {[['B', '#F87171', T('Borrasca: el viento gira al revés que las agujas del reloj', 'Low: the wind turns anticlockwise', 'Borrasca: el vent gira al revés de les agulles del rellotge'), 'M30 8a14 14 0 1 0 13 9'],
+          ['A', '#60A5FA', T('Anticiclón: gira como las agujas del reloj', 'High: it turns clockwise', 'Anticicló: gira com les agulles del rellotge'), 'M14 8a14 14 0 1 1 -13 9']].map(([L, col, txt, d]) => (
+          <div key={L} className="rounded-xl bg-white/[0.05] border border-white/10 px-2 py-1.5 flex items-center gap-2">
+            <svg viewBox="-16 -4 64 40" className="w-12 h-9 shrink-0" aria-hidden="true">
+              <path d={d} transform="translate(-6 0)" fill="none" stroke={col} strokeWidth="3" />
+              <path d={L === 'B' ? 'M37 17l6 1-3 5' : 'M-7 17l-6 1 3 5'} transform="translate(-6 0)" fill="none" stroke={col} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="8" y="24" textAnchor="middle" fontSize="18" fontWeight="900" fill={col}>{L}</text>
+            </svg>
+            <span className="text-white/75 text-[11.5px] leading-snug">{tr(txt)}</span>
+          </div>
+        ))}
+      </div>
       <MapaMeteo>
         <Isobaras campo={campo} />
+        {revelado && campoFlechas.map(([xx, yy, a, k], j) => <Flecha key={j} x={xx} y={yy} ang={a} color="#7DD3FC" largo={14 + k * 0.25} />)}
         <Ciudad id={ciudad} activa />
         {revelado && <Flecha x={x} y={y} ang={angDe(r.validos[0])} color="#22C55E" largo={60} />}
         <Flecha x={x} y={y} ang={angDe(rumbo)} color={revelado ? (r.validos.includes(rumbo) ? '#22C55E' : '#F87171') : '#FBBF24'} />
       </MapaMeteo>
       {!revelado && (
         <>
-          <div className="grid grid-cols-2 gap-1.5 mt-2">
+          <p className="text-white/55 text-xs text-center mt-2">{tr(T('El viento sopla casi paralelo a las isobaras', 'The wind blows almost parallel to the isobars', 'El vent bufa gairebé paral·lel a les isòbares'))}</p>
+          <div className="grid grid-cols-2 gap-1.5 mt-1">
             <button type="button" onClick={() => setI(k => (k + 7) % 8)} className="h-12 rounded-xl bg-white/10 text-white font-black text-xl" aria-label={tr(T('Girar a la izquierda', 'Turn left', 'Girar a l’esquerra'))}>⟲</button>
             <button type="button" onClick={() => setI(k => (k + 1) % 8)} className="h-12 rounded-xl bg-white/10 text-white font-black text-xl" aria-label={tr(T('Girar a la derecha', 'Turn right', 'Girar a la dreta'))}>⟳</button>
           </div>
@@ -405,28 +391,34 @@ function Frente({ p0, n, desplaza = 0, discontinuo = false }) {
   )
 }
 function FrenteFrio({ r, revelado, elegida, onResponder, tr }) {
-  const { p0, n, D, llega } = r.datos
+  const { p0, n, detras, temps } = r.datos
   const [sel, setSel] = useState([])
   const actual = revelado ? elegida ?? [] : sel
   const toca = id => { if (!revelado) setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id])) }
-  const banda = (() => {
-    const L1 = lineaFrente(p0, n, 0), L2 = lineaFrente(p0, n, D)
-    return `M${L1.a.join(' ')}L${L1.b.join(' ')}L${L2.b.join(' ')}L${L2.a.join(' ')}Z`
-  })()
+  // Al corregir, el lado del aire frío sombreado (detrás del frente)
+  const zonaFria = (() => { const L = lineaFrente(p0, n, 0), M = lineaFrente(p0, n, -900); return `M${L.a.join(' ')}L${L.b.join(' ')}L${M.b.join(' ')}L${M.a.join(' ')}Z` })()
   return (
     <>
       <MapaMeteo>
-        {revelado && <path d={banda} fill="#3B82F6" fillOpacity="0.15" pointerEvents="none" />}
+        {revelado && <path d={zonaFria} fill="#3B82F6" fillOpacity="0.16" pointerEvents="none" />}
         <Frente p0={p0} n={n} />
-        {revelado && <Frente p0={p0} n={n} desplaza={D} discontinuo />}
-        <Flecha x={p0[0]} y={p0[1]} ang={Math.atan2(n[1], n[0])} color="#93C5FD" largo={70} />
         {CIUDADES.map(c => {
           const m = actual.includes(c.id)
-          return <Ciudad key={c.id} id={c.id} activa={m} onClick={revelado ? undefined : () => toca(c.id)}
-            marca={revelado ? (llega.includes(c.id) ? (m ? '#22C55E' : '#FBBF24') : m ? '#F87171' : null) : m ? '#FBBF24' : null} />
+          return (
+            <g key={c.id}>
+              <Ciudad id={c.id} activa={m} onClick={revelado ? undefined : () => toca(c.id)}
+                marca={revelado ? (detras.includes(c.id) ? (m ? '#22C55E' : '#FBBF24') : m ? '#F87171' : null) : m ? '#FBBF24' : null} />
+              {revelado && <text x={c.xy[0]} y={c.xy[1] - 12} textAnchor="middle" fontSize="16" fontWeight="900" fill={detras.includes(c.id) ? '#93C5FD' : '#FDE68A'} stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke" pointerEvents="none">{temps[c.id]}°</text>}
+            </g>
+          )
         })}
       </MapaMeteo>
-      {!revelado && <Comprobar listo={sel.length > 0} onClick={() => onResponder(sel)} tr={tr} />}
+      {!revelado && (
+        <>
+          <p className="text-white/55 text-xs text-center mt-2">{tr(T('Pista: los triángulos apuntan hacia donde avanza el frente', 'Hint: the triangles point the way the front is moving', 'Pista: els triangles apunten cap on avança el front'))}</p>
+          <Comprobar listo={sel.length > 0} onClick={() => onResponder(sel)} tr={tr} />
+        </>
+      )}
     </>
   )
 }

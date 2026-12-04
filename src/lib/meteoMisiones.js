@@ -3,8 +3,8 @@
 // gráfica por horas, lib/elTiempo.js) siguen; el radar, el mapa y las isobaras
 // se rehacen sobre el mapa real, y se suman misiones nuevas:
 //
-//   tormenta   Persigue la tormenta: tres imágenes de radar (hace 2 h, hace
-//              1 h, ahora); arrastra la lluvia a donde estará dentro de N h
+//   tormenta   Persigue la tormenta: rastro de radar (hace 2 h, hace 1 h, ahora);
+//              ¿qué ciudad se mojará después? (sin cuentas de kilómetros)
 //   presenta   Presenta el tiempo: coloca cada símbolo en su ciudad según el parte
 //   mapa       el mapa del tiempo de siempre (playa, paraguas, nieve…)
 //   alertas    Activa las alertas: pinta cada provincia de verde/amarillo/naranja/rojo
@@ -13,7 +13,7 @@
 //   dibuja     Dibuja la isobara: toca los puntos que tienen esa presión
 //   excursion  Organiza una excursión: elige ciudad y hora con la previsión
 //   compara    Compara mapas: hoy y mañana, ¿dónde cambia más la temperatura?
-//   frente     El frente frío: ¿a qué ciudades llega en 12 horas?
+//   frente     El frente frío: ¿por qué ciudades ha pasado ya? (los triángulos)
 import { genRonda as genRondaClasica, esCorrecta as esCorrectaClasica, respuestaBuena as buenaClasica } from './elTiempo'
 import { genMapa } from './elTiempoMapas'
 import {
@@ -44,28 +44,39 @@ export const NOMBRE_RUMBO = {
   este: T('el este', 'the east', 'l’est'), oeste: T('el oeste', 'the west', 'l’oest'), norte: T('el norte', 'the north', 'el nord'), sur: T('el sur', 'the south', 'el sud'),
   noreste: T('el noreste', 'the north-east', 'el nord-est'), noroeste: T('el noroeste', 'the north-west', 'el nord-oest'), sureste: T('el sureste', 'the south-east', 'el sud-est'), suroeste: T('el suroeste', 'the south-west', 'el sud-oest'),
 }
+// Se lee el rastro (hace 2 h → hace 1 h → ahora) y se toca la siguiente
+// ciudad en su camino: es saber que la tormenta sigue avanzando en la misma
+// dirección, arrastrada por el viento, no calcular kilómetros (decisión del
+// usuario, 4-dic: «es matemático, no es de esto»).
 function genPersigue(rand, nivel) {
-  const horas = nivel === 'facil' ? 3 : nivel === 'medio' ? elige(rand, [3, 4]) : elige(rand, [4, 5])
-  for (let k = 0; k < 300; k++) {
+  for (let k = 0; k < 500; k++) {
     const dir = elige(rand, Object.keys(DIR_TORMENTA))
-    const kmh = elige(rand, [40, 50, 60, 70])
+    const kmh = elige(rand, [50, 60, 70])
     const pxh = kmh / KM_PX
     const [ux, uy] = DIR_TORMENTA[dir]
     const v = [ux * pxh, uy * pxh]
-    const destino = elige(rand, CIUDADES).xy
-    const ahora = [destino[0] - v[0] * horas, destino[1] - v[1] * horas]
+    const ahora = [entre(rand, 200, 700), entre(rand, 60, 520)]
     const atras = [ahora[0] - 2 * v[0], ahora[1] - 2 * v[1]]
-    const dentro = p => p[0] > VISTA.x + 40 && p[0] < VISTA.x + VISTA.w - 40 && p[1] > VISTA.y + 40 && p[1] < VISTA.y + VISTA.h - 40
-    if (!dentro(ahora) || !dentro(atras)) continue
+    if (atras[0] < VISTA.x + 30 || atras[1] < VISTA.y + 30 || atras[1] > VISTA.y + VISTA.h - 30) continue
+    // Ninguna ciudad mojada ya: la pregunta es cuál será la SIGUIENTE
     const tormenta = genTormenta(rand, ahora)
-    const meta = [Math.round(v[0] * horas), Math.round(v[1] * horas)]
-    const mojadas = CIUDADES.filter(c => nivelLluvia(lluvia(tormenta, c.xy[0], c.xy[1], meta[0], meta[1])) > 0).map(c => c.id)
-    if (!mojadas.length) continue
-    return { tipo: 'tormenta', datos: { tormenta, v: [Math.round(v[0] * 10) / 10, Math.round(v[1] * 10) / 10], dir, kmh, horas, meta, mojadas } }
+    if (CIUDADES.some(c => nivelLluvia(lluvia(tormenta, c.xy[0], c.xy[1])) > 0)) continue
+    const pos = CIUDADES.map(c => {
+      const dx = c.xy[0] - ahora[0], dy = c.xy[1] - ahora[1]
+      // lejos: fuera de la mancha de ahora y del rastro (si no, parece que ya llueve allí)
+      const lejos = [0, 1, 2].every(k => Math.hypot(c.xy[0] - (ahora[0] - v[0] * k), c.xy[1] - (ahora[1] - v[1] * k)) > 62)
+      return { id: c.id, a: dx * ux + dy * uy, d: Math.abs(dx * uy - dy * ux), r: Math.hypot(dx, dy), lejos }
+    }).filter(p => p.lejos)
+    const camino = pos.filter(p => p.a > 70 && p.d < 40).sort((p, q) => p.a - q.a)
+    if (!camino.length || (camino[1] && camino[1].a - camino[0].a < 45)) continue
+    // Distractores: ciudades cercanas que la tormenta deja atrás o que quedan a un lado
+    const otras = baraja(rand, pos.filter(p => p.r < 330 && (p.a < -15 || p.d > (nivel === 'dificil' ? 70 : 95))))
+    if (otras.length < 3) continue
+    const candidatas = baraja(rand, [camino[0].id, ...otras.slice(0, 3).map(p => p.id)])
+    return { tipo: 'tormenta', datos: { tormenta, v: [Math.round(v[0] * 10) / 10, Math.round(v[1] * 10) / 10], dir, kmh, candidatas }, bueno: camino[0].id }
   }
   throw new Error('genPersigue')
 }
-export const toleranciaTormenta = r => Math.max(20, 0.3 * Math.hypot(...r.datos.meta))
 
 // ── Presenta el tiempo ──────────────────────────────────────────────────
 const ESTACION = {
@@ -133,7 +144,9 @@ function genDireccion(rand) {
     const campo = genCampo(rand, { borrascas: elige(rand, [1, 2]), anticiclones: 1 })
     const c = elige(rand, CIUDADES)
     const w = viento(campo, ...c.xy)
-    if (w.kmh < 25) continue
+    // Cerca de una borrasca o de un anticiclón, donde la regla del giro se aplica clara
+    const cerca = Math.min(...campo.centros.map(z => dist([z.x, z.y], c.xy)))
+    if (w.kmh < 25 || cerca > 260) continue
     // Si cae casi a medio camino entre dos rumbos, valen los dos
     const f = ((w.ang / (Math.PI / 4)) % 8 + 8) % 8
     const frac = f - Math.floor(f)
@@ -214,20 +227,21 @@ function genCompara(rand) {
 }
 
 // ── Frente frío ─────────────────────────────────────────────────────────
+// Los triángulos del frente apuntan hacia donde avanza; detrás queda el aire
+// frío. Se tocan las ciudades por las que YA ha pasado (sin cuentas).
 function genFrente(rand) {
   for (;;) {
-    const ang = rand() * 0.9 + 0.25 // dirección de avance, hacia el sureste/este (rad, y abajo)
+    const ang = rand() * 0.9 + 0.25 // avance hacia el este/sureste (rad, y hacia abajo)
     const n = [Math.cos(ang), Math.sin(ang)]
-    const kmh = elige(rand, [25, 30, 35, 40])
-    const D = Math.round((kmh * 12) / KM_PX)
-    const p0 = [entre(rand, 150, 300), entre(rand, 80, 220)]
+    const p0 = [entre(rand, 300, 560), entre(rand, 160, 420)]
     const lado = c => (c.xy[0] - p0[0]) * n[0] + (c.xy[1] - p0[1]) * n[1]
-    const dudosas = CIUDADES.filter(c => Math.abs(lado(c)) < 14 || Math.abs(lado(c) - D) < 14)
-    if (dudosas.length) continue
-    const llega = CIUDADES.filter(c => lado(c) > 0 && lado(c) <= D).map(c => c.id)
-    const delante = CIUDADES.filter(c => lado(c) > 0).length
-    if (llega.length < 2 || llega.length > 6 || delante - llega.length < 2) continue
-    return { tipo: 'frente', datos: { p0, n, D, kmh, llega } }
+    if (CIUDADES.some(c => Math.abs(lado(c)) < 18)) continue
+    const detras = CIUDADES.filter(c => lado(c) < 0).map(c => c.id)
+    const delante = CIUDADES.filter(c => lado(c) > 0).map(c => c.id)
+    if (detras.length < 3 || delante.length < 3) continue
+    // Temperaturas para la corrección: detrás, unos grados menos
+    const temps = Object.fromEntries(CIUDADES.map(c => [c.id, (lado(c) < 0 ? entre(rand, 6, 11) : entre(rand, 15, 20)) + c.dt]))
+    return { tipo: 'frente', datos: { p0, n, detras, temps } }
   }
 }
 
@@ -252,7 +266,7 @@ export function esCorrectaMeteo(r, x) {
   if (x == null) return false
   switch (r.tipo) {
     case 'simple': case 'horas': case 'mapa': return esCorrectaClasica(r, x)
-    case 'tormenta': return Array.isArray(x) && dist(x, r.datos.meta) <= toleranciaTormenta(r)
+    case 'tormenta': return x === r.bueno
     case 'presenta': return r.datos.parte.every(p => x[p.id] === p.cielo)
     case 'alertas': return r.datos.provincias.every(p => (x[p.id] ?? 0) === nivelAviso(r.datos.fen, p.valor))
     case 'viento': return x === r.bueno
@@ -260,7 +274,7 @@ export function esCorrectaMeteo(r, x) {
     case 'dibuja': return mismoConjunto(x, r.datos.puntos.filter(p => p.en).map(p => p.id))
     case 'excursion': return x === r.bueno
     case 'compara': return x === r.bueno
-    case 'frente': return mismoConjunto(x, r.datos.llega)
+    case 'frente': return mismoConjunto(x, r.datos.detras)
     default: return false
   }
 }
@@ -268,12 +282,11 @@ export function esCorrectaMeteo(r, x) {
 export function respuestaBuenaMeteo(r) {
   switch (r.tipo) {
     case 'simple': case 'horas': case 'mapa': return buenaClasica(r)
-    case 'tormenta': return r.datos.meta
     case 'presenta': return Object.fromEntries(r.datos.parte.map(p => [p.id, p.cielo]))
     case 'alertas': return Object.fromEntries(r.datos.provincias.map(p => [p.id, nivelAviso(r.datos.fen, p.valor)]))
     case 'direccion': return r.validos[0]
     case 'dibuja': return r.datos.puntos.filter(p => p.en).map(p => p.id)
-    case 'frente': return r.datos.llega
+    case 'frente': return r.datos.detras
     default: return r.bueno
   }
 }
@@ -283,7 +296,7 @@ const s = (l, o) => o[l] ?? o.es
 const nom = id => ciudad(id)?.nombre ?? id
 export function enunciadoMeteo(r, l) {
   switch (r.tipo) {
-    case 'tormenta': return s(l, T(`Persigue la tormenta: ¿dónde estará dentro de ${r.datos.horas} ${r.datos.horas === 1 ? 'hora' : 'horas'}? Arrástrala.`, `Chase the storm: where will it be in ${r.datos.horas} ${r.datos.horas === 1 ? 'hour' : 'hours'}? Drag it.`, `Persegueix la tempesta: on serà d’aquí a ${r.datos.horas} ${r.datos.horas === 1 ? 'hora' : 'hores'}? Arrossega-la.`))
+    case 'tormenta': return s(l, T('Persigue la tormenta: mira por dónde ha venido. ¿Qué ciudad se mojará después?', 'Chase the storm: see where it has come from. Which city will get wet next?', 'Persegueix la tempesta: mira per on ha vingut. Quina ciutat es mullarà després?'))
     case 'presenta': return s(l, T('Presenta el tiempo: pon cada símbolo en su ciudad según el parte', 'Present the weather: put each symbol on its city using the report', 'Presenta el temps: posa cada símbol a la seva ciutat segons el parte'))
     case 'alertas': return s(l, T(`Activa las alertas: ${ALERTAS[r.datos.fen].nombre.es.toLowerCase()}. Toca cada provincia hasta su color.`, `Issue the warnings: ${ALERTAS[r.datos.fen].nombre.en.toLowerCase()}. Tap each province until it shows its colour.`, `Activa els avisos: ${ALERTAS[r.datos.fen].nombre.ca.toLowerCase()}. Toca cada província fins al seu color.`))
     case 'viento': return s(l, T('¿En qué ciudad soplará más el viento?', 'In which city will the wind blow hardest?', 'A quina ciutat bufarà més el vent?'))
@@ -293,7 +306,7 @@ export function enunciadoMeteo(r, l) {
     case 'compara': return r.datos.sentido === 'baja'
       ? s(l, T('Compara los mapas: ¿dónde bajará más la temperatura de hoy a mañana?', 'Compare the maps: where will the temperature drop most from today to tomorrow?', 'Compara els mapes: on baixarà més la temperatura d’avui a demà?'))
       : s(l, T('Compara los mapas: ¿dónde subirá más la temperatura de hoy a mañana?', 'Compare the maps: where will the temperature rise most from today to tomorrow?', 'Compara els mapes: on pujarà més la temperatura d’avui a demà?'))
-    case 'frente': return s(l, T(`Llega un frente frío a ${r.datos.kmh} km/h: toca las ciudades por las que habrá pasado dentro de 12 horas`, `A cold front is coming at ${r.datos.kmh} km/h: tap the cities it will have passed in 12 hours`, `Arriba un front fred a ${r.datos.kmh} km/h: toca les ciutats per on haurà passat d’aquí a 12 hores`))
+    case 'frente': return s(l, T('Un frente frío cruza la Península. Toca las ciudades por las que YA ha pasado', 'A cold front is crossing the peninsula. Tap the cities it has ALREADY passed', 'Un front fred travessa la Península. Toca les ciutats per on JA ha passat'))
     default: return ''
   }
 }
@@ -301,11 +314,10 @@ export function enunciadoMeteo(r, l) {
 export function explicacionMeteo(r, l) {
   switch (r.tipo) {
     case 'tormenta': {
-      const { kmh, horas, dir, mojadas } = r.datos
-      const lista = mojadas.map(nom).join(', ')
-      return s(l, T(`Va hacia ${NOMBRE_RUMBO[dir].es} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km. Mira las tres imágenes: avanza lo mismo cada hora. Lloverá en: ${lista}.`,
-        `It is moving towards ${NOMBRE_RUMBO[dir].en} at ${kmh} km/h: in ${horas} h it travels ${kmh * horas} km. Look at the three images: it moves the same each hour. It will rain in: ${lista}.`,
-        `Va cap a ${NOMBRE_RUMBO[dir].ca} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km. Mira les tres imatges: avança el mateix cada hora. Plourà a: ${lista}.`))
+      const { kmh, dir } = r.datos
+      return s(l, T(`La tormenta avanza hacia ${NOMBRE_RUMBO[dir].es} (unos ${kmh} km/h), arrastrada por el viento, y sigue en la misma dirección mientras no cambie el viento: la siguiente ciudad en su camino es ${nom(r.bueno)}. En la Península la mayoría de las borrascas llegan del Atlántico, por el oeste.`,
+        `The storm is moving towards ${NOMBRE_RUMBO[dir].en} (about ${kmh} km/h), carried by the wind, and keeps the same direction as long as the wind does: the next city in its path is ${nom(r.bueno)}. Most depressions reach the Iberian Peninsula from the Atlantic, from the west.`,
+        `La tempesta avança cap a ${NOMBRE_RUMBO[dir].ca} (uns ${kmh} km/h), arrossegada pel vent, i segueix en la mateixa direcció mentre el vent no canviï: la següent ciutat en el seu camí és ${nom(r.bueno)}. A la Península la majoria de borrasques arriben de l’Atlàntic, per l’oest.`))
     }
     case 'presenta': return r.datos.parte.map(p => `${nom(p.id)}: ${s(l, NOMBRE_CIELO[p.cielo])}, ${p.temp} °C`).join(' · ')
     case 'alertas': {
@@ -339,9 +351,9 @@ export function explicacionMeteo(r, l) {
         `${nom(r.bueno)} goes from ${r.datos.hoy[i]} °C to ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} degrees, the biggest change. Subtract today from tomorrow in each city.`,
         `${nom(r.bueno)} passa de ${r.datos.hoy[i]} °C a ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} graus, el canvi més gran. Cal restar demà menys avui a cada ciutat.`))
     }
-    case 'frente': return s(l, T(`A ${r.datos.kmh} km/h, en 12 horas avanza ${r.datos.kmh * 12} km. Tras el frente frío baja la temperatura y suele llover. Llega a: ${r.datos.llega.map(nom).join(', ')}.`,
-      `At ${r.datos.kmh} km/h, in 12 hours it moves ${r.datos.kmh * 12} km. Behind a cold front the temperature drops and it often rains. It reaches: ${r.datos.llega.map(nom).join(', ')}.`,
-      `A ${r.datos.kmh} km/h, en 12 hores avança ${r.datos.kmh * 12} km. Darrere el front fred baixa la temperatura i sol ploure. Arriba a: ${r.datos.llega.map(nom).join(', ')}.`))
+    case 'frente': return s(l, T(`En los mapas, los triángulos del frente frío apuntan hacia donde avanza. Detrás queda el aire frío: al pasar el frente llueve, baja la temperatura y luego se despeja. Ya ha pasado por: ${r.datos.detras.map(nom).join(', ')}.`,
+      `On weather maps, the triangles on a cold front point the way it is moving. Behind it is the cold air: as the front passes it rains, the temperature drops and then it clears. It has already passed: ${r.datos.detras.map(nom).join(', ')}.`,
+      `Als mapes, els triangles del front fred apunten cap on avança. Al darrere queda l’aire fred: quan passa el front plou, baixa la temperatura i després s’aclareix. Ja ha passat per: ${r.datos.detras.map(nom).join(', ')}.`))
     default: return ''
   }
 }

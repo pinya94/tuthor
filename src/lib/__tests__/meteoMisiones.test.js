@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   MECANICAS, genMisionMeteo, nuevaBolsaMeteo, esCorrectaMeteo, respuestaBuenaMeteo, enunciadoMeteo, explicacionMeteo,
-  toleranciaTormenta, nivelAviso, ALERTAS, REGLAS_EXCURSION, FRANJAS,
+  nivelAviso, ALERTAS, REGLAS_EXCURSION, FRANJAS,
 } from '../meteoMisiones'
 import { CIUDADES, proyecta, viento, genCampo, isobaras, sensacionViento, VISTA, presion } from '../meteo'
 import PROVINCIAS from '../../data/puzleMapa/provincias.js'
@@ -69,8 +69,9 @@ describe('El Tiempo 2.0 · misiones', () => {
         }
         const d = r.datos
         if (r.tipo === 'tormenta') {
-          expect(esCorrectaMeteo(r, [0, 0])).toBe(Math.hypot(...d.meta) <= toleranciaTormenta(r))
-          expect(d.mojadas.length).toBeGreaterThan(0)
+          // Una sola respuesta entre 4 ciudades, y ninguna mojada ya
+          expect(d.candidatas).toHaveLength(4); expect(d.candidatas).toContain(r.bueno)
+          for (const c of d.candidatas) if (c !== r.bueno) expect(esCorrectaMeteo(r, c)).toBe(false)
         }
         if (r.tipo === 'presenta') expect(new Set(d.parte.map(p => p.cielo)).size).toBe(4)
         if (r.tipo === 'alertas') {
@@ -97,8 +98,13 @@ describe('El Tiempo 2.0 · misiones', () => {
             else expect(Math.abs(real - d.nivel)).toBeGreaterThanOrEqual(3)
           }
         }
-        if (r.tipo === 'frente') expect(d.llega.length).toBeGreaterThanOrEqual(2)
-        if (r.tipo === 'tormenta' || r.tipo === 'dibuja') {
+        if (r.tipo === 'frente') {
+          expect(d.detras.length).toBeGreaterThanOrEqual(3)
+          // Detrás del frente (aire frío) siempre más fresco que delante
+          const fr = d.detras.map(id => d.temps[id]), cal = CIUDADES.filter(c => !d.detras.includes(c.id)).map(c => d.temps[c.id])
+          expect(Math.max(...fr) - 6).toBeLessThan(Math.min(...cal))
+        }
+        if (r.tipo === 'dibuja') {
           const pts = r.tipo === 'dibuja' ? d.puntos : []
           for (const p of pts) { expect(p.x).toBeGreaterThan(VISTA.x); expect(p.y).toBeGreaterThan(VISTA.y) }
         }
