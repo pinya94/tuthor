@@ -14,10 +14,14 @@ import { doc, setDoc, increment, serverTimestamp } from 'firebase/firestore'
 import { db, auth } from './firebase'
 import { fechaEspana, sesionInvitado } from './ranking'
 
+// El servidor local (npm run dev) escribe en la base de datos de producción:
+// ahí no se apunta nada, solo se enseña en la consola. Los tests sí pasan.
+const LOCAL = import.meta.env.DEV && import.meta.env.MODE !== 'test'
+
 export async function registrarPartida(tipo, id, lang = 'es') {
   try {
     if (!id) return
-    if (import.meta.env.DEV) { console.debug('[estadisticas] terminada', tipo, id, lang); return } // el local escribe en producción
+    if (LOCAL) { console.debug('[estadisticas] terminada', tipo, id, lang); return } // el local escribe en producción
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const grupo = tipo === 'examen' ? 'examenes' : 'juegos'
@@ -46,7 +50,7 @@ export async function registrarEmpezada(slug, lang = 'es') {
   try {
     if (!slug) return
     const n = (JUGADAS_VISITA[slug] = (JUGADAS_VISITA[slug] ?? 0) + 1)
-    if (import.meta.env.DEV) { console.debug('[estadisticas] empezada', slug, lang, `(${n}.ª en esta visita)`); return }
+    if (LOCAL) { console.debug('[estadisticas] empezada', slug, lang, `(${n}.ª en esta visita)`); return }
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
