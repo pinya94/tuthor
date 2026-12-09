@@ -15,7 +15,7 @@ vi.mock('../ranking', () => ({
   sesionInvitado: async () => { usuario = { uid: 'anon', isAnonymous: true }; return usuario },
 }))
 
-const { registrarPartida } = await import('../estadisticasInternas')
+const { registrarPartida, registrarEmpezada } = await import('../estadisticasInternas')
 
 describe('estadísticas internas de qué se juega', () => {
   beforeEach(() => { escrituras.length = 0; usuario = null })
@@ -35,6 +35,15 @@ describe('estadísticas internas de qué se juega', () => {
     usuario = { uid: 'x', isAnonymous: false }
     await registrarPartida('examen', 'la-fiesta-test', 'fr')
     expect(escrituras[0].datos.examenes['la-fiesta-test']).toEqual({ partidas: { inc: 1 }, cuenta: { inc: 1 }, es: { inc: 1 } })
+  })
+
+  it('partidas empezadas: cada una cuenta; la 1.ª de la visita es una persona y la 2.ª, que repite', async () => {
+    for (let i = 0; i < 3; i++) await registrarEmpezada('el-tiempo', 'es')
+    const e = escrituras.map(w => w.datos.entradas['el-tiempo'])
+    expect(e.map(x => x.empezadas)).toEqual([{ inc: 1 }, { inc: 1 }, { inc: 1 }])
+    expect(e.map(x => !!x.personas)).toEqual([true, false, false])
+    expect(e.map(x => !!x.repiten)).toEqual([false, true, false])
+    expect(Object.keys(escrituras[0].datos).sort()).toEqual(['actualizado', 'entradas'])
   })
 
   it('sin id no escribe nada', async () => {

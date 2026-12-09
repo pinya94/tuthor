@@ -4,7 +4,7 @@
 // la misma materia; «Compartir con tu clase», el enlace para Classroom, copiar
 // o el QR. El bloque de estudio («Más para practicar») se queda en los
 // exámenes: el usuario pidió que en un juego no empuje a estudiar.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { GAMES, disponibleEn } from '../lib/games'
@@ -50,6 +50,8 @@ function Plegable({ icono, titulo, abierto, onToggle, children }) {
   )
 }
 
+const MONTADOS = {} // pantallas de inicio o finales montadas, por juego
+
 export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   const { tr, lang, localPath } = useLang()
   const { pathname } = useLocation()
@@ -59,6 +61,26 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   const examenReto = useMemo(() => examenDeReto(Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug) ?? slug), [slug])
   const [abierto, setAbierto] = useState(null) // 'similares' | 'compartir' | null
   const alterna = que => setAbierto(a => (a === que ? null : que))
+
+  // Partida empezada: la pantalla de inicio o la final se va sin cambiar de
+  // página, o sea, se ha pulsado Jugar o «Jugar de nuevo» (cada partida
+  // cuenta, también las repetidas: que se repita dice que el juego gusta).
+  // Si se cambia de página, la ruta ya es otra. Si al momento hay otra
+  // pantalla de inicio o final montada, no se está jugando: «Jugar de nuevo»
+  // que vuelve al inicio (contará al pulsar Jugar), un remontaje o StrictMode.
+  useEffect(() => {
+    if (!slug) return
+    const ruta = window.location.pathname
+    MONTADOS[slug] = (MONTADOS[slug] ?? 0) + 1
+    return () => {
+      MONTADOS[slug] -= 1
+      setTimeout(() => {
+        if (MONTADOS[slug] > 0 || window.location.pathname !== ruta) return
+        const idioma = ruta.startsWith('/en') ? 'en' : ruta.startsWith('/ca') ? 'ca' : 'es'
+        import('../lib/estadisticasInternas').then(m => m.registrarEmpezada(slug, idioma)).catch(() => {})
+      }, 50)
+    }
+  }, [slug])
 
   return (
     <div className={`${className} border-t border-white/[0.06] pt-3`}>
