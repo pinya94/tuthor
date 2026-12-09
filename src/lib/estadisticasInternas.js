@@ -17,6 +17,7 @@ import { fechaEspana, sesionInvitado } from './ranking'
 export async function registrarPartida(tipo, id, lang = 'es') {
   try {
     if (!id) return
+    if (import.meta.env.DEV) { console.debug('[estadisticas] terminada', tipo, id, lang); return } // el local escribe en producción
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const grupo = tipo === 'examen' ? 'examenes' : 'juegos'
@@ -28,21 +29,33 @@ export async function registrarPartida(tipo, id, lang = 'es') {
   } catch { /* no crítico */ }
 }
 
-// Partidas EMPEZADAS (9-dic-2026): se apuntan cuando la pantalla de inicio del
-// juego desaparece sin cambiar de página, es decir, al pulsar Jugar
-// (components/PieJuego.jsx). Van por ruta del juego (`entradas.{slug}`), no
+// Partidas EMPEZADAS (9-dic-2026): se apuntan al pulsar Jugar o «Jugar de
+// nuevo» (la pantalla de inicio o la final desaparece sin cambiar de página,
+// components/PieJuego.jsx). Van por ruta del juego (`entradas.{slug}`), no
 // por gameId, porque varios ids comparten página; /admin junta las terminadas
-// por ruta para comparar. En desarrollo no se apunta nada: el servidor local
-// escribe en la base de datos de producción.
+// por ruta para comparar.
+//   empezadas  cada partida, repetidas incluidas
+//   personas   la primera partida de ese juego en esta visita
+//   repiten    quien llega a la segunda partida del mismo juego en la visita
+// La visita se cuenta en memoria (se pierde al recargar): nada en el
+// dispositivo, ni cookies ni localStorage. En desarrollo no se apunta nada:
+// el servidor local escribe en la base de datos de producción.
+const JUGADAS_VISITA = {}
+
 export async function registrarEmpezada(slug, lang = 'es') {
   try {
     if (!slug) return
-    if (import.meta.env.DEV) { console.debug('[estadisticas] empezada', slug, lang); return }
+    const n = (JUGADAS_VISITA[slug] = (JUGADAS_VISITA[slug] ?? 0) + 1)
+    if (import.meta.env.DEV) { console.debug('[estadisticas] empezada', slug, lang, `(${n}.ª en esta visita)`); return }
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
     await setDoc(doc(db, '_estadisticas', fechaEspana()), {
-      entradas: { [slug]: { empezadas: increment(1), [idioma]: increment(1) } },
+      entradas: { [slug]: {
+        empezadas: increment(1), [idioma]: increment(1),
+        ...(n === 1 ? { personas: increment(1) } : {}),
+        ...(n === 2 ? { repiten: increment(1) } : {}),
+      } },
       actualizado: serverTimestamp(),
     }, { merge: true })
   } catch { /* no crítico */ }

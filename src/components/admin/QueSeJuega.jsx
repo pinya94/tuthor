@@ -38,7 +38,10 @@ for (const [id, r] of Object.entries(RUTA_DE)) if (r && !ID_DE_RUTA[r]) ID_DE_RU
 function embudo(docs) {
   const t = {}
   for (const d of docs) {
-    for (const [slug, c] of Object.entries(d?.entradas ?? {})) (t[slug] ??= { empezadas: 0, terminadas: 0 }).empezadas += c.empezadas ?? 0
+    for (const [slug, c] of Object.entries(d?.entradas ?? {})) {
+      const e = (t[slug] ??= { empezadas: 0, personas: 0, repiten: 0, terminadas: 0 })
+      e.empezadas += c.empezadas ?? 0; e.personas += c.personas ?? 0; e.repiten += c.repiten ?? 0
+    }
     for (const [id, c] of Object.entries(d?.juegos ?? {})) {
       const slug = RUTA_DE[id]
       if (slug && t[slug]) t[slug].terminadas += c.partidas ?? 0
@@ -47,24 +50,31 @@ function embudo(docs) {
   return Object.entries(t).filter(([, c]) => c.empezadas > 0).sort((a, b) => b[1].empezadas - a[1].empezadas)
 }
 
+const color = (pct, n, bajo, medio) => (n < 5 ? 'text-white/40' : pct < bajo ? 'text-red-300' : pct < medio ? 'text-amber-300' : 'text-emerald-300')
+
 function Embudo({ filas }) {
   if (!filas.length) return <p className="text-white/30 text-sm">Aún no hay partidas empezadas en este periodo (se cuentan desde el 9-dic-2026).</p>
   return (
-    <div className="space-y-1">
-      <div className="flex gap-2 text-white/35 text-[11px] font-bold uppercase"><span className="flex-1">Juego</span><span className="w-16 text-right">Empiezan</span><span className="w-16 text-right">Terminan</span><span className="w-12 text-right">%</span></div>
+    <div className="space-y-1 overflow-x-auto">
+      <div className="flex gap-2 text-white/35 text-[11px] font-bold uppercase min-w-[30rem]">
+        <span className="flex-1">Juego</span><span className="w-16 text-right">Partidas</span><span className="w-16 text-right">Personas</span>
+        <span className="w-24 text-right">Repiten</span><span className="w-24 text-right">Terminan</span>
+      </div>
       {filas.map(([slug, c]) => {
         const id = ID_DE_RUTA[slug]
-        const pct = Math.min(100, Math.round((c.terminadas / c.empezadas) * 100))
+        const pctFin = Math.min(100, Math.round((c.terminadas / c.empezadas) * 100))
+        const pctRep = c.personas ? Math.round((c.repiten / c.personas) * 100) : 0
         return (
-          <div key={slug} className="flex gap-2 text-sm tabular-nums">
+          <div key={slug} className="flex gap-2 text-sm tabular-nums min-w-[30rem]">
             <span className="flex-1 text-white truncate">{id ? `${gameEmoji(id)} ${gameLabel(id)}` : slug}</span>
-            <span className="w-16 text-right text-white/80">{c.empezadas}</span>
-            <span className="w-16 text-right text-white/80">{c.terminadas}</span>
-            <span className={`w-12 text-right font-black ${c.empezadas < 5 ? 'text-white/40' : pct < 40 ? 'text-red-300' : pct < 65 ? 'text-amber-300' : 'text-emerald-300'}`}>{pct} %</span>
+            <span className="w-16 text-right text-white font-bold">{c.empezadas}</span>
+            <span className="w-16 text-right text-white/80">{c.personas}</span>
+            <span className="w-24 text-right text-white/80">{c.repiten} <b className={color(pctRep, c.personas, 15, 30)}>{pctRep} %</b></span>
+            <span className="w-24 text-right text-white/80">{c.terminadas} <b className={color(pctFin, c.empezadas, 40, 65)}>{pctFin} %</b></span>
           </div>
         )
       })}
-      <p className="text-white/35 text-[11px] pt-1">Empezada = se pulsó Jugar en la pantalla de inicio. Un % bajo es que se abandona a medias (en gris, menos de 5 partidas: aún no dice nada).</p>
+      <p className="text-white/35 text-[11px] pt-1">Partidas: cada vez que se pulsa Jugar o «Jugar de nuevo». Personas: quien juega al menos una vez en su visita. Repiten: quien juega 2 o más veces al mismo juego en la misma visita (señal de que gusta; % sobre personas). Terminan: partidas acabadas (% sobre partidas; bajo = se abandona a medias). En gris, menos de 5: aún no dice nada.</p>
     </div>
   )
 }
@@ -153,7 +163,7 @@ export default function QueSeJuega() {
               </div>
             </div>
             <div className="mt-6">
-              <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">¿Se terminan? Empezadas → terminadas</h3>
+              <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">¿Gustan? Partidas, quién repite y quién termina</h3>
               <Embudo filas={abandono} />
             </div>
           </>
