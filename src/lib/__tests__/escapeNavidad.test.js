@@ -1,0 +1,66 @@
+import { describe, it, expect } from 'vitest'
+import {
+  NIVELES, SALAS, nuevaPartida, pistasSala, calderaOk, intervaloCaldera, RANGO_CALDERA, sumaCarga,
+  cartaOk, cifrar, copoFallos, origenCopo, N_COPO, postalesFallos, ciudad, POSTALES, salasDe,
+} from '../../data/escape/tallerCongelado'
+
+// Semilla fija para que el test no dependa de la suerte
+function semilla(s) { return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 } }
+
+describe('El Taller Congelado', () => {
+  it('versión exprés = 3 salas; completa = 6', () => {
+    expect(salasDe('corta').length).toBe(3)
+    expect(salasDe('completa').length).toBe(6)
+  })
+
+  for (const { id: nivel } of NIVELES) {
+    it(`${nivel}: cada reto de 200 partidas tiene solución y la pista final la da`, () => {
+      const rand = semilla(nivel.length * 97)
+      for (let k = 0; k < 200; k++) {
+        const p = nuevaPartida(nivel, 'completa', rand)
+        const d = p.datos
+        // Caldera: hay una temperatura entera válida dentro del termostato
+        const [lo, hi] = intervaloCaldera(d.caldera.tubos)
+        const [min, max] = RANGO_CALDERA[nivel]
+        const t = Math.max(lo + 1, min)
+        expect(t < hi && t <= max, `caldera ${JSON.stringify(d.caldera)}`).toBe(true)
+        expect(calderaOk(d.caldera, t)).toBe(true)
+        expect(calderaOk(d.caldera, lo)).toBe(false)
+        expect(calderaOk(d.caldera, min), 'el termostato empieza en una temperatura buena').toBe(false)
+        // Carga: los buenos suman el objetivo
+        expect(sumaCarga(d.carga, d.carga.buenos)).toBe(d.carga.objetivo)
+        // Carta: cifrar con 26−k devuelve el mensaje; la palabra se acepta en minúscula
+        for (const l of ['es', 'ca']) {
+          expect(cifrar(d.carta.cifrado[l], 26 - d.carta.k)).toBe(d.carta.claro[l])
+          expect(cartaOk(d.carta, l, d.carta.palabra[l].toLowerCase())).toBe(true)
+        }
+        // Copo: la solución no falla y es simétrica
+        expect(copoFallos(d.copo, d.copo.solucion)).toBe(0)
+        const pint = new Set([...d.copo.dadas, ...d.copo.solucion])
+        for (const k2 of pint) { const [r, c] = k2.split(',').map(Number); expect(pint.has(`${r},${N_COPO - 1 - c}`)).toBe(true) }
+        for (const k2 of d.copo.dadas) { const [r, c] = k2.split(',').map(Number); expect(origenCopo(nivel, r, c)).toEqual([r, c]) }
+        // Ruta: el orden va de más a menos horas de UTC, sin empates
+        const utc = d.ruta.orden.map(id => ciudad(id).utc)
+        for (let i = 1; i < utc.length; i++) expect(utc[i]).toBeLessThan(utc[i - 1])
+        // Postales: países distintos y la asignación correcta no falla
+        expect(new Set(d.postales.isos).size).toBe(d.postales.isos.length)
+        expect(postalesFallos(d.postales, Object.fromEntries(d.postales.isos.map(i => [i, i])))).toBe(0)
+        // Tres pistas por sala, en los dos idiomas
+        for (const s of SALAS) {
+          const ps = pistasSala(s.id, nivel, d[s.id])
+          expect(ps.length).toBe(3)
+          for (const x of ps) { expect(x.es).toBeTruthy(); expect(x.ca).toBeTruthy() }
+        }
+      }
+    })
+  }
+
+  it('en Experto, Madrid recibe la medianoche antes que Londres', () => {
+    const d = nuevaPartida('experto', 'completa', semilla(5)).datos.ruta
+    expect(d.orden.indexOf('madrid')).toBeLessThan(d.orden.indexOf('londres'))
+  })
+
+  it('no hay dos postales del mismo idioma', () => {
+    expect(new Set(POSTALES.map(p => p.idioma.es)).size).toBe(POSTALES.length)
+  })
+})

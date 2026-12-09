@@ -2456,6 +2456,35 @@ export const FICHAS_ES = {
     ],
     asignatura: 'Inglés', niveles: 'Primaria (5.º y 6.º) y ESO',
   },
+  'taller-congelado': {
+    titulo: 'El Taller Congelado',
+    subtitulo: 'Escape room de Navidad para jugar en clase, de Primaria a Bachillerato',
+    emoji: '🎁', gradient: 'from-sky-800 to-red-700',
+    path: '/juegos/taller-congelado',
+    intro: 'Un escape room de Navidad para jugar con toda la clase en el proyector. Una ola de frío ha congelado la Gran Máquina que empaqueta y reparte los regalos, y es 24 de diciembre: el elfo Turrón pide ayuda a la clase para encontrar el código de arranque antes de medianoche. Cada sala del taller guarda una cifra y se abre con un reto distinto: poner la caldera a la temperatura en que cada sustancia está en el estado que pide, cargar el trineo con el peso exacto, descifrar una carta en clave con una rueda de cifrado César, completar un copo de nieve por simetría, ordenar la ruta del trineo según a qué ciudad llega antes la medianoche y repartir postales de «Feliz Navidad» en otros idiomas por el mapa de Europa. Tiene tres niveles (Primaria, ESO y Experto) y dos duraciones: exprés, con tres salas en 20 minutos, o completa, con seis salas en 40.',
+    beneficios: [
+      { titulo: 'Para el último día antes de vacaciones', texto: 'No hay que imprimir, recortar ni esconder sobres: se abre en el ordenador de clase, se proyecta y empieza. Corrige solo, lleva el reloj, guarda la partida si se recarga la página y trae un solucionario para el profe en la portada.' },
+      { titulo: 'La misma aventura para toda la escuela', texto: 'Los niveles cambian los números y las ayudas, no la historia: en Primaria el agua de la caldera y los sacos en kilos enteros; en ESO la tabla de fusión y ebullición y los decimales; en Experto tres sustancias a la vez, sacos en gramos y en kilos y la trampa de que Madrid recibe la medianoche antes que Londres aunque esté más al oeste.' },
+      { titulo: 'Cada sala enseña algo', texto: 'Ninguna prueba es una pregunta de cuatro opciones con decorado: se sube un termostato, se cargan sacos, se gira una rueda, se pinta una cuadrícula, se traza una ruta en el mapa. Al recuperar cada cifra, el juego explica en una frase lo que acaban de usar: los estados del agua, el cifrado César, los husos horarios, las lenguas de Europa.' },
+      { titulo: 'Toda la clase a la vez', texto: 'Uno maneja el ordenador y el resto piensa en voz alta. Las salas se juegan en el orden que la clase quiera y cada una tiene tres pistas; la última da la solución, así que nadie se queda atascado. Cada fallo resta 30 segundos del reloj.' },
+    ],
+    ejemplo: 'En la sala de mapas el trineo tiene que dejar los regalos a medianoche en Tokio, Madrid, Londres y Nueva York. ¿En qué orden? La Tierra gira hacia el este, así que la medianoche llega antes a Tokio (UTC+9). Después, Madrid (UTC+1) y luego Londres (UTC): aunque Madrid está más al oeste que Londres, España va con la hora de Centroeuropa. Nueva York (UTC−5) es la última.',
+    enPapel: {
+      titulo: 'Vuestra propia carta en clave',
+      pasos: [
+        'Dibujad dos círculos de cartulina, uno más pequeño, con el abecedario alrededor de cada uno, y unidlos por el centro con un encuadernador.',
+        'Cada alumno escribe un mensaje navideño corto y lo cifra girando la rueda un número de posiciones que solo él sabe.',
+        'Intercambiad las cartas: hay que descifrar la del compañero sin saber el número, probando giros hasta que el mensaje tenga sentido.',
+        'Pista para los atascados: la letra que más se repite en castellano suele ser la E o la A.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'El Códice Robado', desc: 'El otro escape room de Tuthor: Historia de España en seis salas, con un ladrón que descubrir.' },
+      { nombre: '¿Qué Hora Es Allí?', desc: 'Husos horarios a fondo: gira el reloj de cada ciudad del mundo.' },
+      { nombre: 'Cambio de Estado', desc: 'Sólido, líquido y gas: fusión, ebullición y temperaturas de cambio.' },
+    ],
+    asignatura: 'Matemáticas', niveles: 'Primaria, ESO y Bachillerato',
+  },
   'codice-robado': {
     titulo: 'El Códice Robado',
     subtitulo: 'Escape room de Historia de España para jugar en clase',
@@ -6009,6 +6038,34 @@ export const FICHAS_EN = {
 }
 
 export const FICHAS_CA = {
+  'taller-congelado': {
+    titulo: 'El Taller Glaçat',
+    subtitulo: 'Escape room de Nadal per jugar a classe, de Primària a Batxillerat',
+    emoji: '🎁', gradient: 'from-sky-800 to-red-700',
+    path: '/juegos/taller-congelado',
+    intro: 'Un escape room de Nadal per jugar amb tota la classe al projector. Una onada de fred ha glaçat la Gran Màquina que empaqueta i reparteix els regals, i és 24 de desembre: l’elf Torró demana ajuda a la classe per trobar el codi d’engegada abans de mitjanit. Cada sala del taller guarda una xifra i s’obre amb un repte diferent: posar la caldera a la temperatura en què cada substància és en l’estat que demana, carregar el trineu amb el pes exacte, desxifrar una carta en clau amb una roda de xifratge Cèsar, completar un floc de neu per simetria, ordenar la ruta del trineu segons a quina ciutat arriba abans la mitjanit i repartir postals de «Bon Nadal» en altres idiomes pel mapa d’Europa. Té tres nivells (Primària, ESO i Expert) i dues durades: exprés, amb tres sales en 20 minuts, o completa, amb sis sales en 40.',
+    beneficios: [
+      { titulo: 'Per a l’últim dia abans de vacances', texto: 'No cal imprimir, retallar ni amagar sobres: s’obre a l’ordinador de classe, es projecta i comença. Corregeix sol, porta el rellotge, desa la partida si es recarrega la pàgina i porta un solucionari per al profe a la portada.' },
+      { titulo: 'La mateixa aventura per a tota l’escola', texto: 'Els nivells canvien els números i les ajudes, no la història: a Primària l’aigua de la caldera i els sacs en quilos sencers; a l’ESO la taula de fusió i ebullició i els decimals; a Expert tres substàncies alhora, sacs en grams i en quilos i el parany que Madrid rep la mitjanit abans que Londres tot i ser més a l’oest.' },
+      { titulo: 'Cada sala ensenya alguna cosa', texto: 'Cap prova és una pregunta de quatre opcions amb decorat: es puja un termòstat, es carreguen sacs, es gira una roda, es pinta una quadrícula, es traça una ruta al mapa. En recuperar cada xifra, el joc explica en una frase el que acaben de fer servir: els estats de l’aigua, el xifratge Cèsar, els fusos horaris, les llengües d’Europa.' },
+      { titulo: 'Tota la classe alhora', texto: 'Un fa anar l’ordinador i la resta pensa en veu alta. Les sales es juguen en l’ordre que la classe vulgui i cadascuna té tres pistes; l’última dona la solució, així que ningú no s’encalla. Cada error resta 30 segons del rellotge.' },
+    ],
+    ejemplo: 'A la sala de mapes el trineu ha de deixar els regals a mitjanit a Tòquio, Madrid, Londres i Nova York. En quin ordre? La Terra gira cap a l’est, així que la mitjanit arriba abans a Tòquio (UTC+9). Després, Madrid (UTC+1) i després Londres (UTC): tot i que Madrid és més a l’oest que Londres, Espanya va amb l’hora de l’Europa central. Nova York (UTC−5) és l’última.',
+    enPapel: {
+      titulo: 'La vostra pròpia carta en clau',
+      pasos: [
+        'Dibuixeu dos cercles de cartolina, un de més petit, amb l’abecedari al voltant de cadascun, i uniu-los pel centre amb un enquadernador.',
+        'Cada alumne escriu un missatge nadalenc curt i el xifra girant la roda un nombre de posicions que només ell sap.',
+        'Intercanvieu les cartes: cal desxifrar la del company sense saber el número, provant girs fins que el missatge tingui sentit.',
+        'Pista per als encallats: la lletra que més es repeteix en català sol ser la E o la A.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'Quina Hora És Allà?', desc: 'Fusos horaris a fons: gira el rellotge de cada ciutat del món.' },
+      { nombre: 'Canvi d’Estat', desc: 'Sòlid, líquid i gas: fusió, ebullició i temperatures de canvi.' },
+    ],
+    asignatura: 'Matemàtiques', niveles: 'Primària, ESO i Batxillerat',
+  },
   'lee-el-grafico': {
     titulo: 'Llegeix el Gràfic',
     subtitulo: 'Interpreta Dades de Població, Vendes i Clima',

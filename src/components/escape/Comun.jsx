@@ -14,7 +14,7 @@ export const caraUrl = cara => `/escape/monje-${cara}.webp`
 
 // Una línea del guía, escrita letra a letra. Clic / Enter / espacio: si aún
 // escribe, la termina; si no, pasa a la siguiente.
-function Linea({ texto, onSigue }) {
+function Linea({ texto, onSigue, sigue = 'Pulsa para seguir ▸' }) {
   const [n, setN] = useState(0)
   const acabada = n >= texto.length
   useEffect(() => {
@@ -31,23 +31,25 @@ function Linea({ texto, onSigue }) {
     <button type="button" onClick={() => (acabada ? onSigue() : setN(texto.length))}
       className="block w-full text-left text-[#f6ecd2] text-lg sm:text-2xl leading-snug font-semibold min-h-[4.5em]">
       {texto.slice(0, n)}
-      <span className={`block text-right text-amber-300/80 text-sm mt-2 ${acabada ? 'animate-pulse' : 'invisible'}`}>Pulsa para seguir ▸</span>
+      <span className={`block text-right text-amber-300/80 text-sm mt-2 ${acabada ? 'animate-pulse' : 'invisible'}`}>{sigue}</span>
     </button>
   )
 }
 
-export function Dialogo({ lineas, nombre, onFin }) {
+// retrato(cara): nodo con la cara del guía (por defecto, Fray Anselmo).
+// textos: { sigue, saltar } en el idioma de la partida.
+export function Dialogo({ lineas, nombre, onFin, retrato, textos = {} }) {
   const [i, setI] = useState(0)
   const [cara, texto] = lineas[Math.min(i, lineas.length - 1)]
   const sigue = () => (i + 1 < lineas.length ? setI(i + 1) : onFin())
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 p-3 sm:p-6" role="dialog" aria-label={nombre}>
       <div className="relative w-full max-w-5xl flex items-end gap-2 sm:gap-4">
-        <img src={caraUrl(cara)} alt={nombre} className="w-28 sm:w-56 lg:w-72 shrink-0 select-none drop-shadow-2xl" draggable="false" />
+        {retrato ? retrato(cara) : <img src={caraUrl(cara)} alt={nombre} className="w-28 sm:w-56 lg:w-72 shrink-0 select-none drop-shadow-2xl" draggable="false" />}
         <div className="relative flex-1 mb-2 rounded-2xl border-2 border-amber-400/70 bg-[#1b140e]/95 p-4 sm:p-6 shadow-2xl">
           <span className="absolute -top-4 left-4 rounded-md bg-amber-400 text-[#2a1d10] font-black text-sm sm:text-base px-3 py-1">{nombre}</span>
-          <Linea key={i} texto={texto} onSigue={sigue} />
-          <button type="button" onClick={onFin} className="absolute top-2 right-3 text-white/40 hover:text-white/80 text-xs">Saltar escena</button>
+          <Linea key={i} texto={texto} onSigue={sigue} sigue={textos.sigue} />
+          <button type="button" onClick={onFin} className="absolute top-2 right-3 text-white/40 hover:text-white/80 text-xs">{textos.saltar ?? 'Saltar escena'}</button>
         </div>
       </div>
     </div>
@@ -135,20 +137,22 @@ export function Sospechosos({ sospechosos, tachados = [], onElige, grande = fals
 }
 
 // Pistas de una sala: se destapan de una en una; la última es la solución
-export function Pistas({ pistas, usadas, onUsa }) {
+// textos: { pista, solucion, pedir } en el idioma de la partida
+export function Pistas({ pistas, usadas, onUsa, textos = {} }) {
+  const t = { pista: 'Pista', solucion: 'solución', pedir: 'Pedir pista', ...textos }
   return (
     <div className="mt-4">
       {usadas > 0 && (
         <ol className="space-y-2 mb-3">
           {pistas.slice(0, usadas).map((p, i) => (
             <li key={i} className="rounded-xl bg-sky-950/60 border border-sky-400/30 text-sky-100 px-4 py-2.5 text-base sm:text-lg">
-              <b>💡 Pista {i + 1}{i === pistas.length - 1 ? ' (solución)' : ''}:</b> {p}
+              <b>💡 {t.pista} {i + 1}{i === pistas.length - 1 ? ` (${t.solucion})` : ''}:</b> {p}
             </li>
           ))}
         </ol>
       )}
       {usadas < pistas.length && (
-        <button type="button" onClick={onUsa} className={BOTON_SEC}>💡 Pedir pista ({usadas}/{pistas.length})</button>
+        <button type="button" onClick={onUsa} className={BOTON_SEC}>💡 {t.pedir} ({usadas}/{pistas.length})</button>
       )}
     </div>
   )

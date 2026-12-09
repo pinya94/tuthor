@@ -176,6 +176,7 @@ const Coordenadas            = lazy(() => import('./pages/Coordenadas'))
 const PiramidePoblacion      = lazy(() => import('./pages/PiramidePoblacion'))
 const Europa27               = lazy(() => import('./pages/Europa27'))
 const RiosMontanas           = lazy(() => import('./pages/RiosMontanas'))
+const EscapeNavidad          = lazy(() => import('./pages/EscapeNavidad'))
 const EscapeCodice           = lazy(() => import('./pages/EscapeCodice'))
 const DiloEnIngles           = lazy(() => import('./pages/DiloEnIngles'))
 const QuienDecide            = lazy(() => import('./pages/QuienDecide'))
@@ -472,6 +473,7 @@ function AppRoutes() {
       <Route path="juegos/piramide-poblacion" element={<PiramidePoblacion />} />
       <Route path="juegos/europa-27" element={<Europa27 />} />
       <Route path="juegos/rios-montanas" element={<RiosMontanas />} />
+      <Route path="juegos/taller-congelado" element={<EscapeNavidad />} />
       <Route path="juegos/codice-robado" element={<EscapeCodice />} />
       <Route path="juegos/dilo-en-ingles" element={<DiloEnIngles />} />
       <Route path="escape/codice-robado" element={<Navigate to="/juegos/codice-robado" replace />} />

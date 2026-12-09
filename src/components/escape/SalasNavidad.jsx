@@ -1,0 +1,361 @@
+// Las seis salas de «El Taller Congelado». Cada una recibe:
+//   nivel, d (sus datos de la partida), lang, tr
+//   pistasUsadas        para enseñar la solución dibujada cuando toca
+//   onResuelta()        la sala está resuelta
+//   onFallo(texto)      comprobación mal: la página resta tiempo y lo avisa
+// La corrección dice cuánto falla, no qué (es un escape room).
+import { memo, useState } from 'react'
+import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
+import { A3_TO_NUM } from '../../data/isoNumerico'
+import {
+  SUSTANCIAS, ESTADOS, RANGO_CALDERA, calderaOk, tubosMal,
+  etiquetaPeso, objetivoCarga, sumaCarga,
+  ABC, cartaOk,
+  N_COPO, esDada, copoFallos,
+  ciudad, utcTexto,
+  postal, postalesFallos,
+} from '../../data/escape/tallerCongelado'
+
+export const NOCHE = 'bg-[#0f1d3d] border border-sky-300/20'
+export const BOTON_N = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black px-5 py-3 text-base sm:text-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+const enunciado = 'text-white text-lg sm:text-2xl font-semibold leading-snug mb-4'
+const T2 = (es, ca) => ({ es, ca })
+
+// ── 1. La caldera ───────────────────────────────────────────────────────────
+function Tubo({ s, estado, tr }) {
+  const color = { solido: '#93C5FD', liquido: '#38BDF8', gas: '#E2E8F0' }[estado]
+  return (
+    <div className={`${NOCHE} rounded-2xl p-3 flex items-center gap-3`}>
+      <svg viewBox="0 0 60 60" className="w-12 h-12 sm:w-16 sm:h-16 shrink-0" aria-hidden="true">
+        <rect x="18" y="4" width="24" height="52" rx="12" fill="#1e293b" stroke="#94a3b8" strokeWidth="3" />
+        {estado === 'solido' && <rect x="22" y="26" width="16" height="26" rx="4" fill={color} />}
+        {estado === 'liquido' && <path d="M22 30Q30 26 38 30V48A8 8 0 0 1 22 48Z" fill={color} />}
+        {estado === 'gas' && [[26, 18], [34, 26], [27, 36], [34, 44]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3.5" fill={color} />)}
+      </svg>
+      <div>
+        <p className="text-white font-black text-lg sm:text-xl capitalize">{tr(SUSTANCIAS[s].nombre)}</p>
+        <p className="text-sky-200 text-base sm:text-lg">{tr(T2('Tiene que estar:', 'Ha d’estar:'))} <b className="uppercase">{tr(ESTADOS[estado])}</b></p>
+      </div>
+    </div>
+  )
+}
+export function Caldera({ nivel, d, tr, onResuelta, onFallo }) {
+  const [min, max] = RANGO_CALDERA[nivel]
+  const [t, setT] = useState(min) // empieza helada: todo sólido
+  const pon = v => setT(Math.max(min, Math.min(max, v)))
+  const encender = () => {
+    if (calderaOk(d, t)) return onResuelta()
+    const n = tubosMal(d, t)
+    onFallo(n === 0
+      ? tr(T2('Justo en ese punto la sustancia está cambiando de estado: mitad y mitad.', 'Just en aquest punt la substància està canviant d’estat: meitat i meitat.'))
+      : n === 1 ? tr(T2('Un tubo no está en el estado que pide.', 'Un tub no està en l’estat que demana.')) : tr(T2(`${n} tubos no están en el estado que piden.`, `${n} tubs no estan en l’estat que demanen.`)))
+  }
+  return (
+    <div>
+      <p className={enunciado}>{tr(T2('¿A qué temperatura hay que poner la caldera para que cada tubo esté como pide su etiqueta?', 'A quina temperatura cal posar la caldera perquè cada tub estigui com demana la seva etiqueta?'))}</p>
+      <div className="grid sm:grid-cols-3 gap-3">{d.tubos.map(x => <Tubo key={x.s} s={x.s} estado={x.estado} tr={tr} />)}</div>
+      {d.tabla && (
+        <table className="mt-4 w-full text-left text-white text-base sm:text-lg rounded-xl overflow-hidden">
+          <thead className="bg-sky-900/70"><tr>
+            <th className="px-3 py-2">{tr(T2('Sustancia', 'Substància'))}</th>
+            <th className="px-3 py-2">{tr(T2('Funde a', 'Es fon a'))}</th>
+            <th className="px-3 py-2">{tr(T2('Hierve a', 'Bull a'))}</th>
+          </tr></thead>
+          <tbody>{d.tubos.map(x => (
+            <tr key={x.s} className="odd:bg-white/[0.04]">
+              <td className="px-3 py-1.5 capitalize">{tr(SUSTANCIAS[x.s].nombre)}</td>
+              <td className="px-3 py-1.5 tabular-nums">{SUSTANCIAS[x.s].funde} °C</td>
+              <td className="px-3 py-1.5 tabular-nums">{SUSTANCIAS[x.s].hierve} °C</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+      <div className={`${NOCHE} rounded-2xl p-4 mt-4 flex flex-col items-center gap-3`}>
+        <p className="text-sky-200 font-bold">{tr(T2('Termostato', 'Termòstat'))}</p>
+        <p className={`font-black text-5xl sm:text-6xl tabular-nums ${t <= 0 ? 'text-sky-300' : t >= 100 ? 'text-red-400' : 'text-amber-300'}`}>{t} °C</p>
+        <input type="range" min={min} max={max} value={t} onChange={e => pon(Number(e.target.value))} className="w-full max-w-xl accent-red-500" aria-label={tr(T2('Temperatura', 'Temperatura'))} />
+        <div className="flex gap-2">
+          {[-10, -1, 1, 10].map(v => (
+            <button key={v} type="button" onClick={() => pon(t + v)} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-black w-14 h-12 text-lg">{v > 0 ? `+${v}` : `−${-v}`}</button>
+          ))}
+        </div>
+        <button type="button" className={BOTON_N} onClick={encender}>🔥 {tr(T2('Encender la caldera', 'Encendre la caldera'))}</button>
+      </div>
+    </div>
+  )
+}
+
+// ── 2. El almacén del trineo ────────────────────────────────────────────────
+function Saco({ etiqueta, onClick, cargado }) {
+  return (
+    <button type="button" onClick={onClick}
+      className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-[40%_40%_30%_30%] font-black text-base sm:text-lg transition-all ${cargado ? 'bg-amber-700 text-amber-50 ring-4 ring-amber-300' : 'bg-amber-800/80 text-amber-100 hover:-translate-y-1'}`}>
+      <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-8 h-2 rounded bg-amber-950/60" />
+      {etiqueta}
+    </button>
+  )
+}
+export function Carga({ nivel, d, tr, onResuelta, onFallo }) {
+  const [sel, setSel] = useState([])
+  const toca = i => setSel(s => (s.includes(i) ? s.filter(x => x !== i) : [...s, i]))
+  const despegar = () => {
+    const suma = sumaCarga(d, sel)
+    if (suma === d.objetivo) return onResuelta()
+    onFallo(suma > d.objetivo
+      ? tr(T2('Demasiado peso: el trineo no despega.', 'Massa pes: el trineu no s’enlaira.'))
+      : tr(T2('Falta peso: la báscula no da el visto bueno.', 'Falta pes: la bàscula no dona el vistiplau.')))
+  }
+  const etiqueta = i => etiquetaPeso(nivel, d.pesos[i], d.unidad[i])
+  return (
+    <div>
+      <p className={enunciado}>{tr(T2('Cargad en el trineo los sacos justos para llegar exactamente al peso de la báscula.', 'Carregueu al trineu els sacs justos per arribar exactament al pes de la bàscula.'))}</p>
+      <div className={`${NOCHE} rounded-2xl p-4 text-center mb-4`}>
+        <p className="text-sky-200 font-bold text-lg">⚖️ {tr(T2('La báscula pide', 'La bàscula demana'))}</p>
+        <p className="text-amber-300 font-black text-4xl sm:text-5xl">{objetivoCarga(nivel, d)}</p>
+      </div>
+      <p className="text-white/70 font-bold mb-2">{tr(T2('En el almacén', 'Al magatzem'))}</p>
+      <div className="flex flex-wrap gap-3 min-h-[7rem]">{d.pesos.map((_, i) => !sel.includes(i) && <Saco key={i} etiqueta={etiqueta(i)} onClick={() => toca(i)} />)}</div>
+      <div className="mt-4 rounded-2xl border-2 border-dashed border-red-400/60 bg-red-950/30 p-3 min-h-[8rem]">
+        <p className="text-red-200 font-bold mb-2">🛷 {tr(T2('En el trineo', 'Al trineu'))}</p>
+        <div className="flex flex-wrap gap-3">{sel.map(i => <Saco key={i} etiqueta={etiqueta(i)} cargado onClick={() => toca(i)} />)}</div>
+      </div>
+      <button type="button" className={`${BOTON_N} mt-4`} disabled={!sel.length} onClick={despegar}>🛷 {tr(T2('¡Despegar!', 'Enlairar-se!'))}</button>
+    </div>
+  )
+}
+
+// ── 3. La carta cifrada ─────────────────────────────────────────────────────
+// Rueda de cifrado: fuera, las letras tal como salen en la carta; dentro, la
+// letra de verdad. Se gira la de dentro hasta que el mensaje tenga sentido.
+function Rueda({ giro, fuera, dentro }) {
+  const R1 = 140, R2 = 102
+  return (
+    <svg viewBox="-160 -160 320 320" className="w-72 h-72 sm:w-80 sm:h-80" aria-hidden="true">
+      <circle r="156" fill="#1e293b" stroke="#fbbf24" strokeWidth="3" />
+      <circle r="120" fill="#7f1d1d" stroke="#fbbf24" strokeWidth="2" />
+      <circle r="82" fill="#0f172a" />
+      {ABC.split('').map((c, i) => {
+        const a = (i / 26) * 2 * Math.PI - Math.PI / 2
+        const dentro = ABC[(i - giro + 26) % 26]
+        return (
+          <g key={c}>
+            <text x={Math.cos(a) * R1} y={Math.sin(a) * R1 + 7} textAnchor="middle" fontSize="19" fontWeight="900" fill="#fde68a">{c}</text>
+            <text x={Math.cos(a) * R2} y={Math.sin(a) * R2 + 6} textAnchor="middle" fontSize="17" fontWeight="800" fill="#ffffff">{dentro}</text>
+          </g>
+        )
+      })}
+      <text y="-6" textAnchor="middle" fontSize="14" fill="#fde68a" fontWeight="700">{fuera}</text>
+      <text y="16" textAnchor="middle" fontSize="14" fill="#ffffff" fontWeight="700">{dentro}</text>
+    </svg>
+  )
+}
+export function Carta({ nivel, d, lang, tr, onResuelta, onFallo }) {
+  const [giro, setGiro] = useState(0)
+  const [txt, setTxt] = useState('')
+  const l = lang === 'ca' ? 'ca' : 'es'
+  const comprobar = ev => {
+    ev.preventDefault()
+    if (cartaOk(d, l, txt)) onResuelta()
+    else onFallo(tr(T2('La máquina no reconoce esa palabra.', 'La màquina no reconeix aquesta paraula.')))
+  }
+  const crib = l === 'ca' ? 'ESTIMATS' : 'QUERIDOS'
+  return (
+    <div>
+      <p className={enunciado}>
+        {nivel === 'primaria'
+          ? tr(T2('Cada letra de la carta se ha movido 3 posiciones en el abecedario. Girad la rueda 3 veces y leed cada letra de fuera en la de dentro.', 'Cada lletra de la carta s’ha mogut 3 posicions a l’abecedari. Gireu la roda 3 vegades i llegiu cada lletra de fora a la de dins.'))
+          : nivel === 'eso'
+            ? tr(T2(`Sabemos que la carta empieza por «${crib}». Girad la rueda hasta que encaje y descifrad el resto.`, `Sabem que la carta comença per «${crib}». Gireu la roda fins que encaixi i desxifreu la resta.`))
+            : tr(T2('No sabemos cuántas posiciones se ha movido cada letra. Probad con la rueda hasta que el mensaje tenga sentido.', 'No sabem quantes posicions s’ha mogut cada lletra. Proveu amb la roda fins que el missatge tingui sentit.'))}
+      </p>
+      <div className="rounded-2xl bg-[#f8f1e1] text-[#3b2a1a] p-4 sm:p-6 font-mono font-black text-xl sm:text-3xl tracking-[0.2em] leading-relaxed break-words shadow-xl">✉️ {d.cifrado[l]}</div>
+      <div className="grid md:grid-cols-[auto_1fr] gap-5 items-center mt-5">
+        <div className="flex flex-col items-center gap-2">
+          <Rueda giro={giro} fuera={tr(T2('carta', 'carta'))} dentro={tr(T2('de verdad', 'de debò'))} />
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setGiro(g => (g + 25) % 26)} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-black w-14 h-12 text-xl" aria-label={tr(T2('Girar atrás', 'Girar enrere'))}>⟲</button>
+            <span className="text-white font-black text-lg tabular-nums w-28 text-center">{tr(T2('Giro', 'Gir'))}: {giro}</span>
+            <button type="button" onClick={() => setGiro(g => (g + 1) % 26)} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-black w-14 h-12 text-xl" aria-label={tr(T2('Girar adelante', 'Girar endavant'))}>⟳</button>
+          </div>
+          <p className="text-white/60 text-sm text-center max-w-xs">{tr(T2('Fuera (amarillo): la letra de la carta. Dentro (blanco): la letra de verdad.', 'Fora (groc): la lletra de la carta. Dins (blanc): la lletra de debò.'))}</p>
+        </div>
+        <form onSubmit={comprobar} className={`${NOCHE} rounded-2xl p-4`}>
+          <label className="block text-sky-200 font-bold text-lg mb-2" htmlFor="palabra-secreta">{tr(T2('La palabra secreta es…', 'La paraula secreta és…'))}</label>
+          <input id="palabra-secreta" value={txt} onChange={e => setTxt(e.target.value)} autoComplete="off"
+            className="w-full rounded-xl bg-slate-900 border-2 border-sky-400/50 text-white text-2xl font-black uppercase tracking-widest px-4 py-3 focus:outline-none focus:border-amber-300" />
+          <button type="submit" className={`${BOTON_N} mt-3`} disabled={!txt.trim()}>🔑 {tr(T2('Comprobar', 'Comprovar'))}</button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ── 4. La fábrica de copos ──────────────────────────────────────────────────
+function Ejes({ nivel }) {
+  const m = 50
+  return (
+    <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+      <g stroke="#fbbf24" strokeWidth="0.9" strokeDasharray="2.2 2" opacity="0.9">
+        <line x1={m} y1="0" x2={m} y2="100" />
+        {nivel !== 'primaria' && <line x1="0" y1={m} x2="100" y2={m} />}
+        {nivel === 'experto' && <><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></>}
+      </g>
+    </svg>
+  )
+}
+function Rejilla({ nivel, d, marcadas, onToca, pequena = false }) {
+  const dadas = new Set(d.dadas), m = new Set(marcadas)
+  return (
+    <div className={`relative ${pequena ? 'w-40' : 'w-full max-w-md'} aspect-square mx-auto`}>
+      <div className="grid gap-[3px] w-full h-full" style={{ gridTemplateColumns: `repeat(${N_COPO}, 1fr)` }}>
+        {Array.from({ length: N_COPO * N_COPO }, (_, i) => {
+          const r = Math.floor(i / N_COPO), c = i % N_COPO, k = `${r},${c}`
+          const dada = dadas.has(k), zona = esDada(nivel, r, c)
+          const pintada = dada || m.has(k)
+          return (
+            <button key={k} type="button" disabled={pequena || zona} onClick={() => onToca?.(k)} aria-label={`${r + 1}, ${c + 1}`}
+              className={`rounded-[3px] transition-colors ${pintada ? (dada ? 'bg-white' : 'bg-sky-300') : zona ? 'bg-slate-700/60' : 'bg-slate-800 hover:bg-slate-600'}`} />
+          )
+        })}
+      </div>
+      <Ejes nivel={nivel} />
+    </div>
+  )
+}
+export function Copo({ nivel, d, tr, pistasUsadas, onResuelta, onFallo }) {
+  const [marcadas, setMarcadas] = useState([])
+  const toca = k => setMarcadas(m => (m.includes(k) ? m.filter(x => x !== k) : [...m, k]))
+  const comprobar = () => {
+    const n = copoFallos(d, marcadas)
+    if (n === 0) onResuelta()
+    else onFallo(n === 1 ? tr(T2('Una casilla no está bien.', 'Una casella no està bé.')) : tr(T2(`${n} casillas no están bien.`, `${n} caselles no estan bé.`)))
+  }
+  return (
+    <div>
+      <p className={enunciado}>{tr(T2('Completad el copo: cada casilla blanca tiene que repetirse, como en un espejo, al otro lado de las líneas de puntos. Tocad las casillas para pintarlas.', 'Completeu el floc: cada casella blanca s’ha de repetir, com en un mirall, a l’altre costat de les línies de punts. Toqueu les caselles per pintar-les.'))}</p>
+      <Rejilla nivel={nivel} d={d} marcadas={marcadas} onToca={toca} />
+      <div className="flex flex-wrap justify-center gap-3 mt-4">
+        <button type="button" className={BOTON_N} onClick={comprobar}>❄️ {tr(T2('Fabricar el copo', 'Fabricar el floc'))}</button>
+        <button type="button" onClick={() => setMarcadas([])} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5">{tr(T2('Borrar', 'Esborrar'))}</button>
+      </div>
+      {pistasUsadas >= 3 && (
+        <div className="mt-4 text-center">
+          <p className="text-sky-200 font-bold mb-2">{tr(T2('Solución', 'Solució'))}</p>
+          <Rejilla nivel={nivel} d={d} marcadas={d.solucion} pequena />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── 5. La sala de mapas ─────────────────────────────────────────────────────
+const MUNDO = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
+const MapaMundo = memo(function MapaMundo() {
+  return (
+    <Geographies geography={MUNDO}>
+      {({ geographies }) => geographies.map(geo => (
+        <Geography key={geo.rsmKey} geography={geo} fill="#1e3a5f" stroke="#0b1530" strokeWidth={0.5} style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
+      ))}
+    </Geographies>
+  )
+})
+export function Ruta({ nivel, d, lang, tr, onResuelta, onFallo }) {
+  const [orden, setOrden] = useState([])
+  const l = lang === 'ca' ? 'ca' : 'es'
+  const toca = id => setOrden(o => (o.includes(id) ? o.slice(0, o.indexOf(id)) : [...o, id]))
+  const comprobar = () => {
+    const mal = d.orden.filter((id, i) => orden[i] !== id).length
+    if (mal === 0) onResuelta()
+    else onFallo(tr(T2(`${mal} ciudades no están en su sitio de la ruta.`, `${mal} ciutats no són al seu lloc de la ruta.`)))
+  }
+  return (
+    <div>
+      <p className={enunciado}>{tr(T2('Tocad las ciudades en el orden en que les llega la medianoche: primero la que recibe los regalos antes. Tocad una ciudad ya elegida para deshacer.', 'Toqueu les ciutats en l’ordre en què els arriba la mitjanit: primer la que rep els regals abans. Toqueu una ciutat ja triada per desfer.'))}</p>
+      <div className="rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
+        <ComposableMap projection="geoEqualEarth" projectionConfig={{ scale: 170, center: [0, 22] }} width={900} height={450} style={{ width: '100%', height: 'auto' }}>
+          <MapaMundo />
+          {d.ciudades.map(id => {
+            const c = ciudad(id), n = orden.indexOf(id)
+            return (
+              <Marker key={id} coordinates={[c.lon, c.lat]} onClick={() => toca(id)} style={{ default: { cursor: 'pointer' }, hover: { cursor: 'pointer' }, pressed: {} }}>
+                <circle r={16} fill={n >= 0 ? '#dc2626' : '#fbbf24'} stroke="#fff" strokeWidth={3} />
+                <text y={6} textAnchor="middle" fontSize={16} fontWeight={900} fill={n >= 0 ? '#fff' : '#1e293b'}>{n >= 0 ? n + 1 : '?'}</text>
+                <text y={-24} textAnchor="middle" fontSize={17} fontWeight={800} fill="#fff" stroke="#0b1530" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>
+                  {c.nombre[l] ?? c.nombre.es}{nivel !== 'primaria' ? ` · ${utcTexto(c.utc)}` : ''}
+                </text>
+              </Marker>
+            )
+          })}
+        </ComposableMap>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-3 min-h-[2.75rem]">
+        {orden.map((id, i) => <span key={id} className="rounded-lg bg-red-700 text-white font-bold px-3 py-1.5">{i + 1}. {ciudad(id).nombre[l] ?? ciudad(id).nombre.es}</span>)}
+      </div>
+      <div className="flex flex-wrap gap-3 mt-2">
+        <button type="button" className={BOTON_N} disabled={orden.length !== d.ciudades.length} onClick={comprobar}>🗺️ {tr(T2('Confirmar la ruta', 'Confirmar la ruta'))}</button>
+        <button type="button" onClick={() => setOrden([])} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5">{tr(T2('Empezar de nuevo', 'Tornar a començar'))}</button>
+      </div>
+    </div>
+  )
+}
+
+// ── 6. El buzón de Europa ───────────────────────────────────────────────────
+const NUM_A3 = Object.fromEntries(Object.entries(A3_TO_NUM).map(([a, n]) => [n, a]))
+// Dónde poner el nombre de cada país (más o menos su centro)
+const CENTRO = { GBR: [-2, 53], FRA: [2.5, 46.5], ITA: [12.5, 42.5], DEU: [10.4, 50.6], PRT: [-8, 39.6], NLD: [4.2, 53.9], SWE: [15.5, 62], POL: [19.4, 52], GRC: [22, 39.3], HUN: [19.3, 47.1], FIN: [26, 63.5], CZE: [15.4, 49.8], ROU: [25, 45.9] }
+const COLORES = ['#ef4444', '#22c55e', '#3b82f6', '#eab308', '#a855f7', '#f97316']
+export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
+  const [sel, setSel] = useState(null)       // postal elegida (iso de su país real)
+  const [asign, setAsign] = useState({})     // pais del mapa → postal
+  const l = lang === 'ca' ? 'ca' : 'es'
+  const colorDe = iso => COLORES[d.isos.indexOf(iso)]
+  const aPais = pais => {
+    if (!sel) return
+    setAsign(a => { const n = Object.fromEntries(Object.entries(a).filter(([, v]) => v !== sel)); n[pais] = sel; return n })
+    setSel(null)
+  }
+  const enviar = () => {
+    const n = postalesFallos(d, asign)
+    if (n === 0) onResuelta()
+    else onFallo(n === 1 ? tr(T2('Una postal ha ido al país equivocado.', 'Una postal ha anat al país equivocat.')) : tr(T2(`${n} postales han ido al país equivocado.`, `${n} postals han anat al país equivocat.`)))
+  }
+  const puestas = new Set(Object.values(asign))
+  return (
+    <div>
+      <p className={enunciado}>{tr(T2('Tocad una postal y después el país marcado del que viene.', 'Toqueu una postal i després el país marcat d’on ve.'))}</p>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {d.isos.map(iso => (
+          <button key={iso} type="button" onClick={() => setSel(s => (s === iso ? null : iso))}
+            className={`rounded-xl px-4 py-2.5 font-black text-lg sm:text-xl bg-[#f8f1e1] text-[#3b2a1a] border-4 transition-all ${sel === iso ? 'scale-105 shadow-xl' : puestas.has(iso) ? 'opacity-60' : ''}`}
+            style={{ borderColor: colorDe(iso) }}>
+            💌 {postal(iso).saludo}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
+        <ComposableMap projection="geoMercator" projectionConfig={{ center: [12, 54], scale: 450 }} width={900} height={560} style={{ width: '100%', height: 'auto' }}>
+          <Geographies geography={MUNDO}>
+            {({ geographies }) => geographies.map(geo => {
+              const iso = NUM_A3[geo.id]
+              const marcado = d.isos.includes(iso)
+              const puesta = asign[iso]
+              return (
+                <Geography key={geo.rsmKey} geography={geo} onClick={marcado ? () => aPais(iso) : undefined}
+                  fill={puesta ? colorDe(puesta) : marcado ? '#64748b' : '#1e3a5f'} stroke={marcado ? '#f8fafc' : '#0b1530'} strokeWidth={marcado ? 1.6 : 0.5}
+                  style={{ default: { outline: 'none', cursor: marcado ? 'pointer' : 'default' }, hover: { outline: 'none', fill: marcado ? (sel ? '#fbbf24' : '#94a3b8') : undefined, cursor: marcado ? 'pointer' : 'default' }, pressed: { outline: 'none' } }} />
+              )
+            })}
+          </Geographies>
+          {nivel !== 'experto' && d.isos.map(iso => (
+            <Marker key={iso} coordinates={CENTRO[iso]}>
+              <text textAnchor="middle" fontSize={20} fontWeight={900} fill="#fff" stroke="#0b1530" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{postal(iso).pais[l]}</text>
+            </Marker>
+          ))}
+        </ComposableMap>
+      </div>
+      <button type="button" className={`${BOTON_N} mt-4`} disabled={puestas.size !== d.isos.length} onClick={enviar}>📮 {tr(T2('Enviar las postales', 'Enviar les postals'))}</button>
+    </div>
+  )
+}
+
+export const SALA_COMPONENTE = { caldera: Caldera, carga: Carga, carta: Carta, copo: Copo, ruta: Ruta, postales: Postales }
