@@ -152,7 +152,7 @@ export default function GameEndScreen({
             cada partida con una venta. ReferralCard se pinta solo si hay
             sesión; AdSlot cae a iGraal mientras AdSense no tenga bloque. */}
         {/* Qué más hay del mismo tema (y qué es Tuthor, para quien entra por primera vez). */}
-        <PieJuego className="mt-10" />
+        <PieJuego className="mt-10" final />
         <ReferralCard variant="compact" className="mt-5" />
         <AdSlot placement="gameEnd" className="mt-3" />
 

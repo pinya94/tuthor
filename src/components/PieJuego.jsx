@@ -4,7 +4,7 @@
 // la misma materia; «Compartir con tu clase», el enlace para Classroom, copiar
 // o el QR. El bloque de estudio («Más para practicar») se queda en los
 // exámenes: el usuario pidió que en un juego no empuje a estudiar.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { GAMES, disponibleEn } from '../lib/games'
@@ -50,7 +50,9 @@ function Plegable({ icono, titulo, abierto, onToggle, children }) {
   )
 }
 
-export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
+const INICIOS_MONTADOS = {}
+
+export default function PieJuego({ slug: slugProp, className = 'mt-12', final = false }) {
   const { tr, lang, localPath } = useLang()
   const { pathname } = useLocation()
   const slug = slugProp ?? slugDeRuta(pathname)
@@ -59,6 +61,25 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   const examenReto = useMemo(() => examenDeReto(Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug) ?? slug), [slug])
   const [abierto, setAbierto] = useState(null) // 'similares' | 'compartir' | null
   const alterna = que => setAbierto(a => (a === que ? null : que))
+
+  // Partida empezada: la pantalla de inicio se va sin cambiar de página (se ha
+  // pulsado Jugar). Si se cambia de página, la ruta ya es otra al desmontar.
+  // En la pantalla final (GameEndScreen) no cuenta: «Jugar de nuevo» vuelve
+  // al inicio y se contaría dos veces. Si el inicio se vuelve a montar al
+  // momento (StrictMode, un cambio de nivel que remonta), tampoco.
+  useEffect(() => {
+    if (final || !slug) return
+    const ruta = window.location.pathname
+    INICIOS_MONTADOS[slug] = (INICIOS_MONTADOS[slug] ?? 0) + 1
+    return () => {
+      INICIOS_MONTADOS[slug] -= 1
+      setTimeout(() => {
+        if (INICIOS_MONTADOS[slug] > 0 || window.location.pathname !== ruta) return
+        const idioma = ruta.startsWith('/en') ? 'en' : ruta.startsWith('/ca') ? 'ca' : 'es'
+        import('../lib/estadisticasInternas').then(m => m.registrarEmpezada(slug, idioma)).catch(() => {})
+      }, 0)
+    }
+  }, [slug, final])
 
   return (
     <div className={`${className} border-t border-white/[0.06] pt-3`}>

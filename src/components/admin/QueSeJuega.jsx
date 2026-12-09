@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { fechaEspana } from '../../lib/ranking'
-import { gameLabel, gameEmoji } from '../../lib/games'
+import { GAMES, gameLabel, gameEmoji } from '../../lib/games'
+import { slugDeRuta } from '../arte'
 import { examLabel } from '../../lib/exams'
 
 const RANGOS = [
@@ -28,6 +29,45 @@ function suma(docs, grupo) {
   return Object.entries(tot).sort((a, b) => b[1].partidas - a[1].partidas)
 }
 const totalDia = d => ['juegos', 'examenes'].reduce((t, g) => t + Object.values(d?.[g] ?? {}).reduce((s, c) => s + (c.partidas ?? 0), 0), 0)
+
+// Empezadas (por ruta del juego) frente a terminadas (por gameId, juntadas
+// por ruta). Se cuentan desde el 9-dic-2026; antes no hay empezadas.
+const RUTA_DE = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, slugDeRuta(g.route)]))
+const ID_DE_RUTA = {}
+for (const [id, r] of Object.entries(RUTA_DE)) if (r && !ID_DE_RUTA[r]) ID_DE_RUTA[r] = id
+function embudo(docs) {
+  const t = {}
+  for (const d of docs) {
+    for (const [slug, c] of Object.entries(d?.entradas ?? {})) (t[slug] ??= { empezadas: 0, terminadas: 0 }).empezadas += c.empezadas ?? 0
+    for (const [id, c] of Object.entries(d?.juegos ?? {})) {
+      const slug = RUTA_DE[id]
+      if (slug && t[slug]) t[slug].terminadas += c.partidas ?? 0
+    }
+  }
+  return Object.entries(t).filter(([, c]) => c.empezadas > 0).sort((a, b) => b[1].empezadas - a[1].empezadas)
+}
+
+function Embudo({ filas }) {
+  if (!filas.length) return <p className="text-white/30 text-sm">Aún no hay partidas empezadas en este periodo (se cuentan desde el 9-dic-2026).</p>
+  return (
+    <div className="space-y-1">
+      <div className="flex gap-2 text-white/35 text-[11px] font-bold uppercase"><span className="flex-1">Juego</span><span className="w-16 text-right">Empiezan</span><span className="w-16 text-right">Terminan</span><span className="w-12 text-right">%</span></div>
+      {filas.map(([slug, c]) => {
+        const id = ID_DE_RUTA[slug]
+        const pct = Math.min(100, Math.round((c.terminadas / c.empezadas) * 100))
+        return (
+          <div key={slug} className="flex gap-2 text-sm tabular-nums">
+            <span className="flex-1 text-white truncate">{id ? `${gameEmoji(id)} ${gameLabel(id)}` : slug}</span>
+            <span className="w-16 text-right text-white/80">{c.empezadas}</span>
+            <span className="w-16 text-right text-white/80">{c.terminadas}</span>
+            <span className={`w-12 text-right font-black ${c.empezadas < 5 ? 'text-white/40' : pct < 40 ? 'text-red-300' : pct < 65 ? 'text-amber-300' : 'text-emerald-300'}`}>{pct} %</span>
+          </div>
+        )
+      })}
+      <p className="text-white/35 text-[11px] pt-1">Empezada = se pulsó Jugar en la pantalla de inicio. Un % bajo es que se abandona a medias (en gris, menos de 5 partidas: aún no dice nada).</p>
+    </div>
+  )
+}
 
 function Tabla({ filas, etiqueta, vacio }) {
   if (!filas.length) return <p className="text-white/30 text-sm">{vacio}</p>
@@ -68,6 +108,7 @@ export default function QueSeJuega() {
   const juegos = docs ? suma(docs, 'juegos') : []
   const examenes = docs ? suma(docs, 'examenes') : []
   const total = juegos.reduce((t, [, c]) => t + c.partidas, 0)
+  const abandono = docs ? embudo(docs) : []
   const invitados = juegos.reduce((t, [, c]) => t + c.invitado, 0)
   const semana = porDia ? porDia.slice(0, 7).reverse() : []
   const maxDia = Math.max(1, ...semana.map(d => totalDia(d.datos)))
@@ -110,6 +151,10 @@ export default function QueSeJuega() {
                 <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">Exámenes</h3>
                 <Tabla filas={examenes} etiqueta={id => `📝 ${examLabel(id)}`} vacio="Nadie ha terminado un examen en este periodo." />
               </div>
+            </div>
+            <div className="mt-6">
+              <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">¿Se terminan? Empezadas → terminadas</h3>
+              <Embudo filas={abandono} />
             </div>
           </>
         )}

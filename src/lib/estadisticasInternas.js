@@ -27,3 +27,23 @@ export async function registrarPartida(tipo, id, lang = 'es') {
     }, { merge: true })
   } catch { /* no crítico */ }
 }
+
+// Partidas EMPEZADAS (9-dic-2026): se apuntan cuando la pantalla de inicio del
+// juego desaparece sin cambiar de página, es decir, al pulsar Jugar
+// (components/PieJuego.jsx). Van por ruta del juego (`entradas.{slug}`), no
+// por gameId, porque varios ids comparten página; /admin junta las terminadas
+// por ruta para comparar. En desarrollo no se apunta nada: el servidor local
+// escribe en la base de datos de producción.
+export async function registrarEmpezada(slug, lang = 'es') {
+  try {
+    if (!slug) return
+    if (import.meta.env.DEV) { console.debug('[estadisticas] empezada', slug, lang); return }
+    const u = auth.currentUser ?? await sesionInvitado()
+    if (!u) return
+    const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
+    await setDoc(doc(db, '_estadisticas', fechaEspana()), {
+      entradas: { [slug]: { empezadas: increment(1), [idioma]: increment(1) } },
+      actualizado: serverTimestamp(),
+    }, { merge: true })
+  } catch { /* no crítico */ }
+}
