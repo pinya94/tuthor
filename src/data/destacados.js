@@ -22,6 +22,7 @@ export const PARA_TODOS = [
   'corrige-el-texto', // caza las faltas
   'senal-a-senal', // señales de tráfico
   'europa-27', 'coordenadas', 'geomapa', 'numpath', 'que-estilo', 'epocas-historicas',
+  'taller-congelado', // escape room de Navidad con nivel de Primaria
 ]
 
 // Foto del 22-oct al 18-nov 2026: Nombra el Compuesto 29 jugadores y 6 min
@@ -29,10 +30,18 @@ export const PARA_TODOS = [
 // primero de PARA_TODOS es Clave Dicotómica.
 // 20-nov: el usuario eligió Portadas («me parece un super juego»), por encima
 // de los datos: es para todos y se entiende al momento.
+// 9-dic: para diciembre, el escape room de Navidad (decisión del usuario).
+// `texto` (opcional) sustituye al subtítulo del catálogo en la tarjeta. En
+// inglés no existe: la tarjeta cae al más jugado (ver JuegoDestacado).
 export const DESTACADO = {
-  mes: '2026-11',
-  slug: 'portadas',
-  motivo: { es: 'Para todos', en: 'For everyone', ca: 'Per a tothom' },
+  mes: '2026-12',
+  slug: 'taller-congelado',
+  motivo: { es: 'Especial Navidad', en: 'Christmas special', ca: 'Especial Nadal' },
+  texto: {
+    es: 'Una actividad diferente para la última semana antes de vacaciones: ciencias, matemáticas, arte y geografía en una misma aventura para resolver con toda la clase.',
+    en: 'A different activity for the last week before the holidays.',
+    ca: 'Una activitat diferent per a l’última setmana abans de vacances: ciències, matemàtiques, art i geografia en una mateixa aventura per resoldre amb tota la classe.',
+  },
 }
 
 export const MAS_JUGADOS = [

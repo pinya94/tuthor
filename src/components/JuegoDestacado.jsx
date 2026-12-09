@@ -15,7 +15,7 @@ export default function JuegoDestacado({ className = '' }) {
   if (!g) return null
   const elDelMes = g.slug === DESTACADO.slug
   return (
-    <Link to={localPath(g.path)} state={ESTADO_JUGAR} onClick={() => trackEvent('destacado_click', { item_id: g.slug })}
+    <Link to={localPath(g.path)} state={g.escape ? undefined : ESTADO_JUGAR} onClick={() => trackEvent('destacado_click', { item_id: g.slug })}
       className={`group block rounded-2xl overflow-hidden border border-amber-400/30 bg-[#141b2e] hover:border-amber-300/60 transition-colors ${className}`}>
       <div className="grid sm:grid-cols-[1.25fr_1fr] h-full">
         <div className="relative aspect-video sm:aspect-auto sm:min-h-[220px] bg-black/20">
@@ -27,7 +27,7 @@ export default function JuegoDestacado({ className = '' }) {
             {elDelMes && <span className="text-white/45 font-bold normal-case tracking-normal"> · {tr(DESTACADO.motivo)}</span>}
           </p>
           <h2 className="text-white font-black text-2xl sm:text-3xl leading-tight mt-1">{lt(g)}</h2>
-          <p className="text-white/60 text-sm sm:text-base mt-1">{lt(g, 'subtitle')}</p>
+          <p className="text-white/60 text-sm sm:text-base mt-1">{elDelMes && DESTACADO.texto ? tr(DESTACADO.texto) : lt(g, 'subtitle')}</p>
           <span className="mt-4 inline-flex w-fit items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 group-hover:bg-amber-300 text-black font-black text-base">
             ▶ {tr({ es: 'Jugar ahora', en: 'Play now', ca: 'Jugar ara' })}
           </span>
