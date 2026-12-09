@@ -10,7 +10,7 @@
 //
 // Reglas de contenido (las de siempre en Tuthor): solo datos indiscutibles y
 // respuesta comprobable. Cada sala es una MECÁNICA con un conocimiento como
-// llave (subir la caldera, cargar el trineo, girar la rueda de cifrado,
+// llave (subir la caldera, cargar el trineo, montar las maquetas del belén,
 // pintar por simetría, ordenar en el mapa, repartir postales), nunca un test
 // con decorado. La corrección dice cuánto falla, no qué (es un escape room).
 //
@@ -18,6 +18,7 @@
 // escapeNavidad.test.js: cada reto de cada nivel tiene solución y la
 // solución de las pistas es la buena).
 import { CIUDADES } from '../../lib/queHoraEs'
+import { PIEZAS, NOMBRE_ESTILO, VARIANTES } from '../../lib/queEstilo'
 
 export const T = (es, ca) => ({ es, ca })
 export const GUIA = T('Turrón', 'Torró')
@@ -42,7 +43,7 @@ export const DURACIONES = [
 export const SALAS = [
   { id: 'caldera', emoji: '🔥', corta: true, nombre: T('La caldera', 'La caldera'), tema: T('Ciencias · estados del agua', 'Ciències · estats de l’aigua') },
   { id: 'carga', emoji: '🛷', corta: true, nombre: T('El almacén del trineo', 'El magatzem del trineu'), tema: T('Matemáticas · sumas y pesos', 'Matemàtiques · sumes i pesos') },
-  { id: 'carta', emoji: '✉️', corta: true, nombre: T('La carta cifrada', 'La carta xifrada'), tema: T('Lengua · mensajes en clave', 'Llengua · missatges en clau') },
+  { id: 'belen', emoji: '⛪', corta: true, nombre: T('El belén de turrón', 'El pessebre de torró'), tema: T('Arte · estilos de arquitectura', 'Art · estils d’arquitectura') },
   { id: 'copo', emoji: '❄️', nombre: T('La fábrica de copos', 'La fàbrica de flocs'), tema: T('Matemáticas · simetría', 'Matemàtiques · simetria') },
   { id: 'ruta', emoji: '🗺️', nombre: T('La sala de mapas', 'La sala de mapes'), tema: T('Geografía · husos horarios', 'Geografia · fusos horaris') },
   { id: 'postales', emoji: '💌', nombre: T('El buzón de Europa', 'La bústia d’Europa'), tema: T('Idiomas · Europa', 'Idiomes · Europa') },
@@ -139,27 +140,64 @@ export function etiquetaPeso(nivel, valor, unidad = 'kg') {
 export const objetivoCarga = (nivel, d) => (nivel === 'experto' ? `${coma(d.objetivo / 1000)} kg` : etiquetaPeso(nivel, d.objetivo))
 export const sumaCarga = (d, sel) => sel.reduce((t, i) => t + d.pesos[i], 0)
 
-// ── 3. La carta cifrada (cifrado César) ─────────────────────────────────────
-export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' // sin Ñ: los mensajes van sin eñes ni tildes
-export const PALABRAS_CARTA = [
-  T('ESTRELLA', 'ESTEL'), T('CASCABEL', 'CASCAVELL'), T('BUFANDA', 'BUFANDA'), T('REGALO', 'REGAL'),
-  T('TRINEO', 'TRINEU'), T('GUIRNALDA', 'GARLANDA'), T('CHIMENEA', 'XEMENEIA'), T('VILLANCICO', 'NADALA'),
-]
-const PLANTILLA_CARTA = {
-  primaria: T('LA PALABRA SECRETA ES {W}', 'LA PARAULA SECRETA ES {W}'),
-  eso: T('QUERIDOS ELFOS LA PALABRA SECRETA ES {W}', 'ESTIMATS ELFS LA PARAULA SECRETA ES {W}'),
-  experto: T('SI LEEIS ESTO YA SABEIS DESCIFRAR LA MAQUINA SOLO ARRANCA CON LA PALABRA {W}', 'SI LLEGIU AIXO JA SABEU DESXIFRAR LA MAQUINA NOMES ARRENCA AMB LA PARAULA {W}'),
+// ── 3. El belén de turrón (estilos de arquitectura) ─────────────────────────
+// Los elfos hacen de turrón las maquetas de los edificios del belén gigante de
+// la plaza y el horno las ha derretido: hay que devolver cada pieza (arco,
+// columna, rosetón, alminar…) a la maqueta de su estilo. Piezas y dibujos de
+// ¿Qué estilo es? (lib/queEstilo.js, public/que-estilo).
+//
+// Nunca dos sitios posibles: una pieza solo entra si es RASGO (`de`) de su
+// maqueta y no VALE (`vale`) en ninguna otra de la partida. En Experto el
+// encargo no dice el estilo, sino dónde y cuándo, y sobran dos piezas que no
+// van en ninguna maqueta.
+export const ESTILOS_BELEN = {
+  primaria: ['romanico', 'gotico'],
+  eso: ['griego', 'romano', 'islamico', 'romanico', 'gotico', 'renacimiento', 'barroco'],
+  experto: ['griego', 'romano', 'islamico', 'romanico', 'gotico', 'renacimiento', 'barroco', 'neoclasico'],
 }
-export const cifrar = (txt, k) => txt.replace(/[A-Z]/g, c => ABC[(ABC.indexOf(c) + k) % 26])
-export function genCarta(nivel, rand = Math.random) {
-  const k = nivel === 'primaria' ? 3 : nivel === 'eso' ? entre(rand, 4, 10) : entre(rand, 11, 22)
-  const palabra = PALABRAS_CARTA[entre(rand, 0, PALABRAS_CARTA.length - 1)]
-  const claro = { es: PLANTILLA_CARTA[nivel].es.replace('{W}', palabra.es), ca: PLANTILLA_CARTA[nivel].ca.replace('{W}', palabra.ca) }
-  return { k, palabra, claro, cifrado: { es: cifrar(claro.es, k), ca: cifrar(claro.ca, k) } }
+export const ESTILO = e => NOMBRE_ESTILO[e]
+// Primaria: una ayuda junto al nombre del estilo
+export const PISTA_ESTILO = {
+  romanico: T('Pesado y oscuro, con muros muy gruesos', 'Pesant i fosc, amb murs molt gruixuts'),
+  gotico: T('Alto, en punta y lleno de luz', 'Alt, en punta i ple de llum'),
 }
-// Se acepta con minúsculas, tildes o espacios de más
-export const normaliza = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-ZÇ]/g, '')
-export const cartaOk = (d, lang, txt) => normaliza(txt) === d.palabra[lang === 'ca' ? 'ca' : 'es']
+// Experto: el encargo dice dónde y cuándo
+export const ENCARGO = {
+  griego: T('Un templo de la Atenas del siglo V a. C.', 'Un temple de l’Atenes del segle V aC'),
+  romano: T('Un monumento de la Roma de los emperadores (siglos I y II)', 'Un monument de la Roma dels emperadors (segles I i II)'),
+  islamico: T('La mezquita de una ciudad de al-Ándalus en el siglo X', 'La mesquita d’una ciutat d’al-Andalus al segle X'),
+  romanico: T('Una iglesia del Camino de Santiago del siglo XI', 'Una església del Camí de Sant Jaume del segle XI'),
+  gotico: T('Una catedral del siglo XIII', 'Una catedral del segle XIII'),
+  renacimiento: T('Un palacio de la Florencia del siglo XV', 'Un palau de la Florència del segle XV'),
+  barroco: T('Una iglesia de la Roma del siglo XVII', 'Una església de la Roma del segle XVII'),
+  neoclasico: T('Un museo de finales del siglo XVIII', 'Un museu de finals del segle XVIII'),
+}
+export const nombrePiezaBelen = (k, l) => PIEZAS[k].t[l] ?? PIEZAS[k].t.es
+export const fotoPieza = k => `/que-estilo/${PIEZAS[k].foto}.webp`
+export const fotoMaqueta = (e, variante) => `/que-estilo/${e}-${variante}.webp`
+export function genBelen(nivel, rand = Math.random) {
+  const n = nivel === 'primaria' ? 2 : 3, nSobran = nivel === 'experto' ? 2 : 0
+  const ids = Object.keys(PIEZAS)
+  for (;;) {
+    const estilos = barajar(ESTILOS_BELEN[nivel], rand).slice(0, n)
+    const de = {}
+    let ok = true
+    for (const e of estilos) {
+      const otros = estilos.filter(o => o !== e)
+      const cands = ids.filter(k => PIEZAS[k].de.includes(e) && !otros.some(o => PIEZAS[k].vale.includes(o)) && !(k in de))
+      if (cands.length < 2) { ok = false; break }
+      for (const k of barajar(cands, rand).slice(0, 3)) de[k] = e
+    }
+    if (!ok) continue
+    const sobran = barajar(ids.filter(k => !(k in de) && !estilos.some(e => PIEZAS[k].vale.includes(e))), rand).slice(0, nSobran)
+    if (sobran.length < nSobran) continue
+    for (const k of sobran) de[k] = null
+    const variantes = Object.fromEntries(estilos.map(e => [e, VARIANTES[e][Math.floor(rand() * VARIANTES[e].length)]]))
+    return { estilos, variantes, de, piezas: barajar(Object.keys(de), rand) }
+  }
+}
+// Fallos: piezas fuera de su maqueta (las que sobran tienen que quedarse fuera)
+export const belenFallos = (d, asign) => d.piezas.filter(k => (asign[k] ?? null) !== d.de[k]).length
 
 // ── 4. La fábrica de copos (simetría) ───────────────────────────────────────
 // Cuadrícula de 8 × 8. Se da pintada una parte (la mitad, un cuarto o un
@@ -251,7 +289,7 @@ export const postal = iso => POSTALES.find(p => p.iso === iso)
 export const postalesFallos = (d, asign) => d.isos.filter(iso => asign[iso] !== iso).length
 
 // ── Generador de toda la partida ────────────────────────────────────────────
-export const GENERADORES = { caldera: genCaldera, carga: genCarga, carta: genCarta, copo: genCopo, ruta: genRuta, postales: genPostales }
+export const GENERADORES = { caldera: genCaldera, carga: genCarga, belen: genBelen, copo: genCopo, ruta: genRuta, postales: genPostales }
 
 // ── Pistas (3 por sala; la última es la solución) ───────────────────────────
 // Devuelven {es, ca}. Las de solución salen de los datos de la partida.
@@ -282,12 +320,17 @@ export function pistasSala(sala, nivel, d) {
         L(l => (l === 'ca' ? `Carregueu els sacs de ${lista(pesos, l)}.` : `Cargad los sacos de ${lista(pesos, l)}.`)),
       ]
     }
-    case 'carta':
+    case 'belen': {
+      const por = e => d.piezas.filter(k => d.de[k] === e)
+      const sobran = d.piezas.filter(k => d.de[k] === null)
       return [
-        T('Cada letra de la carta se ha cambiado por la que está unas posiciones más adelante en el abecedario. Girad la rueda hasta que el mensaje tenga sentido.', 'Cada lletra de la carta s’ha canviat per la que és unes posicions més endavant a l’abecedari. Gireu la roda fins que el missatge tingui sentit.'),
-        L(l => (l === 'ca' ? `Cada lletra s’ha desplaçat ${d.k} posicions: la A s’ha convertit en ${ABC[d.k]}.` : `Cada letra se ha desplazado ${d.k} posiciones: la A se ha convertido en ${ABC[d.k]}.`)),
-        L(l => (l === 'ca' ? `La paraula secreta és ${d.palabra.ca}.` : `La palabra secreta es ${d.palabra.es}.`)),
+        T('Cada estilo tiene sus rasgos: el románico, arcos de medio punto y muros gruesos; el gótico, arcos apuntados, rosetones y agujas; el hispanomusulmán, arcos de herradura y alminar; el griego, columnas y frontón sin arcos.', 'Cada estil té els seus trets: el romànic, arcs de mig punt i murs gruixuts; el gòtic, arcs apuntats, rosasses i agulles; l’hispanomusulmà, arcs de ferradura i minaret; el grec, columnes i frontó sense arcs.'),
+        nivel === 'experto'
+          ? L(l => (l === 'ca' ? `Els encàrrecs són: ${d.estilos.map(e => ESTILO(e).ca.toLowerCase()).join(', ')}.${sobran.length ? ` Sobren ${sobran.length} peces.` : ''}` : `Los encargos son: ${d.estilos.map(e => ESTILO(e).es.toLowerCase()).join(', ')}.${sobran.length ? ` Sobran ${sobran.length} piezas.` : ''}`))
+          : L(l => (l === 'ca' ? `Cada maqueta porta ${d.estilos.map(e => `${por(e).length} peces (${ESTILO(e).ca.toLowerCase()})`).join(', ')}.` : `Cada maqueta lleva ${d.estilos.map(e => `${por(e).length} piezas (${ESTILO(e).es.toLowerCase()})`).join(', ')}.`)),
+        L(l => d.estilos.map(e => `${ESTILO(e)[l]}: ${por(e).map(k => nombrePiezaBelen(k, l).toLowerCase()).join(', ')}`).join(' · ') + (sobran.length ? ` · ${l === 'ca' ? 'Sobren' : 'Sobran'}: ${sobran.map(k => nombrePiezaBelen(k, l).toLowerCase()).join(', ')}` : '')),
       ]
+    }
     case 'copo':
       return [
         T('Cada casilla pintada tiene su reflejo al otro lado de cada línea de puntos, a la misma distancia, como si doblarais el papel.', 'Cada casella pintada té el seu reflex a l’altre costat de cada línia de punts, a la mateixa distància, com si pleguéssiu el paper.'),
@@ -322,7 +365,7 @@ export function pistasSala(sala, nivel, d) {
 export const APRENDIDO = {
   caldera: T('El agua es sólida por debajo de 0 °C, líquida entre 0 y 100 °C y gas por encima de 100 °C (a nivel del mar). Cada sustancia tiene sus propias temperaturas de fusión y de ebullición.', 'L’aigua és sòlida per sota de 0 °C, líquida entre 0 i 100 °C i gas per sobre de 100 °C (al nivell del mar). Cada substància té les seves pròpies temperatures de fusió i d’ebullició.'),
   carga: T('Para sumar pesos tienen que estar en la misma unidad: 1 kg son 1000 g, y medio kilo, 500 g.', 'Per sumar pesos han d’estar en la mateixa unitat: 1 kg són 1000 g, i mig quilo, 500 g.'),
-  carta: T('Este es el cifrado César: cada letra se cambia por la que está un número fijo de posiciones más adelante. Dicen que Julio César lo usaba para sus mensajes secretos.', 'Aquest és el xifratge Cèsar: cada lletra es canvia per la que és un nombre fix de posicions més endavant. Diuen que Juli Cèsar el feia servir per als seus missatges secrets.'),
+  belen: T('Cada estilo de arquitectura se reconoce por unos pocos rasgos: el arco (medio punto, apuntado, herradura), las columnas, el rosetón, la cúpula… Con dos o tres se puede saber de qué época es un edificio.', 'Cada estil d’arquitectura es reconeix per uns pocs trets: l’arc (mig punt, apuntat, ferradura), les columnes, la rosassa, la cúpula… Amb dos o tres es pot saber de quina època és un edifici.'),
   copo: T('Un eje de simetría divide una figura en dos mitades que son reflejo una de la otra. Los copos de nieve reales tienen seis brazos iguales.', 'Un eix de simetria divideix una figura en dues meitats que són reflex l’una de l’altra. Els flocs de neu reals tenen sis braços iguals.'),
   ruta: T('La Tierra da una vuelta cada 24 horas girando hacia el este, por eso el mundo se divide en 24 husos horarios. Cada país elige su hora oficial: España va con UTC+1 aunque esté casi en el meridiano de Greenwich.', 'La Terra fa una volta cada 24 hores girant cap a l’est, per això el món es divideix en 24 fusos horaris. Cada país tria la seva hora oficial: Espanya va amb UTC+1 tot i que és gairebé al meridià de Greenwich.'),
   postales: T('En Europa se hablan más de 24 lenguas oficiales. Muchas comparten origen: el italiano, el francés, el portugués, el rumano, el castellano y el catalán vienen del latín.', 'A Europa es parlen més de 24 llengües oficials. Moltes comparteixen origen: l’italià, el francès, el portuguès, el romanès, el castellà i el català vénen del llatí.'),
@@ -340,7 +383,7 @@ export const intro = minutos => [
 export const ANTES = {
   caldera: [['tirita', T('Esta es la caldera que calienta los tubos de la máquina. Cada tubo lleva una sustancia, y cada una tiene que estar en el estado que pide su etiqueta.', 'Aquesta és la caldera que escalfa els tubs de la màquina. Cada tub porta una substància, i cadascuna ha d’estar en l’estat que demana la seva etiqueta.')], ['explica', T('Poned el termostato a la temperatura justa y encended la caldera.', 'Poseu el termòstat a la temperatura justa i encengueu la caldera.')]],
   carga: [['habla', T('El trineo solo despega si lleva exactamente el peso que marca su báscula. Ni un gramo más, ni un gramo menos.', 'El trineu només s’enlaira si porta exactament el pes que marca la seva bàscula. Ni un gram més, ni un gram menys.')], ['senala', T('Tocad los sacos para subirlos o bajarlos del trineo.', 'Toqueu els sacs per pujar-los o baixar-los del trineu.')]],
-  carta: [['piensa', T('Ha llegado una carta en clave con la palabra secreta de la máquina. Alguien la ha escrito con un código para que nadie la lea…', 'Ha arribat una carta en clau amb la paraula secreta de la màquina. Algú l’ha escrita amb un codi perquè ningú no la llegeixi…')], ['explica', T('Usad la rueda para descifrarla y escribid la palabra secreta.', 'Feu servir la roda per desxifrar-la i escriviu la paraula secreta.')]],
+  belen: [['preocupado', T('¡Desastre en el obrador! Hacíamos de turrón las maquetas del belén gigante de la plaza y el horno se ha pasado: se han derretido y las piezas están todas mezcladas.', 'Desastre a l’obrador! Fèiem de torró les maquetes del pessebre gegant de la plaça i el forn s’ha passat: s’han desfet i les peces estan totes barrejades.')], ['senala', T('Mirad el encargo de cada maqueta. Tocad una pieza y después la maqueta en la que va.', 'Mireu l’encàrrec de cada maqueta. Toqueu una peça i després la maqueta on va.')]],
   copo: [['habla', T('La fábrica de copos se ha parado a medias. Los copos de nieve son simétricos: lo que hay a un lado de cada línea de puntos se repite, como en un espejo, al otro.', 'La fàbrica de flocs s’ha aturat a mitges. Els flocs de neu són simètrics: el que hi ha a un costat de cada línia de punts es repeteix, com en un mirall, a l’altre.')], ['senala', T('Pintad las casillas que faltan para completar el copo.', 'Pinteu les caselles que falten per completar el floc.')]],
   ruta: [['explica', T('El trineo deja los regalos a las doce de la noche en punto de cada ciudad. Pero no es medianoche en todo el mundo a la vez…', 'El trineu deixa els regals a les dotze de la nit en punt de cada ciutat. Però no és mitjanit a tot el món alhora…')], ['senala', T('Tocad las ciudades en el orden en que les llega la medianoche, de la primera a la última.', 'Toqueu les ciutats en l’ordre en què els arriba la mitjanit, de la primera a l’última.')]],
   postales: [['feliz', T('¡Han llegado postales de toda Europa! Pero se han mezclado y no sabemos de qué país es cada una.', 'Han arribat postals de tota Europa! Però s’han barrejat i no sabem de quin país és cadascuna.')], ['senala', T('Tocad una postal y después el país del mapa del que viene.', 'Toqueu una postal i després el país del mapa d’on ve.')]],
@@ -348,7 +391,7 @@ export const ANTES = {
 export const DESPUES = {
   caldera: [['feliz', T('¡Los tubos ya circulan! Uf, empiezo a notar los dedos de los pies.', 'Els tubs ja circulen! Uf, començo a notar els dits dels peus.')]],
   carga: [['celebra', T('¡El trineo despega! Mirad cómo vuela…', 'El trineu s’enlaira! Mireu com vola…')]],
-  carta: [['feliz', T('¡Descifrada! Ya sabemos la palabra secreta de la máquina.', 'Desxifrada! Ja sabem la paraula secreta de la màquina.')]],
+  belen: [['celebra', T('¡Maquetas montadas! El belén de la plaza va a quedar precioso.', 'Maquetes muntades! El pessebre de la plaça quedarà preciós.')]],
   copo: [['feliz', T('¡Qué copo tan bonito! La fábrica vuelve a nevar.', 'Quin floc tan bonic! La fàbrica torna a nevar.')]],
   ruta: [['feliz', T('¡Ruta lista! El trineo no se perderá por el camino.', 'Ruta llesta! El trineu no es perdrà pel camí.')]],
   postales: [['celebra', T('¡Todas las postales en su sitio! Qué bonito es felicitar en tantos idiomas.', 'Totes les postals al seu lloc! Que bonic és felicitar en tants idiomes.')]],

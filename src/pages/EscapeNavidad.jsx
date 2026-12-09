@@ -20,7 +20,7 @@ import { SALA_COMPONENTE, NOCHE, BOTON_N } from '../components/escape/SalasNavid
 import {
   GUIA, PENALIZACION, CARAS, caraElfo, NIVELES, DURACIONES, SALAS, APRENDIDO, pistasSala,
   intro, ANTES, DESPUES, LISTO_PANEL, CODIGO_MAL, FINAL, SIN_TIEMPO, puntosFinal, nuevaPartida,
-  etiquetaPeso, objetivoCarga, ciudad, postal, SUSTANCIAS, ESTADOS, intervaloCaldera,
+  etiquetaPeso, objetivoCarga, ciudad, postal, SUSTANCIAS, ESTADOS, intervaloCaldera, ESTILO, nombrePiezaBelen,
 } from '../data/escape/tallerCongelado'
 
 const CLAVE = 'tuthor_escape_navidad'
@@ -134,7 +134,7 @@ export default function EscapeNavidad() {
   const meta = (
     <SEOHead path="/juegos/taller-congelado"
       title={trBase({ es: 'Escape room de Navidad para clase: El Taller Congelado', ca: 'Escape room de Nadal per a classe: El Taller Glaçat' })}
-      description={trBase({ es: 'Escape room de Navidad gratis para jugar con la clase en el proyector: seis salas de ciencias, mates, lengua y geografía, para Primaria, ESO o expertos.', ca: 'Escape room de Nadal gratuït per jugar amb la classe al projector: sis sales de ciències, mates, llengua i geografia, per a Primària, ESO o experts.' })} />
+      description={trBase({ es: 'Escape room de Navidad gratis para jugar con la clase en el proyector: seis salas de ciencias, mates, arte y geografía, para Primaria, ESO o expertos.', ca: 'Escape room de Nadal gratuït per jugar amb la classe al projector: sis sales de ciències, mates, art i geografia, per a Primària, ESO o experts.' })} />
   )
 
   // ── Portada ──
@@ -147,7 +147,7 @@ export default function EscapeNavidad() {
           <p className="text-sm sm:text-base font-bold text-sky-200/80">{tr(T2('Escape room de Navidad · Para jugar en clase', 'Escape room de Nadal · Per jugar a classe'))}</p>
           <h1 className="text-4xl sm:text-6xl font-black mt-2 mb-4 text-white">❄️ {tr(T2('El Taller Congelado', 'El Taller Glaçat'))}</h1>
           <p className="text-lg sm:text-xl leading-relaxed mb-3 text-white/90">{tr(T2(`Una ola de frío ha congelado la Gran Máquina que reparte los regalos, y hoy es 24 de diciembre. El elfo ${GUIA.es} necesita a toda la clase para encontrar el código de arranque antes de medianoche.`, `Una onada de fred ha glaçat la Gran Màquina que reparteix els regals, i avui és 24 de desembre. L’elf ${GUIA.ca} necessita tota la classe per trobar el codi d’engegada abans de mitjanit.`))}</p>
-          <p className="text-base sm:text-lg leading-relaxed mb-6 text-white/70">{tr(T2('Salas de ciencias, matemáticas, lengua y geografía. Para el proyector: uno maneja el ordenador y el resto de la clase piensa en voz alta.', 'Sales de ciències, matemàtiques, llengua i geografia. Per al projector: un fa anar l’ordinador i la resta de la classe pensa en veu alta.'))}</p>
+          <p className="text-base sm:text-lg leading-relaxed mb-6 text-white/70">{tr(T2('Salas de ciencias, matemáticas, arte y geografía. Para el proyector: uno maneja el ordenador y el resto de la clase piensa en voz alta.', 'Sales de ciències, matemàtiques, art i geografia. Per al projector: un fa anar l’ordinador i la resta de la classe pensa en veu alta.'))}</p>
 
           <p className="text-sky-200 font-bold mb-2">{tr(T2('Nivel', 'Nivell'))}</p>
           <div className="grid grid-cols-3 gap-2 mb-4">
@@ -332,7 +332,7 @@ function Solucionario({ p, l, tr }) {
   const filas = [
     [SALAS[0], tr(T2(`Tubos: ${d.caldera.tubos.map(t => `${SUSTANCIAS[t.s].nombre.es} (${ESTADOS[t.estado].es})`).join(', ')}. Vale cualquier temperatura entre ${lo} y ${hi} °C, sin incluirlas.`, `Tubs: ${d.caldera.tubos.map(t => `${SUSTANCIAS[t.s].nombre.ca} (${ESTADOS[t.estado].ca})`).join(', ')}. Val qualsevol temperatura entre ${lo} i ${hi} °C, sense incloure-les.`))],
     [SALAS[1], `${objetivoCarga(p.nivel, d.carga)} = ${d.carga.buenos.map(i => etiquetaPeso(p.nivel, d.carga.pesos[i], d.carga.unidad[i])).join(' + ')}`],
-    [SALAS[2], `${tr(T2('Desplazamiento', 'Desplaçament'))} ${d.carta.k}: «${d.carta.claro[l]}»`],
+    [SALAS[2], d.belen.estilos.map(e => `${tr(ESTILO(e))}: ${d.belen.piezas.filter(k => d.belen.de[k] === e).map(k => nombrePiezaBelen(k, l).toLowerCase()).join(', ')}`).join(' · ')],
     [SALAS[3], tr(T2('Copiar por los ejes (la solución se dibuja al pedir la tercera pista).', 'Copiar pels eixos (la solució es dibuixa en demanar la tercera pista).'))],
     [SALAS[4], d.ruta.orden.map(id => ciudad(id).nombre[l] ?? ciudad(id).nombre.es).join(' → ')],
     [SALAS[5], d.postales.isos.map(iso => `${postal(iso).saludo} → ${postal(iso).pais[l]}`).join(' · ')],

@@ -10,7 +10,7 @@ import { A3_TO_NUM } from '../../data/isoNumerico'
 import {
   SUSTANCIAS, ESTADOS, RANGO_CALDERA, calderaOk, tubosMal,
   etiquetaPeso, objetivoCarga, sumaCarga,
-  ABC, cartaOk,
+  ESTILO, PISTA_ESTILO, ENCARGO, nombrePiezaBelen, fotoPieza, fotoMaqueta, belenFallos,
   N_COPO, esDada, copoFallos,
   ciudad, utcTexto,
   postal, postalesFallos,
@@ -124,68 +124,77 @@ export function Carga({ nivel, d, tr, onResuelta, onFallo }) {
   )
 }
 
-// ── 3. La carta cifrada ─────────────────────────────────────────────────────
-// Rueda de cifrado: fuera, las letras tal como salen en la carta; dentro, la
-// letra de verdad. Se gira la de dentro hasta que el mensaje tenga sentido.
-function Rueda({ giro, fuera, dentro }) {
-  const R1 = 140, R2 = 102
+// ── 3. El belén de turrón ───────────────────────────────────────────────────
+// Tocar una pieza del montón y después la maqueta (o el montón, para
+// devolverla). Al acertar se ve cada edificio montado.
+function Pieza({ k, l, sel, onClick, pequena }) {
   return (
-    <svg viewBox="-160 -160 320 320" className="w-72 h-72 sm:w-80 sm:h-80" aria-hidden="true">
-      <circle r="156" fill="#1e293b" stroke="#fbbf24" strokeWidth="3" />
-      <circle r="120" fill="#7f1d1d" stroke="#fbbf24" strokeWidth="2" />
-      <circle r="82" fill="#0f172a" />
-      {ABC.split('').map((c, i) => {
-        const a = (i / 26) * 2 * Math.PI - Math.PI / 2
-        const dentro = ABC[(i - giro + 26) % 26]
-        return (
-          <g key={c}>
-            <text x={Math.cos(a) * R1} y={Math.sin(a) * R1 + 7} textAnchor="middle" fontSize="19" fontWeight="900" fill="#fde68a">{c}</text>
-            <text x={Math.cos(a) * R2} y={Math.sin(a) * R2 + 6} textAnchor="middle" fontSize="17" fontWeight="800" fill="#ffffff">{dentro}</text>
-          </g>
-        )
-      })}
-      <text y="-6" textAnchor="middle" fontSize="14" fill="#fde68a" fontWeight="700">{fuera}</text>
-      <text y="16" textAnchor="middle" fontSize="14" fill="#ffffff" fontWeight="700">{dentro}</text>
-    </svg>
+    <button type="button" onClick={onClick} title={nombrePiezaBelen(k, l)}
+      className={`rounded-xl bg-[#3b2414] border-4 p-1.5 text-left transition-all ${sel ? 'border-amber-300 scale-105 shadow-xl' : 'border-[#7c4a23] hover:border-amber-200'} ${pequena ? 'w-24 sm:w-28' : 'w-28 sm:w-36'}`}>
+      <img src={fotoPieza(k)} alt="" draggable={false} className={`w-full ${pequena ? 'h-16 sm:h-20' : 'h-20 sm:h-24'} object-cover rounded-md bg-[#0b1226]`} />
+      <span className="block text-amber-50 font-bold text-xs sm:text-sm leading-tight mt-1">{nombrePiezaBelen(k, l)}</span>
+    </button>
   )
 }
-export function Carta({ nivel, d, lang, tr, onResuelta, onFallo }) {
-  const [giro, setGiro] = useState(0)
-  const [txt, setTxt] = useState('')
+export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
   const l = lang === 'ca' ? 'ca' : 'es'
-  const comprobar = ev => {
-    ev.preventDefault()
-    if (cartaOk(d, l, txt)) onResuelta()
-    else onFallo(tr(T2('La máquina no reconoce esa palabra.', 'La màquina no reconeix aquesta paraula.')))
+  const [sel, setSel] = useState(null)
+  const [asign, setAsign] = useState({})   // pieza → estilo de la maqueta
+  const [hecho, setHecho] = useState(false)
+  const toca = k => setSel(x => (x === k ? null : k))
+  const a = destino => {
+    if (!sel) return
+    setAsign(x => { const n = { ...x }; if (destino) n[sel] = destino; else delete n[sel]; return n })
+    setSel(null)
   }
-  const crib = l === 'ca' ? 'ESTIMATS' : 'QUERIDOS'
+  const montar = () => {
+    const n = belenFallos(d, asign)
+    if (n === 0) { setHecho(true); return }
+    onFallo(n === 1 ? tr(T2('Una pieza no está en su sitio: la maqueta se derrumba.', 'Una peça no és al seu lloc: la maqueta s’esfondra.')) : tr(T2(`${n} piezas no están en su sitio: las maquetas se derrumban.`, `${n} peces no són al seu lloc: les maquetes s’esfondren.`)))
+  }
+  const monton = d.piezas.filter(k => !asign[k])
+  if (hecho) return (
+    <div className="text-center">
+      <p className={enunciado}>{tr(T2('¡Maquetas montadas!', 'Maquetes muntades!'))}</p>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {d.estilos.map(e => (
+          <figure key={e} className={`${NOCHE} rounded-2xl p-2`}>
+            <img src={fotoMaqueta(e, d.variantes[e])} alt={tr(ESTILO(e))} className="w-full rounded-xl" />
+            <figcaption className="text-white font-black text-lg mt-1">{tr(ESTILO(e))}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <button type="button" className={`${BOTON_N} mt-4`} onClick={onResuelta}>⛪ {tr(T2('Llevarlas al belén', 'Portar-les al pessebre'))}</button>
+    </div>
+  )
   return (
     <div>
       <p className={enunciado}>
-        {nivel === 'primaria'
-          ? tr(T2('Cada letra de la carta se ha movido 3 posiciones en el abecedario. Girad la rueda 3 veces y leed cada letra de fuera en la de dentro.', 'Cada lletra de la carta s’ha mogut 3 posicions a l’abecedari. Gireu la roda 3 vegades i llegiu cada lletra de fora a la de dins.'))
-          : nivel === 'eso'
-            ? tr(T2(`Sabemos que la carta empieza por «${crib}». Girad la rueda hasta que encaje y descifrad el resto.`, `Sabem que la carta comença per «${crib}». Gireu la roda fins que encaixi i desxifreu la resta.`))
-            : tr(T2('No sabemos cuántas posiciones se ha movido cada letra. Probad con la rueda hasta que el mensaje tenga sentido.', 'No sabem quantes posicions s’ha mogut cada lletra. Proveu amb la roda fins que el missatge tingui sentit.'))}
+        {nivel === 'experto'
+          ? tr(T2('Cada maqueta tiene su encargo. Devolved cada pieza a la maqueta del estilo que toca. ¡Ojo: dos piezas no son de ninguna y se quedan en el montón!', 'Cada maqueta té el seu encàrrec. Torneu cada peça a la maqueta de l’estil que toca. Compte: dues peces no són de cap i es queden a la pila!'))
+          : tr(T2('Tocad una pieza y después la maqueta de su estilo.', 'Toqueu una peça i després la maqueta del seu estil.'))}
       </p>
-      <div className="rounded-2xl bg-[#f8f1e1] text-[#3b2a1a] p-4 sm:p-6 font-mono font-black text-xl sm:text-3xl tracking-[0.2em] leading-relaxed break-words shadow-xl">✉️ {d.cifrado[l]}</div>
-      <div className="grid md:grid-cols-[auto_1fr] gap-5 items-center mt-5">
-        <div className="flex flex-col items-center gap-2">
-          <Rueda giro={giro} fuera={tr(T2('carta', 'carta'))} dentro={tr(T2('de verdad', 'de debò'))} />
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setGiro(g => (g + 25) % 26)} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-black w-14 h-12 text-xl" aria-label={tr(T2('Girar atrás', 'Girar enrere'))}>⟲</button>
-            <span className="text-white font-black text-lg tabular-nums w-28 text-center">{tr(T2('Giro', 'Gir'))}: {giro}</span>
-            <button type="button" onClick={() => setGiro(g => (g + 1) % 26)} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-black w-14 h-12 text-xl" aria-label={tr(T2('Girar adelante', 'Girar endavant'))}>⟳</button>
+      <div className={`grid gap-3 ${d.estilos.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+        {d.estilos.map((e, i) => (
+          <div key={e} role="button" tabIndex={0} onClick={() => a(e)} onKeyDown={ev => { if (ev.key === 'Enter') a(e) }}
+            className={`rounded-2xl border-4 border-dashed p-3 min-h-[11rem] transition-colors ${sel ? 'border-amber-300 bg-amber-300/10 cursor-pointer' : 'border-sky-300/30 bg-[#13254d]'}`}>
+            <p className="text-sky-200 text-sm font-bold">{tr(T2('Maqueta', 'Maqueta'))} {i + 1}</p>
+            <p className="text-white font-black text-lg sm:text-xl leading-tight">{nivel === 'experto' ? tr(ENCARGO[e]) : tr(ESTILO(e))}</p>
+            {nivel === 'primaria' && PISTA_ESTILO[e] && <p className="text-white/60 text-sm">{tr(PISTA_ESTILO[e])}</p>}
+            <div className="flex flex-wrap gap-2 mt-2" onClick={ev => ev.stopPropagation()}>
+              {d.piezas.filter(k => asign[k] === e).map(k => <Pieza key={k} k={k} l={l} pequena sel={sel === k} onClick={() => toca(k)} />)}
+            </div>
           </div>
-          <p className="text-white/60 text-sm text-center max-w-xs">{tr(T2('Fuera (amarillo): la letra de la carta. Dentro (blanco): la letra de verdad.', 'Fora (groc): la lletra de la carta. Dins (blanc): la lletra de debò.'))}</p>
-        </div>
-        <form onSubmit={comprobar} className={`${NOCHE} rounded-2xl p-4`}>
-          <label className="block text-sky-200 font-bold text-lg mb-2" htmlFor="palabra-secreta">{tr(T2('La palabra secreta es…', 'La paraula secreta és…'))}</label>
-          <input id="palabra-secreta" value={txt} onChange={e => setTxt(e.target.value)} autoComplete="off"
-            className="w-full rounded-xl bg-slate-900 border-2 border-sky-400/50 text-white text-2xl font-black uppercase tracking-widest px-4 py-3 focus:outline-none focus:border-amber-300" />
-          <button type="submit" className={`${BOTON_N} mt-3`} disabled={!txt.trim()}>🔑 {tr(T2('Comprobar', 'Comprovar'))}</button>
-        </form>
+        ))}
       </div>
+      <div role="button" tabIndex={0} onClick={() => a(null)} onKeyDown={ev => { if (ev.key === 'Enter') a(null) }}
+        className={`mt-4 rounded-2xl border-2 p-3 ${sel && asign[sel] ? 'border-amber-300 cursor-pointer' : 'border-[#7c4a23]'} bg-[#241509]`}>
+        <p className="text-amber-200 font-bold mb-2">🍯 {tr(T2('El montón de piezas derretidas', 'La pila de peces desfetes'))}</p>
+        <div className="flex flex-wrap gap-2 min-h-[6rem]" onClick={ev => { if (ev.target === ev.currentTarget) return; ev.stopPropagation() }}>
+          {monton.map(k => <Pieza key={k} k={k} l={l} sel={sel === k} onClick={() => toca(k)} />)}
+        </div>
+      </div>
+      <button type="button" className={`${BOTON_N} mt-4`} onClick={montar} disabled={nivel !== 'experto' && monton.length > 0}>⛪ {tr(T2('Montar las maquetas', 'Muntar les maquetes'))}</button>
     </div>
   )
 }
@@ -358,4 +367,4 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
   )
 }
 
-export const SALA_COMPONENTE = { caldera: Caldera, carga: Carga, carta: Carta, copo: Copo, ruta: Ruta, postales: Postales }
+export const SALA_COMPONENTE = { caldera: Caldera, carga: Carga, belen: Belen, copo: Copo, ruta: Ruta, postales: Postales }

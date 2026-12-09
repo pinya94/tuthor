@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
   NIVELES, SALAS, nuevaPartida, pistasSala, calderaOk, intervaloCaldera, RANGO_CALDERA, sumaCarga,
-  cartaOk, cifrar, copoFallos, origenCopo, N_COPO, postalesFallos, ciudad, POSTALES, salasDe,
+  belenFallos, copoFallos, origenCopo, N_COPO, postalesFallos, ciudad, POSTALES, salasDe,
 } from '../../data/escape/tallerCongelado'
+import { PIEZAS } from '../queEstilo'
 
 // Semilla fija para que el test no dependa de la suerte
 function semilla(s) { return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 } }
@@ -29,11 +30,16 @@ describe('El Taller Congelado', () => {
         expect(calderaOk(d.caldera, min), 'el termostato empieza en una temperatura buena').toBe(false)
         // Carga: los buenos suman el objetivo
         expect(sumaCarga(d.carga, d.carga.buenos)).toBe(d.carga.objetivo)
-        // Carta: cifrar con 26−k devuelve el mensaje; la palabra se acepta en minúscula
-        for (const l of ['es', 'ca']) {
-          expect(cifrar(d.carta.cifrado[l], 26 - d.carta.k)).toBe(d.carta.claro[l])
-          expect(cartaOk(d.carta, l, d.carta.palabra[l].toLowerCase())).toBe(true)
+        // Belén: cada pieza cabe en una sola maqueta (o en ninguna, si sobra)
+        const bel = d.belen
+        for (const k of bel.piezas) {
+          const donde = bel.estilos.filter(e => PIEZAS[k].vale.includes(e))
+          if (bel.de[k] === null) expect(donde, k).toEqual([])
+          else { expect(donde, k).toEqual([bel.de[k]]); expect(PIEZAS[k].de).toContain(bel.de[k]) }
         }
+        for (const e of bel.estilos) expect(bel.piezas.filter(k => bel.de[k] === e).length).toBeGreaterThanOrEqual(2)
+        expect(belenFallos(bel, Object.fromEntries(bel.piezas.filter(k => bel.de[k]).map(k => [k, bel.de[k]])))).toBe(0)
+        expect(belenFallos(bel, {})).toBeGreaterThan(0)
         // Copo: la solución no falla y es simétrica
         expect(copoFallos(d.copo, d.copo.solucion)).toBe(0)
         const pint = new Set([...d.copo.dadas, ...d.copo.solucion])
