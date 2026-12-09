@@ -107,6 +107,29 @@ function CodiceRobado(p) {
   )
 }
 
+// Escape room de Navidad: la máquina helada con su panel de código, un regalo y copos
+function TallerCongelado(p) {
+  return (
+    <Lienzo {...p}>
+      <rect x="70" y="30" width="100" height="84" rx="10" fill="#334155" />
+      <rect x="70" y="30" width="100" height="18" rx="9" fill="#BAE6FD" />
+      {[80, 96, 112, 128, 144, 158].map(x => <path key={x} d={`M${x} 46L${x + 3} 58L${x + 6} 46Z`} fill="#E0F2FE" />)}
+      <rect x="84" y="62" width="72" height="22" rx="4" fill="#0F172A" />
+      {[0, 1, 2, 3].map(i => <rect key={i} x={89 + i * 17} y="66" width="12" height="14" rx="2" fill={i < 2 ? '#FBBF24' : '#1E293B'} />)}
+      <circle cx="120" cy="100" r="7" fill="#DC2626" />
+      <rect x="22" y="80" width="38" height="34" rx="3" fill="#DC2626" />
+      <rect x="38" y="80" width="6" height="34" fill="#FACC15" />
+      <rect x="22" y="93" width="38" height="6" fill="#FACC15" />
+      <path d="M41 80Q30 68 36 66Q42 66 41 80Q40 66 46 66Q52 68 41 80Z" fill="#FACC15" />
+      {[[200, 34], [214, 76], [190, 104], [36, 34]].map(([x, y]) => (
+        <g key={`${x}${y}`} stroke="#E0F2FE" strokeWidth="3" strokeLinecap="round">
+          <path d={`M${x - 9} ${y}H${x + 9}M${x} ${y - 9}V${y + 9}M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}`} />
+        </g>
+      ))}
+    </Lienzo>
+  )
+}
+
 function Portadas(p) {
   return (
     <Lienzo {...p}>
@@ -519,6 +542,7 @@ function MasLejos(p) {
 export const ARTE_HISTORIA_GEO = {
   'tuthor-time': TuthorTime,
   'codice-robado': CodiceRobado,
+  'taller-congelado': TallerCongelado,
   'linea-temporal': LineaTemporal,
   'por-que-paso': PorQuePaso,
   'quien-es-quien': QuienEsQuien,

@@ -2456,6 +2456,36 @@ export const FICHAS_ES = {
     ],
     asignatura: 'Inglés', niveles: 'Primaria (5.º y 6.º) y ESO',
   },
+  'taller-congelado': {
+    titulo: 'El Taller Congelado',
+    subtitulo: 'Escape room de Navidad para jugar en clase, de Primaria a Bachillerato',
+    emoji: '🎁', gradient: 'from-sky-800 to-red-700',
+    path: '/juegos/taller-congelado',
+    intro: 'Un escape room de Navidad para jugar con toda la clase en el proyector. Una ola de frío ha congelado la Gran Máquina que empaqueta y reparte los regalos, y es 24 de diciembre: el elfo Turrón pide ayuda a la clase para encontrar el código de arranque antes de medianoche. Cada sala del taller guarda una cifra y se abre con un reto distinto: poner la caldera a la temperatura en que cada sustancia está en el estado que pide, cargar el trineo con el peso exacto, volver a montar las maquetas de turrón del belén devolviendo cada pieza (arcos, columnas, rosetón, alminar…) a la de su estilo, completar un copo de nieve por simetría, ordenar la ruta del trineo según a qué ciudad llega antes la medianoche y repartir postales de «Feliz Navidad» en otros idiomas por el mapa de Europa. Tiene tres niveles (Primaria, ESO y Experto) y dos duraciones: exprés, con tres salas en 20 minutos, o completa, con seis salas en 40.',
+    beneficios: [
+      { titulo: 'Para el último día antes de vacaciones', texto: 'No hay que imprimir, recortar ni esconder sobres: se abre en el ordenador de clase, se proyecta y empieza. Corrige solo, lleva el reloj, guarda la partida si se recarga la página y trae un solucionario para el profe en la portada.' },
+      { titulo: 'La misma aventura para toda la escuela', texto: 'Los niveles cambian los retos, no la historia: en Primaria el agua de la caldera, sacos en kilos enteros y el románico frente al gótico; en ESO tres sustancias con su tabla, sacos en gramos y en kilos, la trampa de que Madrid recibe la medianoche antes que Londres aunque esté más al oeste y una pieza del belén que no es de ningún estilo; en Experto el termostato va en kelvin, el mapa no dice el UTC y las maquetas no dicen su estilo, sino dónde y cuándo se construyeron.' },
+      { titulo: 'Cada sala enseña algo', texto: 'Ninguna prueba es una pregunta de cuatro opciones con decorado: se sube un termostato, se cargan sacos, se montan maquetas, se pinta una cuadrícula, se traza una ruta en el mapa. Al recuperar cada cifra, el juego explica en una frase lo que acaban de usar: los estados del agua, los estilos de arquitectura, los husos horarios, las lenguas de Europa.' },
+      { titulo: 'Toda la clase a la vez', texto: 'Uno maneja el ordenador y el resto piensa en voz alta. Las salas se juegan en el orden que la clase quiera y cada una tiene tres pistas; la última da la solución, así que nadie se queda atascado. Cada fallo resta 30 segundos del reloj.' },
+    ],
+    ejemplo: 'En la sala de mapas el trineo tiene que dejar los regalos a medianoche en Tokio, Madrid, Londres y Nueva York. ¿En qué orden? La Tierra gira hacia el este, así que la medianoche llega antes a Tokio (UTC+9). Después, Madrid (UTC+1) y luego Londres (UTC): aunque Madrid está más al oeste que Londres, España va con la hora de Centroeuropa. Nueva York (UTC−5) es la última.',
+    enPapel: {
+      titulo: 'El belén de los estilos',
+      pasos: [
+        'Por grupos, cada uno elige un estilo: románico, gótico, hispanomusulmán, renacentista…',
+        'Con cartulina, cajas o piezas de construcción, montad una maqueta pequeña de un edificio de ese estilo con al menos tres de sus rasgos.',
+        'Ponedlas todas juntas en el belén de la clase sin cartel.',
+        'Los demás grupos tienen que adivinar el estilo de cada maqueta y decir en qué rasgos se han fijado.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'El Códice Robado', desc: 'El otro escape room de Tuthor: Historia de España en seis salas, con un ladrón que descubrir.' },
+      { nombre: '¿Qué Hora Es Allí?', desc: 'Husos horarios a fondo: gira el reloj de cada ciudad del mundo.' },
+      { nombre: 'Cambio de Estado', desc: 'Sólido, líquido y gas: fusión, ebullición y temperaturas de cambio.' },
+      { nombre: '¿Qué estilo es?', desc: 'Los estilos de arquitectura a fondo: reconoce el edificio, el arco y la columna.' },
+    ],
+    asignatura: 'Matemáticas', niveles: 'Primaria, ESO y Bachillerato',
+  },
   'codice-robado': {
     titulo: 'El Códice Robado',
     subtitulo: 'Escape room de Historia de España para jugar en clase',
@@ -6009,6 +6039,34 @@ export const FICHAS_EN = {
 }
 
 export const FICHAS_CA = {
+  'taller-congelado': {
+    titulo: 'El Taller Glaçat',
+    subtitulo: 'Escape room de Nadal per jugar a classe, de Primària a Batxillerat',
+    emoji: '🎁', gradient: 'from-sky-800 to-red-700',
+    path: '/juegos/taller-congelado',
+    intro: 'Un escape room de Nadal per jugar amb tota la classe al projector. Una onada de fred ha glaçat la Gran Màquina que empaqueta i reparteix els regals, i és 24 de desembre: l’elf Torró demana ajuda a la classe per trobar el codi d’engegada abans de mitjanit. Cada sala del taller guarda una xifra i s’obre amb un repte diferent: posar la caldera a la temperatura en què cada substància és en l’estat que demana, carregar el trineu amb el pes exacte, tornar a muntar les maquetes de torró del pessebre retornant cada peça (arcs, columnes, rosassa, minaret…) a la del seu estil, completar un floc de neu per simetria, ordenar la ruta del trineu segons a quina ciutat arriba abans la mitjanit i repartir postals de «Bon Nadal» en altres idiomes pel mapa d’Europa. Té tres nivells (Primària, ESO i Expert) i dues durades: exprés, amb tres sales en 20 minuts, o completa, amb sis sales en 40.',
+    beneficios: [
+      { titulo: 'Per a l’últim dia abans de vacances', texto: 'No cal imprimir, retallar ni amagar sobres: s’obre a l’ordinador de classe, es projecta i comença. Corregeix sol, porta el rellotge, desa la partida si es recarrega la pàgina i porta un solucionari per al profe a la portada.' },
+      { titulo: 'La mateixa aventura per a tota l’escola', texto: 'Els nivells canvien els reptes, no la història: a Primària l’aigua de la caldera, sacs en quilos sencers i el romànic davant del gòtic; a l’ESO tres substàncies amb la seva taula, sacs en grams i en quilos, el parany que Madrid rep la mitjanit abans que Londres tot i ser més a l’oest i una peça del pessebre que no és de cap estil; a Expert el termòstat va en kelvin, el mapa no diu l’UTC i les maquetes no diuen el seu estil, sinó on i quan es van construir.' },
+      { titulo: 'Cada sala ensenya alguna cosa', texto: 'Cap prova és una pregunta de quatre opcions amb decorat: es puja un termòstat, es carreguen sacs, es munten maquetes, es pinta una quadrícula, es traça una ruta al mapa. En recuperar cada xifra, el joc explica en una frase el que acaben de fer servir: els estats de l’aigua, els estils d’arquitectura, els fusos horaris, les llengües d’Europa.' },
+      { titulo: 'Tota la classe alhora', texto: 'Un fa anar l’ordinador i la resta pensa en veu alta. Les sales es juguen en l’ordre que la classe vulgui i cadascuna té tres pistes; l’última dona la solució, així que ningú no s’encalla. Cada error resta 30 segons del rellotge.' },
+    ],
+    ejemplo: 'A la sala de mapes el trineu ha de deixar els regals a mitjanit a Tòquio, Madrid, Londres i Nova York. En quin ordre? La Terra gira cap a l’est, així que la mitjanit arriba abans a Tòquio (UTC+9). Després, Madrid (UTC+1) i després Londres (UTC): tot i que Madrid és més a l’oest que Londres, Espanya va amb l’hora de l’Europa central. Nova York (UTC−5) és l’última.',
+    enPapel: {
+      titulo: 'El pessebre dels estils',
+      pasos: [
+        'Per grups, cadascun tria un estil: romànic, gòtic, hispanomusulmà, renaixentista…',
+        'Amb cartolina, capses o peces de construcció, munteu una maqueta petita d’un edifici d’aquest estil amb almenys tres dels seus trets.',
+        'Poseu-les totes juntes al pessebre de la classe sense cartell.',
+        'Els altres grups han d’endevinar l’estil de cada maqueta i dir en quins trets s’han fixat.',
+      ],
+    },
+    alternativas: [
+      { nombre: 'Quina Hora És Allà?', desc: 'Fusos horaris a fons: gira el rellotge de cada ciutat del món.' },
+      { nombre: 'Canvi d’Estat', desc: 'Sòlid, líquid i gas: fusió, ebullició i temperatures de canvi.' },
+    ],
+    asignatura: 'Matemàtiques', niveles: 'Primària, ESO i Batxillerat',
+  },
   'lee-el-grafico': {
     titulo: 'Llegeix el Gràfic',
     subtitulo: 'Interpreta Dades de Població, Vendes i Clima',

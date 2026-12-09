@@ -912,6 +912,16 @@ export const GAMES = {
     // 600 por resolverlo + los segundos que sobran del reloj → hasta 150 monedas
     coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 22), 150),
   },
+  'taller-congelado': {
+    label: { es: 'El Taller Congelado', en: 'El Taller Congelado', ca: 'El Taller Glaçat' },
+    emoji: '🎁',
+    subject: 'matematicas',
+    route: '/juegos/taller-congelado',
+    idiomas: ['es', 'ca'], // escape room de Navidad con guion en castellano y catalán
+    escape: true,
+    // 600 por arrancar la máquina + los segundos que sobran del reloj → hasta 150 monedas
+    coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 22), 150),
+  },
   'coma-a-coma': {
     label: { es: 'Coma a Coma', en: 'Coma a Coma', ca: 'Coma a Coma' },
     emoji: '🖋️',

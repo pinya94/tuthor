@@ -51,13 +51,16 @@ export default function EscapeCodice() {
     SOSPECHOSOS.forEach(s => { const i = new Image(); i.src = imgSospechoso(s.id) })
   }, [])
   useEffect(() => { if (e) guardar(e) }, [e])
+  // El reloj depende solo de si hay partida en marcha: si dependiera de la partida,
+  // cada cambio (pasar diálogos deprisa) lo reiniciaría antes de avanzar
+  const enMarcha = !!e && !e.fin
   useEffect(() => {
-    if (!e || e.fin) return
+    if (!enMarcha) return
     const id = setInterval(() => setAhora(Date.now()), 500)
     return () => clearInterval(id)
-  }, [e])
+  }, [enMarcha])
 
-  const restante = e ? MINUTOS * 60 - Math.floor(((e.fin ?? ahora) - e.inicio) / 1000) - e.penal : MINUTOS * 60
+  const restante = e ? MINUTOS * 60 - Math.max(0, Math.floor(((e.fin ?? ahora) - e.inicio) / 1000)) - e.penal : MINUTOS * 60
   // Se acabó el tiempo: el guía lo dice una vez y se sigue sin reloj
   useEffect(() => {
     if (!e || e.sinReloj || e.fin || restante > 0) return
@@ -65,8 +68,8 @@ export default function EscapeCodice() {
     return () => clearTimeout(id)
   }, [e, restante])
 
-  const empezar = () => { const p = nuevaPartida(); setE(p); trackEvent('escape_inicio', { item_id: 'codice-robado' }) }
-  const continuar = () => setE({ ...guardada, cola: null })
+  const empezar = () => { const p = nuevaPartida(); setAhora(Date.now()); setE(p); trackEvent('escape_inicio', { item_id: 'codice-robado' }) }
+  const continuar = () => { setAhora(Date.now()); setE({ ...guardada, cola: null }) }
 
   const finCola = useCallback(() => setE(p => {
     const luego = p.cola?.luego
