@@ -28,6 +28,8 @@ describe('El Taller Congelado', () => {
         expect(calderaOk(d.caldera, t)).toBe(true)
         expect(calderaOk(d.caldera, lo)).toBe(false)
         expect(calderaOk(d.caldera, min), 'el termostato empieza en una temperatura buena').toBe(false)
+        // Carga: fuera de Primaria hay sacos en kg y en g
+        if (nivel !== 'primaria') expect(new Set(d.carga.unidad).size).toBe(2)
         // Carga: los buenos suman el objetivo
         expect(sumaCarga(d.carga, d.carga.buenos)).toBe(d.carga.objetivo)
         // Belén: cada pieza cabe en una sola maqueta (o en ninguna, si sobra)
@@ -64,6 +66,18 @@ describe('El Taller Congelado', () => {
   it('en Experto, Madrid recibe la medianoche antes que Londres', () => {
     const d = nuevaPartida('experto', 'completa', semilla(5)).datos.ruta
     expect(d.orden.indexOf('madrid')).toBeLessThan(d.orden.indexOf('londres'))
+  })
+
+  it('ESO y Experto: Madrid y Londres siempre; en Experto el mapa no engaña salvo en Madrid', () => {
+    const rand = semilla(11)
+    for (const nivel of ['eso', 'experto']) for (let k = 0; k < 200; k++) {
+      const r = nuevaPartida(nivel, 'completa', rand).datos.ruta
+      expect(r.orden.indexOf('madrid')).toBeLessThan(r.orden.indexOf('londres'))
+      if (nivel === 'experto') {
+        const otras = r.orden.filter(id => id !== 'madrid').map(ciudad)
+        for (let i = 1; i < otras.length; i++) expect(otras[i].lon).toBeLessThan(otras[i - 1].lon)
+      }
+    }
   })
 
   it('no hay dos postales del mismo idioma', () => {

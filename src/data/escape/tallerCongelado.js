@@ -81,38 +81,32 @@ export function intervaloCaldera(tubos) {
   }
   return [lo, hi]
 }
-export const RANGO_CALDERA = { primaria: [-30, 130], eso: [-150, 150], experto: [-150, 400] }
+export const RANGO_CALDERA = { primaria: [-30, 130], eso: [-150, 400], experto: [-150, 400] }
+// En Experto el termostato va en kelvin (la tabla, en °C): hay que convertir
+export const KELVIN = 273
+export const enKelvin = nivel => nivel === 'experto'
 export function genCaldera(nivel, rand = Math.random) {
   if (nivel === 'primaria') return { tubos: [{ s: 'agua', estado: 'liquido' }], tabla: false }
-  // ESO: dos tubos con estados distintos, así el intervalo es estrecho
-  if (nivel === 'eso') {
-    const casos = [
-      [{ s: 'agua', estado: 'liquido' }, { s: 'alcohol', estado: 'gas' }], // 78 – 100
-      [{ s: 'agua', estado: 'solido' }, { s: 'alcohol', estado: 'liquido' }], // −114 – 0
-      [{ s: 'agua', estado: 'liquido' }, { s: 'acetona', estado: 'gas' }], // 56 – 100
-      [{ s: 'agua', estado: 'solido' }, { s: 'mercurio', estado: 'liquido' }], // −39 – 0
-    ]
-    return { tubos: barajar(casos[Math.floor(rand() * casos.length)], rand), tabla: true }
-  }
+  // ESO y Experto: tres sustancias de la tabla, una de ellas sólida o gas
   const ids = Object.keys(SUSTANCIAS)
   for (;;) {
     const sel = barajar(ids, rand).slice(0, 3)
     const tubos = sel.map((s, i) => ({ s, estado: i === 0 ? (rand() < 0.5 ? 'gas' : 'solido') : 'liquido' }))
     const [lo, hi] = intervaloCaldera(tubos)
-    if (hi - lo >= 10 && lo > RANGO_CALDERA.experto[0] && hi < RANGO_CALDERA.experto[1]) return { tubos: barajar(tubos, rand), tabla: true }
+    if (hi - lo >= 10 && lo > RANGO_CALDERA[nivel][0] && hi < RANGO_CALDERA[nivel][1]) return { tubos: barajar(tubos, rand), tabla: true }
   }
 }
 export const calderaOk = (d, t) => { const [lo, hi] = intervaloCaldera(d.tubos); return t > lo && t < hi }
 export const tubosMal = (d, t) => d.tubos.filter(x => estadoA(x.s, t) !== x.estado).length
 
 // ── 2. El almacén del trineo (sumas, decimales y unidades) ──────────────────
-// Todo en unidades enteras para no arrastrar decimales: kg en Primaria,
-// décimas de kg en ESO y gramos en Experto.
+// Todo en unidades enteras para no arrastrar decimales: kg en Primaria y
+// gramos en ESO y Experto, con unos sacos en kg y otros en g.
 export function genCarga(nivel, rand = Math.random) {
   const cfg = {
     primaria: { n: 6, buenos: 3, v: () => entre(rand, 2, 15) },
-    eso: { n: 7, buenos: 3, v: () => entre(rand, 2, 24) * 5 }, // décimas: 1,0 a 12,0 kg de 0,5 en 0,5
-    experto: { n: 7, buenos: 4, v: () => entre(rand, 5, 60) * 50 }, // gramos: 250 g a 3 kg
+    eso: { n: 7, buenos: 3, v: () => entre(rand, 5, 60) * 50 }, // gramos: 250 g a 3 kg
+    experto: { n: 8, buenos: 4, v: () => entre(rand, 10, 120) * 25 }, // gramos: 250 g a 3 kg, de 25 en 25
   }[nivel]
   for (;;) {
     const pesos = Array.from({ length: cfg.n }, cfg.v)
@@ -127,17 +121,17 @@ export function genCarga(nivel, rand = Math.random) {
       if (t === objetivo) subconj.push(k)
     }
     if (Math.min(...subconj) < cfg.buenos) continue
-    // En experto, la mitad de los sacos en kg y la otra en g
-    const unidad = pesos.map(p => (nivel === 'experto' ? (p % 1000 !== 0 && p % 50 === 0 && rand() < 0.5 ? 'kg' : 'g') : 'kg'))
+    // Fuera de Primaria, unos sacos en kg y otros en g
+    const unidad = pesos.map(() => (nivel === 'primaria' ? 'kg' : rand() < 0.5 ? 'kg' : 'g'))
+    if (nivel !== 'primaria' && (unidad.every(u => u === 'kg') || unidad.every(u => u === 'g'))) continue
     return { pesos, objetivo, buenos: buenos.sort((a, b) => a - b), unidad }
   }
 }
 export function etiquetaPeso(nivel, valor, unidad = 'kg') {
   if (nivel === 'primaria') return `${valor} kg`
-  if (nivel === 'eso') return `${coma((valor / 10).toFixed(1))} kg`
   return unidad === 'kg' ? `${coma(valor / 1000)} kg` : `${valor} g`
 }
-export const objetivoCarga = (nivel, d) => (nivel === 'experto' ? `${coma(d.objetivo / 1000)} kg` : etiquetaPeso(nivel, d.objetivo))
+export const objetivoCarga = (nivel, d) => (nivel === 'primaria' ? etiquetaPeso(nivel, d.objetivo) : `${coma(d.objetivo / 1000)} kg`)
 export const sumaCarga = (d, sel) => sel.reduce((t, i) => t + d.pesos[i], 0)
 
 // ── 3. El belén de turrón (estilos de arquitectura) ─────────────────────────
@@ -176,7 +170,7 @@ export const nombrePiezaBelen = (k, l) => PIEZAS[k].t[l] ?? PIEZAS[k].t.es
 export const fotoPieza = k => `/que-estilo/${PIEZAS[k].foto}.webp`
 export const fotoMaqueta = (e, variante) => `/que-estilo/${e}-${variante}.webp`
 export function genBelen(nivel, rand = Math.random) {
-  const n = nivel === 'primaria' ? 2 : 3, nSobran = nivel === 'experto' ? 2 : 0
+  const n = nivel === 'primaria' ? 2 : 3, nSobran = { primaria: 0, eso: 1, experto: 2 }[nivel]
   const ids = Object.keys(PIEZAS)
   for (;;) {
     const estilos = barajar(ESTILOS_BELEN[nivel], rand).slice(0, n)
@@ -200,14 +194,14 @@ export function genBelen(nivel, rand = Math.random) {
 export const belenFallos = (d, asign) => d.piezas.filter(k => (asign[k] ?? null) !== d.de[k]).length
 
 // ── 4. La fábrica de copos (simetría) ───────────────────────────────────────
-// Cuadrícula de 8 × 8. Se da pintada una parte (la mitad, un cuarto o un
-// octavo) y hay que completar el copo con sus reflejos.
+// Cuadrícula de 8 × 8. Se da pintada una parte (la mitad en Primaria, un
+// octavo en ESO y Experto) y hay que completar el copo con sus reflejos. En
+// Experto no se dibujan los ejes ni se marca la parte dada.
 export const N_COPO = 8
 const pliega = x => Math.min(x, N_COPO - 1 - x)
 // La casilla «original» de la que (r, c) es reflejo
 export function origenCopo(nivel, r, c) {
   if (nivel === 'primaria') return [r, pliega(c)]
-  if (nivel === 'eso') return [pliega(r), pliega(c)]
   const a = pliega(r), b = pliega(c)
   return [Math.min(a, b), Math.max(a, b)]
 }
@@ -220,26 +214,29 @@ export function genCopo(nivel, rand = Math.random) {
     const total = []
     for (let r = 0; r < N_COPO; r++) for (let c = 0; c < N_COPO; c++) if (dadas.has(origenCopo(nivel, r, c).join(','))) total.push(`${r},${c}`)
     const porPintar = total.filter(k => !dadas.has(k))
-    if (porPintar.length >= (nivel === 'primaria' ? 6 : 12) && porPintar.length <= 34) return { dadas: [...dadas], solucion: porPintar }
+    if (porPintar.length >= (nivel === 'primaria' ? 6 : 12) && porPintar.length <= (nivel === 'primaria' ? 20 : 24)) return { dadas: [...dadas], solucion: porPintar }
   }
 }
 export const copoFallos = (d, marcadas) => {
   const sol = new Set(d.solucion), m = new Set(marcadas)
   return [...sol].filter(k => !m.has(k)).length + [...m].filter(k => !sol.has(k)).length
 }
-export const EJES_COPO = { primaria: T('un eje (vertical)', 'un eix (vertical)'), eso: T('dos ejes (vertical y horizontal)', 'dos eixos (vertical i horitzontal)'), experto: T('cuatro ejes (vertical, horizontal y las dos diagonales)', 'quatre eixos (vertical, horitzontal i les dues diagonals)') }
+export const EJES_COPO = { primaria: T('un eje (vertical)', 'un eix (vertical)'), eso: T('cuatro ejes (vertical, horizontal y las dos diagonales)', 'quatre eixos (vertical, horitzontal i les dues diagonals)'), experto: T('cuatro ejes (vertical, horizontal y las dos diagonales)', 'quatre eixos (vertical, horitzontal i les dues diagonals)') }
 
 // ── 5. La sala de mapas (husos horarios) ────────────────────────────────────
 // El trineo deja los regalos a medianoche de cada ciudad: la medianoche llega
 // antes a las ciudades con más horas de UTC (más al este). Hora oficial de
-// invierno (ver lib/queHoraEs.js). En Experto entran Madrid y Londres: Madrid
-// está más al oeste, pero va con UTC+1 y recibe los regalos antes.
+// invierno (ver lib/queHoraEs.js). En ESO y Experto entran Madrid y Londres:
+// Madrid está más al oeste, pero va con UTC+1 y recibe los regalos antes. En
+// Experto no se escribe el UTC: el resto de ciudades siguen el orden del mapa
+// (más al este, antes) y están separadas al menos 2 horas, así que la única
+// trampa es la de España.
 export function genRuta(nivel, rand = Math.random) {
-  const n = { primaria: 4, eso: 5, experto: 6 }[nivel]
+  const n = { primaria: 4, eso: 6, experto: 6 }[nivel]
   for (;;) {
     let pool = CIUDADES.filter(c => (nivel === 'primaria' ? c.facil : true))
     let sel = []
-    if (nivel === 'experto') {
+    if (nivel !== 'primaria') {
       sel = CIUDADES.filter(c => c.id === 'madrid' || c.id === 'londres')
       pool = pool.filter(c => c.utc !== 0 && c.utc !== 1)
     }
@@ -250,11 +247,12 @@ export function genRuta(nivel, rand = Math.random) {
     }
     if (sel.length < n) continue
     const orden = [...sel].sort((a, b) => b.utc - a.utc)
-    if (nivel === 'primaria') {
-      // Que el mapa no engañe: más al este = antes, y bien separadas
-      const porLon = [...sel].sort((a, b) => b.lon - a.lon)
-      if (porLon.some((c, i) => c.id !== orden[i].id)) continue
-      if (orden.some((c, i) => i > 0 && orden[i - 1].utc - c.utc < 2)) continue
+    if (nivel !== 'eso') {
+      // Que el mapa no engañe (salvo Madrid/Londres): más al este = antes, y bien separadas
+      const sinTrampa = o => o.filter(c => c.id !== 'madrid')
+      const porLon = sinTrampa([...sel].sort((a, b) => b.lon - a.lon))
+      if (porLon.some((c, i) => c.id !== sinTrampa(orden)[i].id)) continue
+      if (orden.some((c, i) => i > 0 && orden[i - 1].utc - c.utc < 2 && !(orden[i - 1].id === 'madrid' && c.id === 'londres'))) continue
     }
     return { ciudades: barajar(sel, rand).map(c => c.id), orden: orden.map(c => c.id) }
   }
@@ -282,7 +280,7 @@ export const POSTALES = [
 ]
 export function genPostales(nivel, rand = Math.random) {
   const de = n => barajar(POSTALES.filter(p => p.n === n), rand)
-  const sel = nivel === 'primaria' ? de(1) : nivel === 'eso' ? [...de(1).slice(0, 2), ...de(2).slice(0, 3)] : [...de(2).slice(0, 2), ...de(3).slice(0, 4)]
+  const sel = nivel === 'primaria' ? de(1) : nivel === 'eso' ? [...de(2).slice(0, 3), ...de(3).slice(0, 2)] : [...de(2).slice(0, 2), ...de(3).slice(0, 4)]
   return { isos: barajar(sel.map(p => p.iso), rand) }
 }
 export const postal = iso => POSTALES.find(p => p.iso === iso)
@@ -307,7 +305,9 @@ export function pistasSala(sala, nivel, d) {
           : L(l => (l === 'ca'
             ? `Busqueu l’interval que compleix tots els tubs alhora: ha d’estar per sobre de ${lo} °C i per sota de ${hi} °C.`
             : `Buscad el intervalo que cumple todos los tubos a la vez: tiene que estar por encima de ${lo} °C y por debajo de ${hi} °C.`)),
-        L(l => (l === 'ca' ? `Qualsevol temperatura entre ${lo} °C i ${hi} °C sense incloure-les, per exemple ${medio} °C.` : `Cualquier temperatura entre ${lo} °C y ${hi} °C sin incluirlas, por ejemplo ${medio} °C.`)),
+        enKelvin(nivel)
+          ? L(l => (l === 'ca' ? `El termòstat va en kelvin: K = °C + 273. Qualsevol temperatura entre ${lo + KELVIN} K i ${hi + KELVIN} K sense incloure-les, per exemple ${medio + KELVIN} K.` : `El termostato va en kelvin: K = °C + 273. Cualquier temperatura entre ${lo + KELVIN} K y ${hi + KELVIN} K sin incluirlas, por ejemplo ${medio + KELVIN} K.`))
+          : L(l => (l === 'ca' ? `Qualsevol temperatura entre ${lo} °C i ${hi} °C sense incloure-les, per exemple ${medio} °C.` : `Cualquier temperatura entre ${lo} °C y ${hi} °C sin incluirlas, por ejemplo ${medio} °C.`)),
       ]
     }
     case 'carga': {
@@ -344,8 +344,8 @@ export function pistasSala(sala, nivel, d) {
         nivel === 'primaria'
           ? T('Empezad por la ciudad que está más a la derecha del mapa y seguid hacia la izquierda.', 'Comenceu per la ciutat que és més a la dreta del mapa i seguiu cap a l’esquerra.')
           : nivel === 'eso'
-            ? T('Mirad el UTC de cada ciudad: cuantas más horas tiene, antes llega su medianoche. UTC+9 va antes que UTC+1, y UTC−5 de las últimas.', 'Mireu l’UTC de cada ciutat: com més hores té, abans arriba la seva mitjanit. UTC+9 va abans que UTC+1, i UTC−5 de les últimes.')
-            : T('Manda la hora oficial (el UTC), no solo la posición: Madrid está más al oeste que Londres, pero va con UTC+1.', 'Mana l’hora oficial (l’UTC), no només la posició: Madrid és més a l’oest que Londres, però va amb UTC+1.'),
+            ? T('Mirad el UTC de cada ciudad: cuantas más horas tiene, antes llega su medianoche. Manda la hora oficial, no la posición: Madrid está más al oeste que Londres, pero va con UTC+1.', 'Mireu l’UTC de cada ciutat: com més hores té, abans arriba la seva mitjanit. Mana l’hora oficial, no la posició: Madrid és més a l’oest que Londres, però va amb UTC+1.')
+            : T('Aquí no pone el UTC: cuanto más al este, antes llega la medianoche. Pero ojo con una ciudad cuyo país eligió la hora de Centroeuropa aunque esté casi en el meridiano de Greenwich.', 'Aquí no hi posa l’UTC: com més a l’est, abans arriba la mitjanit. Però compte amb una ciutat el país de la qual va triar l’hora de l’Europa central tot i ser gairebé al meridià de Greenwich.'),
         L(l => (l === 'ca' ? `${nombres(l).join(' → ')}.` : `${nombres(l).join(' → ')}.`)),
       ]
     }

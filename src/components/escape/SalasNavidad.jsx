@@ -8,7 +8,7 @@ import { memo, useState } from 'react'
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
 import { A3_TO_NUM } from '../../data/isoNumerico'
 import {
-  SUSTANCIAS, ESTADOS, RANGO_CALDERA, calderaOk, tubosMal,
+  SUSTANCIAS, ESTADOS, RANGO_CALDERA, KELVIN, enKelvin, calderaOk, tubosMal,
   etiquetaPeso, objetivoCarga, sumaCarga,
   ESTILO, PISTA_ESTILO, ENCARGO, nombrePiezaBelen, fotoPieza, fotoMaqueta, belenFallos,
   N_COPO, esDada, copoFallos,
@@ -72,7 +72,7 @@ export function Caldera({ nivel, d, tr, onResuelta, onFallo }) {
       )}
       <div className={`${NOCHE} rounded-2xl p-4 mt-4 flex flex-col items-center gap-3`}>
         <p className="text-sky-200 font-bold">{tr(T2('Termostato', 'Termòstat'))}</p>
-        <p className={`font-black text-5xl sm:text-6xl tabular-nums ${t <= 0 ? 'text-sky-300' : t >= 100 ? 'text-red-400' : 'text-amber-300'}`}>{t} °C</p>
+        <p className={`font-black text-5xl sm:text-6xl tabular-nums ${t <= 0 ? 'text-sky-300' : t >= 100 ? 'text-red-400' : 'text-amber-300'}`}>{enKelvin(nivel) ? `${t + KELVIN} K` : `${t} °C`}</p>
         <input type="range" min={min} max={max} value={t} onChange={e => pon(Number(e.target.value))} className="w-full max-w-xl accent-red-500" aria-label={tr(T2('Temperatura', 'Temperatura'))} />
         <div className="flex gap-2">
           {[-10, -1, 1, 10].map(v => (
@@ -153,6 +153,7 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
     onFallo(n === 1 ? tr(T2('Una pieza no está en su sitio: la maqueta se derrumba.', 'Una peça no és al seu lloc: la maqueta s’esfondra.')) : tr(T2(`${n} piezas no están en su sitio: las maquetas se derrumban.`, `${n} peces no són al seu lloc: les maquetes s’esfondren.`)))
   }
   const monton = d.piezas.filter(k => !asign[k])
+  const sobran = d.piezas.filter(k => d.de[k] === null).length
   if (hecho) return (
     <div className="text-center">
       <p className={enunciado}>{tr(T2('¡Maquetas montadas!', 'Maquetes muntades!'))}</p>
@@ -170,9 +171,10 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
   return (
     <div>
       <p className={enunciado}>
-        {nivel === 'experto'
-          ? tr(T2('Cada maqueta tiene su encargo. Devolved cada pieza a la maqueta del estilo que toca. ¡Ojo: dos piezas no son de ninguna y se quedan en el montón!', 'Cada maqueta té el seu encàrrec. Torneu cada peça a la maqueta de l’estil que toca. Compte: dues peces no són de cap i es queden a la pila!'))
-          : tr(T2('Tocad una pieza y después la maqueta de su estilo.', 'Toqueu una peça i després la maqueta del seu estil.'))}
+        {nivel === 'experto' ? tr(T2('Cada maqueta tiene su encargo: pensad de qué estilo es. ', 'Cada maqueta té el seu encàrrec: penseu de quin estil és. ')) : ''}
+        {tr(T2('Tocad una pieza y después la maqueta de su estilo.', 'Toqueu una peça i després la maqueta del seu estil.'))}
+        {sobran === 1 && tr(T2(' ¡Ojo: una pieza no es de ninguna y se queda en el montón!', ' Compte: una peça no és de cap i es queda a la pila!'))}
+        {sobran > 1 && tr(T2(` ¡Ojo: ${sobran} piezas no son de ninguna y se quedan en el montón!`, ` Compte: ${sobran} peces no són de cap i es queden a la pila!`))}
       </p>
       <div className={`grid gap-3 ${d.estilos.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         {d.estilos.map((e, i) => (
@@ -194,7 +196,7 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
           {monton.map(k => <Pieza key={k} k={k} l={l} sel={sel === k} onClick={() => toca(k)} />)}
         </div>
       </div>
-      <button type="button" className={`${BOTON_N} mt-4`} onClick={montar} disabled={nivel !== 'experto' && monton.length > 0}>⛪ {tr(T2('Montar las maquetas', 'Muntar les maquetes'))}</button>
+      <button type="button" className={`${BOTON_N} mt-4`} onClick={montar} disabled={monton.length > sobran}>⛪ {tr(T2('Montar las maquetas', 'Muntar les maquetes'))}</button>
     </div>
   )
 }
@@ -207,7 +209,7 @@ function Ejes({ nivel }) {
       <g stroke="#fbbf24" strokeWidth="0.9" strokeDasharray="2.2 2" opacity="0.9">
         <line x1={m} y1="0" x2={m} y2="100" />
         {nivel !== 'primaria' && <line x1="0" y1={m} x2="100" y2={m} />}
-        {nivel === 'experto' && <><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></>}
+        {nivel !== 'primaria' && <><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></>}
       </g>
     </svg>
   )
@@ -219,15 +221,15 @@ function Rejilla({ nivel, d, marcadas, onToca, pequena = false }) {
       <div className="grid gap-[3px] w-full h-full" style={{ gridTemplateColumns: `repeat(${N_COPO}, 1fr)` }}>
         {Array.from({ length: N_COPO * N_COPO }, (_, i) => {
           const r = Math.floor(i / N_COPO), c = i % N_COPO, k = `${r},${c}`
-          const dada = dadas.has(k), zona = esDada(nivel, r, c)
+          const dada = dadas.has(k), zona = nivel !== 'experto' && esDada(nivel, r, c)
           const pintada = dada || m.has(k)
           return (
-            <button key={k} type="button" disabled={pequena || zona} onClick={() => onToca?.(k)} aria-label={`${r + 1}, ${c + 1}`}
+            <button key={k} type="button" disabled={pequena || zona || dada} onClick={() => onToca?.(k)} aria-label={`${r + 1}, ${c + 1}`}
               className={`rounded-[3px] transition-colors ${pintada ? (dada ? 'bg-white' : 'bg-sky-300') : zona ? 'bg-slate-700/60' : 'bg-slate-800 hover:bg-slate-600'}`} />
           )
         })}
       </div>
-      <Ejes nivel={nivel} />
+      {nivel !== 'experto' && <Ejes nivel={nivel} />}
     </div>
   )
 }
@@ -241,7 +243,9 @@ export function Copo({ nivel, d, tr, pistasUsadas, onResuelta, onFallo }) {
   }
   return (
     <div>
-      <p className={enunciado}>{tr(T2('Completad el copo: cada casilla blanca tiene que repetirse, como en un espejo, al otro lado de las líneas de puntos. Tocad las casillas para pintarlas.', 'Completeu el floc: cada casella blanca s’ha de repetir, com en un mirall, a l’altre costat de les línies de punts. Toqueu les caselles per pintar-les.'))}</p>
+      <p className={enunciado}>{nivel === 'experto'
+        ? tr(T2('Completad el copo: tiene cuatro ejes de simetría, el vertical, el horizontal y las dos diagonales, aunque esta vez no están dibujados. Tocad las casillas para pintarlas.', 'Completeu el floc: té quatre eixos de simetria, el vertical, l’horitzontal i les dues diagonals, tot i que aquest cop no hi són dibuixats. Toqueu les caselles per pintar-les.'))
+        : tr(T2('Completad el copo: cada casilla blanca tiene que repetirse, como en un espejo, al otro lado de las líneas de puntos. Tocad las casillas para pintarlas.', 'Completeu el floc: cada casella blanca s’ha de repetir, com en un mirall, a l’altre costat de les línies de punts. Toqueu les caselles per pintar-les.'))}</p>
       <Rejilla nivel={nivel} d={d} marcadas={marcadas} onToca={toca} />
       <div className="flex flex-wrap justify-center gap-3 mt-4">
         <button type="button" className={BOTON_N} onClick={comprobar}>❄️ {tr(T2('Fabricar el copo', 'Fabricar el floc'))}</button>
@@ -290,7 +294,7 @@ export function Ruta({ nivel, d, lang, tr, onResuelta, onFallo }) {
                 <circle r={16} fill={n >= 0 ? '#dc2626' : '#fbbf24'} stroke="#fff" strokeWidth={3} />
                 <text y={6} textAnchor="middle" fontSize={16} fontWeight={900} fill={n >= 0 ? '#fff' : '#1e293b'}>{n >= 0 ? n + 1 : '?'}</text>
                 <text y={-24} textAnchor="middle" fontSize={17} fontWeight={800} fill="#fff" stroke="#0b1530" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>
-                  {c.nombre[l] ?? c.nombre.es}{nivel !== 'primaria' ? ` · ${utcTexto(c.utc)}` : ''}
+                  {c.nombre[l] ?? c.nombre.es}{nivel === 'eso' ? ` · ${utcTexto(c.utc)}` : ''}
                 </text>
               </Marker>
             )
@@ -355,7 +359,7 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
               )
             })}
           </Geographies>
-          {nivel !== 'experto' && d.isos.map(iso => (
+          {nivel === 'primaria' && d.isos.map(iso => (
             <Marker key={iso} coordinates={CENTRO[iso]}>
               <text textAnchor="middle" fontSize={20} fontWeight={900} fill="#fff" stroke="#0b1530" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{postal(iso).pais[l]}</text>
             </Marker>

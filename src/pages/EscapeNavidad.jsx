@@ -64,14 +64,17 @@ export default function EscapeNavidad() {
 
   useEffect(() => { CARAS.forEach(c => { const i = new Image(); i.src = caraElfo(c) }) }, [])
   useEffect(() => { if (e) guardar(e) }, [e])
+  // El reloj depende solo de si hay partida en marcha: si dependiera de la partida,
+  // cada cambio (pasar diálogos deprisa) lo reiniciaría antes de avanzar
+  const enMarcha = !!e && !e.fin
   useEffect(() => {
-    if (!e || e.fin) return
+    if (!enMarcha) return
     const id = setInterval(() => setAhora(Date.now()), 500)
     return () => clearInterval(id)
-  }, [e])
+  }, [enMarcha])
 
   const minutos = e ? DURACIONES.find(d => d.id === e.duracion).minutos : 20
-  const restante = e ? minutos * 60 - Math.floor(((e.fin ?? ahora) - e.inicio) / 1000) - e.penal : minutos * 60
+  const restante = e ? minutos * 60 - Math.max(0, Math.floor(((e.fin ?? ahora) - e.inicio) / 1000)) - e.penal : minutos * 60
   useEffect(() => {
     if (!e || e.sinReloj || e.fin || restante > 0) return
     const id = setTimeout(() => setE(p => ({ ...p, sinReloj: true, cola: { lineas: [SIN_TIEMPO], luego: null } })), 0)
@@ -81,9 +84,10 @@ export default function EscapeNavidad() {
   const empezar = () => {
     const min = DURACIONES.find(d => d.id === duracion).minutos
     setE({ ...nuevaPartida(nivel, duracion), fase: 'plano', sala: null, cola: { lineas: intro(min), luego: null }, resueltas: [], pistas: {}, fallos: 0, penal: 0, inicio: Date.now(), sinReloj: false, fin: null })
+    setAhora(Date.now())
     trackEvent('escape_inicio', { item_id: 'taller-congelado', nivel, duracion })
   }
-  const continuar = () => setE({ ...guardada, cola: null })
+  const continuar = () => { setAhora(Date.now()); setE({ ...guardada, cola: null }) }
 
   const finCola = useCallback(() => setE(p => {
     const luego = p.cola?.luego
