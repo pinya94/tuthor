@@ -129,7 +129,7 @@ export function Carga({ nivel, d, tr, onResuelta, onFallo }) {
 // devolverla). Al acertar se ve cada edificio montado.
 function Pieza({ k, l, sel, onClick, pequena }) {
   return (
-    <button type="button" onClick={onClick} title={nombrePiezaBelen(k, l)}
+    <button type="button" onClick={ev => { ev.stopPropagation(); onClick() }} title={nombrePiezaBelen(k, l)}
       className={`rounded-xl bg-[#3b2414] border-4 p-1.5 text-left transition-all ${sel ? 'border-amber-300 scale-105 shadow-xl' : 'border-[#7c4a23] hover:border-amber-200'} ${pequena ? 'w-24 sm:w-28' : 'w-28 sm:w-36'}`}>
       <img src={fotoPieza(k)} alt="" draggable={false} className={`w-full ${pequena ? 'h-16 sm:h-20' : 'h-20 sm:h-24'} object-cover rounded-md bg-[#0b1226]`} />
       <span className="block text-amber-50 font-bold text-xs sm:text-sm leading-tight mt-1">{nombrePiezaBelen(k, l)}</span>
@@ -181,7 +181,7 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
             <p className="text-sky-200 text-sm font-bold">{tr(T2('Maqueta', 'Maqueta'))} {i + 1}</p>
             <p className="text-white font-black text-lg sm:text-xl leading-tight">{nivel === 'experto' ? tr(ENCARGO[e]) : tr(ESTILO(e))}</p>
             {nivel === 'primaria' && PISTA_ESTILO[e] && <p className="text-white/60 text-sm">{tr(PISTA_ESTILO[e])}</p>}
-            <div className="flex flex-wrap gap-2 mt-2" onClick={ev => ev.stopPropagation()}>
+            <div className="flex flex-wrap gap-2 mt-2">
               {d.piezas.filter(k => asign[k] === e).map(k => <Pieza key={k} k={k} l={l} pequena sel={sel === k} onClick={() => toca(k)} />)}
             </div>
           </div>
@@ -190,7 +190,7 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
       <div role="button" tabIndex={0} onClick={() => a(null)} onKeyDown={ev => { if (ev.key === 'Enter') a(null) }}
         className={`mt-4 rounded-2xl border-2 p-3 ${sel && asign[sel] ? 'border-amber-300 cursor-pointer' : 'border-[#7c4a23]'} bg-[#241509]`}>
         <p className="text-amber-200 font-bold mb-2">🍯 {tr(T2('El montón de piezas derretidas', 'La pila de peces desfetes'))}</p>
-        <div className="flex flex-wrap gap-2 min-h-[6rem]" onClick={ev => { if (ev.target === ev.currentTarget) return; ev.stopPropagation() }}>
+        <div className="flex flex-wrap gap-2 min-h-[6rem]">
           {monton.map(k => <Pieza key={k} k={k} l={l} sel={sel === k} onClick={() => toca(k)} />)}
         </div>
       </div>
