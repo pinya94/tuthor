@@ -107,25 +107,45 @@ function CodiceRobado(p) {
   )
 }
 
-// Escape room de Navidad: la máquina helada con su panel de código, un regalo y copos
+// Escape room de Navidad: el taller de noche, nevado y con la ventana
+// encendida, y el regalo atrapado en un bloque de hielo
 function TallerCongelado(p) {
+  const copos = [[14, 18], [44, 10], [150, 14], [196, 44], [228, 70], [136, 40], [22, 52], [232, 20], [178, 24], [64, 20]]
   return (
     <Lienzo {...p}>
-      <rect x="70" y="30" width="100" height="84" rx="10" fill="#334155" />
-      <rect x="70" y="30" width="100" height="18" rx="9" fill="#BAE6FD" />
-      {[80, 96, 112, 128, 144, 158].map(x => <path key={x} d={`M${x} 46L${x + 3} 58L${x + 6} 46Z`} fill="#E0F2FE" />)}
-      <rect x="84" y="62" width="72" height="22" rx="4" fill="#0F172A" />
-      {[0, 1, 2, 3].map(i => <rect key={i} x={89 + i * 17} y="66" width="12" height="14" rx="2" fill={i < 2 ? '#FBBF24' : '#1E293B'} />)}
-      <circle cx="120" cy="100" r="7" fill="#DC2626" />
-      <rect x="22" y="80" width="38" height="34" rx="3" fill="#DC2626" />
-      <rect x="38" y="80" width="6" height="34" fill="#FACC15" />
-      <rect x="22" y="93" width="38" height="6" fill="#FACC15" />
-      <path d="M41 80Q30 68 36 66Q42 66 41 80Q40 66 46 66Q52 68 41 80Z" fill="#FACC15" />
-      {[[200, 34], [214, 76], [190, 104], [36, 34]].map(([x, y]) => (
-        <g key={`${x}${y}`} stroke="#E0F2FE" strokeWidth="3" strokeLinecap="round">
-          <path d={`M${x - 9} ${y}H${x + 9}M${x} ${y - 9}V${y + 9}M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}`} />
-        </g>
-      ))}
+      <path d="M218 12A12 12 0 1 0 230 30A10 10 0 0 1 218 12Z" fill="#FEF3C7" />
+      {copos.map(([x, y], k) => <circle key={k} cx={x} cy={y} r={k % 3 ? 1.6 : 2.4} fill="#FFFFFF" opacity={k % 2 ? 0.7 : 1} />)}
+      {/* abeto nevado */}
+      <path d="M18 112L6 112L18 92L10 92L20 74L14 74L24 58L34 74L28 74L38 92L30 92L42 112L30 112Z" fill="#166534" />
+      <path d="M24 58L29 66L19 66Z M20 74L28 74L31 79L17 79Z M18 92L30 92L33 97L15 97Z" fill="#F8FAFC" />
+      <rect x="21" y="112" width="6" height="6" fill="#78350F" />
+      {/* taller */}
+      <rect x="52" y="62" width="86" height="56" fill="#9A3412" />
+      {[72, 82, 92, 102, 112].map(y => <path key={y} d={`M52 ${y}H138`} stroke="#7C2D12" strokeWidth="1.5" />)}
+      <rect x="118" y="30" width="12" height="24" fill="#7C2D12" />
+      <rect x="116" y="26" width="16" height="6" rx="3" fill="#F8FAFC" />
+      <path d="M44 66L95 30L146 66Z" fill="#7F1D1D" />
+      <path d="M40 68L95 26L150 68Q146 75 139 71Q132 77 124 71Q116 77 108 71Q100 77 92 71Q84 77 76 71Q68 77 60 71Q52 77 46 71Q42 73 40 68Z" fill="#F8FAFC" />
+      {[54, 66, 82, 98, 112, 128, 140].map((x, k) => <path key={x} d={`M${x} 72L${x + 2} ${80 + (k % 3) * 3}L${x + 4} 72Z`} fill="#BAE6FD" />)}
+      <circle cx="74" cy="91" r="17" fill="#FDE68A" opacity=".25" />
+      <rect x="62" y="80" width="24" height="22" rx="2" fill="#FCD34D" stroke="#78350F" strokeWidth="2.5" />
+      <path d="M74 80V102M62 91H86" stroke="#78350F" strokeWidth="2" />
+      <path d="M62 80Q74 76 86 80" stroke="#F8FAFC" strokeWidth="3" strokeLinecap="round" />
+      <path d="M100 118V94A10 10 0 0 1 120 94V118Z" fill="#14532D" />
+      <circle cx="110" cy="98" r="5.5" stroke="#16A34A" strokeWidth="3" />
+      <path d="M107 104L110 101L113 104Z" fill="#DC2626" />
+      <circle cx="116" cy="108" r="1.4" fill="#FACC15" />
+      {/* regalo congelado */}
+      <rect x="164" y="78" width="38" height="34" rx="2" fill="#DC2626" />
+      <rect x="180" y="78" width="6" height="34" fill="#FACC15" />
+      <rect x="164" y="92" width="38" height="6" fill="#FACC15" />
+      <path d="M183 78C172 66 166 72 174 78ZM183 78C194 66 200 72 192 78Z" fill="#FACC15" />
+      <rect x="154" y="58" width="58" height="60" rx="7" fill="#7DD3FC" fillOpacity=".38" stroke="#E0F2FE" strokeWidth="2.5" />
+      <path d="M160 66L172 62M160 74L182 64M204 102L208 92M196 112L208 100" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" opacity=".85" />
+      <path d="M152 61Q158 52 168 56Q176 50 186 55Q196 50 204 56Q212 54 214 61Q200 64 183 62Q166 64 152 61Z" fill="#F8FAFC" />
+      {/* nieve del suelo */}
+      <path d="M0 122Q40 110 82 116Q130 122 168 114Q206 108 240 116V135H0Z" fill="#E0F2FE" />
+      <path d="M0 128Q60 120 120 126T240 124V135H0Z" fill="#F8FAFC" />
     </Lienzo>
   )
 }
