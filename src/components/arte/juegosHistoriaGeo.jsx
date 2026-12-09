@@ -107,18 +107,14 @@ function CodiceRobado(p) {
   )
 }
 
-// Escape room de Navidad: el taller de noche, nevado y con la ventana
-// encendida, y el regalo atrapado en un bloque de hielo
+// Escape room de Navidad: el elfo Turrón señalando el taller de noche,
+// nevado y con la ventana encendida, y el regalo atrapado en un bloque de hielo
 function TallerCongelado(p) {
   const copos = [[14, 18], [44, 10], [150, 14], [196, 44], [228, 70], [136, 40], [22, 52], [232, 20], [178, 24], [64, 20]]
   return (
     <Lienzo {...p}>
       <path d="M218 12A12 12 0 1 0 230 30A10 10 0 0 1 218 12Z" fill="#FEF3C7" />
       {copos.map(([x, y], k) => <circle key={k} cx={x} cy={y} r={k % 3 ? 1.6 : 2.4} fill="#FFFFFF" opacity={k % 2 ? 0.7 : 1} />)}
-      {/* abeto nevado */}
-      <path d="M18 112L6 112L18 92L10 92L20 74L14 74L24 58L34 74L28 74L38 92L30 92L42 112L30 112Z" fill="#166534" />
-      <path d="M24 58L29 66L19 66Z M20 74L28 74L31 79L17 79Z M18 92L30 92L33 97L15 97Z" fill="#F8FAFC" />
-      <rect x="21" y="112" width="6" height="6" fill="#78350F" />
       {/* taller */}
       <rect x="52" y="62" width="86" height="56" fill="#9A3412" />
       {[72, 82, 92, 102, 112].map(y => <path key={y} d={`M52 ${y}H138`} stroke="#7C2D12" strokeWidth="1.5" />)}
@@ -146,6 +142,8 @@ function TallerCongelado(p) {
       {/* nieve del suelo */}
       <path d="M0 122Q40 110 82 116Q130 122 168 114Q206 108 240 116V135H0Z" fill="#E0F2FE" />
       <path d="M0 128Q60 120 120 126T240 124V135H0Z" fill="#F8FAFC" />
+      {/* el elfo Turrón, señalando el taller */}
+      <image href="/escape/navidad/elfo-senala.webp" x="-8" y="46" width="78" height="80" />
     </Lienzo>
   )
 }
