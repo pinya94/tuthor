@@ -9,6 +9,7 @@ import SEOEstatico from '../components/SEOEstatico'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import { LANDINGS_PROFE, LANDING_PROFE } from '../data/landingsProfe'
 import { trackEvent } from '../lib/analytics'
+import { DEMOS } from '../components/profesor/DemosLanding'
 
 function FaqSchema({ faq, tr }) {
   const schema = {
@@ -34,11 +35,12 @@ export default function LandingProfe() {
       {tr(c.label)} →
     </Link>
   )
+  const demo = DEMOS[l.slug]
   const otras = LANDINGS_PROFE.filter(x => x.slug !== l.slug)
   const rel = l.rel.map(s => LANDING_PROFE[s]).filter(Boolean)
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       <SEOEstatico path={path} />
       <BreadcrumbSchema lang={lang} items={[
         { name: 'Tuthor', path: '/' },
@@ -51,55 +53,48 @@ export default function LandingProfe() {
         <Link to={localPath('/profesores')} className="hover:text-white/70">← {tr({ es: 'Herramientas para profesores', ca: 'Eines per a professors' })}</Link>
       </nav>
 
-      <header>
-        <p className="text-teal-300 text-[11px] font-black uppercase tracking-widest">{l.emoji} {tr(l.kicker)} · {tr({ es: 'Gratis', ca: 'Gratis' })}</p>
-        <h1 className="text-white font-black text-3xl sm:text-5xl leading-[1.08] mt-2">{tr(l.h1)}</h1>
-        <p className="text-white/65 text-base sm:text-lg mt-4 leading-relaxed">{tr(l.intro)}</p>
-        <div className="flex flex-wrap gap-3 mt-6">
-          {boton(l.cta, true)}
-          {l.cta2 && boton(l.cta2, false)}
+      <header className={demo && !demo.ancho ? 'grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-10 items-center' : ''}>
+        <div>
+          <p className="text-teal-300 text-[11px] font-black uppercase tracking-widest">{l.emoji} {tr(l.kicker)} · {tr({ es: 'Gratis', ca: 'Gratis' })}</p>
+          <h1 className="text-white font-black text-3xl sm:text-5xl leading-[1.08] mt-2">{tr(l.h1)}</h1>
+          <p className="text-white/70 text-lg sm:text-xl mt-4 leading-snug">{tr(l.sub)}</p>
+          <div className="flex flex-wrap gap-3 mt-6">
+            {boton(l.cta, true)}
+            {l.cta2 && boton(l.cta2, false)}
+          </div>
+          <p className="text-white/40 text-xs mt-3">
+            {l.libre
+              ? tr({ es: 'Sin registrarte: abre y juega.', ca: 'Sense registrar-te: obre i juga.' })
+              : tr({ es: 'Gratis durante la beta, sin tarjeta ni permanencia.', ca: 'Gratis durant la beta, sense targeta ni permanència.' })}
+          </p>
         </div>
-        <p className="text-white/40 text-xs mt-3">
-          {l.libre
-            ? tr({ es: 'Sin registrarte: abre y juega.', ca: 'Sense registrar-te: obre i juga.' })
-            : tr({ es: 'Gratis durante la beta, sin tarjeta ni permanencia.', ca: 'Gratis durant la beta, sense targeta ni permanència.' })}
-        </p>
+        {demo && !demo.ancho && <div><demo.C /></div>}
       </header>
+      {demo?.ancho && <section className="mt-8"><demo.C /></section>}
 
-      <section className="mt-12">
-        <h2 className="text-white font-black text-2xl sm:text-3xl">{tr({ es: 'Qué puedes hacer', ca: 'Què pots fer' })}</h2>
-        <div className="grid sm:grid-cols-2 gap-3 mt-5">
+      <section className="mt-14">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {l.puntos.map(p => (
             <div key={p.e + tr(p.t)} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-              <h3 className="text-white font-bold text-base">{p.e} {tr(p.t)}</h3>
-              <p className="text-white/60 text-sm mt-1 leading-relaxed">{tr(p.d)}</p>
+              <p className="text-3xl">{p.e}</p>
+              <h2 className="text-white font-black text-[15px] mt-2 leading-tight">{tr(p.t)}</h2>
+              <p className="text-white/55 text-[13px] mt-1 leading-snug">{tr(p.d)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-white font-black text-2xl sm:text-3xl">{tr({ es: 'Cómo funciona', ca: 'Com funciona' })}</h2>
-        <ol className="mt-5 space-y-3">
+      <section className="mt-14">
+        <h2 className="text-white font-black text-2xl sm:text-3xl text-center">{tr({ es: 'En tres pasos', ca: 'En tres passos' })}</h2>
+        <ol className="grid sm:grid-cols-3 gap-3 mt-6">
           {l.pasos.map((p, i) => (
-            <li key={i} className="flex gap-3 items-start">
-              <span className="shrink-0 w-8 h-8 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 font-black flex items-center justify-center">{i + 1}</span>
-              <span className="text-white/75 text-base pt-1">{tr(p)}</span>
+            <li key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center">
+              <span className="mx-auto w-10 h-10 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 font-black text-lg flex items-center justify-center">{i + 1}</span>
+              <p className="text-white/80 text-sm mt-3">{tr(p)}</p>
             </li>
           ))}
         </ol>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-white font-black text-2xl sm:text-3xl">{tr({ es: 'Preguntas frecuentes', ca: 'Preguntes freqüents' })}</h2>
-        <div className="mt-5 space-y-4">
-          {l.faq.map(f => (
-            <div key={tr(f.q)}>
-              <h3 className="text-white font-bold">{tr(f.q)}</h3>
-              <p className="text-white/60 text-sm mt-1 leading-relaxed">{tr(f.a)}</p>
-            </div>
-          ))}
-        </div>
+        <div className="flex justify-center mt-6">{boton(l.cta, true)}</div>
       </section>
 
       <section className="mt-12 rounded-2xl border border-teal-400/30 bg-teal-500/[0.07] p-6">
@@ -112,6 +107,24 @@ export default function LandingProfe() {
         </p>
         <div className="flex flex-wrap gap-3 mt-4">
           {boton(l.libre ? { to: '/profesores#empezar', label: { es: 'Crear mi cuenta de profesor gratis', ca: 'Crear el meu compte de professor gratis' } } : l.cta, true)}
+        </div>
+      </section>
+
+      <section className="mt-14 grid lg:grid-cols-2 gap-8">
+        <div>
+          <h2 className="text-white font-black text-xl sm:text-2xl">{tr({ es: 'Más en detalle', ca: 'Més en detall' })}</h2>
+          <p className="text-white/60 text-sm mt-3 leading-relaxed">{tr(l.intro)}</p>
+        </div>
+        <div>
+          <h2 className="text-white font-black text-xl sm:text-2xl">{tr({ es: 'Preguntas frecuentes', ca: 'Preguntes freqüents' })}</h2>
+          <div className="mt-3 space-y-2">
+            {l.faq.map(f => (
+              <details key={tr(f.q)} className="group rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                <summary className="cursor-pointer text-white font-bold text-sm list-none flex justify-between gap-3">{tr(f.q)}<span className="text-white/40 group-open:rotate-45 transition-transform">＋</span></summary>
+                <p className="text-white/60 text-sm mt-2 leading-relaxed">{tr(f.a)}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 

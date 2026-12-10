@@ -28,6 +28,7 @@ export const LANDINGS_PROFE = [
     emoji: '📋',
     kicker: T('Control de asistencia', 'Control d’assistència'),
     h1: T('Pasar lista online, gratis y en segundos', 'Passar llista en línia, gratis i en segons'),
+    sub: T('Un toque por alumno. Faltas, retrasos y justificadas, y el registro en PDF cuando lo necesites.', 'Un toc per alumne. Faltes, retards i justificades, i el registre en PDF quan el necessitis.'),
     intro: T(
       'Abre tu clase en el móvil o en el ordenador, toca a cada alumno que falte y listo. Tuthor guarda el registro de cada día —faltas, retrasos y justificadas— y te lo da en una hoja lista para imprimir o guardar en PDF cuando la necesites: para una reunión, una evaluación o el día que te la pidan desde dirección.',
       'Obre la teva classe al mòbil o a l’ordinador, toca cada alumne que falti i ja està. Tuthor guarda el registre de cada dia —faltes, retards i justificades— i te’l dona en un full llest per imprimir o desar en PDF quan el necessitis: per a una reunió, una avaluació o el dia que te’l demanin des de direcció.'
@@ -58,6 +59,7 @@ export const LANDINGS_PROFE = [
     emoji: '📒',
     kicker: T('Cuaderno del profesor', 'Quadern del professor'),
     h1: T('Cuaderno de notas digital con tus propios porcentajes', 'Quadern de notes digital amb els teus propis percentatges'),
+    sub: T('Tú pones los porcentajes; la media sale sola.', 'Tu poses els percentatges; la mitjana surt sola.'),
     intro: T(
       'Un cuaderno por columnas, como el de papel, pero que hace las cuentas solo. Le dices cuánto pesa cada cosa —el examen un 60 %, la libreta un 20 %, la actitud otro 20 %— y la media que ves ya es la tuya. Sin Excel, sin fórmulas y sin recalcular nada cuando cambias una nota.',
       'Un quadern per columnes, com el de paper, però que fa els comptes sol. Li dius quant pesa cada cosa —l’examen un 60 %, la llibreta un 20 %, l’actitud un altre 20 %— i la mitjana que veus ja és la teva. Sense Excel, sense fórmules i sense recalcular res quan canvies una nota.'
@@ -87,6 +89,7 @@ export const LANDINGS_PROFE = [
     emoji: '📝',
     kicker: T('Exámenes autocorregibles', 'Exàmens autocorregibles'),
     h1: T('Crea exámenes online que se corrigen solos', 'Crea exàmens en línia que es corregeixen sols'),
+    sub: T('Lo escribes una vez, tus alumnos lo hacen online y la nota sale al entregar.', 'L’escrius una vegada, els teus alumnes el fan en línia i la nota surt en lliurar.'),
     intro: T(
       'Escribe tu examen una vez y úsalo todos los cursos. Tus alumnos lo hacen desde casa o en el aula, con el móvil o el ordenador, y Tuthor corrige solo las preguntas cerradas. Las de desarrollo las puntúas tú con la respuesta delante. Y si lo prefieres en papel, se imprime.',
       'Escriu el teu examen una vegada i fes-lo servir tots els cursos. Els teus alumnes el fan des de casa o a l’aula, amb el mòbil o l’ordinador, i Tuthor corregeix sol les preguntes tancades. Les de desenvolupament les puntues tu amb la resposta al davant. I si ho prefereixes en paper, s’imprimeix.'
@@ -117,6 +120,7 @@ export const LANDINGS_PROFE = [
     emoji: '🏆',
     kicker: T('Concurso de preguntas en directo', 'Concurs de preguntes en directe'),
     h1: T('Un concurso de preguntas en clase, con los móviles de tus alumnos', 'Un concurs de preguntes a classe, amb els mòbils dels teus alumnes'),
+    sub: T('La pregunta en la pizarra, las respuestas en el móvil y el podio al final. Sin cuentas.', 'La pregunta a la pissarra, les respostes al mòbil i el podi al final. Sense comptes.'),
     intro: T(
       'Proyectas la pregunta en la pizarra digital y cada alumno responde desde su móvil, contra el reloj. Cuanto antes acierta, más puntos; al final, el podio. Funciona con los juegos de Tuthor de todas las materias, y tus alumnos no necesitan cuenta: entran con un código y su nombre.',
       'Projectes la pregunta a la pissarra digital i cada alumne respon des del seu mòbil, contra rellotge. Com més aviat encerta, més punts; al final, el podi. Funciona amb els jocs de Tuthor de totes les matèries, i els teus alumnes no necessiten compte: entren amb un codi i el seu nom.'
@@ -147,6 +151,7 @@ export const LANDINGS_PROFE = [
     emoji: '🏠',
     kicker: T('Tareas para casa', 'Tasques per a casa'),
     h1: T('Manda deberes online y mira quién los ha hecho', 'Envia deures en línia i mira qui els ha fet'),
+    sub: T('Mandas un juego o un examen y ves quién lo ha hecho y con qué nota.', 'Envies un joc o un examen i veus qui l’ha fet i amb quina nota.'),
     intro: T(
       'Elige un juego, un examen por tema o uno que hayas escrito tú, ponle fecha límite y mándalo a toda la clase o a alumnos concretos. La tarea se marca como hecha sola cuando el alumno la juega, y en tu panel ves de un vistazo quién la ha hecho, qué nota ha sacado y quién todavía no ha entrado.',
       'Tria un joc, un examen per tema o un que hagis escrit tu, posa-li data límit i envia’l a tota la classe o a alumnes concrets. La tasca es marca com a feta sola quan l’alumne la juga, i al teu panell veus d’un cop d’ull qui l’ha feta, quina nota ha tret i qui encara no ha entrat.'
@@ -176,6 +181,7 @@ export const LANDINGS_PROFE = [
     emoji: '🔐',
     kicker: T('Escape rooms para clase', 'Escape rooms per a classe'),
     h1: T('Escape rooms educativos gratis para jugar con toda la clase', 'Escape rooms educatius gratis per jugar amb tota la classe'),
+    sub: T('Proyéctalo y que toda la clase resuelva las salas en grupo. Gratis y sin registro.', 'Projecta’l i que tota la classe resolgui les sales en grup. Gratis i sense registre.'),
     intro: T(
       'Una actividad diferente para el último día antes de vacaciones, una sesión de repaso o una guardia: proyectas el escape room y la clase entera discute, prueba y resuelve las salas en grupo. Uno maneja el ordenador y todos piensan. Sin registros, sin preparar nada y con solucionario para el profe.',
       'Una activitat diferent per a l’últim dia abans de vacances, una sessió de repàs o una guàrdia: projectes l’escape room i la classe sencera discuteix, prova i resol les sales en grup. Un porta l’ordinador i tothom pensa. Sense registres, sense preparar res i amb solucionari per al professor.'
@@ -207,6 +213,7 @@ export const LANDINGS_PROFE = [
     emoji: '📽️',
     kicker: T('Para la pizarra digital', 'Per a la pissarra digital'),
     h1: T('Juegos educativos para proyectar en clase', 'Jocs educatius per projectar a classe'),
+    sub: T('Más de 100 juegos de todas las materias. Abres, proyectas y a jugar.', 'Més de 100 jocs de totes les matèries. Obres, projectes i a jugar.'),
     intro: T(
       'Más de cien juegos gratis pensados para jugarse también en la pizarra digital: un alumno sale, toca, y la clase entera dice si está bien. Mapas, fracciones, la célula, la tabla periódica, sintaxis, inglés, música… Sin registros. Abres, proyectas y a jugar.',
       'Més de cent jocs gratis pensats per jugar-se també a la pissarra digital: un alumne surt, toca, i la classe sencera diu si està bé. Mapes, fraccions, la cèl·lula, la taula periòdica, sintaxi, anglès, música… Sense registres. Obres, projectes i a jugar.'
@@ -238,6 +245,7 @@ export const LANDINGS_PROFE = [
     emoji: '🏫',
     kicker: T('Plano de clase y sorteos', 'Plànol de classe i sortejos'),
     h1: T('El plano de tu clase en el móvil: sitios, sorteos y quién sale a la pizarra', 'El plànol de la teva classe al mòbil: llocs, sortejos i qui surt a la pissarra'),
+    sub: T('Sienta a cada uno, sortea los sitios y elige quién sale a la pizarra.', 'Asseu cadascú, sorteja els llocs i tria qui surt a la pissarra.'),
     intro: T(
       'Monta el plano de tu aula, sienta a cada alumno con un toque y cámbialos de sitio cuando haga falta. Sortea los sitios, elige al azar quién sale a la pizarra sin repetir siempre a los mismos y suma puntos a quien participa. Toca una mesa y ves ahí mismo cómo va ese alumno.',
       'Munta el plànol de la teva aula, asseu cada alumne amb un toc i canvia’ls de lloc quan calgui. Sorteja els llocs, tria a l’atzar qui surt a la pissarra sense repetir sempre els mateixos i suma punts a qui participa. Toca una taula i veus allà mateix com va aquell alumne.'
@@ -267,6 +275,7 @@ export const LANDINGS_PROFE = [
     emoji: '👪',
     kicker: T('Informe para familias', 'Informe per a famílies'),
     h1: T('Boletín de notas para las familias, listo para imprimir', 'Butlletí de notes per a les famílies, llest per imprimir'),
+    sub: T('Notas, asistencia y observaciones de un alumno en una página, lista para la tutoría.', 'Notes, assistència i observacions d’un alumne en una pàgina, llesta per a la tutoria.'),
     intro: T(
       'Para la tutoría con los padres: un resumen de una página por alumno con sus notas, su asistencia y las observaciones que has ido apuntando durante el trimestre. Sale solo de lo que ya llevas en Tuthor, así que no tienes que preparar nada: eliges al alumno y el periodo, y lo imprimes o lo guardas en PDF.',
       'Per a la tutoria amb els pares: un resum d’una pàgina per alumne amb les seves notes, la seva assistència i les observacions que has anat apuntant durant el trimestre. Surt sol del que ja portes a Tuthor, així que no has de preparar res: tries l’alumne i el període, i l’imprimeixes o el deses en PDF.'
