@@ -44,6 +44,9 @@ export const DESTACADO = {
   },
 }
 
+// 10-dic-2026: «Los más jugados» ya sale de los datos (lib/masJugados.js,
+// últimos 14 días). Esta lista es solo el RESPALDO: HTML prerenderizado, sin
+// red y juegos sin partidas en esos días. No hace falta mantenerla al día.
 export const MAS_JUGADOS = [
   'nombra-compuesto', 'fuerza-neta', 'clave-dicotomica', 'corrige-el-texto', 'escalera-unidades',
   'bajo-presion', 'placas-movimiento', 'el-laboratorio', 'spicy', 'climograma', 'mide-el-verso',
