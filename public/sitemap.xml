@@ -1555,6 +1555,24 @@
   <!-- PROFESORES -->
   <url><loc>https://www.tuthor.es/profesores</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.tuthor.es/en/profesores</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/pasar-lista</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/pasar-lista</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/cuaderno-de-notas</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/cuaderno-de-notas</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/crear-examenes-online</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/crear-examenes-online</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/concurso-en-clase</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/concurso-en-clase</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/deberes-online</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/deberes-online</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/escape-room-educativo</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/escape-room-educativo</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/juegos-para-proyectar</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/juegos-para-proyectar</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/plano-de-clase</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/plano-de-clase</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/profesores/boletin-familias</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.tuthor.es/ca/profesores/boletin-familias</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.tuthor.es/ca/profesores</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
   <!-- LEGAL -->

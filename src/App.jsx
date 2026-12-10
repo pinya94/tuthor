@@ -93,6 +93,7 @@ const Admin              = lazy(() => import('./pages/Admin'))
 const Contacto           = lazy(() => import('./pages/Contacto'))
 const Colaborar          = lazy(() => import('./pages/Colaborar'))
 const Profesores         = lazy(() => import('./pages/Profesores'))
+const LandingProfe       = lazy(() => import('./pages/LandingProfe'))
 const Recursos           = lazy(() => import('./pages/Recursos'))
 const RecursoFunciones   = lazy(() => import('./pages/RecursoFunciones'))
 const RecursoEcuaciones  = lazy(() => import('./pages/RecursoEcuaciones'))
@@ -514,6 +515,7 @@ function AppRoutes() {
       <Route path="colaborar" element={<Colaborar />} />
       <Route path="reportar-bug" element={<ReportarBug />} />
       <Route path="profesores" element={<Profesores />} />
+      <Route path="profesores/:slug" element={<LandingProfe />} />
       <Route path="recursos" element={<Recursos />} />
       <Route path="recursos/funciones" element={<RecursoFunciones />} />
       <Route path="recursos/ensayo-orquesta" element={<RecursoEnsayo />} />
