@@ -15,13 +15,23 @@ export function trackEvent(name, params = {}) {
   window.gtag('event', name, params)
 }
 
+// Partida cortada a mano (auditoría 10-dic): el botón «Terminar» de una
+// partida en marcha llama a marcarSalida() justo antes de enseñar la pantalla
+// final, y el trackFin que viene detrás la apunta como salida y no como
+// partida acabada por el juego (tiempo, vidas, campaña completa). La marca
+// caduca en unos segundos para no contaminar la partida siguiente.
+let salidaHasta = 0
+export function marcarSalida() { salidaHasta = Date.now() + 5000 }
+
 // Partidas y exámenes terminados, con o sin cuenta (Firestore solo guarda las
 // de quien ha iniciado sesión). Sin datos personales: qué se jugó, en qué
-// idioma y la puntuación.
+// idioma, la puntuación y si acabó el juego o el jugador (motivo).
 export function trackFin(tipo, id, extra = {}) {
   const lang = typeof window === 'undefined' ? 'es' : window.location.pathname.startsWith('/en') ? 'en' : window.location.pathname.startsWith('/ca') ? 'ca' : 'es'
-  trackEvent(tipo === 'examen' ? 'exam_complete' : 'game_complete', { item_id: id, language: lang, ...extra })
+  const salida = Date.now() < salidaHasta
+  salidaHasta = 0
+  trackEvent(tipo === 'examen' ? 'exam_complete' : 'game_complete', { item_id: id, language: lang, motivo: salida ? 'salida' : 'fin', ...extra })
   // Y el contador interno del día (/admin → «Qué se juega»). Import dinámico:
   // así Firebase no entra en el bundle de quien solo usa trackEvent.
-  import('./estadisticasInternas').then(m => m.registrarPartida(tipo, id, lang)).catch(() => {})
+  import('./estadisticasInternas').then(m => m.registrarPartida(tipo, id, lang, { salida })).catch(() => {})
 }

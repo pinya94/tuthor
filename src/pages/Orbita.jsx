@@ -4,6 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { marcarSalida } from '../lib/analytics'
 import { genMisionOrbita, nuevaBolsaOrbita, MISIONES_POR_PARTIDA } from '../lib/orbitaMisiones'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -187,7 +188,7 @@ export default function Orbita() {
       <div className="flex items-center justify-between mb-4 text-sm text-white/50">
         <span>{tr(T('Misión', 'Mission', 'Missió'))} <b className="text-white">{num}/{MISIONES_POR_PARTIDA}</b>{racha >= 2 && <span className="text-amber-400 font-bold ml-2">🔥 ×{racha}</span>}</span>
         <span className="text-white font-bold tabular-nums">{puntos} pts</span>
-        <button type="button" onClick={() => setFase('fin')} className="text-white/40 hover:text-white/70 underline text-xs">{tr(T('Terminar', 'Finish', 'Acabar'))}</button>
+        <button type="button" onClick={() => { marcarSalida(); setFase('fin') }} className="text-white/40 hover:text-white/70 underline text-xs">{tr(T('Terminar', 'Finish', 'Acabar'))}</button>
       </div>
 
       {revelado && <p className={`text-center text-xl font-black mb-2 ${color}`}>{tr(titulo[feedback.resultado])}{feedback.pts > 0 && ` · +${feedback.pts}`}</p>}

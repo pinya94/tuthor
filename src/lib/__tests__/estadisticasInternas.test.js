@@ -46,6 +46,11 @@ describe('estadísticas internas de qué se juega', () => {
     expect(Object.keys(escrituras[0].datos).sort()).toEqual(['actualizado', 'entradas'])
   })
 
+  it('una partida cortada con «Terminar» suma también en «salidas»', async () => {
+    await registrarPartida('juego', 'orbita', 'es', { salida: true })
+    expect(escrituras[0].datos.juegos.orbita).toEqual({ partidas: { inc: 1 }, invitado: { inc: 1 }, es: { inc: 1 }, salidas: { inc: 1 } })
+  })
+
   it('sin id no escribe nada', async () => {
     await registrarPartida('juego', '', 'es')
     expect(escrituras).toHaveLength(0)

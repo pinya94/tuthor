@@ -3,7 +3,7 @@
 // fracción exacta bajo la superficie (ρ cuerpo / ρ líquido) o en el fondo.
 // El líquido se pinta ENCIMA del objeto y semitransparente, así la parte
 // sumergida se ve teñida: la fracción se lee en el dibujo.
-import { LIQUIDOS, OBJETOS, fraccionSumergida } from '../../lib/flotaHunde'
+import { LIQUIDOS, OBJETOS, fraccionSumergida, alturaSumergida } from '../../lib/flotaHunde'
 
 const W = 320, H = 250
 const VX0 = 70, VX1 = 250   // paredes del vaso
@@ -28,7 +28,8 @@ export default function VasoFlota({ ronda, revelado, aria }) {
   const flota = f < 1
   // y del borde superior del objeto: sujeto encima del vaso, flotando o en el fondo
   const yInicio = BORDE - forma.h - 10
-  const yFinal = flota ? SUP - (1 - f) * forma.h : FONDO - forma.h
+  // La fracción es de volumen: en la bola y el huevo no es la de altura
+  const yFinal = flota ? SUP - (1 - alturaSumergida(f, obj.forma)) * forma.h : FONDO - forma.h
   const y = revelado ? yFinal : yInicio
   const mover = { transform: `translate(${W / 2}px, ${y}px)`, transition: revelado ? 'transform 1.3s cubic-bezier(.45,.05,.35,1.15)' : 'none' }
 

@@ -145,6 +145,23 @@ const orden = xs => [...xs].sort((a, b) => (a === 'hunde' ? 1 : b === 'hunde' ? 
 // Qué parte del objeto queda bajo el líquido al final (1 = entero, al fondo).
 export const fraccionSumergida = ronda => Math.min(1, ronda.rho / LIQUIDOS[ronda.liquido].rho)
 
+// Qué fracción de la ALTURA queda bajo el agua, sabiendo la fracción de
+// VOLUMEN f. En un prisma recto (bloque, plano) son lo mismo; en una esfera
+// (o un elipsoide, que es una esfera estirada) no: el casquete de altura
+// t·(diámetro) ocupa t²·(3 − 2t) del volumen. Con un 20 % del volumen bajo el
+// agua se hunde casi un 30 % de la altura. Se despeja t por bisección.
+export function alturaSumergida(f, forma) {
+  if (f <= 0) return 0
+  if (f >= 1) return 1
+  if (forma !== 'bola' && forma !== 'huevo') return f
+  let lo = 0, hi = 1
+  for (let i = 0; i < 40; i++) {
+    const t = (lo + hi) / 2
+    if (t * t * (3 - 2 * t) < f) lo = t; else hi = t
+  }
+  return (lo + hi) / 2
+}
+
 // ── Textos ───────────────────────────────────────────────────────────────
 const tx = (l, es, en, ca) => ({ es, en, ca })[l] ?? es
 export const num = (x, l) => {

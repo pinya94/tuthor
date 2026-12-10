@@ -18,16 +18,19 @@ import { fechaEspana, sesionInvitado } from './ranking'
 // ahí no se apunta nada, solo se enseña en la consola. Los tests sí pasan.
 const LOCAL = import.meta.env.DEV && import.meta.env.MODE !== 'test'
 
-export async function registrarPartida(tipo, id, lang = 'es') {
+// partidas cuenta TODAS las pantallas finales (como hasta ahora: los datos
+// viejos siguen valiendo); salidas, desde el 10-dic, las que el jugador cortó
+// con «Terminar». Acabadas por el juego = partidas − salidas.
+export async function registrarPartida(tipo, id, lang = 'es', { salida = false } = {}) {
   try {
     if (!id) return
-    if (LOCAL) { console.debug('[estadisticas] terminada', tipo, id, lang); return } // el local escribe en producción
+    if (LOCAL) { console.debug('[estadisticas] terminada', tipo, id, lang, salida ? '(salida con Terminar)' : ''); return } // el local escribe en producción
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const grupo = tipo === 'examen' ? 'examenes' : 'juegos'
     const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
     await setDoc(doc(db, '_estadisticas', fechaEspana()), {
-      [grupo]: { [id]: { partidas: increment(1), [u.isAnonymous ? 'invitado' : 'cuenta']: increment(1), [idioma]: increment(1) } },
+      [grupo]: { [id]: { partidas: increment(1), [u.isAnonymous ? 'invitado' : 'cuenta']: increment(1), [idioma]: increment(1), ...(salida ? { salidas: increment(1) } : {}) } },
       actualizado: serverTimestamp(),
     }, { merge: true })
   } catch { /* no crítico */ }

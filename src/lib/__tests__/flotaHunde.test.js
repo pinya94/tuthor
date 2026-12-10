@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  NIVELES, LIQUIDOS, OBJETOS, MARGEN, genRonda, genVieja, MECANICAS_DE, respuestaBuena, MARGEN_MECANICAS, esCorrecta, enunciado, explicacion, schemaQuestion, textoOpcion, fraccionSumergida,
+  NIVELES, LIQUIDOS, OBJETOS, MARGEN, genRonda, genVieja, MECANICAS_DE, respuestaBuena, MARGEN_MECANICAS, esCorrecta, enunciado, explicacion, schemaQuestion, textoOpcion, fraccionSumergida, alturaSumergida,
 } from '../flotaHunde'
 
 function semilla(s) { return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646 }
@@ -118,4 +118,26 @@ describe('¿Flota o se hunde? · mecánicas', () => {
       expect([...vistas].sort()).toEqual([...new Set(MECANICAS_DE(nivel))].sort())
     })
   }
+})
+
+describe('alturaSumergida (dibujo del vaso)', () => {
+  it('en bloque y plano la altura sumergida es la fracción de volumen', () => {
+    expect(alturaSumergida(0.3, 'bloque')).toBe(0.3)
+    expect(alturaSumergida(0.7, 'plano')).toBe(0.7)
+  })
+  it('en la bola y el huevo sale del volumen del casquete esférico', () => {
+    for (const forma of ['bola', 'huevo']) {
+      expect(alturaSumergida(0.5, forma)).toBeCloseTo(0.5, 6)
+      for (const f of [0.05, 0.2, 0.4, 0.8, 0.95]) {
+        const t = alturaSumergida(f, forma)
+        expect(t * t * (3 - 2 * t)).toBeCloseTo(f, 6)
+      }
+      // con poco volumen dentro, se hunde MÁS altura que volumen
+      expect(alturaSumergida(0.2, forma)).toBeGreaterThan(0.28)
+    }
+  })
+  it('extremos', () => {
+    expect(alturaSumergida(0, 'bola')).toBe(0)
+    expect(alturaSumergida(1, 'bola')).toBe(1)
+  })
 })
