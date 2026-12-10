@@ -23,6 +23,7 @@
 // el profe delante, es suficiente.
 import { randomBytes } from 'node:crypto'
 import { getDb, getAdminAuth, fail } from './_admin.js'
+import { ordenMasJugados, diasHasta } from '../src/lib/masJugados.js'
 import { normalizaCodigo, codigoValido, validaApodo, claveApodo, juegoValido, puntosValidos, dispositivoValido, MAX_ALUMNOS, puntosDirecto } from '../src/lib/apodo.js'
 
 const ESPERA_MS = 5000 // entre dos récords del mismo juego, contra envíos en bucle
@@ -30,7 +31,22 @@ const MARGEN_MS = 2500 // en directo: lo que tarda en llegar una respuesta dada 
 const VIDA_AMIGOS_MS = 24 * 3600 * 1000 // una partida con amigos dura un día
 const caducado = d => d.amigos === true && d.createdAt?.toMillis && Date.now() - d.createdAt.toMillis() > VIDA_AMIGOS_MS
 
+// GET ?que=mas-jugados: el orden de «Los más jugados» de la portada, sacado
+// de _estadisticas (ver src/lib/masJugados.js). Va en este endpoint y no en
+// uno propio porque el plan Hobby de Vercel admite 12 funciones y ya hay 12.
+async function masJugados(res) {
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const db = await getDb()
+  const snaps = await db.getAll(...diasHasta(hoy).map(d => db.doc(`_estadisticas/${d}`)))
+  const orden = ordenMasJugados(snaps.filter(x => x.exists).map(x => x.data()))
+  res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400')
+  return res.status(200).json({ orden: orden.map(x => x.slug), dias: diasHasta(hoy).length })
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query?.que === 'mas-jugados') {
+    try { return await masJugados(res) } catch (e) { return fail(res, e, 'mas-jugados') }
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
   const b = req.body ?? {}
   const codigo = normalizaCodigo(b.codigo)
