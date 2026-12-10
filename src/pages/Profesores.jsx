@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
+import { LANDINGS_PROFE } from '../data/landingsProfe'
 import TeacherAppSchema from '../components/TeacherAppSchema'
 import AuthModal from '../components/AuthModal'
 import { getTeacherProfile, hasTeacherAccess } from '../lib/classes'
@@ -324,11 +325,12 @@ export default function Profesores() {
   // Quien llega a ver los retos (#retos, desde la portada) baja hasta ellos
   // y, aunque ya sea profe, no se le manda al panel: viene a ver el vídeo
   const aRetos = typeof window !== 'undefined' && window.location.hash === '#retos'
+  const aEmpezar = typeof window !== 'undefined' && window.location.hash === '#empezar'
   useEffect(() => {
-    if (!aRetos) return
-    const t = setTimeout(() => scrollTo('retos'), 300)
+    if (!aRetos && !aEmpezar) return
+    const t = setTimeout(() => scrollTo(aRetos ? 'retos' : 'empezar'), 300)
     return () => clearTimeout(t)
-  }, [aRetos])
+  }, [aRetos, aEmpezar])
 
   useEffect(() => {
     if (!user) return
@@ -620,6 +622,29 @@ export default function Profesores() {
             </div>
           </div>
         </section>
+
+        {/* ── HERRAMIENTA A HERRAMIENTA ── */}
+        {/* Enlaza las páginas /profesores/<slug> (data/landingsProfe.js): sin
+            esto quedarían huérfanas. En inglés no existen. */}
+        {lang !== 'en' && (
+          <section className="pb-4">
+            <h2 className="text-2xl sm:text-3xl font-black text-white text-center mb-2">
+              {tr({ es: 'Cada herramienta, explicada', ca: 'Cada eina, explicada' })}
+            </h2>
+            <p className="text-white/45 text-sm text-center mb-8">
+              {tr({ es: 'Qué hace, cómo se usa y preguntas frecuentes.', ca: 'Què fa, com es fa servir i preguntes freqüents.' })}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {LANDINGS_PROFE.map(l => (
+                <Link key={l.slug} to={localPath(`/profesores/${l.slug}`)}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] hover:border-teal-400/40 hover:bg-white/[0.05] p-4 transition-colors">
+                  <span className="text-2xl">{l.emoji}</span>
+                  <p className="text-white font-bold text-sm mt-1">{tr(l.kicker)}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── COMPARATIVA ── */}
         <section className="py-16 sm:py-20">

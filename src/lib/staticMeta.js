@@ -11,6 +11,8 @@
 // escribía el cascarón con la meta inyectada y sin cuerpo. Eran diecinueve
 // URLs, entre ellas todos los hubs de materia.
 
+import { META_LANDINGS_PROFE } from '../data/landingsProfeMeta.js'
+
 export const STATIC_META = {
   // La raíz ES el producto (Home). Entrar sin registro lleva directo a los
   // juegos y al temario. El prerender genera el HTML que ven crawlers y
@@ -284,4 +286,6 @@ export const STATIC_META = {
     es: { title: 'Herramientas gratis para profesores', desc: 'Pasa lista, pon notas, crea tus propios exámenes y gestiona toda la clase desde el móvil. Gratis durante la beta, sin tarjeta ni permanencia.' },
     en: { title: 'Free tools for teachers', desc: 'Take attendance, grade your students, build your own quizzes and run the whole classroom from your phone. Free during the beta, no card required.' },
   },
+  // Una página por herramienta de profe (data/landingsProfe.js)
+  ...Object.fromEntries(Object.entries(META_LANDINGS_PROFE).map(([slug, m]) => [`/profesores/${slug}`, m])),
 }
