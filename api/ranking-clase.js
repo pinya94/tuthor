@@ -23,7 +23,7 @@
 // el profe delante, es suficiente.
 import { randomBytes } from 'node:crypto'
 import { getDb, getAdminAuth, fail } from './_admin.js'
-import { ordenMasJugados, diasHasta } from '../src/lib/masJugados.js'
+import { ordenMasJugados, diasHasta } from '../src/lib/masJugadosOrden.js'
 import { normalizaCodigo, codigoValido, validaApodo, claveApodo, juegoValido, puntosValidos, dispositivoValido, MAX_ALUMNOS, puntosDirecto } from '../src/lib/apodo.js'
 
 const ESPERA_MS = 5000 // entre dos récords del mismo juego, contra envíos en bucle
