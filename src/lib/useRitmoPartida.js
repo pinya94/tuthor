@@ -15,6 +15,7 @@
 // REAL, sin las pausas de lectura: es lo que va a saveActivity.timeSpent.
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { RelojPartida, perfil as getPerfil } from './ritmoPartida'
+import { marcarSalida } from './analytics'
 
 const ahora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
@@ -92,9 +93,16 @@ export function useRitmoPartida(perfilId, { onSiguiente, onFin } = {}) {
 
   useEffect(() => () => clearTimeout(pasoRef.current), [])
 
+  // El botón «Terminar partida»: la corta el jugador, no el reloj
+  const terminar = useCallback(() => {
+    const r = reloj.current
+    if (r && !r.finalizado) marcarSalida()
+    acabar()
+  }, [acabar])
+
   return {
     fase, restante, delta, total: pf.base, perfil: pf,
-    empezar, responder, seguir: continuar, terminar: acabar,
+    empezar, responder, seguir: continuar, terminar,
     jugadoSeg: () => (reloj.current ? Math.round(reloj.current.jugado(ahora())) : 0),
   }
 }

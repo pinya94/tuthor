@@ -15,14 +15,28 @@ const W = 800, H = 400
 const K = W / 360 // px por grado
 const aLonLat = (x, y) => [(x - W / 2) / K, (H / 2 - y) / K]
 
+// Tocar puntos: no hay un círculo de toque por punto (en el móvil el mapa mide
+// ~350 px y un círculo de r=17 se quedaba en ~15 px). Una capa transparente
+// recoge el toque y elige el punto MÁS CERCANO dentro de RADIO_TOQUE: zonas
+// grandes que nunca se pisan entre sí, porque gana el más cercano.
+const RADIO_TOQUE = 60 // unidades del mapa (~26 px de radio a 350 px de ancho)
+const aXY = ([lon, lat]) => [W / 2 + lon * K, H / 2 - lat * K]
+function puntoMasCercano(puntos, x, y) {
+  let mejor = null, dMejor = RADIO_TOQUE
+  for (const p of puntos) {
+    const [px, py] = aXY(p.coord)
+    const d = Math.hypot(px - x, py - y)
+    if (d <= dMejor) { mejor = p; dMejor = d }
+  }
+  return mejor
+}
+
 const VERDE = '#22c55e', ROJO = '#ef4444', AZUL = '#38bdf8'
 
-function Punto({ coord, estado, etiqueta, onClick }) {
+function Punto({ coord, estado, etiqueta }) {
   const color = estado === 'bien' ? VERDE : estado === 'mal' ? ROJO : estado === 'elegido' ? AZUL : '#f8fafc'
   return (
     <Marker coordinates={coord}>
-      {/* Zona de toque más grande que el punto: en el móvil el mapa mide ~350 px */}
-      {onClick && <circle r={17} fill="transparent" onClick={onClick} className="cursor-pointer" />}
       <circle r={estado ? 10 : 8} fill={color} fillOpacity={estado ? 1 : 0.85} stroke="#0a1733" strokeWidth={2.5} style={{ pointerEvents: 'none' }} />
       {etiqueta && (
         <text y={-15} textAnchor="middle" fontSize="17" fontWeight="900" fill="#fff" stroke="#0a1733" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{etiqueta}</text>
@@ -47,6 +61,15 @@ export default function PreguntaContinentes({ ronda: r, revelado, onResponder })
     const [lon, lat] = aLonLat(p.x, p.y)
     const cs = continentesDe(geo.properties.name, lon, lat)
     if (cs.length) setEleccion(`c:${cs.join('+')}`)
+  }
+
+  function tocaMapa(e) {
+    const svg = e.currentTarget.ownerSVGElement
+    const pt = svg.createSVGPoint()
+    pt.x = e.clientX; pt.y = e.clientY
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse())
+    const q = puntoMasCercano(puntos, p.x, p.y)
+    if (q) setEleccion(q.token)
   }
 
   function relleno(nombre) {
@@ -92,9 +115,11 @@ export default function PreguntaContinentes({ ronda: r, revelado, onResponder })
             const estado = revelado ? (bueno ? 'bien' : eleccion === p.token ? 'mal' : null) : eleccion === p.token ? 'elegido' : null
             // La etiqueta, en un solo punto aunque el océano tenga dos
             const conEtiqueta = revelado && (bueno || eleccion === p.token) && puntos.findIndex(q => q.token === p.token) === i
-            return <Punto key={p.key} coord={p.coord} estado={estado} etiqueta={conEtiqueta ? tx(p.nombre, l) : null}
-              onClick={revelado ? undefined : () => setEleccion(p.token)} />
+            return <Punto key={p.key} coord={p.coord} estado={estado} etiqueta={conEtiqueta ? tx(p.nombre, l) : null} />
           })}
+          {!revelado && puntos.length > 0 && (
+            <rect x={0} y={0} width={W} height={H} fill="transparent" className="cursor-pointer" onClick={tocaMapa} />
+          )}
           {revelado && enContinente(r) && (
             <Marker coordinates={CONTINENTES[r.objetivo].etiqueta}>
               <text textAnchor="middle" fontSize="22" fontWeight="900" fill="#fff" stroke="#0a1733" strokeWidth={5} paintOrder="stroke" style={{ pointerEvents: 'none' }}>

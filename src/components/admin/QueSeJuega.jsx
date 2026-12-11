@@ -23,7 +23,7 @@ const diaHace = n => fechaEspana(new Date(Date.now() - n * 86400000))
 function suma(docs, grupo) {
   const tot = {}
   for (const d of docs) for (const [id, c] of Object.entries(d?.[grupo] ?? {})) {
-    const t = (tot[id] ??= { partidas: 0, cuenta: 0, invitado: 0, es: 0, en: 0, ca: 0 })
+    const t = (tot[id] ??= { partidas: 0, salidas: 0, cuenta: 0, invitado: 0, es: 0, en: 0, ca: 0 })
     for (const k of Object.keys(t)) t[k] += c[k] ?? 0
   }
   return Object.entries(tot).sort((a, b) => b[1].partidas - a[1].partidas)
@@ -39,12 +39,12 @@ function embudo(docs) {
   const t = {}
   for (const d of docs) {
     for (const [slug, c] of Object.entries(d?.entradas ?? {})) {
-      const e = (t[slug] ??= { empezadas: 0, personas: 0, repiten: 0, terminadas: 0 })
+      const e = (t[slug] ??= { empezadas: 0, personas: 0, repiten: 0, terminadas: 0, salidas: 0 })
       e.empezadas += c.empezadas ?? 0; e.personas += c.personas ?? 0; e.repiten += c.repiten ?? 0
     }
     for (const [id, c] of Object.entries(d?.juegos ?? {})) {
       const slug = RUTA_DE[id]
-      if (slug && t[slug]) t[slug].terminadas += c.partidas ?? 0
+      if (slug && t[slug]) { t[slug].terminadas += c.partidas ?? 0; t[slug].salidas += c.salidas ?? 0 }
     }
   }
   return Object.entries(t).filter(([, c]) => c.empezadas > 0).sort((a, b) => b[1].empezadas - a[1].empezadas)
@@ -70,11 +70,11 @@ function Embudo({ filas }) {
             <span className="w-16 text-right text-white font-bold">{c.empezadas}</span>
             <span className="w-16 text-right text-white/80">{c.personas}</span>
             <span className="w-24 text-right text-white/80">{c.repiten} <b className={color(pctRep, c.personas, 15, 30)}>{pctRep} %</b></span>
-            <span className="w-24 text-right text-white/80">{c.terminadas} <b className={color(pctFin, c.empezadas, 40, 65)}>{pctFin} %</b></span>
+            <span className="w-24 text-right text-white/80">{c.terminadas} <b className={color(pctFin, c.empezadas, 40, 65)}>{pctFin} %</b>{c.salidas > 0 && <span className="block text-[10px] text-white/40">{c.salidas} con «Terminar»</span>}</span>
           </div>
         )
       })}
-      <p className="text-white/35 text-[11px] pt-1">Partidas: cada vez que se pulsa Jugar o «Jugar de nuevo». Personas: quien juega al menos una vez en su visita. Repiten: quien juega 2 o más veces al mismo juego en la misma visita (señal de que gusta; % sobre personas). Terminan: partidas acabadas (% sobre partidas; bajo = se abandona a medias). En gris, menos de 5: aún no dice nada.</p>
+      <p className="text-white/35 text-[11px] pt-1">Partidas: cada vez que se pulsa Jugar o «Jugar de nuevo». Personas: quien juega al menos una vez en su visita. Repiten: quien juega 2 o más veces al mismo juego en la misma visita (señal de que gusta; % sobre personas). Terminan: partidas que llegan a la pantalla final (% sobre partidas; bajo = se abandona a medias); debajo, cuántas las cortó el jugador con «Terminar» (se cuenta desde el 10-dic-2026). En gris, menos de 5: aún no dice nada.</p>
     </div>
   )
 }
@@ -92,7 +92,7 @@ function Tabla({ filas, etiqueta, vacio }) {
           </div>
           <div className="h-1.5 rounded bg-white/5 overflow-hidden"><div className="h-full bg-violet-500/70" style={{ width: `${(c.partidas / max) * 100}%` }} /></div>
           <p className="text-white/40 text-[11px] tabular-nums">
-            {c.invitado} sin cuenta · {c.cuenta} con cuenta · es {c.es} · ca {c.ca} · en {c.en}
+            {c.invitado} sin cuenta · {c.cuenta} con cuenta · es {c.es} · ca {c.ca} · en {c.en}{c.salidas > 0 && ` · ${c.salidas} con «Terminar»`}
           </p>
         </div>
       ))}
