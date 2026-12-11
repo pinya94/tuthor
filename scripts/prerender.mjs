@@ -47,7 +47,9 @@ const ON_VERCEL = Boolean(process.env.VERCEL)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Concurrencia baja: la máquina de build de Vercel tiene solo 2 núcleos.
-const CONCURRENCY = 3
+// 4 pestañas: parte de cada página es espera (React retrasa ~300 ms enseñar
+// una ruta lazy), no CPU. Medido con 2 núcleos, 4 rinde más que 3.
+const CONCURRENCY = 4
 // NAV_TIMEOUT y CONTENT_TIMEOUT recortados a propósito (antes 30s/15s, luego
 // 10s/8s — TODAVÍA insuficiente): dos despliegues seguidos murieron a los
 // ~45-46 min por el propio límite de build de Vercel (Build Failed: timed
@@ -74,7 +76,13 @@ const META_TIMEOUT = 3_000
 // contenido, e ir cargando anuncios de doubleclick 237 veces se comía la
 // memoria del build (el navegador headless llegó a caerse a mitad de
 // proceso) y generaba impresiones falsas contra la propia cuenta de AdSense.
-const BLOCKED_HOSTS = /doubleclick\.net|googlesyndication\.com|googleadservices\.com|google-analytics\.com|googletagmanager\.com/
+//
+// Se bloquean por DNS (argumento de Chromium) y NO con context.route(): usar
+// route() apaga la caché HTTP de todo el contexto, y cada una de las 1.760
+// páginas volvía a bajar y compilar el bundle entero. Con caché y reutilizando
+// la pestaña, la misma muestra en 2 núcleos pasó de 86 s a 28 s (12-dic-2026).
+const BLOCKED_HOSTS = ['doubleclick.net', 'googlesyndication.com', 'googleadservices.com', 'google-analytics.com', 'googletagmanager.com']
+const BLOCK_ARG = `--host-resolver-rules=${BLOCKED_HOSTS.flatMap(h => [`MAP ${h} ~NOTFOUND`, `MAP *.${h} ~NOTFOUND`]).join(',')}`
 
 // El shell limpio de Vite, capturado ANTES de que el volcado sobrescriba
 // dist/index.html con la landing ya renderizada. Se usa para las URLs que no
@@ -125,7 +133,7 @@ const unresolved = urls.filter(urlPath => {
   return !resolveMeta(neutral, lang)
 })
 
-const server = await preview({ root: ROOT, preview: { port: 4174, strictPort: false }, logLevel: 'warn' })
+const server = await preview({ root: ROOT, preview: { port: 4174, strictPort: false, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } }, logLevel: 'warn' })
 const base = server.resolvedUrls.local[0].replace(/\/$/, '')
 // @sparticuz/chromium mete --single-process (todo el navegador, todas las
 // pestañas, en un solo proceso del SO) porque está pensado para una
@@ -136,8 +144,8 @@ const base = server.resolvedUrls.local[0].replace(/\/$/, '')
 // arquitectura normal multiproceso, mucho más resiliente para esto.
 const vercelArgs = sparticuzChromium.args.filter(a => a !== '--single-process' && a !== '--no-zygote')
 const browser = ON_VERCEL
-  ? await chromium.launch({ args: vercelArgs, executablePath: await sparticuzChromium.executablePath() })
-  : await chromium.launch()
+  ? await chromium.launch({ args: [...vercelArgs, BLOCK_ARG], executablePath: await sparticuzChromium.executablePath() })
+  : await chromium.launch({ args: [BLOCK_ARG] })
 
 let cursor = 0
 let written = 0
@@ -177,8 +185,15 @@ async function renderOne(page, urlPath) {
     () => document.head.querySelector('link[rel="canonical"]') !== null,
     { timeout: META_TIMEOUT },
   ).catch(() => {})
-  // Margen corto para el resto de efectos tardíos (imágenes, og:*)
-  await page.waitForTimeout(100)
+  // Y a que la página deje de cambiar: hay secciones lazy sin spinner («Para
+  // trabajarlo en papel») que con un margen fijo se quedaban fuera a veces.
+  await page.evaluate(() => new Promise(listo => {
+    const fin = () => { obs.disconnect(); clearTimeout(quieta); clearTimeout(tope); listo() }
+    let quieta = setTimeout(fin, 250)
+    const tope = setTimeout(fin, 2000) // animaciones que no paran nunca
+    const obs = new MutationObserver(() => { clearTimeout(quieta); quieta = setTimeout(fin, 250) })
+    obs.observe(document.documentElement, { childList: true, subtree: true })
+  }))
 
   // El shell de Vite trae su propio <title> y Helmet añade el suyo en vez de
   // reemplazarlo, así que quedaban dos por página. Nos quedamos con el primero,
@@ -204,24 +219,25 @@ async function renderOne(page, urlPath) {
 
 async function newContext() {
   const context = await browser.newContext()
-  await context.route('**/*', route => (
-    BLOCKED_HOSTS.test(route.request().url()) ? route.abort() : route.continue()
-  ))
   // Aquí no hay sesión NUNCA — es Chromium headless sin login. AccessGate
   // (src/components/AccessGate.jsx) lee esta bandera para no esperar a
   // Firebase en absoluto en las páginas de pago: sin ella, esperaba hasta
   // 4 s por cada una de las ~110 URLs de /juegos y /examen, y esa espera
   // multiplicada por página fue lo que hizo que el build superase el límite
   // de 45 min de Vercel (Build Failed: timed out, no un cuelgue de la app).
-  await context.addInitScript(() => { window.__PRERENDER__ = true })
+  // sessionStorage se vacía porque la pestaña se reutiliza: cada página debe
+  // pintarse como una visita nueva.
+  await context.addInitScript(() => {
+    window.__PRERENDER__ = true
+    try { sessionStorage.clear() } catch { /* about:blank */ }
+  })
   return context
 }
 
-// Reciclamos página (y de vez en cuando el contexto entero) tras cada
-// render: reutilizar la misma pestaña para las ~80 navegaciones de un
-// worker acumulaba memoria en Chromium hasta que el proceso se caía a
-// mitad del build. Cerrar y reabrir es barato comparado con perder el
-// build entero a falta de unas pocas URLs.
+// La pestaña se reutiliza (abrir una nueva arranca otro proceso y cuesta más
+// que pintar la página), pero el contexto entero se recicla cada 25: con ~80
+// navegaciones seguidas Chromium acumulaba memoria hasta caerse a mitad del
+// build. Si una página falla, su pestaña se tira: puede seguir navegando.
 const RECYCLE_CONTEXT_EVERY = 25
 
 // Techo absoluto por página, cueste lo que cueste. Existe porque bajar
@@ -237,12 +253,13 @@ const PAGE_BUDGET_MS = 12_000
 
 async function worker() {
   let context = await newContext()
+  let page = null
   let renderedInContext = 0
   while (cursor < urls.length) {
     const urlPath = urls[cursor++]
-    const page = await context.newPage()
     const startedAt = Date.now()
     try {
+      page ??= await context.newPage()
       // SIN reintento a propósito: el reintento DOBLABA el peor caso posible
       // del build entero (312 páginas × dos timeouts completos cada una) y
       // fue lo que hizo que el build superase el límite de 45 min de Vercel
@@ -261,11 +278,11 @@ async function worker() {
       rendered.push({ urlPath, html })
     } catch (err) {
       failed.push({ urlPath, err: err?.message ?? String(err) })
-    } finally {
       // Sin await: si la página tiene algo colgado, que se cierre cuando
-      // pueda sin retener al worker. Los errores aquí no son nada nuevo que
-      // hacer — la página ya está descartada.
-      page.close().catch(() => {})
+      // pueda sin retener al worker.
+      page?.close().catch(() => {})
+      page = null
+    } finally {
       // Instrumentación permanente y barata: si algo vuelve a tardar de más
       // por página, esto lo señala en el log en vez de descubrirse por un
       // build de 45 min fallido en Vercel sin ninguna pista de dónde.
@@ -278,13 +295,16 @@ async function worker() {
       // (con todas sus páginas y conexiones) tarda de más.
       context.close().catch(() => {})
       context = await newContext()
+      page = null
       renderedInContext = 0
     }
   }
   context.close().catch(() => {})
 }
 
+const inicio = Date.now()
 await Promise.all(Array.from({ length: Math.min(CONCURRENCY, urls.length) }, worker))
+console.log(`[prerender] ${urls.length} páginas pintadas en ${Math.round((Date.now() - inicio) / 1000)} s`)
 
 // El volcado va justo aquí, ANTES de cerrar navegador y servidor — no
 // después, y no dentro del worker (ver por qué NO dentro del worker más
