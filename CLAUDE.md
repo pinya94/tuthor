@@ -39,6 +39,15 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - Meta única: `<SEOHead>` (src/components/SEOHead.jsx) — title, description, canonical y hreflang. `path` SIN prefijo de idioma; el idioma sale de LangContext. `PageMeta` es un wrapper legacy: no usarlo en código nuevo.
 - `npm run build` = `vite build` + `scripts/prerender.mjs`: genera un index.html estático por cada URL del sitemap con la meta correcta (crawlers y scrapers de redes no ejecutan JS). URL nueva = añadirla a public/sitemap.xml; el prerender resuelve su meta desde los registros/fichas o STATIC_META (avisa si queda genérica).
 
+## Límites de Vercel: comprobar ANTES de proponer contenido
+
+Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL del sitemap cuesta ~0,53 s (medido el 12-dic-2026: 2.110 páginas, 19 min 41 s).
+
+- **Presupuesto: 30 min ≈ 3.200 páginas** (tope real ≈ 4.900). Lo vigila `presupuestoVercel.test.js`.
+- Coste: juego trilingüe con examen y ficha ≈ 9 páginas (~5 s); solo en castellano ≈ 3; idioma nuevo completo ≈ 700-800 (~6-7 min).
+- Antes de proponer un idioma, una tanda grande o páginas en serie: contar las URLs, sumar y decirle al usuario cuánto queda. Si no cabe, primero el prerender incremental (regenerar solo lo que cambia).
+- Otros topes: almacenamiento de despliegues (10 GB según el panel Usage; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico y 1M de peticiones al mes, 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
+
 ## Verificación
 
 - `npm run build` antes de commitear (incluye el prerender; falla si el sitemap y las fuentes de meta se desincronizan). El build NO detecta referencias runtime rotas (setters sin estado, etc.) — verificar en el preview.
