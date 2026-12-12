@@ -318,7 +318,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
           <div className="mt-6 text-left"><ConAmigos gameId={gameId} levels={nivelesDeTest(nivelInfo)} title={titulo} /></div>
 
           <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
           </Link>
           <DescubreTuthor id={gameId} className="mt-6" />
         </div>
@@ -396,7 +396,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
           </Link>
           <DescubreTuthor id={gameId} className="mt-4" />
         </div>
@@ -418,7 +418,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
       {/* Cabecera */}
       <div className="flex items-center justify-between mb-3">
         <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {en ? '← Exit' : '← Salir'}
+          {lang === 'ca' ? '← Sortir' : en ? '← Exit' : '← Salir'}
         </Link>
         <span className="text-white/40 text-sm font-bold">{emoji} {tituloStr} · {idx + 1}/{pool.length}</span>
       </div>

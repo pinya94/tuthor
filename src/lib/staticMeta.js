@@ -51,6 +51,7 @@ export const STATIC_META = {
   '/estudiar/historia': {
     es: { title: 'Historia — temas y exámenes', desc: 'Repasa historia con juegos: Guerra Civil, Segunda Guerra Mundial, Roma, líneas temporales y personajes. Exámenes tipo test con nota.' },
     en: { title: 'History — topics and exams', desc: 'Revise history with games: Spanish Civil War, WWII, Ancient Rome, timelines and famous figures. Multiple-choice exams with grades.' },
+    ca: { title: 'Història — temes i exàmens', desc: 'Repassa història amb jocs: Guerra Civil, Segona Guerra Mundial, Roma, línies del temps i personatges. Exàmens tipus test amb nota.' },
   },
   '/estudiar/matematicas': {
     es: { title: 'Matemáticas — práctica y exámenes', desc: 'Cálculo mental, fracciones, álgebra, geometría, estadística y funciones. Practica en modo libre o ponte a prueba con exámenes con nota.' },
@@ -60,66 +61,82 @@ export const STATIC_META = {
   '/estudiar/geografia': {
     es: { title: 'Geografía — mapas y exámenes', desc: 'Aprende países, capitales y banderas de todos los continentes con mapas interactivos y exámenes tipo test. España y EE. UU. incluidos.' },
     en: { title: 'Geography — maps and exams', desc: 'Learn countries, capitals and flags of every continent with interactive maps and quizzes. Spain and USA maps included.' },
+    ca: { title: 'Geografia — mapes i exàmens', desc: 'Aprèn països, capitals i banderes de tots els continents amb mapes interactius i exàmens tipus test. Amb mapes d’Espanya i dels EUA.' },
   },
   '/estudiar/quimica': {
     es: { title: 'Química — temas y exámenes', desc: 'Tabla periódica, estados de la materia, mezclas, ácidos y átomos. Teoría breve y exámenes tipo test por nivel: Primaria, ESO y Bachillerato.' },
     en: { title: 'Chemistry — topics and exams', desc: 'Periodic table, states of matter, mixtures, acids and atoms. Short theory and level-based quizzes for primary and secondary school.' },
+    ca: { title: 'Química — temes i exàmens', desc: 'Taula periòdica, estats de la matèria, mescles, àcids i àtoms. Teoria breu i exàmens tipus test per nivell: Primària, ESO i Batxillerat.' },
   },
   '/estudiar/fisica': {
     es: { title: 'Física — temas y exámenes', desc: 'Fuerzas y movimiento, energía, electricidad, ondas y luz. Teoría breve y exámenes tipo test por nivel: Primaria, ESO y Bachillerato.' },
     en: { title: 'Physics — topics and exams', desc: 'Forces and motion, energy, electricity, waves and light. Short theory and level-based quizzes for primary and secondary school.' },
+    ca: { title: 'Física — temes i exàmens', desc: 'Forces i moviment, energia, electricitat, ones i llum. Teoria breu i exàmens tipus test per nivell: Primària, ESO i Batxillerat.' },
   },
   '/estudiar/biologia': {
     es: { title: 'Biología — temas y exámenes', desc: 'La célula, cuerpo humano, seres vivos, ecosistemas, genética y nutrición. Teoría breve y exámenes tipo test por nivel.' },
     en: { title: 'Biology — topics and exams', desc: 'The cell, human body, living things, ecosystems, genetics and nutrition. Short theory and level-based quizzes for school.' },
+    ca: { title: 'Biologia — temes i exàmens', desc: 'La cèl·lula, el cos humà, els éssers vius, els ecosistemes, la genètica i la nutrició. Teoria breu i exàmens tipus test per nivell.' },
   },
   '/estudiar/geologia': {
     es: { title: 'Geología y el Universo — temas y exámenes', desc: 'Rocas y minerales y el sistema solar. Teoría breve, juegos y exámenes tipo test por nivel: Primaria, ESO y Bachillerato.' },
     en: { title: 'Geology & the Universe — topics and exams', desc: 'Rocks and minerals and the solar system. Short theory, games and level-based quizzes for primary and secondary school.' },
+    ca: { title: 'Geologia i l’Univers — temes i exàmens', desc: 'Roques i minerals i el sistema solar. Teoria breu, jocs i exàmens tipus test per nivell: Primària, ESO i Batxillerat.' },
   },
   '/estudiar/economia': {
     es: { title: 'Economía — Finanzas Personales', desc: 'Inflación, interés compuesto, deuda y señales de estafa. Repasa con el examen tipo test o vive una vida entera en el simulador Spicy.' },
     en: { title: 'Economics — Personal Finance', desc: 'Inflation, compound interest, debt and scam signals. Revise with the quiz or live a whole life in the Spicy simulator.' },
+    ca: { title: 'Economia — finances personals i mercat', desc: 'Inflació, interès compost, deute i senyals d’estafa. Repassa amb l’examen tipus test o viu una vida sencera al simulador Spicy.' },
   },
   '/estudiar/musica': {
     es: { title: 'Música — teoría y exámenes', desc: 'Lectura de partituras y ritmo. Teoría breve y exámenes interactivos con piano virtual, para Primaria, ESO y Bachillerato.' },
     en: { title: 'Music — theory and exams', desc: 'Sheet music reading and rhythm. Short theory and interactive exams with a virtual piano, for primary and secondary school.' },
+    ca: { title: 'Música — teoria i exàmens', desc: 'Lectura de partitures i ritme. Teoria breu i exàmens interactius amb piano virtual, per a Primària, ESO i Batxillerat.' },
   },
   '/estudiar/filosofia': {
     es: { title: 'Filosofía — historia de la filosofía para la PAU', desc: 'De los presocráticos a Platón y Aristóteles, y de Descartes a Kant, Marx, Nietzsche y Ortega. Exámenes tipo test explicados para ESO y Bachillerato.' },
     en: { title: 'Philosophy — history of philosophy revision', desc: 'From the Presocratics to Plato and Aristotle, and from Descartes to Kant, Marx, Nietzsche and Ortega. Explained quizzes for secondary school.' },
+    ca: { title: 'Filosofia — història de la filosofia per a la PAU', desc: 'Dels presocràtics a Plató i Aristòtil, i de Descartes a Kant, Marx, Nietzsche i Ortega. Exàmens tipus test explicats per a ESO i Batxillerat.' },
   },
   '/estudiar/arte': {
     es: { title: 'Historia del Arte — arquitectura y pintura', desc: 'Los estilos de la arquitectura, de Grecia a Gaudí, y los grandes pintores, de Giotto a Picasso. Exámenes explicados y un juego con edificios dibujados.' },
     en: { title: 'Art History — architecture and painting', desc: 'Architectural styles from Greece to Gaudí and the great painters from Giotto to Picasso. Explained quizzes and a game with drawn buildings.' },
+    ca: { title: 'Història de l’Art — arquitectura i pintura', desc: 'Els estils de l’arquitectura, de Grècia a Gaudí, i els grans pintors, de Giotto a Picasso. Exàmens explicats i un joc amb edificis dibuixats.' },
   },
   '/estudiar/vida-practica': {
     es: { title: 'Primeros Auxilios — teoría y práctica', desc: 'Practica primeros auxilios tema a tema: atragantamiento, quemaduras, desmayo, cortes y picaduras. Ordena los pasos y toma las decisiones correctas.' },
     en: { title: 'First Aid — theory and practice', desc: 'Practice first aid topic by topic: choking, burns, fainting, cuts and stings. Order the steps and make the right calls.' },
+    ca: { title: 'Primers Auxilis — teoria i pràctica', desc: 'Practica primers auxilis tema a tema: ennuegament, cremades, desmai, talls i picades. Ordena els passos i pren les decisions correctes.' },
   },
   '/estudiar/idiomas': {
     es: { title: 'Idiomas — español e inglés', desc: 'Gramática y ortografía del español, grammar del inglés. Teoría breve con ejemplos y exámenes tipo test con explicación en cada respuesta.' },
     en: { title: 'Languages — Spanish and English', desc: 'Spanish grammar and spelling, English grammar. Short theory with examples and quizzes with an explanation for every answer.' },
+    ca: { title: 'Idiomes — castellà i anglès', desc: 'Gramàtica i ortografia del castellà i gramàtica de l’anglès. Teoria breu amb exemples i exàmens tipus test amb explicació a cada resposta.' },
   },
   '/estudiar/idiomas/espanol': {
     es: { title: 'Lengua Española — gramática y ortografía', desc: 'Sustantivos, verbos, sintaxis, acentuación y ortografía. Teoría con ejemplos y exámenes tipo test para Primaria y ESO.' },
     en: { title: 'Spanish — grammar and spelling', desc: 'Nouns, verbs, syntax, accents and spelling. Theory with examples and multiple-choice tests for primary and secondary school.' },
+    ca: { title: 'Llengua castellana — gramàtica i ortografia', desc: 'Substantius, verbs, sintaxi, accentuació i ortografia del castellà. Teoria amb exemples i exàmens tipus test per a Primària i ESO.' },
   },
   '/estudiar/idiomas/espanol/gramatica': {
     es: { title: 'Gramática española — teoría y exámenes', desc: 'Sustantivos, verbos y sintaxis con teoría breve, ejemplos y exámenes tipo test con explicación. Para Primaria y ESO.' },
     en: { title: 'Spanish grammar — theory and tests', desc: 'Nouns, verbs and syntax with short theory, examples and multiple-choice tests with explanations. For primary and secondary levels.' },
+    ca: { title: 'Gramàtica castellana — teoria i exàmens', desc: 'Substantius, verbs i sintaxi amb teoria breu, exemples i exàmens tipus test amb explicació. Per a Primària i ESO.' },
   },
   '/estudiar/idiomas/espanol/ortografia': {
     es: { title: 'Ortografía española — teoría y exámenes', desc: 'Acentuación, B y V, y las reglas de ortografía que más caen en examen. Teoría breve y tests con explicación en cada respuesta.' },
     en: { title: 'Spanish spelling — theory and tests', desc: 'Accents, B vs V and the spelling rules that matter most in exams. Short theory and quizzes with explained answers.' },
+    ca: { title: 'Ortografia castellana — teoria i exàmens', desc: 'Accentuació, B i V, i les regles d’ortografia castellana que més surten als exàmens. Teoria breu i tests amb explicació a cada resposta.' },
   },
   '/estudiar/idiomas/ingles': {
     es: { title: 'Inglés — grammar y exámenes', desc: 'Present simple, past simple, present perfect, articles y passive voice. Teoría breve y exámenes tipo test con explicación.' },
     en: { title: 'English — grammar and tests', desc: 'Present simple, past simple, present perfect, articles and passive voice. Short theory and multiple-choice tests with explanations.' },
+    ca: { title: 'Anglès — gramàtica i exàmens', desc: 'Present simple, past simple, present perfect, articles i passive voice. Teoria breu i exàmens tipus test amb explicació.' },
   },
   '/estudiar/idiomas/ingles/grammar': {
     es: { title: 'English grammar — teoría y exámenes', desc: 'Los tiempos verbales y estructuras del inglés que entran en examen, con teoría breve, ejemplos y tests con explicación.' },
     en: { title: 'English grammar — theory and tests', desc: 'The English tenses and structures that come up in exams, with short theory, examples and explained quizzes.' },
+    ca: { title: 'Gramàtica anglesa — teoria i exàmens', desc: 'Els temps verbals i les estructures de l’anglès que entren a l’examen, amb teoria breu, exemples i tests amb explicació.' },
   },
   '/examen/historia': {
     es: { title: 'Examen de Historia tipo test', desc: 'Ponte a prueba con preguntas de historia de España y universal: fechas, personajes y acontecimientos. Con nota final y explicaciones.' },

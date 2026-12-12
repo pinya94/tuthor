@@ -424,7 +424,7 @@ export default function TablaPeriodicaExamen() {
             })}
           </div>
           <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
           </Link>
         </div>
       </div>
@@ -468,7 +468,7 @@ export default function TablaPeriodicaExamen() {
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
           </Link>
         </div>
       </div>
@@ -492,7 +492,7 @@ export default function TablaPeriodicaExamen() {
       {pageMeta}
       <div className="flex items-center justify-between mb-3">
         <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {en ? '← Exit' : '← Salir'}
+          {lang === 'ca' ? '← Sortir' : en ? '← Exit' : '← Salir'}
         </Link>
         <span className="text-white/40 text-sm font-bold">
           ⚗️ {en ? 'Periodic Table' : ca ? 'Taula Periòdica' : 'Tabla Periódica'} · {idx + 1}/{pool.length}
