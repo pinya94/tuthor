@@ -499,7 +499,7 @@ export default function GeoRush() {
               <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{u.reglas}</p>
               {[
                 ['⏱️', u.tiempo, `${d.tiempoInicio}s`],
-                ['🔍', lang === 'en' ? 'Clues' : 'Pistas', u.pistas],
+                ['🔍', lang === 'ca' ? 'Pistes' : lang === 'en' ? 'Clues' : 'Pistas', u.pistas],
                 ['✅', u.alAcertar, u.acertar],
                 ['❌', u.noAdivinar, '−5s'],
                 ['⏭️', u.saltar, '−10s'],

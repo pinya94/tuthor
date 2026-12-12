@@ -346,13 +346,13 @@ export default function Diagnostico() {
   const directoMeta = directo && tema ? (
     <>
       <SEOHead
-        title={tr({ es: `Diagnóstico de ${tr(tema.titulo)}`, en: `${tr(tema.titulo)} Diagnosis`, ca: `Diagnòstic de ${tr(tema.titulo)}` })}
+        title={tr({ es: `Diagnóstico de ${tr(tema.titulo)}`, en: `${tr(tema.titulo)} Diagnosis`, ca: `Diagnòstic: ${tr(tema.titulo)}` })}
         description={tr({ es: `Repasa ${tr(tema.titulo)} por descarte: elimina candidatos con pistas científicas progresivas hasta dar con el correcto.`, en: `Revise ${tr(tema.titulo)} by elimination: rule out candidates with progressive science clues until you find the right one.`, ca: `Repassa ${tr(tema.titulo)} per descart: elimina candidats amb pistes científiques progressives fins a trobar el correcte.` })}
         path={`/examen/diagnostico/${temaId}`}
         lang={lang}
       />
       <QuizSchema
-        name={tr({ es: `Diagnóstico de ${tr(tema.titulo)}`, en: `${tr(tema.titulo)} Diagnosis`, ca: `Diagnòstic de ${tr(tema.titulo)}` })}
+        name={tr({ es: `Diagnóstico de ${tr(tema.titulo)}`, en: `${tr(tema.titulo)} Diagnosis`, ca: `Diagnòstic: ${tr(tema.titulo)}` })}
         description={tr(tema.titulo)}
         path={`/examen/diagnostico/${temaId}`}
         lang={lang}
