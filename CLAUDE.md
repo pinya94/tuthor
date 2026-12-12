@@ -46,7 +46,9 @@ Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL d
 - **Presupuesto: 30 min ≈ 3.200 páginas** (tope real ≈ 4.900). Lo vigila `presupuestoVercel.test.js`.
 - Coste: juego trilingüe con examen y ficha ≈ 9 páginas (~5 s); solo en castellano ≈ 3; idioma nuevo completo ≈ 700-800 (~6-7 min).
 - Antes de proponer un idioma, una tanda grande o páginas en serie: contar las URLs, sumar y decirle al usuario cuánto queda. Si no cabe, primero el prerender incremental (regenerar solo lo que cambia).
-- Otros topes: almacenamiento de despliegues (10 GB según el panel Usage; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico y 1M de peticiones al mes, 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
+- **Peticiones: 1M cada 30 días, el tope que más crece** (113k el 2-nov → 473k el 12-dic-2026). Si se supera, Vercel puede parar la web hasta 30 días. Cada página pide ~40 archivos: `vercel.json` guarda `/assets` un año en el navegador (llevan hash); no quitarlo. No partir el código en más trozos sin motivo.
+- Otros topes: almacenamiento de despliegues 10 GB (7,6 el 12-dic; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
+- Revisar el consumo en el panel Usage de Vercel antes de cada tanda grande.
 
 ## Verificación
 
