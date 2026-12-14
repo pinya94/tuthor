@@ -49,6 +49,19 @@ export async function registrarPartida(tipo, id, lang = 'es', { salida = false }
 // el servidor local escribe en la base de datos de producción.
 const JUGADAS_VISITA = {}
 
+// Prueba A/B de la invitación a registrarse (lib/pruebaRegistro.js):
+// `registro.{variante}.{vistas|clics|altas}`, solo contadores.
+export async function registrarInvitacion(variante, paso) {
+  try {
+    if (LOCAL) { console.debug('[estadisticas] invitación', variante, paso); return }
+    if (!(auth.currentUser ?? await sesionInvitado())) return
+    await setDoc(doc(db, '_estadisticas', fechaEspana()), {
+      registro: { [variante]: { [paso]: increment(1) } },
+      actualizado: serverTimestamp(),
+    }, { merge: true })
+  } catch { /* no crítico */ }
+}
+
 export async function registrarEmpezada(slug, lang = 'es') {
   try {
     if (!slug) return

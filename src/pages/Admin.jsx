@@ -9,6 +9,7 @@ import { getTeacherClasses } from '../lib/classes'
 import { NOMBRE_IDIOMA } from '../lib/idiomaUsuario'
 import MensajesAdmin from '../components/admin/MensajesAdmin'
 import QueSeJuega from '../components/admin/QueSeJuega'
+import PruebaRegistro from '../components/admin/PruebaRegistro'
 import { listarSuscritos, aCsv } from '../lib/novedades'
 
 const ADMIN_EMAILS = [
@@ -404,6 +405,7 @@ export default function Admin() {
         </div>
 
         <QueSeJuega />
+        <PruebaRegistro />
 
         <SolicitudesProfe />
 

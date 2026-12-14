@@ -4,7 +4,9 @@ import AuthModal from './AuthModal'
 import { getStatsAndCosmetics } from '../lib/activity'
 import { Moneda } from './Iconos'
 
-export default function GameResultFooter({ game, score, user, lang }) {
+// conInvitacion: con monedas, la invitación a registrarse ya sale arriba
+// (InvitaRegistro, en PuestoRanking) y aquí no se repite.
+export default function GameResultFooter({ game, score, user, lang, conInvitacion = true }) {
   const [showAuth, setShowAuth] = useState(false)
   const [equippedBanner, setEquippedBanner] = useState(null)
   const [equippedAvatar, setEquippedAvatar]  = useState(null)
@@ -25,7 +27,7 @@ export default function GameResultFooter({ game, score, user, lang }) {
 
   return (
     <>
-      {!user && (
+      {!user && conInvitacion && (
         <div className="bg-violet-500/10 border border-violet-500/25 rounded-2xl p-4 mt-5 text-center">
           <p className="flex items-center justify-center gap-1.5 text-violet-200 font-bold text-sm mb-0.5">
             <Moneda className="w-4 h-4" />
