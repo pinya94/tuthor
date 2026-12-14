@@ -129,9 +129,19 @@ function newStatsDoc(today) {
   }
 }
 
+// ¿Se ha guardado ya una partida de este juego en esta cuenta desde `desde` (ms)?
+// Lo usa InvitaRegistro para no guardar dos veces la partida de quien se
+// registra en la pantalla final (algunos juegos ya la guardan solos).
+let ultimaGuardada = null
+export function guardadaDesde(uid, game, desde) {
+  const u = ultimaGuardada
+  return !!u && u.uid === uid && u.game === game && u.cuando >= desde
+}
+
 // Guarda una actividad completada
 // data: { type, game, category, score, passed, timeSpent, bonusCoins?, userName?, userPhoto? }
 export async function saveActivity(uid, data) {
+  ultimaGuardada = { uid, game: data.game, cuando: Date.now() }
   // Los juegos deben estar en el registro (src/lib/games.js) para aparecer en
   // el perfil. Los exámenes (type 'examen'/'daily') tienen sus propios IDs.
   if (import.meta.env.DEV && data.type === 'juego' && !isKnownGame(data.game)) {

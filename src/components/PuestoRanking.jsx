@@ -5,12 +5,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import InvitaRegistro from './InvitaRegistro'
 import { periodos, getMiPuesto, sumarComoInvitado, apodoTexto, apodoDe } from '../lib/ranking'
 
-export default function PuestoRanking({ user, coins }) {
-  const { lang, tr, localPath } = useLang()
+export default function PuestoRanking({ user, coins, game, score }) {
   const [mio, setMio] = useState(null)
-  const [invitado, setInvitado] = useState(null) // uid anónimo con el que se sumó
+  const [invitado, setInvitado] = useState(undefined) // uid anónimo con el que se sumó; null = no se pudo
   const sumado = useRef(false)
 
   useEffect(() => {
@@ -25,7 +25,8 @@ export default function PuestoRanking({ user, coins }) {
     if (sumado.current) return
     sumado.current = true
     sumarComoInvitado(coins).then(uid => {
-      if (!vivo || !uid) return
+      if (!vivo) return
+      if (!uid) { setInvitado(null); return }
       setInvitado(uid)
       return getMiPuesto(periodos().hoy, uid).then(m => { if (vivo && m) setMio(m) })
     })
@@ -33,6 +34,17 @@ export default function PuestoRanking({ user, coins }) {
   }, [user, coins])
 
   if (!coins) return null
+  if (user) return <LineaPuesto user={user} mio={mio} invitado={null} />
+  return (
+    <>
+      <LineaPuesto user={user} mio={mio} invitado={invitado} />
+      {user === null && <InvitaRegistro uid={invitado} game={game} score={score} coins={coins} />}
+    </>
+  )
+}
+
+function LineaPuesto({ user, mio, invitado }) {
+  const { lang, tr, localPath } = useLang()
   if (!mio) {
     if (user) return null
     return (

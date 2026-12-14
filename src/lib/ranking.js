@@ -14,7 +14,7 @@
 // Firestore: rankings/{periodo}/entries/{uid} = { apodo, puntos, updatedAt, nombre? }
 // con periodo 'd-AAAA-MM-DD' (día) o 'm-AAAA-MM' (mes), en hora de España.
 // Las rules solo dejan sumar 0-500 por escritura y una cada 15 s.
-import { doc, setDoc, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, updateDoc, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
 import { signInAnonymously } from 'firebase/auth'
 import { db, auth } from './firebase'
 
@@ -89,12 +89,29 @@ export function periodos(d = new Date()) {
 const entrada = (periodo, uid) => doc(db, 'rankings', periodo, 'entries', uid)
 const entradas = periodo => collection(db, 'rankings', periodo, 'entries')
 
+// Última partida sumada como invitado en esta visita
+let sumadaInvitado = null
+
+export async function ponerNombre(uid, nombre) {
+  if (!uid || typeof nombre !== 'string' || !nombre.trim()) return
+  const { hoy, mes } = periodos()
+  const datos = { nombre: nombre.trim().slice(0, 40), updatedAt: serverTimestamp() }
+  await Promise.all([hoy, mes].map(per => updateDoc(entrada(per, uid), datos).catch(() => {})))
+}
+
 // Suma los puntos de una partida al día y al mes. No crítico: si falla
 // (sin red, demasiado seguido), la partida ya está guardada igual.
 export async function sumarAlRanking(uid, puntos, nombre = null) {
   const p = Math.min(Math.max(0, Math.round(puntos || 0)), 500)
   if (!uid || p <= 0) return
   const { hoy, mes } = periodos()
+  // Acaba de registrarse y esta misma partida ya la sumó como invitado (la
+  // cuenta conserva el uid): solo se le pone el nombre, sin sumar dos veces.
+  const s = sumadaInvitado
+  if (s && s.uid === uid && s.puntos === p && !auth.currentUser?.isAnonymous && Date.now() - s.cuando < 180000) {
+    sumadaInvitado = null
+    return ponerNombre(uid, nombre)
+  }
   const datos = { apodo: apodoDe(uid), puntos: increment(p), updatedAt: serverTimestamp() }
   if (typeof nombre === 'string' && nombre.trim()) datos.nombre = nombre.trim().slice(0, 40)
   await Promise.all([hoy, mes].map(per => setDoc(entrada(per, uid), datos, { merge: true }).catch(() => {})))
@@ -118,6 +135,7 @@ export async function sumarComoInvitado(puntos) {
     const u = await sesionInvitado()
     if (!u?.isAnonymous) return null
     await sumarAlRanking(u.uid, puntos)
+    sumadaInvitado = { uid: u.uid, puntos: Math.min(Math.max(0, Math.round(puntos || 0)), 500), cuando: Date.now() }
     return u.uid
   } catch { return null }
 }

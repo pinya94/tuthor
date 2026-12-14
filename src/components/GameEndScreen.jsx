@@ -98,7 +98,7 @@ export default function GameEndScreen({
             <p className="text-6xl font-black text-white tabular-nums tracking-tight leading-none">{(score ?? 0).toLocaleString()}</p>
             <p className="text-white/50 text-base mt-1.5">{sLabel}</p>
             <CoinsEarnedBadge coins={coins} lang={lang} />
-            <PuestoRanking user={user} coins={coins} />
+            <PuestoRanking user={user} coins={coins} game={game} score={Number(score) || 0} />
             {completedTasks?.map((t, i) => (
               <p key={i} className="flex items-center justify-center gap-1.5 text-green-400 font-bold text-sm mt-3">
                 <Acierto className="w-4 h-4" />
@@ -124,7 +124,7 @@ export default function GameEndScreen({
             {children}
 
             <RankingClaseFin game={game} score={Number(score) || 0} />
-            <GameResultFooter game={game} score={score} user={user} lang={lang} />
+            <GameResultFooter game={game} score={score} user={user} lang={lang} conInvitacion={!coins} />
           </div>
         </div>
 

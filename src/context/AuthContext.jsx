@@ -8,6 +8,7 @@ import { upsertUserProfile } from '../lib/activity'
 import { trackEvent } from '../lib/analytics'
 import { applyPendingReferral } from '../lib/referral'
 import { datosQueFaltan } from '../lib/datosGoogle'
+import { apuntarAlta } from '../lib/pruebaRegistro'
 
 // Nombre y foto de Google para quien se registró jugando como invitado
 async function completarConGoogle(u) {
@@ -86,6 +87,7 @@ export function AuthProvider({ children }) {
         lastUpsertedUid.current = u.uid
         await upsertUserProfile(u)
         trackEvent('sign_up', { method: 'google', desde: 'invitado' })
+        apuntarAlta()
         applyPendingReferral()
         return
       } catch (e) {
@@ -104,6 +106,7 @@ export function AuthProvider({ children }) {
     // un registro nuevo.
     if (getAdditionalUserInfo(cred)?.isNewUser) {
       trackEvent('sign_up', { method: 'google' })
+      apuntarAlta()
       applyPendingReferral()
     }
   }
