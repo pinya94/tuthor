@@ -1,12 +1,19 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
   onAuthStateChanged, signInWithPopup, signOut, signInWithCustomToken, getAdditionalUserInfo,
-  linkWithPopup, signInWithCredential, GoogleAuthProvider,
+  linkWithPopup, signInWithCredential, GoogleAuthProvider, updateProfile,
 } from 'firebase/auth'
 import { auth, googleProvider } from '../lib/firebase'
 import { upsertUserProfile } from '../lib/activity'
 import { trackEvent } from '../lib/analytics'
 import { applyPendingReferral } from '../lib/referral'
+import { datosQueFaltan } from '../lib/datosGoogle'
+
+// Nombre y foto de Google para quien se registró jugando como invitado
+async function completarConGoogle(u) {
+  const faltan = datosQueFaltan(u)
+  if (faltan) await updateProfile(u, faltan).catch(() => {})
+}
 
 const AuthContext = createContext({ user: undefined, logout: () => {} })
 
@@ -55,6 +62,7 @@ export function AuthProvider({ children }) {
       // huecos pisaría los datos del padre.
       if (u && !isChild && u.uid !== lastUpsertedUid.current) {
         lastUpsertedUid.current = u.uid
+        await completarConGoogle(u) // cuentas vinculadas antes del 14-dic-2026, sin nombre
         await upsertUserProfile(u)
       }
     })
@@ -73,6 +81,7 @@ export function AuthProvider({ children }) {
         await linkWithPopup(actual, googleProvider)
         await auth.currentUser.reload().catch(() => {})
         const u = auth.currentUser
+        await completarConGoogle(u)
         setInvitadoUid(null); setChildMode(false); setUser(u)
         lastUpsertedUid.current = u.uid
         await upsertUserProfile(u)

@@ -5,6 +5,7 @@ import { authErrorKey } from '../lib/authErrors'
 import { CHILD_CODE_LOGIN_ENABLED } from '../lib/childCode'
 import { auth } from '../lib/firebase'
 import { setNovedades } from '../lib/novedades'
+import { trackEvent } from '../lib/analytics'
 
 // Una sola forma de entrar mientras CHILD_CODE_LOGIN_ENABLED esté a false
 // (ver lib/childCode.js): Google. El modo código —el hijo entra en la misma
@@ -54,19 +55,26 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', n
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  // Embudo del registro: abre el cuadro → pulsa Google → sign_up (AuthContext)
+  useEffect(() => { trackEvent('registro_abre', { desde: window.location.pathname }) }, [])
+
   function switchMode(next) {
     setMode(next); setErrorKey(''); setCode('')
   }
 
   async function handleGoogle() {
     setLoading(true); setErrorKey('')
+    trackEvent('registro_google', { desde: window.location.pathname })
     try {
       await loginWithGoogle()
       // Solo apunta si la casilla está marcada; desmarcada no da de baja a nadie
       if (novedades && auth.currentUser && !auth.currentUser.isAnonymous) await setNovedades(auth.currentUser.uid, true).catch(() => {})
       done()
     }
-    catch { setErrorKey('google') }
+    catch (err) {
+      trackEvent('registro_error', { codigo: err?.code ?? 'desconocido' })
+      setErrorKey('google')
+    }
     finally { setLoading(false) }
   }
 
