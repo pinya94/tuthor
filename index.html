@@ -7,7 +7,6 @@
     <title>Tuthor — Estudia con juegos: historia, matemáticas, geografía, ciencias e idiomas</title>
     <!-- description/canonical/OG: en runtime los gestiona SEOHead (helmet);
          en el HTML servido los inyecta scripts/prerender.mjs por URL -->
-    <meta name="google-adsense-account" content="ca-pub-9281841187642423">
 
     <!-- Google Fonts — async to avoid render-blocking -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,17 +18,9 @@
     <link rel="preconnect" href="https://consigueviajareneltiempogratis.firebaseapp.com" crossorigin>
 
 
-    <!-- Consent Mode v2 — TIENE que ir antes que AdSense y que Analytics.
-         Google exige una señal de consentimiento para servir anuncios en el
-         EEE; sin ella limita o bloquea la publicidad y expone la cuenta a
-         sanción, por muy aprobado que esté el sitio. Por defecto todo
-         DENEGADO: la ley pide que se deniegue hasta que el usuario elija, y
-         CookieBanner lo levanta con gtag('consent','update') (ver
-         src/lib/consent.js). wait_for_update le da 500 ms a esa decisión
-         antes de dar por buena la denegación.
-         requestNonPersonalizedAds: mientras no haya permiso explícito los
-         anuncios se piden SIN personalizar — que es además lo que toca en un
-         sitio con público menor de edad. -->
+    <!-- Todo denegado por defecto. Google Analytics NO se carga aquí: lo hace
+         src/lib/consent.js cuando la persona acepta la analítica. Sin anuncios
+         (dic-2026): no volver a poner aquí el script de AdSense. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -37,20 +28,10 @@
         ad_storage: 'denied',
         ad_user_data: 'denied',
         ad_personalization: 'denied',
-        analytics_storage: 'denied',
-        wait_for_update: 500
+        analytics_storage: 'denied'
       });
-      (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
     </script>
 
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9281841187642423" crossorigin="anonymous"></script>
-
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2JYFB6HNHF"></script>
-    <script>
-      gtag('js', new Date());
-      gtag('config', 'G-2JYFB6HNHF');
-    </script>
   </head>
   <body>
     <div id="root"></div>

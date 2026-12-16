@@ -18,7 +18,6 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import CoinsAnimation from './CoinsAnimation'
-import SupportBlock from './SupportBlock'
 import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
@@ -282,7 +281,6 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
           <p className="text-white/40 text-sm mb-6">
             {en ? 'Select a level to start' : ca ? 'Selecciona un nivell per començar' : 'Selecciona un nivel para empezar'}
           </p>
-          <SupportBlock variant="top" className="mb-6" />
           <div className="flex flex-col gap-3">
             {Object.entries(nivelInfo).map(([key, info]) => (
               <button key={key} onClick={() => setNivelSel(key)}

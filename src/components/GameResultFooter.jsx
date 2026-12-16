@@ -11,7 +11,6 @@ export default function GameResultFooter({ game, score, user, lang, conInvitacio
   const [equippedBanner, setEquippedBanner] = useState(null)
   const [equippedAvatar, setEquippedAvatar]  = useState(null)
   const [equippedFrame, setEquippedFrame]   = useState('default')
-  const [hidePhoto, setHidePhoto]           = useState(false)
 
   useEffect(() => {
     if (!user?.uid) return
@@ -19,7 +18,6 @@ export default function GameResultFooter({ game, score, user, lang, conInvitacio
       setEquippedBanner(c.equippedBanner ?? null)
       setEquippedAvatar(c.equippedAvatar ?? null)
       setEquippedFrame(c.equippedFrame ?? 'default')
-      setHidePhoto(c.hidePhoto ?? false)
     }).catch(() => {})
   }, [user?.uid])
 
@@ -51,8 +49,6 @@ export default function GameResultFooter({ game, score, user, lang, conInvitacio
         game={game}
         currentScore={score}
         currentUid={user?.uid}
-        currentName={user?.displayName}
-        currentPhoto={hidePhoto ? null : user?.photoURL}
         currentBannerId={equippedBanner}
         currentAvatarEmoji={equippedAvatar}
         currentFrameId={equippedFrame}

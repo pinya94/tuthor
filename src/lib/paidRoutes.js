@@ -14,7 +14,7 @@
 // pantalla de candado repetida, Google llevaba razón en penalizarlo.
 //
 // La suscripción ahora vende otra cosa: el panel de seguimiento completo
-// (ver Perfil.jsx) y quitar la tarjeta de apoyo/iGraal (ver IgraalCard.jsx),
+// (ver Perfil.jsx),
 // no el acceso al juego o al examen en sí.
 //
 // La tabla de rutas de pago de abajo NO se ha borrado a propósito — por si

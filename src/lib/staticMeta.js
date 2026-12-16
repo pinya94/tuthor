@@ -161,6 +161,12 @@ export const STATIC_META = {
   '/privacidad': {
     es: { title: 'Política de privacidad', desc: 'Política de privacidad y protección de datos de Tuthor: qué datos tratamos, con qué finalidad y cuáles son tus derechos.' },
     en: { title: 'Privacy policy', desc: 'Tuthor privacy and data protection policy: what data we process, why, and what your rights are.' },
+    ca: { title: 'Política de privacitat', desc: 'Política de privacitat i protecció de dades de Tuthor: quines dades tractem, amb quina finalitat i quins són els teus drets.' },
+  },
+  '/aviso-legal': {
+    es: { title: 'Aviso legal', desc: 'Quién está detrás de Tuthor, cómo contactar, para qué sirve la web y las condiciones de uso de sus juegos y exámenes.' },
+    en: { title: 'Legal notice', desc: 'Who is behind Tuthor, how to get in touch, what the site is for and the terms of use of its games and quizzes.' },
+    ca: { title: 'Avís legal', desc: 'Qui hi ha darrere de Tuthor, com contactar, per a què serveix el web i les condicions d’ús dels seus jocs i exàmens.' },
   },
   '/recursos': {
     es: { title: 'Recursos gratis para estudiar y dar clase', desc: 'Ejercicios de funciones, ecuaciones y estadística resueltos paso a paso, el sistema solar y el globo terráqueo en 3D, y tarjetas para imprimir. Gratis y sin registro.' },

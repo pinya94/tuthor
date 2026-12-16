@@ -1,13 +1,13 @@
 // /top — Ranking general: «Hoy» y «Este mes», por puntos (las monedas de cada
-// partida). Las cuentas salen con su nombre; quien juega sin cuenta, con su
-// apodo automático (lib/ranking.js).
+// partida). Todo el mundo sale con su apodo automático (lib/apodoAuto.js),
+// tenga cuenta o no.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SEOHead from '../components/SEOHead'
 import AuthModal from '../components/AuthModal'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
-import { periodos, getTop, getMiPuesto, apodoTexto, apodoDe, nombreEnRanking } from '../lib/ranking'
+import { periodos, getTop, getMiPuesto, apodoTexto, apodoDe } from '../lib/ranking'
 
 const MEDALLA = ['🥇', '🥈', '🥉']
 
@@ -29,7 +29,7 @@ export default function Top() {
   }, [tab, yoUid, per[tab]]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const actual = datos[tab]
-  const yo = user ? { emoji: '👤', texto: user.displayName || apodoTexto(apodoDe(user.uid), lang).texto } : invitadoUid ? apodoTexto(apodoDe(invitadoUid), lang) : null
+  const yo = yoUid ? apodoTexto(apodoDe(yoUid), lang) : null
   const pestaña = activo => `flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${activo ? 'bg-white text-black' : 'text-white/60 hover:text-white'}`
 
   return (
@@ -61,8 +61,8 @@ export default function Top() {
         {!user && (
           <button type="button" onClick={() => setAuth(true)} className="mt-3 w-full text-left rounded-xl border border-violet-400/30 bg-violet-500/10 hover:bg-violet-500/20 px-4 py-3 text-sm text-white/85">
             ✨ {invitadoUid
-              ? tr({ es: 'Juegas como invitado, con apodo. Entra con tu cuenta para salir con tu nombre.', en: 'You’re playing as a guest, with a nickname. Sign in to appear with your name.', ca: 'Jugues com a convidat, amb àlies. Entra amb el teu compte per sortir amb el teu nom.' })
-              : tr({ es: 'Juega una partida y sales en el ranking con un apodo. Con tu cuenta, sales con tu nombre.', en: 'Play a game and you appear on the leaderboard with a nickname. With an account, with your name.', ca: 'Juga una partida i surts al rànquing amb un àlies. Amb el teu compte, amb el teu nom.' })}
+              ? tr({ es: 'Juegas como invitado. Con cuenta no pierdes tu puesto y sumas desde cualquier dispositivo.', en: 'You’re playing as a guest. With an account you keep your spot and add points from any device.', ca: 'Jugues com a convidat. Amb compte no perds el teu lloc i sumes des de qualsevol dispositiu.' })
+              : tr({ es: 'Juega una partida y sales en el ranking con un apodo. Tu nombre no se enseña nunca.', en: 'Play a game and you appear on the leaderboard with a nickname. Your name is never shown.', ca: 'Juga una partida i surts al rànquing amb un àlies. El teu nom no es mostra mai.' })}
           </button>
         )}
 
@@ -70,7 +70,7 @@ export default function Top() {
           {!actual ? <li className="text-white/40 text-sm">{tr({ es: 'Cargando…', en: 'Loading…', ca: 'Carregant…' })}</li>
             : actual.top.length === 0 ? <li className="text-white/50 text-sm">{tr({ es: 'Nadie ha puntuado todavía. ¡El primer puesto está libre!', en: 'Nobody has scored yet. First place is up for grabs!', ca: 'Ningú no ha puntuat encara. El primer lloc és lliure!' })}</li>
             : actual.top.map((e, i) => {
-              const a = nombreEnRanking(e, lang)
+              const a = apodoTexto(apodoDe(e.uid), lang)
               const esYo = yoUid && e.uid === yoUid
               return (
                 <li key={e.uid} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 border ${esYo ? 'border-amber-400/50 bg-amber-400/10' : 'border-white/10 bg-white/[0.04]'}`}>

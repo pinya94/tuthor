@@ -503,8 +503,9 @@ service cloud.firestore {
       function validEntry() {
         let d = request.resource.data;
         return d.keys().hasOnly(['name', 'photoURL', 'score', 'updatedAt', 'avatarEmoji', 'bannerId', 'frameId'])
-          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
-          && (d.photoURL == null || (d.photoURL is string && d.photoURL.size() <= 500))
+          // Público y con menores: solo la clave del apodo, nunca nombre ni foto
+          && d.name is string && d.name.matches('^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}$')
+          && d.photoURL == null
           && d.score is number && d.score >= 0 && d.score <= 100000
           && d.updatedAt == request.time
           && (!('avatarEmoji' in d) || (d.avatarEmoji is string && d.avatarEmoji.size() <= 16))
@@ -534,17 +535,15 @@ service cloud.firestore {
     }
 
     // ── Ranking general «Top de hoy / del mes» (src/lib/ranking.js) ──
-    // Un doc por jugador y periodo (d-AAAA-MM-DD o m-AAAA-MM). Público: las
-    // cuentas salen con su nombre; los invitados (sesión anónima), con su
-    // APODO automático. Cada
+    // Un doc por jugador y periodo (d-AAAA-MM-DD o m-AAAA-MM). Público: todo
+    // el mundo sale con su APODO automático, nunca con su nombre. Cada
     // escritura suma 0-500 puntos (el tope de monedas de una partida), con
     // updatedAt de servidor y mínimo 15 s entre escrituras del mismo doc.
     match /rankings/{periodo}/entries/{uid} {
       function validRanking() {
         let d = request.resource.data;
         return periodo.matches('^(d-[0-9]{4}-[0-9]{2}-[0-9]{2}|m-[0-9]{4}-[0-9]{2})$')
-          && d.keys().hasOnly(['apodo', 'puntos', 'updatedAt', 'nombre'])
-          && (!('nombre' in d) || (d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 60))
+          && d.keys().hasOnly(['apodo', 'puntos', 'updatedAt'])
           && d.apodo is string && d.apodo.matches('^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}$')
           && d.puntos is number && d.updatedAt == request.time;
       }
@@ -556,10 +555,6 @@ service cloud.firestore {
         && request.resource.data.puntos > resource.data.puntos
         && request.resource.data.puntos - resource.data.puntos <= 500
         && request.time > resource.data.updatedAt + duration.value(15, 's');
-      // Invitado que se registra: su fila pasa a llevar su nombre, con los
-      // mismos puntos (lib/ranking.js → ponerNombre)
-      allow update: if isOwner(uid) && validRanking()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'updatedAt']);
       allow delete: if false;
     }
 

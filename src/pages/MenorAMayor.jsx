@@ -6,7 +6,6 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import TimelineBoard from '../components/TimelineBoard'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -138,7 +137,6 @@ export default function MenorAMayor() {
             className="w-full py-4 bg-sky-500 hover:bg-sky-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sky-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Començar! →' })}
           </button>
-          <SupportBlock variant="top" className="mt-4" />
           <ComoSeJuega>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 w-full">
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{tr({ es: 'Cómo funciona', en: 'How it works', ca: 'Com funciona' })}</p>

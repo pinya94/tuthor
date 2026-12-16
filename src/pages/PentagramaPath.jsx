@@ -23,7 +23,6 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import PentagramaSVG from '../components/PentagramaSVG'
 import PianoVirtual from '../components/PianoVirtual'
@@ -511,7 +510,6 @@ export default function PentagramaPath() {
               className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
               ▶ {tr({ es: 'Reanudar', en: 'Resume', ca: 'Reprendre' })}
             </button>
-            <SupportBlock variant="top" className="mt-4" />
             <ComoSeJuega>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-5">
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">

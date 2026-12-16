@@ -7,7 +7,6 @@ import { computeCoins } from '../lib/games'
 import { genRound, sameSet, TASKS } from '../lib/analizaFrases'
 import SelectorIdioma from '../components/SelectorIdioma'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SentenceBoard from '../components/SentenceBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -119,7 +118,6 @@ function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma })
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
         </button>
-        <SupportBlock variant="top" className="mt-4" />
         <ComoSeJuega>
           <div className="space-y-2 text-white/70 text-sm">{[['📋', T('h1', l)], ['👆', T('h2', l)], ['✓', T('h3', l)]].map(([e, text]) => (
             <div key={text} className="flex items-start gap-3 text-sm text-white/60">

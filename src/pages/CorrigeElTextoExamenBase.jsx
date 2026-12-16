@@ -10,7 +10,6 @@ import {
 import { TextoMarcable, ResumenRonda, RepasoFallos } from '../components/CorrigeTextoPiezas'
 import SEOHead from '../components/SEOHead'
 import QuizSchema from '../components/QuizSchema'
-import SupportBlock from '../components/SupportBlock'
 import CoinsAnimation from '../components/CoinsAnimation'
 
 // Examen de Corrige el Texto: la misma mecánica que el juego —marcar las
@@ -163,7 +162,6 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title,
           <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(badge)}</p>
           <h1 className="text-3xl font-black text-white text-center mb-1">{tr(title)}</h1>
           <p className="text-white/40 text-sm text-center mb-6">{tr(sub)}</p>
-          <SupportBlock variant="top" className="mb-5" />
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-5">
             {TX.reglas.map(([emoji, t, d]) => (
               <div key={emoji} className="flex items-start gap-4">

@@ -34,6 +34,13 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - Leaderboards: `leaderboards/{game}/entries/{uid}` — un doc por jugador. Top-N con orderBy+limit, posición con `getUserRank` (counts agregados). Los docs legacy `_stats/leaderboard_*` son solo lectura (fallback).
 - Cambios en `firestore.rules` requieren `npx firebase-tools deploy --only firestore:rules` (Vercel no los despliega).
 
+## Legal y datos personales
+
+- Titular en `src/data/titular.js`: lo rellena SOLO el usuario. Si falta un dato, el build de producción falla a propósito.
+- Rankings públicos: solo apodo automático (`src/lib/apodoAuto.js`; `apodo.js` es otro, el de los retos). Nunca nombre ni foto de la cuenta.
+- Sin anuncios ni afiliados. Analítica solo tras aceptar (`src/lib/consent.js`); sin aviso de cookies en los enlaces de reto.
+- Dato nuevo guardado o proveedor nuevo = actualizar `Privacidad.jsx` en los tres idiomas en el mismo cambio. Lo vigila `legal.test.js`.
+
 ## SEO
 
 - Meta única: `<SEOHead>` (src/components/SEOHead.jsx) — title, description, canonical y hreflang. `path` SIN prefijo de idioma; el idioma sale de LangContext. `PageMeta` es un wrapper legacy: no usarlo en código nuevo.

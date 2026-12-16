@@ -23,7 +23,6 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import CoinsAnimation from './CoinsAnimation'
-import SupportBlock from './SupportBlock'
 import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
@@ -131,7 +130,6 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
         <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(badge, l)}</p>
         <h1 className="text-3xl font-black text-white text-center mb-1">{sinEmoji(tr(title, l))}</h1>
         <p className="text-white/40 text-sm text-center mb-6">{tr(sub, l)}</p>
-        <SupportBlock variant="top" className="mb-5" />
         <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-5 mb-6 space-y-4">
           {[[Lista, L.r1t, L.r1d], [Bombilla, L.r2t, L.r2d], [Trofeo, L.r3t, L.r3d]].map(([Icono, tk, dk]) => (
             <div key={tr(tk, l)} className="flex items-start gap-3.5">

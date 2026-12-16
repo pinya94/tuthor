@@ -1,51 +1,54 @@
-// Traduce las preferencias del banner de cookies a la señal que espera
-// Google (Consent Mode v2). Punto ÚNICO: los valores por defecto se fijan en
-// index.html antes de cargar AdSense —tienen que estar puestos antes de la
-// primera petición de anuncio, no cuando arranca React— y todo cambio
-// posterior pasa por aquí.
-//
-// Por qué importa más de lo que parece: sin señal de consentimiento, Google
-// no sirve (o limita) publicidad al tráfico del EEE y puede sancionar la
-// cuenta. Es la diferencia entre "el sitio está aprobado" y "el sitio además
-// gana dinero".
-//
-// El público de Tuthor incluye menores, así que la personalización no se
-// activa nunca "por defecto": hace falta un sí explícito en el banner.
+// Google Analytics solo se descarga cuando la persona acepta la analítica.
+// Antes se cargaba siempre y mandaba señales «sin cookies» antes de preguntar.
+// No hay publicidad: los permisos de anuncios están siempre denegados.
 
-const GRANTED = 'granted'
-const DENIED = 'denied'
+const GA_ID = 'G-2JYFB6HNHF'
+let cargado = false
 
-// `advertising` es la categoría nueva del banner. `analytics` ya existía y
-// gobernaba Vercel Analytics; ahora gobierna además analytics_storage de GA4,
-// que hasta ahora se cargaba pasara lo que pasara.
 export function consentSignal(prefs) {
-  const ads = prefs?.advertising === true
-  const analytics = prefs?.analytics === true
   return {
-    ad_storage: ads ? GRANTED : DENIED,
-    ad_user_data: ads ? GRANTED : DENIED,
-    ad_personalization: ads ? GRANTED : DENIED,
-    analytics_storage: analytics ? GRANTED : DENIED,
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: prefs?.analytics === true ? 'granted' : 'denied',
   }
 }
 
-// Se llama al guardar el banner y también al arrancar con una decisión ya
-// guardada de una visita anterior: sin lo segundo, quien ya había aceptado
-// volvía a arrastrar el "denegado" por defecto de index.html toda la sesión.
+// Al guardar el aviso y al arrancar con una decisión de otra visita
 export function applyConsent(prefs) {
-  if (typeof window === 'undefined') return
-  const signal = consentSignal(prefs)
-
-  if (typeof window.gtag === 'function') {
-    window.gtag('consent', 'update', signal)
-  }
-
-  // Segundo cinturón, y solo eso: AdSense lee esta bandera al cargar y
-  // acto seguido sustituye el array de window.adsbygoogle por su propio
-  // objeto, así que escribirla DESPUÉS no sirve de nada (comprobado en el
-  // navegador: la propiedad desaparece). Sigue aquí porque applyConsent
-  // también corre al montar React, que a veces gana la carrera al script
-  // async. Quien de verdad manda es Consent Mode, arriba.
-  const ads = window.adsbygoogle
-  if (Array.isArray(ads)) ads.requestNonPersonalizedAds = prefs?.advertising === true ? 0 : 1
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  window.gtag('consent', 'update', consentSignal(prefs))
+  if (prefs?.analytics !== true || cargado || window.__PRERENDER__) return
+  cargado = true
+  window.gtag('js', new Date())
+  window.gtag('config', GA_ID)
+  const s = document.createElement('script')
+  s.async = true
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`
+  document.head.appendChild(s)
 }
+
+// Quien retira el permiso: fuera las cookies de Analytics y recarga, que es la
+// única forma de descargar el script.
+export function retirarAnalitica() {
+  window[`ga-disable-${GA_ID}`] = true // ni una señal más mientras recarga
+  const dominio = window.location.hostname.replace(/^www\./, '')
+  for (const c of document.cookie.split(';')) {
+    const n = c.split('=')[0].trim()
+    if (!n.startsWith('_ga')) continue
+    for (const d of ['', `; domain=${dominio}`, `; domain=.${dominio}`]) document.cookie = `${n}=; Max-Age=0; path=/${d}`
+  }
+  window.location.reload()
+}
+
+const ABRIR = 'tuthor:abrir-cookies'
+export const abrirCookies = () => window.dispatchEvent(new CustomEvent(ABRIR))
+export function alAbrirCookies(fn) {
+  window.addEventListener(ABRIR, fn)
+  return () => window.removeEventListener(ABRIR, fn)
+}
+
+// En un enlace de clase (reto con código, o proyectado) no se pregunta nada: no
+// tapa el juego y, como no hay respuesta, tampoco se carga la analítica.
+export const sinAvisoCookies = ({ pathname, search }) =>
+  /\/reto(\/|$)/.test(pathname) || new URLSearchParams(search).has('reto')

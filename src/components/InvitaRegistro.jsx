@@ -28,11 +28,11 @@ export default function InvitaRegistro({ uid, game, score, coins }) {
   const apodo = uid ? apodoTexto(apodoDe(uid), lang) : null
   const ranking = asignada === 'ranking'
   const titulo = ranking
-    ? tr({ es: '🏆 Guarda tu puesto con tu nombre', en: '🏆 Save your spot with your name', ca: '🏆 Desa el teu lloc amb el teu nom' })
+    ? tr({ es: '🏆 Guarda tu puesto en el ranking', en: '🏆 Save your spot on the leaderboard', ca: '🏆 Desa el teu lloc al rànquing' })
     : tr({ es: `💰 Guarda tus ${coins} monedas`, en: `💰 Save your ${coins} coins`, ca: `💰 Desa les teves ${coins} monedes` })
   const texto = ranking
     ? (apodo ? tr({ es: `Ahora sales como ${apodo.emoji} ${apodo.texto}. `, en: `You appear as ${apodo.emoji} ${apodo.texto}. `, ca: `Ara surts com ${apodo.emoji} ${apodo.texto}. ` }) : '')
-      + tr({ es: 'Con cuenta sales con tu nombre en el ranking.', en: 'With an account, the leaderboard shows your name.', ca: 'Amb compte surts amb el teu nom al rànquing.' })
+      + tr({ es: 'Con cuenta no pierdes tu puesto y sigues sumando desde cualquier dispositivo.', en: 'With an account you keep your spot and go on adding points from any device.', ca: 'Amb compte no perds el teu lloc i continues sumant des de qualsevol dispositiu.' })
     : tr({ es: 'Con cuenta se quedan contigo y las cambias por marcos y avatares.', en: 'With an account you keep them and swap them for frames and avatars.', ca: 'Amb compte es queden amb tu i les canvies per marcs i avatars.' })
 
   function alEntrar(desde) {

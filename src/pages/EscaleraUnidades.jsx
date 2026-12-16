@@ -7,7 +7,6 @@ import { computeCoins } from '../lib/games'
 import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES } from '../lib/escalera'
 import { EscaleraSVG, Teclado } from '../components/EscaleraUnidades'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
@@ -139,7 +138,6 @@ export default function EscaleraUnidades() {
             <Link to={localPath('/examen/escalera-unidades-test')} className="block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
               {tr({ es: 'Modo examen (con nota) →', en: 'Exam mode (graded) →', ca: 'Mode examen (amb nota) →' }, l)}
             </Link>
-            <SupportBlock variant="top" className="mt-4" />
             <ComoSeJuega>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5">
               {[

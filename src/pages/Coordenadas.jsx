@@ -6,7 +6,6 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { nuevoMazo, distanciaKm, evaluarDistancia } from '../lib/coordenadas'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenadas'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
@@ -318,7 +317,6 @@ export default function Coordenadas() {
           className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02]">
           {vidasRestantes <= 0 || rondas >= MAX_RONDAS || cola.length === 0 ? t.verResultado : t.siguiente}
         </button>
-        <SupportBlock variant="top" className="mt-4" />
       </div>
     )
   }

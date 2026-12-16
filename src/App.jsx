@@ -8,9 +8,9 @@ import { useFondo } from './lib/fondo'
 import Navbar from './components/Navbar'
 import SideNav, { useConBarraLateral } from './components/SideNav'
 import AvisoRetoDirecto from './components/AvisoRetoDirecto'
-import SideRails from './components/SideRails'
 import AccessGate from './components/AccessGate'
-import CookieBanner, { useCookieConsent } from './components/CookieBanner'
+import CookieBanner, { leerConsentimiento } from './components/CookieBanner'
+import PieLegal from './components/PieLegal'
 import ErrorBoundary from './components/ErrorBoundary'
 import { LangProvider, useLang } from './context/LangContext'
 import { applyConsent } from './lib/consent'
@@ -19,7 +19,6 @@ import { CURSOS_LANDING } from './data/landingsCurso'
 
 // Lazy-loaded pages — only downloaded when the user navigates to them
 const Landing            = lazy(() => import('./pages/Landing'))
-const PagoGracias        = lazy(() => import('./pages/PagoGracias'))
 const Home               = lazy(() => import('./pages/Home'))
 const Estudiar           = lazy(() => import('./pages/Estudiar'))
 const Temario            = lazy(() => import('./pages/Temario'))
@@ -88,6 +87,7 @@ const InfoEstudiar       = lazy(() => import('./pages/InfoEstudiar'))
 const InfoEstudiarFicha  = lazy(() => import('./pages/InfoEstudiarFicha'))
 const InfoDiaria         = lazy(() => import('./pages/InfoDiaria'))
 const Privacidad         = lazy(() => import('./pages/Privacidad'))
+const AvisoLegal         = lazy(() => import('./pages/AvisoLegal'))
 const Comunidad          = lazy(() => import('./pages/Comunidad'))
 const Admin              = lazy(() => import('./pages/Admin'))
 const Contacto           = lazy(() => import('./pages/Contacto'))
@@ -255,7 +255,6 @@ function AppRoutes() {
       <Route index element={<Home />} />
       <Route path="para-familias" element={<Landing />} />
       <Route path="app" element={<Navigate to=".." relative="path" replace />} />
-      <Route path="pago/gracias" element={<PagoGracias />} />
 
       {/* ── ESTUDIAR ── */}
       <Route path="estudiar" element={<Estudiar />} />
@@ -509,6 +508,7 @@ function AppRoutes() {
       <Route path="tienda" element={<Tienda />} />
       <Route path="mi-plan" element={<MiPlan />} />
       <Route path="privacidad" element={<Privacidad />} />
+      <Route path="aviso-legal" element={<AvisoLegal />} />
       <Route path="comunidad" element={<Comunidad />} />
       <Route path="admin" element={<Admin />} />
       <Route path="contacto" element={<Contacto />} />
@@ -571,12 +571,12 @@ function NotFound() {
 // venta y la vuelta del pago. Se les quita el chrome de la app (navbar, bosque
 // de fondo, partículas) para que se lean como lo que son — páginas de producto,
 // no producto. El path llega sin prefijo de idioma.
-const CHROMELESS_PATHS = new Set(['/para-familias', '/pago/gracias'])
+const CHROMELESS_PATHS = new Set(['/para-familias'])
 
 function useIsChromeless() {
   const { pathname } = useLocation()
   const neutral = pathname.replace(/^\/(en|ca)(?=\/|$)/, '') || '/'
-  // Sin la barra final, /pago/gracias/ y /pago/gracias son la misma página.
+  // Sin la barra final, /para-familias/ y /para-familias son la misma página.
   return CHROMELESS_PATHS.has(neutral.replace(/\/$/, '') || '/')
 }
 
@@ -614,18 +614,6 @@ function Layout({ onConsent }) {
   return (
     <ErrorBoundary>
     <LangProvider>
-      {/* <SideRails/> va DENTRO de cada rama, y repetido, a propósito. Puesto
-          una sola vez aquí fuera pasan las dos cosas malas a la vez: en la
-          landing ('/', chromeless) no se veía, y en el resto se colaba por
-          encima de los modales — el envoltorio `relative z-10` de abajo es un
-          contexto de apilamiento, así que un raíl hermano suyo con z-20 gana
-          al AuthModal (z-100) que vive DENTRO de él. Dentro del envoltorio,
-          el orden sale solo: contenido < raíles(20) < navbar(50) < modal(100). */}
-      {/* La landing NO lleva raíles: su columna es max-w-6xl (1152px) y a las
-          anchuras donde los raíles aparecen (1400px+) le pisarían el
-          contenido. Ahí la promoción va en el flujo de la propia página, con
-          su sitio pensado. /pago/gracias tampoco: alguien que acaba de pagar
-          es la última persona a la que enseñarle un anuncio. */}
       {chromeless ? (
         <div className="min-h-screen font-sans">{routes}</div>
       ) : (
@@ -652,8 +640,10 @@ function Layout({ onConsent }) {
             <Navbar />
             <AvisoRetoDirecto />
             <SideNav />
-            <ConBarraLateral>{routes}</ConBarraLateral>
-            <SideRails />
+            <ConBarraLateral>
+              {routes}
+              <PieLegal />
+            </ConBarraLateral>
           </div>
         </div>
       )}
@@ -664,21 +654,16 @@ function Layout({ onConsent }) {
 }
 
 export default function App() {
-  const saved = useCookieConsent()
-  const [consent, setConsent] = useState(saved)
-  const analyticsEnabled = consent?.analytics !== false
+  const [consent, setConsent] = useState(leerConsentimiento)
+  const analyticsEnabled = consent?.analytics === true
 
-  // index.html deja Consent Mode en "denegado" para todo hasta que se sepa
-  // qué eligió el usuario. Esto lo levanta: al arrancar con una decisión ya
-  // guardada de otra visita (si no, quien aceptó ayer arrastraba el denegado
-  // toda la sesión y no veía publicidad personalizada ni contaba en GA) y
-  // cada vez que la cambia en el banner.
+  // Nada de analítica hasta que se acepte (aquí o en una visita anterior).
   useEffect(() => { applyConsent(consent) }, [consent])
 
   return (
     <BrowserRouter>
       <Layout onConsent={setConsent} />
-      <Analytics disabled={!analyticsEnabled} />
+      {analyticsEnabled && <Analytics />}
     </BrowserRouter>
   )
 }

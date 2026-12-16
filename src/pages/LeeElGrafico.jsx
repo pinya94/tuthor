@@ -8,7 +8,6 @@ import { RANGOS, generarPregunta } from '../lib/lecturaGraficos'
 import GraficoDatos from '../components/GraficoDatos'
 import TablaDatos from '../components/TablaDatos'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 
@@ -207,7 +206,6 @@ export default function LeeElGrafico() {
               })}</p>
             </div>
           </ComoSeJuega>
-          <SupportBlock className="mt-4" />
         </div>
       </div>
     )

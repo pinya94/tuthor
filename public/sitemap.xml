@@ -1896,7 +1896,60 @@
   <url><loc>https://www.tuthor.es/ca/profesores</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
   <!-- LEGAL -->
-  <url><loc>https://www.tuthor.es/privacidad</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url>
+    <loc>https://www.tuthor.es/privacidad</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/privacidad" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/privacidad" />
+  </url>
+  <url>
+    <loc>https://www.tuthor.es/en/privacidad</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/privacidad" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/privacidad" />
+  </url>
+  <url>
+    <loc>https://www.tuthor.es/ca/privacidad</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/privacidad" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/privacidad" />
+  </url>
+  <url>
+    <loc>https://www.tuthor.es/aviso-legal</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/aviso-legal" />
+  </url>
+  <url>
+    <loc>https://www.tuthor.es/en/aviso-legal</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/aviso-legal" />
+  </url>
+  <url>
+    <loc>https://www.tuthor.es/ca/aviso-legal</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tuthor.es/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tuthor.es/en/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.tuthor.es/ca/aviso-legal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tuthor.es/aviso-legal" />
+  </url>
 
   <!-- Juegos en inglés (una clase de EE. UU. los usa desde Google Classroom) -->
   <url><loc>https://www.tuthor.es/en/juegos/portero</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
