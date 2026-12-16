@@ -1,5 +1,5 @@
 // Marco común del aviso legal y la privacidad. Cada sección es { t, p } con
-// { es, en, ca }; dentro del texto, {titular} {nif} {domicilio} {email} se
+// { es, en, ca }; dentro del texto, {titular} y {email} se
 // sustituyen por los datos de data/titular.js.
 import { Link } from 'react-router-dom'
 import SEOEstatico from './SEOEstatico'
@@ -9,7 +9,7 @@ import { TITULAR } from '../data/titular'
 export default function PaginaLegal({ path, icono, titulo, intro, secciones, actualizado }) {
   const { tr, localPath } = useLang()
   const falta = tr({ es: '[PENDIENTE DE RELLENAR]', en: '[TO BE COMPLETED]', ca: '[PENDENT D’OMPLIR]' })
-  const datos = { titular: TITULAR.nombre, nif: TITULAR.nif, domicilio: TITULAR.domicilio, email: TITULAR.email }
+  const datos = { titular: TITULAR.nombre, email: TITULAR.email }
   const rellena = txt => txt.replace(/\{(\w+)\}/g, (_, k) => datos[k] || falta)
   return (
     <div className="min-h-screen px-4 py-10 sm:px-8">

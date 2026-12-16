@@ -7,9 +7,9 @@ const SECCIONES = [
   {
     t: { es: '1. Quién responde de tus datos', en: '1. Who is responsible for your data', ca: '1. Qui respon de les teves dades' },
     p: {
-      es: 'El responsable del tratamiento es {titular}, con NIF {nif} y dirección en {domicilio}. Para cualquier cosa sobre tus datos, escribe a {email}.',
-      en: 'The data controller is {titular}, tax ID {nif}, at {domicilio}. For anything about your data, write to {email}.',
-      ca: 'El responsable del tractament és {titular}, amb NIF {nif} i adreça a {domicilio}. Per a qualsevol cosa sobre les teves dades, escriu a {email}.',
+      es: 'El responsable del tratamiento es {titular}. Para cualquier cosa sobre tus datos, escribe a {email}.',
+      en: 'The data controller is {titular}. For anything about your data, write to {email}.',
+      ca: 'El responsable del tractament és {titular}. Per a qualsevol cosa sobre les teves dades, escriu a {email}.',
     },
   },
   {
@@ -139,6 +139,6 @@ export default function Privacidad() {
     <PaginaLegal path="/privacidad" icono="🔒" secciones={SECCIONES}
       titulo={{ es: 'Política de privacidad y cookies', en: 'Privacy and cookie policy', ca: 'Política de privacitat i galetes' }}
       intro={{ es: 'Qué datos guardamos, para qué y qué puedes hacer con ellos.', en: 'What data we store, why, and what you can do about it.', ca: 'Quines dades desem, per a què i què pots fer-hi.' }}
-      actualizado={{ es: '17 de diciembre de 2026', en: '17 December 2026', ca: '17 de desembre de 2026' }} />
+      actualizado={{ es: '16 de diciembre de 2026', en: '16 December 2026', ca: '16 de desembre de 2026' }} />
   )
 }

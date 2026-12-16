@@ -1,12 +1,11 @@
-// Quién es el titular de Tuthor (aviso legal y privacidad). Los pide el
-// artículo 10 de la LSSI y el 13 del RGPD. Los rellena SOLO el titular.
-// Mientras falte alguno, las páginas enseñan «pendiente» y el build de
-// producción falla (scripts/prerender.mjs), para no publicarlo a medias.
+// Quién es el titular de Tuthor (aviso legal y privacidad, art. 13 RGPD).
+// Decidido por el titular (dic-2026): solo nombre y correo, porque la web no
+// tiene anuncios, afiliados ni nada a la venta. NIF y dirección NO se publican
+// aquí; si algún día vuelve a haber ingresos, los pide el art. 10 de la LSSI.
+// Si falta alguno, el build de producción falla (scripts/prerender.mjs).
 export const TITULAR = {
-  nombre: '',    // nombre y apellidos, o razón social
-  nif: '',       // para una persona, el DNI con su letra
-  domicilio: '', // dirección de contacto (será pública)
-  email: '',     // correo de contacto (será público)
+  nombre: 'Marc Peñalver Fa',
+  email: 'tuthorplataformaeducativa@gmail.com',
 }
 
 export const faltaTitular = () => Object.keys(TITULAR).filter(k => !TITULAR[k].trim())

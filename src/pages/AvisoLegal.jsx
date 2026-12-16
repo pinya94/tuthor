@@ -5,16 +5,10 @@ const SECCIONES = [
     t: { es: '1. Titular', en: '1. Owner', ca: '1. Titular' },
     p: {
       es: `Nombre: {titular}
-NIF: {nif}
-Dirección: {domicilio}
 Correo: {email}`,
       en: `Name: {titular}
-Tax ID (NIF): {nif}
-Address: {domicilio}
 Email: {email}`,
       ca: `Nom: {titular}
-NIF: {nif}
-Adreça: {domicilio}
 Correu: {email}`,
     },
   },
@@ -73,6 +67,6 @@ export default function AvisoLegal() {
     <PaginaLegal path="/aviso-legal" icono="📄" secciones={SECCIONES}
       titulo={{ es: 'Aviso legal', en: 'Legal notice', ca: 'Avís legal' }}
       intro={{ es: 'Quién está detrás de Tuthor y en qué condiciones se usa la web.', en: 'Who is behind Tuthor and the terms for using the site.', ca: 'Qui hi ha darrere de Tuthor i en quines condicions es fa servir el web.' }}
-      actualizado={{ es: '17 de diciembre de 2026', en: '17 December 2026', ca: '17 de desembre de 2026' }} />
+      actualizado={{ es: '16 de diciembre de 2026', en: '16 December 2026', ca: '16 de desembre de 2026' }} />
   )
 }
