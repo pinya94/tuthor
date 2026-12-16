@@ -32,7 +32,7 @@ export default function InvitaRegistro({ uid, game, score, coins }) {
     : tr({ es: `💰 Guarda tus ${coins} monedas`, en: `💰 Save your ${coins} coins`, ca: `💰 Desa les teves ${coins} monedes` })
   const texto = ranking
     ? (apodo ? tr({ es: `Ahora sales como ${apodo.emoji} ${apodo.texto}. `, en: `You appear as ${apodo.emoji} ${apodo.texto}. `, ca: `Ara surts com ${apodo.emoji} ${apodo.texto}. ` }) : '')
-      + tr({ es: 'Con cuenta sales con tu nombre en el ranking.', en: 'With an account, the leaderboard shows your name.', ca: 'Amb compte surts amb el teu nom al rànquing.' })
+      + tr({ es: 'Con cuenta sales con tu nombre de pila en el ranking.', en: 'With an account, the leaderboard shows your first name.', ca: 'Amb compte surts amb el teu nom de pila al rànquing.' })
     : tr({ es: 'Con cuenta se quedan contigo y las cambias por marcos y avatares.', en: 'With an account you keep them and swap them for frames and avatars.', ca: 'Amb compte es queden amb tu i les canvies per marcs i avatars.' })
 
   function alEntrar(desde) {

@@ -11,7 +11,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { CHILD_CODE_LOGIN_ENABLED } from '../childCode.js'
-import { MONETIZATION_ENABLED } from '../access.js'
 
 const LANDING = readFileSync(new URL('../../pages/Landing.jsx', import.meta.url), 'utf8')
 
@@ -30,14 +29,8 @@ describe('el copy de la landing conoce los interruptores', () => {
     expect(
       ramas.length,
       'El copy que depende del código del hijo tiene que ir en una rama ' +
-      '`CHILD_CODE_LOGIN_ENABLED ? … : …`, como ya se hace con MONETIZATION_ENABLED.',
+      '`CHILD_CODE_LOGIN_ENABLED ? … : …`.',
     ).toBeGreaterThanOrEqual(2)
-  })
-
-  it('sigue ramificando también el copy de pago', () => {
-    // El mismo patrón, para el otro interruptor: si se apaga la monetización
-    // y el copy no lo sabe, la página promete un plan que no se puede pagar.
-    expect(LANDING.match(/MONETIZATION_ENABLED/g)?.length ?? 0).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -87,6 +80,5 @@ describe('con el código del hijo apagado, no se promete', () => {
 describe('los interruptores son booleanos de verdad', () => {
   it('para que las ramas de copy sean predecibles', () => {
     expect(typeof CHILD_CODE_LOGIN_ENABLED).toBe('boolean')
-    expect(typeof MONETIZATION_ENABLED).toBe('boolean')
   })
 })

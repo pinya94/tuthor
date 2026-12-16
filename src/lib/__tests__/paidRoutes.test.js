@@ -68,7 +68,7 @@ describe('la tabla dormida (wouldRequireAccessIfEnabled) sigue siendo correcta',
     '/estudiar/idiomas/espanol/gramatica',
     '/estudiar/matematicas/funciones',
     '/info/juegos', '/info/estudiar', '/info/estudiar/fuerzas',
-    '/privacidad', '/contacto', '/profesores', '/pago/gracias',
+    '/privacidad', '/contacto', '/profesores', '/aviso-legal',
   ]
 
   for (const path of free) {

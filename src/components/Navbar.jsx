@@ -91,7 +91,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
   const [avatarMenu, setAvatarMenu] = useState(false)
-  const { user, childMode, logout } = useAuth()
+  const { user, logout } = useAuth()
   const { lang, t, tr, localPath, switchLang } = useLang()
 
   const authLoading = user === undefined
@@ -211,11 +211,6 @@ export default function Navbar() {
                     <Link to={localPath('/tienda')} onClick={() => { setAvatarMenu(false) }} className="block w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors border-t border-white/5">
                       🛍 {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
                     </Link>
-                    {!childMode && (
-                      <Link to={localPath('/mi-plan')} onClick={() => { setAvatarMenu(false) }} className="block w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors border-t border-white/5">
-                        💳 {tr({ es: 'Mi plan', en: 'My plan', ca: 'El meu pla' })}
-                      </Link>
-                    )}
                     {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
                       <Link to={localPath('/admin')} onClick={() => { setAvatarMenu(false) }} className="block w-full text-left px-4 py-3 text-sm text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-colors border-t border-white/5">
                         🛠️ Admin
@@ -316,11 +311,6 @@ export default function Navbar() {
                   <Link to={localPath('/tienda')} onClick={() => { setMenuOpen(false) }} className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
                     🛍 {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
                   </Link>
-                  {!childMode && (
-                    <Link to={localPath('/mi-plan')} onClick={() => { setMenuOpen(false) }} className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
-                      💳 {tr({ es: 'Mi plan', en: 'My plan', ca: 'El meu pla' })}
-                    </Link>
-                  )}
                   {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
                     <Link to={localPath('/admin')} onClick={() => { setMenuOpen(false) }} className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-all">
                       🛠️ {t('nav.admin')}

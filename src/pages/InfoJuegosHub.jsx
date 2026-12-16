@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
-import AdSlot from '../components/AdSlot'
 import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 
@@ -167,7 +166,6 @@ export default function InfoJuegosHub() {
 
           <p className="text-white/60 leading-relaxed max-w-2xl mx-auto text-center text-lg">{d.body}</p>
 
-          <AdSlot placement="inArticle" className="my-8" />
 
           {grupos.map(({ cat, juegos }, gIdx) => {
             const cm = cat[L] || cat.es
@@ -206,7 +204,6 @@ export default function InfoJuegosHub() {
 
                 {gIdx < grupos.length - 1 && (
                   <>
-                    <AdSlot placement="inArticle" className="mt-8" />
                     <hr className="border-white/10 mt-6" />
                   </>
                 )}
@@ -222,7 +219,6 @@ export default function InfoJuegosHub() {
             <p className="text-white/60 leading-relaxed max-w-3xl">{d.proximamenteTexto}</p>
           </section>
 
-          <AdSlot placement="inArticle" className="my-8" />
 
           <footer className="text-center pt-4">
             <Link to={localPath('/juegos')}

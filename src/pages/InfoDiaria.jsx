@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import AdSlot from '../components/AdSlot'
 import SEOEstatico from '../components/SEOEstatico'
 
 const DATA = {
@@ -90,7 +89,6 @@ export default function InfoDiaria() {
       <div className="text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-12">
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           <section className="mb-10">
             <h2 className="text-2xl font-black text-white mb-6">{d.porQue}</h2>
@@ -104,7 +102,6 @@ export default function InfoDiaria() {
             </div>
           </section>
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           <section className="mb-10">
             <h2 className="text-2xl font-black text-white mb-6">{d.tiposH2}</h2>
@@ -126,7 +123,6 @@ export default function InfoDiaria() {
             <p className="text-white/60 leading-relaxed">{d.rachaTexto}</p>
           </section>
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           <footer className="text-center pt-4">
             <h2 className="text-2xl font-black text-white mb-3">{d.ctaTitulo}</h2>

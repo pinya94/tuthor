@@ -15,7 +15,6 @@ import JuegoDestacado from '../components/JuegoDestacado'
 import CatalogoJuegos from '../components/CatalogoJuegos'
 import BuscadorTuthor from '../components/BuscadorTuthor'
 import SEOHead from '../components/SEOHead'
-import AdSlot from '../components/AdSlot'
 import { cifrasTuthor } from '../lib/descubre'
 import { DESTACADO } from '../data/destacados'
 import { useAuth } from '../context/AuthContext'
@@ -78,7 +77,6 @@ export default function Home() {
 
         <CatalogoJuegos excluir={DESTACADO.slug} className="mt-6" />
 
-        <AdSlot placement="inArticle" className="mt-8" />
 
         {/* Texto propio para buscadores (y para quien quiera saber qué es esto) */}
         <section className="mt-10 max-w-3xl text-white/60 text-[15px] leading-relaxed space-y-3">

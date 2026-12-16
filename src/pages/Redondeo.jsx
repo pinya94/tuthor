@@ -7,7 +7,6 @@ import { computeCoins } from '../lib/games'
 import { nuevaRonda, esCorrecta, formatNum, placeFrase } from '../lib/redondeo'
 import { RectaRedondeo } from '../components/RectaRedondeo'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 
@@ -131,7 +130,6 @@ export default function Redondeo() {
             <Link to={localPath('/examen/redondeo-test')} className="block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
               {tr({ es: 'Modo examen (con nota) →', en: 'Exam mode (graded) →', ca: 'Mode examen (amb nota) →' }, l)}
             </Link>
-            <SupportBlock variant="top" className="mt-4" />
             <ComoSeJuega>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5">
               {[

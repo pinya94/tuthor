@@ -9,6 +9,7 @@ import { isKnownGame } from './games'
 import { rachaVigente } from './statsAggregation'
 import { recordAssignmentCompletion } from './assignments'
 import { sumarAlRanking } from './ranking'
+import { apodoDe, nombreDePila } from './apodoAuto'
 
 // ── Aviso "tarea completada" para GameEndScreen ──────────────────────────────
 // recordAssignmentCompletion corre fire-and-forget desde saveActivity, así
@@ -37,12 +38,12 @@ export function consumeCompletedAssignments() {
 const lbEntryRef = (game, uid) => doc(db, 'leaderboards', game, 'entries', uid)
 const lbEntriesCol = game => collection(db, 'leaderboards', game, 'entries')
 
-async function updateLeaderboard(game, uid, name, photoURL, score, avatarEmoji, bannerId, frameId) {
+async function updateLeaderboard(game, uid, nombre, score, avatarEmoji, bannerId, frameId) {
   try {
     const entry = {
-      // Truncado a 40: las rules rechazan nombres desbocados (tope 60)
-      name: (name || 'Anónimo').slice(0, 40),
-      photoURL: photoURL || null,
+      // Público: solo el nombre de pila (o la clave del apodo). Nunca apellidos ni foto
+      name: nombreDePila(nombre) ?? apodoDe(uid),
+      photoURL: null,
       score,
       updatedAt: serverTimestamp(),
     }
@@ -208,8 +209,7 @@ export async function saveActivity(uid, data) {
       const currentBest = current.bestScores?.[data.game] || 0
       if (data.score > currentBest) {
         updates[`bestScores.${data.game}`] = data.score
-        const photo = current.hidePhoto ? null : (data.userPhoto || null)
-        updateLeaderboard(data.game, uid, data.userName, photo, data.score, current.equippedAvatar || null, current.equippedBanner || null, current.equippedFrame || null).catch(() => {})
+        updateLeaderboard(data.game, uid, data.userName, data.score, current.equippedAvatar || null, current.equippedBanner || null, current.equippedFrame || null).catch(() => {})
       }
       const currentGameBest = current.statsByGame?.[data.game]?.bestScore || 0
       if (data.score > currentGameBest) updates[`statsByGame.${data.game}.bestScore`] = data.score

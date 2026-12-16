@@ -7,7 +7,6 @@ import { computeCoins } from '../lib/games'
 import { genRound, isCorrect, explicacion, ESTADO_LABELS } from '../lib/circuito'
 import GameEndScreen from '../components/GameEndScreen'
 import CircuitoDiagrama, { siguienteEstado, Leyenda } from '../components/CircuitoDiagrama'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 
@@ -84,7 +83,6 @@ function DifficultyScreen({ onSelect, l }) {
           className="block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
           {T('exam', l)}
         </Link>
-        <SupportBlock variant="top" className="mt-4" />
         <ComoSeJuega>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-4">
           <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{T('how', l)}</p>

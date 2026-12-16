@@ -38,12 +38,20 @@ import sparticuzChromium from '@sparticuz/chromium'
 import { preview } from 'vite'
 
 import { resolveMeta, BASE_URL } from './seoMeta.mjs'
+import { faltaTitular } from '../src/data/titular.js'
 // requiresAccess/normalizePath ya NO se usan para excluir URLs (ver el
 // comentario junto a `urls` más abajo) — se dejan de importar aquí; el
 // snippet de reversión de emergencia que documenta ese comentario los
 // necesitaría de vuelta.
 
 const ON_VERCEL = Boolean(process.env.VERCEL)
+
+// El aviso legal y la privacidad sin titular no se publican: en producción el
+// build se para aquí (sigue en línea la versión anterior). En un preview, no.
+if (process.env.VERCEL_ENV === 'production' && faltaTitular().length) {
+  console.error(`Faltan datos del titular en src/data/titular.js: ${faltaTitular().join(', ')}`)
+  process.exit(1)
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // Concurrencia baja: la máquina de build de Vercel tiene solo 2 núcleos.

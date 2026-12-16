@@ -33,8 +33,8 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', n
   const { loginWithGoogle, loginWithChildCode } = useAuth()
   const done = onSuccess ?? onClose
   // Puede montarse fuera del LangProvider: tr cae al español
-  let tr = obj => obj.es
-  try { const ctx = useLang(); if (ctx?.tr) tr = ctx.tr } catch { /* fuera del provider */ }
+  let tr = obj => obj.es, idioma = 'es'
+  try { const ctx = useLang(); if (ctx?.tr) { tr = ctx.tr; idioma = ctx.lang } } catch { /* fuera del provider */ }
 
   // CHILD_CODE_LOGIN_ENABLED=false fuerza 'login' pase lo que sea defaultMode:
   // sin esto, un caller que aún pidiera defaultMode="child" (ninguno lo hace
@@ -183,12 +183,15 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', n
           )}
 
           {!isChild && (
-            <p className="mt-4 text-white/20 text-xs">
+            <p className="mt-4 text-white/55 text-xs leading-relaxed">
               {tr({
-                es: 'Al entrar aceptas que tus partidas se guarden en tu cuenta',
-                en: 'By signing in you agree that your games will be saved to your account',
-                ca: 'En entrar acceptes que les teves partides es desin al teu compte',
-              })}
+                es: 'Guardaremos tu nombre, tu correo, tu foto y tus partidas. En los rankings sales solo con tu nombre de pila. Si tienes menos de 14 años, pide a tu madre, padre o tutor que cree la cuenta contigo.',
+                en: 'We will store your name, email, photo and games. Leaderboards only show your first name. If you are under 14, ask a parent or guardian to create the account with you.',
+                ca: 'Desarem el teu nom, el teu correu, la teva foto i les teves partides. Als rànquings surts només amb el teu nom de pila. Si tens menys de 14 anys, demana a la teva mare, pare o tutor que creï el compte amb tu.',
+              })}{' '}
+              <a href={idioma === 'es' ? '/privacidad' : `/${idioma}/privacidad`} target="_blank" rel="noopener" className="underline hover:text-white">
+                {tr({ es: 'Privacidad', en: 'Privacy', ca: 'Privacitat' })}
+              </a>
             </p>
           )}
         </div>

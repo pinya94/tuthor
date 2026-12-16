@@ -4,7 +4,6 @@ import { FOTOS, EPOCAS } from '../data/epocasHistoricas'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
@@ -384,7 +383,6 @@ export default function EpocasHistoricas() {
         >
           {t.confirmar}
         </button>
-        <SupportBlock variant="top" className="mt-4" />
       </div>
     )
   }

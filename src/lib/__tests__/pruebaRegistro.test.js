@@ -6,7 +6,7 @@ vi.mock('firebase/firestore', () => ({
   doc: (_db, ...ruta) => ({ ruta: ruta.join('/') }),
   setDoc: async (ref, datos) => { escrituras.push({ tipo: 'set', ruta: ref.ruta, datos }) },
   updateDoc: async (ref, datos) => { escrituras.push({ tipo: 'update', ruta: ref.ruta, datos }) },
-  increment: n => ({ inc: n }), serverTimestamp: () => 'ahora',
+  deleteField: () => 'fuera', increment: n => ({ inc: n }), serverTimestamp: () => 'ahora',
   getDocs: vi.fn(), getDoc: vi.fn(), collection: vi.fn(), query: vi.fn(), orderBy: vi.fn(), limit: vi.fn(), where: vi.fn(), getCountFromServer: vi.fn(),
 }))
 vi.mock('firebase/auth', () => ({ signInAnonymously: vi.fn() }))
@@ -42,15 +42,17 @@ describe('prueba A/B de la invitación a registrarse', () => {
     expect(ganadora({ vistas: 300, clics: 30 }, { vistas: 300, clics: 8 })).toBe('a')
   })
 
-  it('al registrarse, la partida ya sumada como invitado no suma dos veces: solo pone el nombre', async () => {
+  it('al registrarse, la partida ya sumada como invitado no suma dos veces: solo pone el nombre de pila', async () => {
     await sumarComoInvitado(45)
     escrituras.length = 0
     usuario = { uid: 'anon1', isAnonymous: false }
     await sumarAlRanking('anon1', 45, 'Ana Gil')
     expect(escrituras.map(e => e.tipo)).toEqual(['update', 'update'])
-    expect(escrituras[0].datos).toEqual({ nombre: 'Ana Gil', updatedAt: 'ahora' })
+    expect(escrituras[0].datos).toEqual({ nombre: 'Ana', updatedAt: 'ahora' })
     escrituras.length = 0
     await sumarAlRanking('anon1', 45, 'Ana Gil') // la siguiente partida sí suma
     expect(escrituras[0].datos.puntos).toEqual({ inc: 45 })
+    expect(escrituras[0].datos.nombre).toBe('Ana') // nunca el apellido
+    expect(JSON.stringify(escrituras)).not.toMatch(/Gil/)
   })
 })

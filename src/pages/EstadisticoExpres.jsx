@@ -7,7 +7,6 @@ import { computeCoins } from '../lib/games'
 import { RANGOS, generarRonda, explicacion } from '../lib/estadisticoEngine'
 import GameEndScreen from '../components/GameEndScreen'
 import { ComoSeJuega } from '../components/IntroJuego'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
 import { ArteJuego } from '../components/arte'
@@ -199,7 +198,6 @@ export default function EstadisticoExpres() {
             className="w-full py-4 bg-sky-500 hover:bg-sky-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sky-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Comença! →' })}
           </button>
-          <SupportBlock variant="top" className="mt-4" />
           <ComoSeJuega>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-5 space-y-2.5 text-sm">
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{tr({ es: 'Reglas', en: 'Rules', ca: 'Regles' })}</p>

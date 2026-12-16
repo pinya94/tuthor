@@ -7,7 +7,6 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import { ComoSeJuega } from '../components/IntroJuego'
-import SupportBlock from '../components/SupportBlock'
 import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
@@ -150,7 +149,6 @@ function Intro({ pool, onStart, lang }) {
         >
           {lang === 'ca' ? 'Començar partida →' : en ? 'Start game →' : 'Empezar partida →'}
         </button>
-        <SupportBlock variant="top" className="mt-4" />
         <ComoSeJuega>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-4">
           {(lang === 'ca' ? [

@@ -2,7 +2,6 @@ import { useParams, Link, Navigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
 import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
-import AdSlot from '../components/AdSlot'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import DescubreTuthor from '../components/DescubreTuthor'
 import { rutaDeAlternativa } from '../lib/descubre'
@@ -107,7 +106,6 @@ export default function InfoJuegoFicha() {
             )}
           </div>
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           {/* Beneficios */}
           <section className="mb-10">
@@ -137,7 +135,6 @@ export default function InfoJuegoFicha() {
             </Link>
           </div>
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           {/* En papel */}
           <section className="mb-10">
@@ -197,7 +194,6 @@ export default function InfoJuegoFicha() {
             </div>
           </section>
 
-          <AdSlot placement="inArticle" className="mb-10" />
 
           {/* CTA final */}
           <footer className="text-center pt-4">

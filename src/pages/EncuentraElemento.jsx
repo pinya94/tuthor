@@ -6,7 +6,6 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { genRound, isCorrectGuess, pistaTexto } from '../lib/encuentraElemento'
 import GameEndScreen from '../components/GameEndScreen'
-import SupportBlock from '../components/SupportBlock'
 import TablaPeriodicaGrid from '../components/TablaPeriodicaGrid'
 import { TIPOS } from '../data/tablaperiodica'
 import SEOHead from '../components/SEOHead'
@@ -317,7 +316,6 @@ export default function EncuentraElemento() {
             className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100">
             {t.marcar}
           </button>
-          <SupportBlock variant="top" className="mt-4" />
         </div>
       )}
       {isResult && (

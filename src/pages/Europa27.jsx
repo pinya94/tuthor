@@ -16,8 +16,10 @@ import { PERFILES } from '../lib/ritmoPartida'
 
 // Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
 // tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
-const PERFIL = 'pasos'
-const PF = PERFILES[PERFIL]
+// La ficha del país se queda 3 s tras acertar (con el reloj parado): con los
+// 1,4 s del perfil no daba tiempo a leerla.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 3000 }
+const PF = PERFIL
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },

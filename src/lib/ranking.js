@@ -3,79 +3,21 @@
 // (computeCoins, que ya iguala los juegos entre sí), nunca el tiempo jugado:
 // decisión del usuario, para no premiar estar enganchado.
 //
-// Nombre: quien tiene cuenta sale con su NOMBRE registrado (decisión del
-// usuario, 20-nov-2026, igual que en los récords de cada juego). Quien juega
-// sin cuenta sale con un APODO AUTOMÁTICO fijo («Erizo Veloz 42»), sacado del
-// uid de una sesión anónima de Firebase que solo existe para esto
+// Nombre: con cuenta, solo el NOMBRE DE PILA («Marc»), nunca apellidos ni foto
+// (dic-2026; antes salía el nombre entero de Google). Sin cuenta, un APODO
+// AUTOMÁTICO fijo («Erizo Veloz 42»).
+// Quien juega sin cuenta suma con una sesión anónima de Firebase
 // (sumarComoInvitado; AuthContext la sigue tratando como «sin cuenta»).
-// Todos guardan la clave del apodo («3-7-42»), que se pinta en el idioma de
-// quien mira; `nombre` solo lo llevan las cuentas.
 //
 // Firestore: rankings/{periodo}/entries/{uid} = { apodo, puntos, updatedAt, nombre? }
 // con periodo 'd-AAAA-MM-DD' (día) o 'm-AAAA-MM' (mes), en hora de España.
 // Las rules solo dejan sumar 0-500 por escritura y una cada 15 s.
-import { doc, setDoc, updateDoc, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, updateDoc, deleteField, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
 import { signInAnonymously } from 'firebase/auth'
 import { db, auth } from './firebase'
+import { apodoDe, nombreDePila } from './apodoAuto'
 
-// Animales en masculino en los tres idiomas (para que el adjetivo concuerde)
-// y emojis de Unicode ≤ 11 (Windows 10, ver emoji-support.test.js).
-export const ANIMALES = [
-  { emoji: '🦔', es: 'Erizo', en: 'Hedgehog', ca: 'Eriçó' },
-  { emoji: '🐺', es: 'Lobo', en: 'Wolf', ca: 'Llop' },
-  { emoji: '🦉', es: 'Búho', en: 'Owl', ca: 'Mussol' },
-  { emoji: '🐯', es: 'Tigre', en: 'Tiger', ca: 'Tigre' },
-  { emoji: '🐬', es: 'Delfín', en: 'Dolphin', ca: 'Dofí' },
-  { emoji: '🐨', es: 'Koala', en: 'Koala', ca: 'Koala' },
-  { emoji: '🐼', es: 'Panda', en: 'Panda', ca: 'Panda' },
-  { emoji: '🦅', es: 'Halcón', en: 'Hawk', ca: 'Falcó' },
-  { emoji: '🐧', es: 'Pingüino', en: 'Penguin', ca: 'Pingüí' },
-  { emoji: '🐻', es: 'Oso', en: 'Bear', ca: 'Ós' },
-  { emoji: '🦁', es: 'León', en: 'Lion', ca: 'Lleó' },
-  { emoji: '🐱', es: 'Gato', en: 'Cat', ca: 'Gat' },
-  { emoji: '🐴', es: 'Caballo', en: 'Horse', ca: 'Cavall' },
-  { emoji: '🐲', es: 'Dragón', en: 'Dragon', ca: 'Drac' },
-  { emoji: '🐙', es: 'Pulpo', en: 'Octopus', ca: 'Pop' },
-  { emoji: '🦊', es: 'Zorro', en: 'Fox', ca: 'Guineu' },
-]
-// Adjetivos invariables en castellano; en catalán, la forma que va con el
-// animal (Guineu es femenino: lleva su propia forma).
-export const ADJETIVOS = [
-  { es: 'Veloz', en: 'Swift', ca: 'Veloç', caF: 'Veloç' },
-  { es: 'Valiente', en: 'Brave', ca: 'Valent', caF: 'Valenta' },
-  { es: 'Feliz', en: 'Happy', ca: 'Feliç', caF: 'Feliç' },
-  { es: 'Audaz', en: 'Bold', ca: 'Audaç', caF: 'Audaç' },
-  { es: 'Genial', en: 'Great', ca: 'Genial', caF: 'Genial' },
-  { es: 'Brillante', en: 'Bright', ca: 'Brillant', caF: 'Brillant' },
-  { es: 'Ágil', en: 'Nimble', ca: 'Àgil', caF: 'Àgil' },
-  { es: 'Tenaz', en: 'Tough', ca: 'Tenaç', caF: 'Tenaç' },
-  { es: 'Alegre', en: 'Cheerful', ca: 'Alegre', caF: 'Alegre' },
-  { es: 'Amable', en: 'Kind', ca: 'Amable', caF: 'Amable' },
-  { es: 'Fuerte', en: 'Strong', ca: 'Fort', caF: 'Forta' },
-  { es: 'Sagaz', en: 'Clever', ca: 'Sagaç', caF: 'Sagaç' },
-]
-const FEMENINO_CA = new Set([15]) // Guineu
-
-// Clave fija del apodo a partir del uid: «animal-adjetivo-número»
-export function apodoDe(uid) {
-  let h = 2166136261
-  for (const c of String(uid)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
-  const a = h % ANIMALES.length
-  const j = Math.floor(h / ANIMALES.length) % ADJETIVOS.length
-  const n = 10 + (Math.floor(h / (ANIMALES.length * ADJETIVOS.length)) % 90)
-  return `${a}-${j}-${n}`
-}
-
-// { emoji, texto } en el idioma pedido
-export function apodoTexto(clave, lang = 'es') {
-  const [a, j, n] = String(clave).split('-').map(Number)
-  const an = ANIMALES[a] ?? ANIMALES[0], ad = ADJETIVOS[j] ?? ADJETIVOS[0]
-  const L = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
-  const texto = L === 'en' ? `${ad.en} ${an.en} ${n}`
-    : L === 'ca' ? `${an.ca} ${FEMENINO_CA.has(a) ? ad.caF : ad.ca} ${n}`
-    : `${an.es} ${ad.es} ${n}`
-  return { emoji: an.emoji, texto }
-}
+export { ANIMALES, ADJETIVOS, apodoDe, apodoTexto, nombreDePila, enRanking } from './apodoAuto'
 
 // Fecha en España (el «hoy» del ranking no cambia a la 1:00 por UTC)
 export function fechaEspana(d = new Date()) {
@@ -92,10 +34,11 @@ const entradas = periodo => collection(db, 'rankings', periodo, 'entries')
 // Última partida sumada como invitado en esta visita
 let sumadaInvitado = null
 
-export async function ponerNombre(uid, nombre) {
-  if (!uid || typeof nombre !== 'string' || !nombre.trim()) return
+// Pone el nombre de pila en la fila que ya sumó como invitado
+async function ponerNombre(uid, nombre) {
+  if (!nombreDePila(nombre)) return
   const { hoy, mes } = periodos()
-  const datos = { nombre: nombre.trim().slice(0, 40), updatedAt: serverTimestamp() }
+  const datos = { nombre: nombreDePila(nombre), updatedAt: serverTimestamp() }
   await Promise.all([hoy, mes].map(per => updateDoc(entrada(per, uid), datos).catch(() => {})))
 }
 
@@ -112,8 +55,8 @@ export async function sumarAlRanking(uid, puntos, nombre = null) {
     sumadaInvitado = null
     return ponerNombre(uid, nombre)
   }
-  const datos = { apodo: apodoDe(uid), puntos: increment(p), updatedAt: serverTimestamp() }
-  if (typeof nombre === 'string' && nombre.trim()) datos.nombre = nombre.trim().slice(0, 40)
+  // deleteField: borra el nombre entero que guardaban las filas antiguas
+  const datos = { apodo: apodoDe(uid), puntos: increment(p), updatedAt: serverTimestamp(), nombre: nombreDePila(nombre) ?? deleteField() }
   await Promise.all([hoy, mes].map(per => setDoc(entrada(per, uid), datos, { merge: true }).catch(() => {})))
 }
 
@@ -138,12 +81,6 @@ export async function sumarComoInvitado(puntos) {
     sumadaInvitado = { uid: u.uid, puntos: Math.min(Math.max(0, Math.round(puntos || 0)), 500), cuando: Date.now() }
     return u.uid
   } catch { return null }
-}
-
-// Lo que se pinta de cada fila: el nombre de la cuenta o el apodo del invitado
-export function nombreEnRanking(e, lang = 'es') {
-  const a = apodoTexto(e.apodo, lang)
-  return e.nombre ? { emoji: '👤', texto: e.nombre, cuenta: true } : { ...a, cuenta: false }
 }
 
 export async function getTop(periodo, n = 20) {

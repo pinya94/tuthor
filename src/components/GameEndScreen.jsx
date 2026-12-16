@@ -6,7 +6,6 @@ import ShareButton from './ShareButton'
 import { computeCoins, GAMES as REGISTRO } from '../lib/games'
 import { consumeCompletedAssignments } from '../lib/activity'
 import { trackFin } from '../lib/analytics'
-import AdSlot from './AdSlot'
 import ReferralCard from './ReferralCard'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
 import { Acierto, IconoDeEmoji } from './Iconos'
@@ -147,14 +146,9 @@ export default function GameEndScreen({
         {/* La siguiente partida concreta y «mañana toca…» (ver SiguienteJuego) */}
         <SiguienteJuego />
 
-        {/* Tras la partida: invitar (gratis y da Pro) y el anuncio. El banner
-            de "Hazte Pro" se quitó de aquí a propósito: cortaba el final de
-            cada partida con una venta. ReferralCard se pinta solo si hay
-            sesión; AdSlot cae a iGraal mientras AdSense no tenga bloque. */}
         {/* Qué más hay del mismo tema (y qué es Tuthor, para quien entra por primera vez). */}
         <PieJuego className="mt-10" />
         <ReferralCard variant="compact" className="mt-5" />
-        <AdSlot placement="gameEnd" className="mt-3" />
 
       </div>
 

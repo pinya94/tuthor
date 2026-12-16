@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getStatsAndCosmetics, setHidePhoto, formatTime, getUserRank, getCoinsHistory } from '../lib/activity'
-import { useAccessStatus } from '../lib/access'
 import { useNavigate, Link } from 'react-router-dom'
 import AvatarFrame from '../components/AvatarFrame'
 import { BANNER_BY_ID } from '../data/cosmetics'
@@ -13,10 +12,9 @@ import { juegosDescubiertos, ultimoJuego } from '../lib/juegoDelDia'
 import { getStudentAssignments } from '../lib/assignments'
 import ChildCodeCard from '../components/ChildCodeCard'
 import ReferralCard from '../components/ReferralCard'
-import SupportBlock from '../components/SupportBlock'
-import ProUpsell from '../components/ProUpsell'
 import JuegoDelDia from '../components/JuegoDelDia'
 import { ArteJuego } from '../components/arte'
+import { loadAccessCached } from '../lib/access'
 import { getNovedades, setNovedades } from '../lib/novedades'
 
 // ── Cómo está ordenado el perfil (octubre 2026) ─────────────────────────────
@@ -32,78 +30,6 @@ import { getNovedades, setNovedades } from '../lib/novedades'
 //   5. cifras pequeñas: juegos descubiertos, aprobados, tiempo
 //   6. sus juegos (récord y ranking) y, plegado, el historial de monedas
 //   7. ajustes de la cuenta, con cerrar sesión al final
-
-// Qué parte del panel es de pago desde que el muro de juegos/exámenes está
-// apagado (ver paidRoutes.js): el resumen de arriba (monedas, puntos,
-// actividades, tiempo, aprobados) se queda de teaser gratis para todos —
-// motiva sin necesitar cuenta Pro. El desglose de VERDAD — de dónde viene
-// cada moneda, cómo le va en cada juego y en cada materia — es lo que vende
-// la suscripción ahora: es la herramienta del padre, no la del hijo.
-// Antes esto era un candado centrado y un botón. El problema no era el
-// texto, era que no se veía QUÉ se está perdiendo: un 🔒 no da ninguna gana
-// de pagar. Ahora se enseña el desglose de verdad, difuminado detrás —
-// mismas filas que vería un Pro, con datos de ejemplo— y encima el porqué:
-// Pro no es "quitar anuncios", es lo que mantiene el sitio gratis.
-//
-// Las filas fantasma son decorativas: aria-hidden y sin texto real, para que
-// un lector de pantalla no las lea como si fueran estadísticas del alumno.
-const PEEK_ROWS = [
-  { emoji: '💰', w: '78%' },
-  { emoji: '🎮', w: '55%' },
-  { emoji: '📚', w: '67%' },
-  { emoji: '📈', w: '41%' },
-]
-
-function ProLock() {
-  const { tr } = useLang()
-
-  return (
-    <div className="rounded-2xl border border-violet-400/25 overflow-hidden mb-5"
-      style={{ background: 'linear-gradient(135deg, rgba(139,92,246,.14), rgba(139,92,246,.03))' }}>
-
-      {/* Adelanto difuminado de lo que hay dentro */}
-      <div className="relative px-5 pt-5" aria-hidden="true">
-        <div className="flex flex-col gap-2.5 blur-[3px] opacity-60 select-none pointer-events-none">
-          {PEEK_ROWS.map(r => (
-            <div key={r.emoji} className="flex items-center gap-3">
-              <span className="grid place-items-center w-8 h-8 shrink-0 rounded-lg bg-white/10 text-sm">{r.emoji}</span>
-              <span className="h-2.5 rounded-full bg-white/25" style={{ width: r.w }} />
-              <span className="ml-auto h-2.5 w-10 rounded-full bg-violet-400/40" />
-            </div>
-          ))}
-        </div>
-        {/* Degradado que funde el adelanto con el bloque de venta de abajo */}
-        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent to-[#12101f]" />
-      </div>
-
-      <div className="px-5 pb-5 pt-4">
-        <p className="text-white font-black text-base mb-1.5">
-          {tr({
-            es: 'Aquí está el desglose completo de su progreso',
-            en: "Here's the full breakdown of their progress",
-            ca: 'Aquí hi ha el desglossament complet del seu progrés',
-          })}
-        </p>
-        <p className="text-white/50 text-sm leading-relaxed mb-4">
-          {tr({
-            es: 'De dónde vienen sus monedas, cómo le va juego a juego y materia a materia. Es la parte del panel pensada para ti, no para tu hijo.',
-            en: "Where their coins come from, how they're doing game by game and subject by subject. It's the part of the panel built for you, not for your child.",
-            ca: "D'on venen les seves monedes, com li va joc a joc i matèria a matèria. És la part del panell pensada per a tu, no per al teu fill.",
-          })}
-        </p>
-
-        {/* La venta de Pro con el "para qué" por delante: mismo bloque que en
-            el resto de la web, así el mensaje no diverge según la pantalla. */}
-        <ProUpsell />
-
-        {/* Para quien no quiere pagar ahora mismo pero sí quiere apoyar de
-            otra forma — se oculta solo si ya es Pro (comprueba su propio
-            acceso, no depende de ProLock). */}
-        <SupportBlock variant="top" className="mt-3" />
-      </div>
-    </div>
-  )
-}
 
 // Superficies casi opacas: el tinte de color va sobre una base oscura para
 // que el fondo del bosque no reste legibilidad.
@@ -145,15 +71,9 @@ function Interruptor({ on }) {
 }
 
 export default function Perfil() {
-  const { user, logout } = useAuth()
+  const { user, childMode, logout } = useAuth()
   const { lang, localPath, tr, lt } = useLang()
   const navigate = useNavigate()
-  const access = useAccessStatus()
-  // null mientras se sabe si es Pro: no se muestra ni el detalle ni el
-  // aviso de "hazte Pro" hasta saberlo, para no enseñarle un candado un
-  // instante a quien sí paga.
-  const isPro = access?.allowed === true
-  const accessKnown = access !== null
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showAllGames, setShowAllGames] = useState(false)
@@ -163,6 +83,7 @@ export default function Perfil() {
   const [equippedAvatar, setEquippedAvatar] = useState(null)
   const [hidePhoto, setHidePhotoState] = useState(false)
   const [novedades, setNovedadesState] = useState(false)
+  const [tienePlan, setTienePlan] = useState(false) // suscripción antigua: puede gestionarla
   const [rankings, setRankings] = useState({})
   const [coinsHistory, setCoinsHistory] = useState([])
   const [showAllCoins, setShowAllCoins] = useState(false)
@@ -188,6 +109,7 @@ export default function Perfil() {
     })
     getCoinsHistory(user.uid).then(setCoinsHistory)
     getNovedades(user.uid).then(setNovedadesState).catch(() => {})
+    loadAccessCached(user.uid).then(a => setTienePlan(!!a.userData?.stripeCustomerId)).catch(() => {})
     getStudentAssignments(user.uid)
       .then(list => setPendingTasks(list.filter(t => !t.completions?.[user.uid]?.done).length))
       .catch(() => {})
@@ -225,12 +147,8 @@ export default function Perfil() {
   const banner = BANNER_BY_ID[equippedBanner]
   const hasBanner = banner?.bg
 
-  // El desglose (materias, juegos, monedas) es la parte "de pago" si algún
-  // día vuelve a cobrarse (MONETIZATION_ENABLED en access.js); hoy se ve
-  // siempre. Sin datos todavía no se enseña ni el aviso: no hay nada que ver.
+  // Sin datos todavía no se enseña ni el aviso: no hay nada que ver.
   const hasDetail = coinsHistory.length > 0 || gameEntries.length > 0 || subjectEntries.length > 0
-  const verDetalle = accessKnown && hasDetail && isPro
-  const verCandado = accessKnown && hasDetail && !isPro
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-6 py-6">
@@ -312,9 +230,7 @@ export default function Perfil() {
               {tr({ es: 'Ver todos los juegos', en: 'See all games', ca: 'Veure tots els jocs' })} →
             </Link>
           </div>
-        ) : verCandado ? (
-          <ProLock />
-        ) : verDetalle && (
+        ) : (
           <>
             {/* ── 4. TU AVANCE POR MATERIA: compacto ──
                 El avance no es lineal (se tocan temas sueltos de muchas
@@ -487,6 +403,12 @@ export default function Perfil() {
             {pendingTasks === 0 && (
               <Link to={localPath('/clase')} className="flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors">
                 <span className={`${T2} text-[13.5px] font-semibold`}>🏫 {tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}</span>
+                <span className="text-white/30 text-xs">→</span>
+              </Link>
+            )}
+            {tienePlan && !childMode && (
+              <Link to={localPath('/mi-plan')} className="flex items-center justify-between px-4 py-3 border-t border-white/10 first:border-t-0 hover:bg-white/5 transition-colors">
+                <span className={`${T2} text-[13.5px] font-semibold`}>💳 {tr({ es: 'Mi suscripción', en: 'My subscription', ca: 'La meva subscripció' })}</span>
                 <span className="text-white/30 text-xs">→</span>
               </Link>
             )}

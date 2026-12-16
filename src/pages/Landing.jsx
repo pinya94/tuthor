@@ -2,13 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
-import { PLANS, MONETIZATION_ENABLED } from '../lib/access'
 import { NUM_JUEGOS, NUM_EXAMENES, masDe } from '../lib/cifras'
 import { CHILD_CODE_LOGIN_ENABLED } from '../lib/childCode'
-import { startCheckout } from '../lib/checkout'
 import AuthModal from '../components/AuthModal'
 import SEOHead from '../components/SEOHead'
-import { IgraalBanner } from '../components/PromoBanner'
+import PieLegal from '../components/PieLegal'
 import PreguntaDiaria from './PreguntaDiaria'
 import { CURSOS_LANDING, landingsDe } from '../data/landingsCurso'
 import { MATERIAS_ESTUDIO } from '../data/materiasEstudio'
@@ -46,54 +44,6 @@ function IconoLanding({ emoji, className }) {
 // El texto en español lo escribió el usuario; en/ca son traducción fiel. Al
 // tocarlo, respetar el registro: la sección de metodología usa vocabulario
 // técnico a propósito — es lo que transmite que detrás hay profesores.
-const PRO_PRICE = PLANS.pro.price.toFixed(2).replace('.', ',')
-
-// ── Fase de lanzamiento ──────────────────────────────────────────────────────
-// A propósito NO promete una consecuencia concreta ("el precio sube el día
-// X"): eso obligaría a subir el precio de verdad ese día o la promesa queda
-// caducada y rozando publicidad engañosa (España regula esto explícitamente
-// desde el RDL 24/2021 — el precio "antes" de un descuento tiene que ser
-// real). Esto es más simple y sigue siendo honesto: solo delimita un periodo
-// real de lanzamiento del producto. Se autodesactiva sola pasada la fecha —
-// nunca debe quedar una cuenta atrás en negativo ni una promesa vieja en la
-// web, así que ni el badge ni el countdown se muestran una vez pasado.
-const LAUNCH_DEADLINE = new Date('2026-09-13T00:00:00+02:00')
-
-function useLaunchCountdown() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000)
-    return () => clearInterval(id)
-  }, [])
-  const msLeft = LAUNCH_DEADLINE - now
-  if (msLeft <= 0) return null
-  return {
-    days: Math.floor(msLeft / 86_400_000),
-    hours: Math.floor((msLeft % 86_400_000) / 3_600_000),
-  }
-}
-
-function LaunchBadge({ tr, className = '' }) {
-  const left = useLaunchCountdown()
-  // Un "precio de lanzamiento" con cuenta atrás mientras no hay ningún precio
-  // es la promesa más rara que puede leer alguien: sugiere que algo sube
-  // dentro de cuatro días y no hay nada que pueda subir. Se apaga con el
-  // mismo interruptor que el resto (ver src/lib/access.js), sin borrarla:
-  // vuelve tal cual el día que haya algo que lanzar.
-  if (!MONETIZATION_ENABLED) return null
-  if (!left) return null
-  // "dia" → "dies" en catalán, no "dias" (eso es español) — plural distinto,
-  // no vale la misma regla de añadir una "s" que en es/en.
-  const dias = left.days > 0
-    ? tr({ es: `quedan ${left.days} día${left.days === 1 ? '' : 's'}`, en: `${left.days} day${left.days === 1 ? '' : 's'} left`, ca: `queden ${left.days} ${left.days === 1 ? 'dia' : 'dies'}` })
-    : tr({ es: `quedan ${left.hours} h`, en: `${left.hours}h left`, ca: `queden ${left.hours} h` })
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-black text-amber-800 ${className}`}>
-      🚀 {tr({ es: 'Precio de lanzamiento', en: 'Launch price', ca: 'Preu de llançament' })} · {dias}
-    </span>
-  )
-}
-
 // CTA intermedio reutilizable: se coloca justo después de los dos momentos de
 // la página con más intención (la demostración de metodología y el juego
 // jugado de verdad), no al azar — es donde a alguien convencido le cuesta
@@ -252,11 +202,7 @@ const PAINS = [
   {
     emoji: '💸',
     title: { es: '«Una academia cuesta 150 € al mes»', en: '"Tutoring costs €150 a month"', ca: '«Una acadèmia costa 150 € al mes»' },
-    body: MONETIZATION_ENABLED ? {
-      es: `Y requiere desplazamientos y adaptarse al ritmo del grupo. Tuthor es gratis, a la hora que él quiera y enfocado en lo que flojea — y si quieres el panel de seguimiento completo y sin publicidad, Pro son solo ${PRO_PRICE} € al mes.`,
-      en: `And it means travelling and fitting the group's pace. Tuthor is free, whenever they want and focused on where they struggle — and if you want the full tracking panel with no ads, Pro is just €${PRO_PRICE} a month.`,
-      ca: `I requereix desplaçaments i adaptar-se al ritme del grup. Tuthor és gratis, a l'hora que ell vulgui i enfocat en el que fluixeja — i si vols el panell de seguiment complet i sense publicitat, Pro són només ${PRO_PRICE} € al mes.`,
-    } : {
+    body: {
       es: 'Y requiere desplazamientos y adaptarse al ritmo del grupo. Tuthor es gratis —entero, sin plan de pago detrás—, a la hora que él quiera y enfocado justo en lo que flojea.',
       en: "And it means travelling and fitting the group's pace. Tuthor is free — all of it, with no paid plan behind it — whenever they want and focused exactly on where they struggle.",
       ca: "I requereix desplaçaments i adaptar-se al ritme del grup. Tuthor és gratis —sencer, sense cap pla de pagament al darrere—, a l'hora que ell vulgui i enfocat just en el que fluixeja.",
@@ -277,7 +223,7 @@ const PAINS = [
 // código que pasar ni modo restringido que aplicar.
 //
 // Así que el copy se ramifica con el flag, igual que ya se hacía con
-// MONETIZATION_ENABLED unas líneas más abajo. Si algún día se reactiva, la
+// el copy de pago. Si algún día se reactiva, la
 // promesa vuelve sola y correcta; mientras tanto se cuenta lo que de verdad
 // pasa en casa: la cuenta la crea el padre con su Google y el crío la usa ya
 // abierta. Eso mantiene lo que de verdad vendía la tarjeta —el niño no
@@ -367,17 +313,11 @@ const FAQ = [
     },
   },
   {
-    q: MONETIZATION_ENABLED
-      ? { es: '¿Puedo cancelar cuando quiera?', en: 'Can I cancel whenever I want?', ca: 'Puc cancel·lar quan vulgui?' }
-      : { es: '¿Gratis de verdad? ¿Dónde está el truco?', en: 'Really free? What is the catch?', ca: 'Gratis de debò? On és el truc?' },
-    a: MONETIZATION_ENABLED ? {
-      es: 'Sí, sin llamadas ni trámites complicados. Lo haces en un clic desde tus ajustes.',
-      en: 'Yes, with no phone calls or paperwork. One click from your settings.',
-      ca: 'Sí, sense trucades ni tràmits complicats. Ho fas amb un clic des dels teus ajustos.',
-    } : {
-      es: 'No hay truco ni versión de pago esperándote: no existe. El sitio se sostiene con la publicidad y con quien se registra en iGraal desde aquí. Si algún día eso no llega, lo diremos antes de cambiar nada.',
-      en: 'There is no catch and no paid tier waiting for you: it does not exist. The site runs on ads and on people signing up to iGraal from here. If that ever stops covering it, we will say so before changing anything.',
-      ca: "No hi ha truc ni versió de pagament esperant-te: no existeix. El lloc se sosté amb la publicitat i amb qui es registra a iGraal des d'aquí. Si algun dia això no arriba, ho direm abans de canviar res.",
+    q: { es: '¿Gratis de verdad? ¿Dónde está el truco?', en: 'Really free? What is the catch?', ca: 'Gratis de debò? On és el truc?' },
+    a: {
+      es: 'No hay truco ni versión de pago esperándote: no existe. Tuthor no tiene anuncios ni enlaces patrocinados y no vende tus datos. Si algún día algo de esto cambia, lo diremos antes.',
+      en: 'There is no catch and no paid tier waiting for you: it does not exist. Tuthor has no ads or sponsored links and does not sell your data. If any of this ever changes, we will say so first.',
+      ca: "No hi ha truc ni versió de pagament esperant-te: no existeix. Tuthor no té anuncis ni enllaços patrocinats i no ven les teves dades. Si algun dia res d'això canvia, ho direm abans.",
     },
   },
 ]
@@ -448,9 +388,7 @@ function Header({ onLogin, user, tr, localPath, lang, switchLang }) {
             {tr({ es: 'Cómo funciona', en: 'How it works', ca: 'Com funciona' })}
           </a>
           <a href="#apoyar" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900 sm:block">
-            {MONETIZATION_ENABLED
-              ? tr({ es: 'Precios', en: 'Pricing', ca: 'Preus' })
-              : tr({ es: 'Apoyar', en: 'Support us', ca: 'Donar suport' })}
+            {tr({ es: 'Apoyar', en: 'Support us', ca: 'Donar suport' })}
           </a>
           <Link to={localPath('/profesores')} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900">
             {tr({ es: 'Soy profe', en: "I'm a teacher", ca: 'Sóc profe' })}
@@ -476,51 +414,10 @@ function Header({ onLogin, user, tr, localPath, lang, switchLang }) {
   )
 }
 
-// Un solo plan (Pro) desde que el producto en sí es gratis: no hay nada que
-// comparar entre mensual/anual, así que la tarjeta pasa de "elige un precio"
-// a "esto es lo que compra tu suscripción".
-const PRO_FEATURES = [
-  { es: 'Sin publicidad', en: 'No ads', ca: 'Sense publicitat' },
-  { es: 'Panel de seguimiento completo (por juego, por materia)', en: 'Full tracking panel (by game, by subject)', ca: 'Panell de seguiment complet (per joc, per matèria)' },
-  { es: 'Apoyas que sigamos haciendo contenido nuevo', en: "You help us keep making new content", ca: 'Ajudes que seguim fent contingut nou' },
-]
 
-// ── Cómo ayudar, cuando no hay nada que vender ───────────────────────────────
-// Con la monetización en pausa (MONETIZATION_ENABLED en src/lib/access.js),
-// una pantalla de precios en la landing es una pantalla que promete un cobro
-// que no existe. Pero quitarla y dejar el hueco sería peor: quien llega hasta
-// abajo convencido es justo quien querría echar una mano, y aquí es donde lo
-// pregunta.
-//
-// Así que en su sitio va lo que SÍ se puede pedir hoy. Todas las vías son
-// reales y ya existían en el sitio; no hay ninguna inventada para llenar la
-// cuadrícula, y ninguna pide dinero:
-//
-//   · iGraal es el afiliado que ya está en los raíles y en el pie de la
-//     landing — quien se registra se lleva 10 € y a nosotros nos deja una
-//     comisión. Va primero porque es la única que nos da algo directamente.
-//   · Contarlo es la que más mueve la aguja de verdad en un sitio sin
-//     presupuesto de publicidad.
-//   · El aula del profesor y /colaborar existen los dos desde antes.
-//
-// Los anuncios no salen como "vía": no hay nada que el visitante tenga que
-// hacer con ellos, y ponerlo pediría al lector que se fije en la publicidad.
-const IGRAAL_URL = 'https://es.igraal.com/padrinazgo?padrino=AG_638200fb04960&utm_medium=inf&utm_source=premium'
-
+// ── Cómo ayudar ───────────────────────────────
+// Todas las vías son reales y ninguna pide dinero.
 const VIAS_DE_APOYO = [
-  {
-    id: 'igraal',
-    emoji: '💚',
-    href: IGRAAL_URL,
-    externo: true,
-    patrocinado: true,
-    titulo: { es: 'Regístrate en iGraal y llévate 10 €', en: 'Sign up to iGraal and get €10', ca: "Registra't a iGraal i emporta't 10 €" },
-    desc: {
-      es: 'Es cashback de compras que ya ibas a hacer. Tú te llevas los 10 € de bienvenida y a nosotros nos queda una comisión. Es lo que paga los servidores.',
-      en: 'Cashback on shopping you were doing anyway. You get the €10 welcome bonus and we get a commission. It is what pays for the servers.',
-      ca: 'És cashback de compres que ja anaves a fer. Tu t\'emportes els 10 € de benvinguda i a nosaltres ens queda una comissió. És el que paga els servidors.',
-    },
-  },
   {
     id: 'contarlo',
     emoji: '📣',
@@ -561,20 +458,12 @@ function ViaDeApoyo({ via, tr, localPath }) {
       <span className="text-2xl">{via.emoji}</span>
       <p className="mt-2 font-black text-slate-900">{tr(via.titulo)}</p>
       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{tr(via.desc)}</p>
-      {via.patrocinado && (
-        <span className="mt-2 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-          {tr({ es: 'Patrocinado', en: 'Sponsored', ca: 'Patrocinat' })}
-        </span>
-      )}
     </>
   )
   const cls = 'flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:border-violet-300 hover:shadow-md'
 
   // La de "cuéntaselo" no lleva a ningún sitio: no hay nada que abrir, y un
   // enlace que no navega es peor que un texto que no lo parece.
-  if (via.externo) {
-    return <a href={via.href} target="_blank" rel="sponsored noopener noreferrer" className={cls}>{contenido}</a>
-  }
   if (via.to) {
     return <Link to={localPath(via.to)} className={cls}>{contenido}</Link>
   }
@@ -603,46 +492,12 @@ function ComoAyudar({ tr, localPath }) {
 
       <p className="mx-auto mt-8 max-w-lg text-center text-sm text-slate-500">
         {tr({
-          es: 'Y si no puedes hacer ninguna de las cuatro, no pasa nada: úsalo igual. Para eso está.',
-          en: 'And if you can do none of the four, that is fine: use it anyway. That is what it is for.',
-          ca: 'I si no pots fer-ne cap de les quatre, no passa res: fes-lo servir igual. Per això hi és.',
+          es: 'Y si no puedes hacer ninguna de las tres, no pasa nada: úsalo igual. Para eso está.',
+          en: 'And if you can do none of the three, that is fine: use it anyway. That is what it is for.',
+          ca: 'I si no pots fer-ne cap de les tres, no passa res: fes-lo servir igual. Per això hi és.',
         })}
       </p>
     </>
-  )
-}
-
-function PlanCard({ tr, onPick, busy }) {
-  const price = PLANS.pro.price.toFixed(2).replace('.', ',')
-
-  return (
-    <div className="relative flex flex-col rounded-2xl border border-violet-300 bg-white p-6 shadow-xl shadow-violet-200/50 ring-1 ring-violet-200">
-      <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Pro</p>
-
-      <p className="mt-3 flex items-baseline gap-1.5">
-        <span className="text-4xl font-black text-slate-900">{price} €</span>
-        <span className="text-sm font-semibold text-slate-500">{tr({ es: '/ mes', en: '/ month', ca: '/ mes' })}</span>
-      </p>
-      <p className="mt-1 text-sm text-slate-500">{tr({ es: 'Sin permanencia', en: 'No commitment', ca: 'Sense permanència' })}</p>
-
-      <ul className="mt-4 space-y-2">
-        {PRO_FEATURES.map(f => (
-          <li key={f.es} className="flex items-start gap-2 text-sm text-slate-600">
-            <span className="text-violet-600 font-bold">✓</span>{tr(f)}
-          </li>
-        ))}
-      </ul>
-
-      <button
-        onClick={() => onPick('pro')}
-        disabled={busy}
-        className="mt-5 rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition-colors hover:bg-violet-500 disabled:opacity-50"
-      >
-        {busy
-          ? tr({ es: 'Un momento…', en: 'One moment…', ca: 'Un moment…' })
-          : tr({ es: 'Hazte Pro', en: 'Go Pro', ca: 'Fes-te Pro' })}
-      </button>
-    </div>
   )
 }
 
@@ -651,35 +506,6 @@ export default function Landing() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [showAuth, setShowAuth] = useState(false)
-  const [busyPlan, setBusyPlan] = useState(null)
-  // Plan que el usuario pulsó sin tener sesión: se retoma al terminar el login
-  const [pendingPlan, setPendingPlan] = useState(null)
-  // null = sin error; true = error genérico; string = detalle del servidor
-  const [checkoutError, setCheckoutError] = useState(null)
-
-  // El pago en sí, sin comprobar la sesión: startCheckout lee auth.currentUser,
-  // que Firebase actualiza en cuanto el login resuelve. El `user` del contexto
-  // tarda un render más, así que comprobarlo aquí justo después de entrar daría
-  // un falso negativo y reabriría el modal en bucle.
-  async function runCheckout(planId) {
-    setBusyPlan(planId); setCheckoutError(null)
-    try {
-      await startCheckout(planId)
-    } catch (err) {
-      // `detail` solo llega cuando el operador ha puesto DEBUG_API en el
-      // servidor; en operación normal se muestra el mensaje genérico.
-      setCheckoutError(err?.detail ?? true)
-      setBusyPlan(null)
-    }
-  }
-
-  // Sin sesión no se puede cobrar: el checkout necesita saber a qué cuenta dar
-  // el acceso. Mandarlo a Stripe y preguntarle la cuenta después es peor: paga
-  // y no sabes de quién es el dinero.
-  function pickPlan(planId) {
-    if (!user) { setPendingPlan(planId); setShowAuth(true); return }
-    runCheckout(planId)
-  }
 
   // El producto es gratis: los CTA de la landing no tienen que llevar a
   // #apoyar, tienen que meter a la persona DENTRO cuanto antes. Sin pedir
@@ -706,18 +532,10 @@ export default function Landing() {
     navigate(localPath('/diaria'))
   }
 
-  // Qué hacer justo después de entrar, según por qué se abrió el login: si
-  // venía de pulsar un plan, se sigue al pago; si no, se entra en la app.
-  // Quedarse en la landing es lo único que no tiene sentido en ningún caso.
+  // Después de entrar, a la app: quedarse en la landing no tiene sentido.
   function handleAuthSuccess() {
     setShowAuth(false)
-    if (pendingPlan) {
-      const plan = pendingPlan
-      setPendingPlan(null)
-      runCheckout(plan)
-    } else {
-      navigate(localPath('/'))
-    }
+    navigate(localPath('/'))
   }
 
   return (
@@ -729,11 +547,7 @@ export default function Landing() {
           en: 'The same class, explained every way it takes',
           ca: 'La mateixa classe, explicada de totes les maneres que calgui',
         })}
-        description={MONETIZATION_ENABLED ? tr({
-          es: `Plataforma educativa gratuita para Primaria, ESO y Bachillerato. Un equipo de profesores plantea cada concepto desde distintos puntos de vista. Pro (sin publicidad y panel de seguimiento completo) desde ${PRO_PRICE} € al mes.`,
-          en: `Free educational platform for primary and secondary school. A team of teachers frames each concept from different points of view. Pro (no ads, full tracking panel) from €${PRO_PRICE} a month.`,
-          ca: `Plataforma educativa gratuïta per a Primària, ESO i Batxillerat. Un equip de professors planteja cada concepte des de diferents punts de vista. Pro (sense publicitat i panell de seguiment complet) des de ${PRO_PRICE} € al mes.`,
-        }) : tr({
+        description={tr({
           es: `Plataforma educativa gratuita para Primaria, ESO y Bachillerato: ${NUM_JUEGOS} juegos y ${NUM_EXAMENES} exámenes, sin cuenta y sin plan de pago. Un equipo de profesores plantea cada concepto desde distintos puntos de vista.`,
           en: `Free educational platform for primary and secondary school: ${NUM_JUEGOS} games and ${NUM_EXAMENES} quizzes, no account and no paid plan. A team of teachers frames each concept from different points of view.`,
           ca: `Plataforma educativa gratuïta per a Primària, ESO i Batxillerat: ${NUM_JUEGOS} jocs i ${NUM_EXAMENES} exàmens, sense compte i sense pla de pagament. Un equip de professors planteja cada concepte des de diferents punts de vista.`,
@@ -768,10 +582,6 @@ export default function Landing() {
             ca: `${NUM_JUEGOS} jocs i més de ${masDe(NUM_EXAMENES)} exàmens escrits per professors, tots gratis. Quan un concepte no entra per un costat, s'explica per un altre.`,
           })}
         </p>
-
-        <div className="mt-7">
-          <LaunchBadge tr={tr} />
-        </div>
 
         {/* El botón más grande de la landing lleva DENTRO, no a una demo.
             Antes el principal era "Juega el reto de hoy": una sola pregunta y
@@ -891,8 +701,8 @@ export default function Landing() {
             ))}
           </div>
 
-          <MidPageCTA tr={tr} onClick={MONETIZATION_ENABLED ? undefined : explore}
-            text={MONETIZATION_ENABLED ? { es: 'Ver los planes →', en: 'See the plans →', ca: 'Veure els plans →' } : { es: 'Ver todos los juegos →', en: 'See all the games →', ca: 'Veure tots els jocs →' }} />
+          <MidPageCTA tr={tr} onClick={explore}
+            text={{ es: 'Ver todos los juegos →', en: 'See all the games →', ca: 'Veure tots els jocs →' }} />
         </div>
       </section>
 
@@ -1079,72 +889,16 @@ export default function Landing() {
           <p className="mt-7 text-sm text-slate-400">
             {tr({ es: '¿Prefieres apoyar el proyecto?', en: 'Rather support the project?', ca: 'Prefereixes donar suport al projecte?' })}{' '}
             <a href="#apoyar" className="font-bold text-white underline decoration-violet-400 underline-offset-4 transition-colors hover:text-violet-200">
-              {MONETIZATION_ENABLED
-                ? tr({ es: `Hazte Pro por ${PRO_PRICE}€/mes`, en: `Go Pro for €${PRO_PRICE}/mo`, ca: `Fes-te Pro per ${PRO_PRICE}€/mes` })
-                : tr({ es: 'Mira cómo puedes ayudar', en: 'See how you can help', ca: 'Mira com pots ajudar' })}
+              {tr({ es: 'Mira cómo puedes ayudar', en: 'See how you can help', ca: 'Mira com pots ajudar' })}
             </a>
           </p>
         </div>
       </section>
 
-      {/* ── PRECIOS / CÓMO AYUDAR ── */}
-      {/* El mismo hueco de la página sirve para las dos cosas: mientras no
-          haya nada que cobrar es "cómo ayudar", y el día que MONETIZATION_ENABLED
-          vuelva a true reaparece el plan tal cual estaba. El ancla se llama
-          #apoyar en los dos casos — un enlace a #precios en una página sin
-          precios ya no describía nada. */}
+      {/* ── CÓMO AYUDAR ── */}
       <section id="apoyar" className="scroll-mt-20 py-20">
         <div className="mx-auto max-w-3xl px-5">
-          {!MONETIZATION_ENABLED ? <ComoAyudar tr={tr} localPath={localPath} /> : (<>
-          <div className="mb-5 flex justify-center">
-            <LaunchBadge tr={tr} />
-          </div>
-          <h2 className="text-center text-3xl font-black tracking-tight sm:text-4xl">
-            {tr({ es: 'El panel completo, sin publicidad.', en: 'The full panel, ad-free.', ca: 'El panell complet, sense publicitat.' })}
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-            {tr({
-              es: 'Todos los juegos y todos los exámenes son gratis para cualquiera, sin cuenta ni tarjeta. Pro añade el desglose completo de seguimiento (por juego, por materia, historial de monedas) y quita la tarjeta de apoyo. Con todas las actualizaciones futuras incluidas.',
-              en: 'Every game and every exam is free for anyone, no account or card needed. Pro adds the full tracking breakdown (by game, by subject, coin history) and removes the support card. Every future update included.',
-              ca: 'Tots els jocs i tots els exàmens són gratis per a qualsevol, sense compte ni targeta. Pro afegeix el desglossament complet de seguiment (per joc, per matèria, historial de monedes) i treu la targeta de suport. Amb totes les actualitzacions futures incloses.',
-            })}
-          </p>
-
-          <div className="mt-12 mx-auto max-w-sm">
-            <PlanCard tr={tr} onPick={pickPlan} busy={busyPlan === 'pro'} />
-          </div>
-
-          <p className="mx-auto mt-6 max-w-md text-center text-sm text-slate-500">
-            {tr({
-              es: 'No hace falta Pro para jugar: se compra cuando ya estás dentro de la app, desde tu perfil.',
-              en: "You don't need Pro to play: it's bought once you're already inside the app, from your profile.",
-              ca: 'No cal Pro per jugar: es compra quan ja ets dins de l\'app, des del teu perfil.',
-            })}
-          </p>
-
-          {checkoutError && (
-            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700">
-              <p>
-                {tr({
-                  es: 'No hemos podido abrir la pasarela de pago. Inténtalo de nuevo en un momento.',
-                  en: "We couldn't open the payment page. Please try again in a moment.",
-                  ca: 'No hem pogut obrir la passarel·la de pagament. Torna-ho a intentar en un moment.',
-                })}
-              </p>
-              {typeof checkoutError === 'string' && (
-                <p className="mt-2 font-mono text-xs break-words text-red-500">{checkoutError}</p>
-              )}
-            </div>
-          )}
-
-          <p className="mt-6 text-center text-sm text-slate-500">
-            {tr({
-              es: 'Cancela cuando quieras desde tu perfil con un solo clic. Pago 100 % seguro procesado por Stripe.',
-              en: 'Cancel whenever you like from your profile in one click. Payment processed securely by Stripe.',
-              ca: 'Cancel·la quan vulguis des del teu perfil amb un sol clic. Pagament 100 % segur processat per Stripe.',
-            })}
-          </p>
-          </>)}
+          <ComoAyudar tr={tr} localPath={localPath} />
         </div>
       </section>
 
@@ -1165,36 +919,6 @@ export default function Landing() {
               </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── PATROCINADO ── */}
-      {/* iGraal va aquí abajo y no arriba: la landing tiene que vender Tuthor
-          primero. Quien llega hasta el final ya sabe qué es esto, y el banner
-          se lee como "otra forma de apoyar", no como publicidad que estorba
-          antes de entender la página. */}
-      <section className="pb-4">
-        <div className="mx-auto max-w-3xl px-5">
-          <a
-            href="https://es.igraal.com/padrinazgo?padrino=AG_638200fb04960&utm_medium=inf&utm_source=premium"
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            aria-label={tr({
-              es: 'Patrocinado: consigue 10€ gratis registrándote en iGraal',
-              en: 'Sponsored: get €10 free by signing up to iGraal',
-              ca: "Patrocinat: aconsegueix 10€ gratis registrant-te a iGraal",
-            })}
-            className="block"
-          >
-            <IgraalBanner orientation="horizontal" />
-          </a>
-          <p className="mt-2 text-center text-xs text-slate-400">
-            {tr({
-              es: 'Usar este enlace nos ayuda a mantener Tuthor gratis.',
-              en: 'Using this link helps us keep Tuthor free.',
-              ca: 'Fer servir aquest enllaç ens ajuda a mantenir Tuthor gratis.',
-            })}
-          </p>
         </div>
       </section>
 
@@ -1235,19 +959,14 @@ export default function Landing() {
             <Link to={localPath('/info/juegos')} className="transition-colors hover:text-slate-900">
               {tr({ es: 'Los juegos', en: 'The games', ca: 'Els jocs' })}
             </Link>
-            <Link to={localPath('/contacto')} className="transition-colors hover:text-slate-900">
-              {tr({ es: 'Contacto', en: 'Contact', ca: 'Contacte' })}
-            </Link>
-            <Link to={localPath('/privacidad')} className="transition-colors hover:text-slate-900">
-              {tr({ es: 'Privacidad', en: 'Privacy', ca: 'Privacitat' })}
-            </Link>
           </nav>
         </div>
+        <PieLegal claro />
       </footer>
 
       {showAuth && (
         <AuthModal
-          onClose={() => { setShowAuth(false); setPendingPlan(null) }}
+          onClose={() => { setShowAuth(false) }}
           onSuccess={handleAuthSuccess}
         />
       )}
