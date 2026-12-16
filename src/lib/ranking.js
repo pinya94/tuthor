@@ -3,22 +3,21 @@
 // (computeCoins, que ya iguala los juegos entre sí), nunca el tiempo jugado:
 // decisión del usuario, para no premiar estar enganchado.
 //
-// Nombre: TODO EL MUNDO sale con un APODO AUTOMÁTICO fijo («Erizo Veloz 42»),
-// con cuenta o sin ella (dic-2026). Hasta entonces las cuentas salían con su
-// nombre de Google, y el ranking es público y lo usan menores: un nombre real
-// es un dato personal aunque se repita. No volver a guardarlo aquí.
+// Nombre: con cuenta, solo el NOMBRE DE PILA («Marc»), nunca apellidos ni foto
+// (dic-2026; antes salía el nombre entero de Google). Sin cuenta, un APODO
+// AUTOMÁTICO fijo («Erizo Veloz 42»).
 // Quien juega sin cuenta suma con una sesión anónima de Firebase
 // (sumarComoInvitado; AuthContext la sigue tratando como «sin cuenta»).
 //
-// Firestore: rankings/{periodo}/entries/{uid} = { apodo, puntos, updatedAt }
+// Firestore: rankings/{periodo}/entries/{uid} = { apodo, puntos, updatedAt, nombre? }
 // con periodo 'd-AAAA-MM-DD' (día) o 'm-AAAA-MM' (mes), en hora de España.
 // Las rules solo dejan sumar 0-500 por escritura y una cada 15 s.
-import { doc, setDoc, deleteField, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, updateDoc, deleteField, getDocs, getDoc, collection, query, orderBy, limit, where, getCountFromServer, increment, serverTimestamp } from 'firebase/firestore'
 import { signInAnonymously } from 'firebase/auth'
 import { db, auth } from './firebase'
-import { apodoDe } from './apodoAuto'
+import { apodoDe, nombreDePila } from './apodoAuto'
 
-export { ANIMALES, ADJETIVOS, apodoDe, apodoTexto } from './apodoAuto'
+export { ANIMALES, ADJETIVOS, apodoDe, apodoTexto, nombreDePila, enRanking } from './apodoAuto'
 
 // Fecha en España (el «hoy» del ranking no cambia a la 1:00 por UTC)
 export function fechaEspana(d = new Date()) {
@@ -35,21 +34,29 @@ const entradas = periodo => collection(db, 'rankings', periodo, 'entries')
 // Última partida sumada como invitado en esta visita
 let sumadaInvitado = null
 
+// Pone el nombre de pila en la fila que ya sumó como invitado
+async function ponerNombre(uid, nombre) {
+  if (!nombreDePila(nombre)) return
+  const { hoy, mes } = periodos()
+  const datos = { nombre: nombreDePila(nombre), updatedAt: serverTimestamp() }
+  await Promise.all([hoy, mes].map(per => updateDoc(entrada(per, uid), datos).catch(() => {})))
+}
+
 // Suma los puntos de una partida al día y al mes. No crítico: si falla
 // (sin red, demasiado seguido), la partida ya está guardada igual.
-export async function sumarAlRanking(uid, puntos) {
+export async function sumarAlRanking(uid, puntos, nombre = null) {
   const p = Math.min(Math.max(0, Math.round(puntos || 0)), 500)
   if (!uid || p <= 0) return
   const { hoy, mes } = periodos()
   // Acaba de registrarse y esta misma partida ya la sumó como invitado (la
-  // cuenta conserva el uid y el apodo): no se suma dos veces.
+  // cuenta conserva el uid): solo se le pone el nombre, sin sumar dos veces.
   const s = sumadaInvitado
   if (s && s.uid === uid && s.puntos === p && !auth.currentUser?.isAnonymous && Date.now() - s.cuando < 180000) {
     sumadaInvitado = null
-    return
+    return ponerNombre(uid, nombre)
   }
-  // deleteField: borra el nombre real que guardaban las filas antiguas
-  const datos = { apodo: apodoDe(uid), puntos: increment(p), updatedAt: serverTimestamp(), nombre: deleteField() }
+  // deleteField: borra el nombre entero que guardaban las filas antiguas
+  const datos = { apodo: apodoDe(uid), puntos: increment(p), updatedAt: serverTimestamp(), nombre: nombreDePila(nombre) ?? deleteField() }
   await Promise.all([hoy, mes].map(per => setDoc(entrada(per, uid), datos, { merge: true }).catch(() => {})))
 }
 

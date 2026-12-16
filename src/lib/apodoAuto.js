@@ -57,3 +57,21 @@ export function apodoTexto(clave, lang = 'es') {
     : `${an.es} ${ad.es} ${n}`
   return { emoji: an.emoji, texto }
 }
+
+// Lo único del nombre de una cuenta que sale en los rankings públicos: el
+// nombre de pila («Marc»), nunca apellidos ni foto. Google da el nombre entero,
+// a veces «Apellidos, Nombre» o un código de centro: si no queda una palabra de
+// solo letras, null, y la fila sale con su apodo.
+export function nombreDePila(nombre) {
+  if (typeof nombre !== 'string') return null
+  const partes = nombre.split(',')
+  const n = (partes.length > 1 ? partes[1] : partes[0]).trim().split(/\s+/)[0]
+  return /^[\p{L}\p{M}'’-]{2,20}$/u.test(n) ? n : null
+}
+
+// Fila de ranking: el dibujo sale del uid; el texto, del nombre de pila o el
+// apodo. Recorta también las filas antiguas que guardan el nombre entero.
+export function enRanking(uid, nombre, lang = 'es') {
+  const a = apodoTexto(apodoDe(uid), lang)
+  return { emoji: a.emoji, texto: nombreDePila(nombre) ?? a.texto }
+}

@@ -655,15 +655,16 @@ function Layout({ onConsent }) {
 
 export default function App() {
   const [consent, setConsent] = useState(leerConsentimiento)
-  const analyticsEnabled = consent?.analytics === true
 
-  // Nada de analítica hasta que se acepte (aquí o en una visita anterior).
+  // Google Analytics sí usa cookies: solo si se acepta (ahora o en otra visita).
   useEffect(() => { applyConsent(consent) }, [consent])
 
   return (
     <BrowserRouter>
       <Layout onConsent={setConsent} />
-      {analyticsEnabled && <Analytics />}
+      {/* Vercel Analytics no usa cookies ni guarda nada en el dispositivo:
+          cuenta a todo el mundo sin preguntar. */}
+      <Analytics />
     </BrowserRouter>
   )
 }

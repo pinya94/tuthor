@@ -17,7 +17,7 @@ const SECCIONES = [
     p: {
       es: `• Si juegas sin cuenta: al acabar una partida se crea un identificador aleatorio para sumar tus puntos al ranking con un apodo automático. No sabemos quién eres.
 • Si creas una cuenta con Google: nombre, correo, foto, idioma, última conexión y tus partidas, resultados, monedas y rachas.
-• Rankings: son públicos y solo enseñan un apodo automático, un avatar y los puntos. Nunca tu nombre ni tu foto. Excepción: en Tuthor Time escribes tú el apodo con el que guardas la puntuación.
+• Rankings: son públicos y solo enseñan los puntos, un dibujo y tu nombre de pila (o un apodo automático si juegas sin cuenta). Nunca tus apellidos ni tu foto. Además, en Tuthor Time escribes tú el apodo con el que guardas la puntuación.
 • Si entras en un reto de clase con un código: el apodo o el nombre que escribas, un identificador de tu dispositivo, tus puntos y tus respuestas. Los ve el profesor, y quien tenga el código puede ver el marcador.
 • Si estás en una clase: tu profesor ve tu nombre, tu progreso y tus entregas, y puede apuntar asistencia y notas.
 • Si eres profesor: los datos de tu solicitud (nombre, correo, centro, etapa y materias) y lo que guardes en tu panel.
@@ -28,7 +28,7 @@ const SECCIONES = [
 • Recuentos de uso: cuántas veces se juega cada juego, sin decir quién.`,
       en: `• If you play without an account: when a game ends, a random identifier is created to add your points to the leaderboard under an automatic nickname. We do not know who you are.
 • If you create an account with Google: name, email, photo, language, last sign-in and your games, results, coins and streaks.
-• Leaderboards are public and only show an automatic nickname, an avatar and points. Never your name or photo. One exception: in Tuthor Time you type the nickname your score is saved under.
+• Leaderboards are public and only show points, a drawing and your first name (or an automatic nickname if you play without an account). Never your surname or photo. Also, in Tuthor Time you type the nickname your score is saved under.
 • If you join a class challenge with a code: the nickname or name you type, an identifier for your device, your points and your answers. Your teacher sees them, and anyone with the code can see the scoreboard.
 • If you are in a class: your teacher sees your name, progress and submissions, and can record attendance and grades.
 • If you are a teacher: the details in your application (name, email, school, stage and subjects) and whatever you store in your dashboard.
@@ -39,7 +39,7 @@ const SECCIONES = [
 • Usage counts: how many times each game is played, without saying by whom.`,
       ca: `• Si jugues sense compte: en acabar una partida es crea un identificador aleatori per sumar els teus punts al rànquing amb un àlies automàtic. No sabem qui ets.
 • Si crees un compte amb Google: nom, correu, foto, idioma, última connexió i les teves partides, resultats, monedes i ratxes.
-• Rànquings: són públics i només mostren un àlies automàtic, un avatar i els punts. Mai el teu nom ni la teva foto. Excepció: a Tuthor Time escrius tu l’àlies amb què deses la puntuació.
+• Rànquings: són públics i només mostren els punts, un dibuix i el teu nom de pila (o un àlies automàtic si jugues sense compte). Mai els teus cognoms ni la teva foto. A més, a Tuthor Time escrius tu l’àlies amb què deses la puntuació.
 • Si entres en un repte de classe amb un codi: l’àlies o el nom que escriguis, un identificador del teu dispositiu, els teus punts i les teves respostes. Els veu el professor, i qui tingui el codi pot veure el marcador.
 • Si ets en una classe: el teu professor veu el teu nom, el teu progrés i els teus lliuraments, i pot apuntar assistència i notes.
 • Si ets professor: les dades de la teva sol·licitud (nom, correu, centre, etapa i matèries) i el que desis al teu tauler.
@@ -54,18 +54,18 @@ const SECCIONES = [
     t: { es: '3. Para qué los usamos', en: '3. What we use them for', ca: '3. Per a què les fem servir' },
     p: {
       es: `• Para que funcionen tu cuenta, tus clases y los rankings (base: prestarte el servicio que pides).
-• Para evitar trampas y abusos, y saber qué juegos se usan (base: interés legítimo).
-• Para medir las visitas con Google Analytics y Vercel Analytics, solo si lo aceptas (base: consentimiento).
+• Para evitar trampas y abusos, saber qué juegos se usan y contar las visitas sin cookies con Vercel Analytics (base: interés legítimo).
+• Para medir con más detalle el uso con Google Analytics, solo si lo aceptas (base: consentimiento).
 • Para enviarte novedades por correo, solo si lo pides. Te das de baja en tu perfil o respondiendo al correo (base: consentimiento).
 No vendemos tus datos, no hacemos perfiles publicitarios y no tomamos decisiones automáticas sobre ti.`,
       en: `• To run your account, your classes and the leaderboards (basis: providing the service you ask for).
-• To prevent cheating and abuse, and to know which games are used (basis: legitimate interest).
-• To measure visits with Google Analytics and Vercel Analytics, only if you accept (basis: consent).
+• To prevent cheating and abuse, know which games are used and count visits without cookies using Vercel Analytics (basis: legitimate interest).
+• To measure use in more detail with Google Analytics, only if you accept (basis: consent).
 • To email you news, only if you ask for it. Unsubscribe in your profile or by replying to the email (basis: consent).
 We do not sell your data, build advertising profiles or make automated decisions about you.`,
       ca: `• Perquè funcionin el teu compte, les teves classes i els rànquings (base: prestar-te el servei que demanes).
-• Per evitar trampes i abusos, i saber quins jocs es fan servir (base: interès legítim).
-• Per mesurar les visites amb Google Analytics i Vercel Analytics, només si ho acceptes (base: consentiment).
+• Per evitar trampes i abusos, saber quins jocs es fan servir i comptar les visites sense galetes amb Vercel Analytics (base: interès legítim).
+• Per mesurar amb més detall l’ús amb Google Analytics, només si ho acceptes (base: consentiment).
 • Per enviar-te novetats per correu, només si ho demanes. Et dones de baixa al teu perfil o responent el correu (base: consentiment).
 No venem les teves dades, no fem perfils publicitaris i no prenem decisions automàtiques sobre tu.`,
     },
@@ -90,22 +90,22 @@ No venem les teves dades, no fem perfils publicitaris i no prenem decisions auto
     t: { es: '6. Cookies', en: '6. Cookies', ca: '6. Galetes' },
     p: {
       es: `• Necesarias: guardan tu sesión, tus preferencias y tu elección sobre las cookies.
-• Analítica (Google Analytics y Vercel Analytics): no se carga hasta que la aceptas.
+• Analítica (Google Analytics): no se carga hasta que la aceptas.
 No usamos cookies de publicidad. Puedes cambiar de opinión cuando quieras con el botón «Cookies» del pie de página.`,
       en: `• Necessary: they keep your session, your preferences and your cookie choice.
-• Analytics (Google Analytics and Vercel Analytics): not loaded until you accept.
+• Analytics (Google Analytics): not loaded until you accept.
 We do not use advertising cookies. You can change your mind at any time with the “Cookies” button in the footer.`,
       ca: `• Necessàries: desen la teva sessió, les teves preferències i la teva elecció sobre les galetes.
-• Analítica (Google Analytics i Vercel Analytics): no es carrega fins que l’acceptes.
+• Analítica (Google Analytics): no es carrega fins que l’acceptes.
 No fem servir galetes de publicitat. Pots canviar d’opinió quan vulguis amb el botó «Galetes» del peu de pàgina.`,
     },
   },
   {
     t: { es: '7. Quién más interviene', en: '7. Who else is involved', ca: '7. Qui més hi intervé' },
     p: {
-      es: 'Usamos estos proveedores: Google (Firebase para las cuentas y la base de datos, Fonts para las letras, Gmail para el correo y Analytics si lo aceptas), Vercel (alojamiento), Flagcdn (imágenes de banderas) y Stripe (suscripciones antiguas). Al cargar la web reciben datos técnicos como tu dirección IP. Algunos pueden tratar datos fuera de la Unión Europea, con las garantías previstas en el RGPD, como las cláusulas contractuales tipo. No cedemos tus datos a nadie más, salvo obligación legal.',
-      en: 'We use these providers: Google (Firebase for accounts and the database, Fonts for typefaces, Gmail for email, and Analytics if you accept), Vercel (hosting), Flagcdn (flag images) and Stripe (old subscriptions). When the site loads they receive technical data such as your IP address. Some may process data outside the European Union, with the safeguards set out in the GDPR, such as standard contractual clauses. We do not share your data with anyone else unless the law requires it.',
-      ca: 'Fem servir aquests proveïdors: Google (Firebase per als comptes i la base de dades, Fonts per a les lletres, Gmail per al correu i Analytics si ho acceptes), Vercel (allotjament), Flagcdn (imatges de banderes) i Stripe (subscripcions antigues). En carregar el web reben dades tècniques com la teva adreça IP. Alguns poden tractar dades fora de la Unió Europea, amb les garanties previstes al RGPD, com les clàusules contractuals tipus. No cedim les teves dades a ningú més, tret d’obligació legal.',
+      es: 'Usamos estos proveedores: Google (Firebase para las cuentas y la base de datos, Fonts para las letras, Gmail para el correo y Analytics si lo aceptas), Vercel (alojamiento y recuento de visitas), Flagcdn (imágenes de banderas) y Stripe (suscripciones antiguas). Al cargar la web reciben datos técnicos como tu dirección IP. Algunos pueden tratar datos fuera de la Unión Europea, con las garantías previstas en el RGPD, como las cláusulas contractuales tipo. No cedemos tus datos a nadie más, salvo obligación legal.',
+      en: 'We use these providers: Google (Firebase for accounts and the database, Fonts for typefaces, Gmail for email, and Analytics if you accept), Vercel (hosting and visit counts), Flagcdn (flag images) and Stripe (old subscriptions). When the site loads they receive technical data such as your IP address. Some may process data outside the European Union, with the safeguards set out in the GDPR, such as standard contractual clauses. We do not share your data with anyone else unless the law requires it.',
+      ca: 'Fem servir aquests proveïdors: Google (Firebase per als comptes i la base de dades, Fonts per a les lletres, Gmail per al correu i Analytics si ho acceptes), Vercel (allotjament i recompte de visites), Flagcdn (imatges de banderes) i Stripe (subscripcions antigues). En carregar el web reben dades tècniques com la teva adreça IP. Alguns poden tractar dades fora de la Unió Europea, amb les garanties previstes al RGPD, com les clàusules contractuals tipus. No cedim les teves dades a ningú més, tret d’obligació legal.',
     },
   },
   {

@@ -13,9 +13,7 @@ import { registrarInvitacion } from './estadisticasInternas'
 import { trackEvent } from './analytics'
 
 export const VARIANTES = ['monedas', 'ranking']
-// El 17-dic-2026 cambió el mensaje del ranking (ya no promete salir con tu
-// nombre: todos salen con apodo), así que la cuenta vuelve a empezar ahí.
-export const INICIO_PRUEBA = '2026-12-17'
+export const INICIO_PRUEBA = '2026-12-14'
 
 export function varianteDe(uid) {
   if (!uid) return null

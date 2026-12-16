@@ -4,6 +4,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { nombreDePila, enRanking } from '../apodoAuto'
 import { consentSignal, applyConsent, sinAvisoCookies } from '../consent'
 
 const raiz = join(import.meta.dirname, '../../..')
@@ -23,21 +24,30 @@ describe('sin publicidad ni afiliados', () => {
   })
 })
 
-describe('rankings sin nombres reales', () => {
-  it('lo que se escribe en los récords no lleva nombre ni foto de la cuenta', () => {
+describe('rankings: solo el nombre de pila', () => {
+  it('recorta apellidos y descarta lo que no es un nombre', () => {
+    const casos = { 'Marc': 'Marc', 'Ana Gil López': 'Ana', 'Gil López, Ana María': 'Ana', 'Núria Puig': 'Núria', '1234 ESO': null, 'ana@centro.es': null, 'X': null, '': null }
+    for (const [a, b] of Object.entries(casos)) expect(nombreDePila(a), a).toBe(b)
+    expect(nombreDePila(null)).toBeNull()
+    expect(enRanking('u1', 'Ana Gil').texto).toBe('Ana')
+    expect(enRanking('u1', '3-7-42').texto).toMatch(/^\S+ \S+ \d\d$/) // clave de apodo: sale el apodo
+  })
+  it('los récords no llevan apellidos ni foto', () => {
     const a = leer('src/lib/activity.js')
     const f = a.slice(a.indexOf('async function updateLeaderboard'), a.indexOf('// Top-N del ranking'))
-    expect(f).toContain('name: apodoDe(uid)')
+    expect(f).toContain('name: nombreDePila(nombre) ?? apodoDe(uid)')
     expect(f).toContain('photoURL: null')
   })
-  it('las páginas pintan el apodo, no el campo name ni nombre', () => {
-    expect(leer('src/components/MiniLeaderboard.jsx')).not.toMatch(/\{[^}]*entry\.name\b[^?]*\}<|photoURL/)
-    expect(leer('src/pages/Top.jsx')).not.toMatch(/e\.nombre|displayName/)
+  it('las páginas pasan por enRanking', () => {
+    expect(leer('src/components/MiniLeaderboard.jsx')).toContain('enRanking(')
+    expect(leer('src/components/MiniLeaderboard.jsx')).not.toMatch(/photoURL/)
+    expect(leer('src/pages/Top.jsx')).toContain('enRanking(e.uid, e.nombre, lang)')
   })
-  it('las rules rechazan nombres y fotos', () => {
+  it('las rules rechazan nombres con apellidos y fotos', () => {
     const r = leer('firestore.rules')
-    expect(r).toContain("d.name.matches('^[0-9]{1,2}-[0-9]{1,2}-[0-9]{2}$')")
-    expect(r).toContain("d.keys().hasOnly(['apodo', 'puntos', 'updatedAt'])")
+    expect(r).toContain("d.name.matches('^[^ ,@]{1,20}$')")
+    expect(r).toContain("d.nombre.matches('^[^ ,@]{1,20}$')")
+    expect(r).toContain('d.photoURL == null')
   })
 })
 

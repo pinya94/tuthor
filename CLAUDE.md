@@ -37,8 +37,8 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 ## Legal y datos personales
 
 - Titular en `src/data/titular.js`: lo rellena SOLO el usuario. Si falta un dato, el build de producción falla a propósito.
-- Rankings públicos: solo apodo automático (`src/lib/apodoAuto.js`; `apodo.js` es otro, el de los retos). Nunca nombre ni foto de la cuenta.
-- Sin anuncios ni afiliados. Analítica solo tras aceptar (`src/lib/consent.js`); sin aviso de cookies en los enlaces de reto.
+- Rankings públicos: solo el nombre de pila de la cuenta o un apodo automático (`src/lib/apodoAuto.js`; `apodo.js` es otro, el de los retos). Nunca apellidos ni foto.
+- Sin anuncios ni afiliados. Vercel Analytics (sin cookies) para todos; Google Analytics solo tras aceptar (`src/lib/consent.js`); sin aviso de cookies en los enlaces de reto.
 - Dato nuevo guardado o proveedor nuevo = actualizar `Privacidad.jsx` en los tres idiomas en el mismo cambio. Lo vigila `legal.test.js`.
 
 ## SEO

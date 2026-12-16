@@ -185,9 +185,9 @@ export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', n
           {!isChild && (
             <p className="mt-4 text-white/55 text-xs leading-relaxed">
               {tr({
-                es: 'Guardaremos tu nombre, tu correo, tu foto y tus partidas. En los rankings sales con un apodo. Si tienes menos de 14 años, pide a tu madre, padre o tutor que cree la cuenta contigo.',
-                en: 'We will store your name, email, photo and games. Leaderboards show a nickname. If you are under 14, ask a parent or guardian to create the account with you.',
-                ca: 'Desarem el teu nom, el teu correu, la teva foto i les teves partides. Als rànquings surts amb un àlies. Si tens menys de 14 anys, demana a la teva mare, pare o tutor que creï el compte amb tu.',
+                es: 'Guardaremos tu nombre, tu correo, tu foto y tus partidas. En los rankings sales solo con tu nombre de pila. Si tienes menos de 14 años, pide a tu madre, padre o tutor que cree la cuenta contigo.',
+                en: 'We will store your name, email, photo and games. Leaderboards only show your first name. If you are under 14, ask a parent or guardian to create the account with you.',
+                ca: 'Desarem el teu nom, el teu correu, la teva foto i les teves partides. Als rànquings surts només amb el teu nom de pila. Si tens menys de 14 anys, demana a la teva mare, pare o tutor que creï el compte amb tu.',
               })}{' '}
               <a href={idioma === 'es' ? '/privacidad' : `/${idioma}/privacidad`} target="_blank" rel="noopener" className="underline hover:text-white">
                 {tr({ es: 'Privacidad', en: 'Privacy', ca: 'Privacitat' })}

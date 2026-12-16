@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getLeaderboard } from '../lib/activity'
 import { BANNER_BY_ID, FRAME_BY_ID, DEFAULT_AVATAR_EMOJI } from '../data/cosmetics'
-import { apodoDe, apodoTexto } from '../lib/apodoAuto'
+import { enRanking } from '../lib/apodoAuto'
 import AvatarDibujo from './avatares/AvatarDibujo'
 import { Medalla, Trofeo, Estrella } from './Iconos'
 
@@ -16,8 +16,7 @@ async function getCachedLeaderboard(game) {
 
 function LeaderboardRow({ entry, i, currentUid, youLabel, lang }) {
   const isMe = entry.uid === currentUid
-  // Siempre el apodo, también en filas antiguas que aún guardan un nombre
-  const apodo = apodoTexto(apodoDe(entry.uid ?? entry.name ?? ''), lang).texto
+  const nombre = enRanking(entry.uid ?? '', entry.name, lang).texto
   const banner = entry.bannerId ? BANNER_BY_ID[entry.bannerId] : null
   const hasBanner = banner && banner.bg
   return (
@@ -43,14 +42,14 @@ function LeaderboardRow({ entry, i, currentUid, youLabel, lang }) {
         )
       })()}
       <span className={`flex-1 truncate font-medium ${isMe ? 'text-violet-200' : 'text-white/70'}`}>
-        {isMe ? `${apodo} (${youLabel})` : apodo}
+        {isMe ? `${nombre} (${youLabel})` : nombre}
       </span>
       <span className="text-white font-black tabular-nums text-xs">{entry.score.toLocaleString()}</span>
     </div>
   )
 }
 
-export default function MiniLeaderboard({ game, currentScore, currentUid, currentBannerId, currentAvatarEmoji, currentFrameId, lang }) {
+export default function MiniLeaderboard({ game, currentScore, currentUid, currentName, currentBannerId, currentAvatarEmoji, currentFrameId, lang }) {
   const [top, setTop]       = useState([])
   const [loading, setLoading] = useState(true)
   const [showAll, setShowAll] = useState(false)
@@ -74,7 +73,7 @@ export default function MiniLeaderboard({ game, currentScore, currentUid, curren
     const effectiveScore = Math.max(currentScore || 0, myOwnEntry?.score || 0)
     if (effectiveScore <= 0) return top
     const withoutMe = top.filter(e => e.uid !== currentUid)
-    const myEntry = { uid: currentUid, score: effectiveScore, bannerId: currentBannerId || null, avatarEmoji: currentAvatarEmoji || null, frameId: currentFrameId || null }
+    const myEntry = { uid: currentUid, name: currentName, score: effectiveScore, bannerId: currentBannerId || null, avatarEmoji: currentAvatarEmoji || null, frameId: currentFrameId || null }
     return [...withoutMe, myEntry].sort((a, b) => b.score - a.score).slice(0, 10)
   })()
 

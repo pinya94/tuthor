@@ -49,6 +49,7 @@ export default function GameResultFooter({ game, score, user, lang, conInvitacio
         game={game}
         currentScore={score}
         currentUid={user?.uid}
+        currentName={user?.displayName}
         currentBannerId={equippedBanner}
         currentAvatarEmoji={equippedAvatar}
         currentFrameId={equippedFrame}

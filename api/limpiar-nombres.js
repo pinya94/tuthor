@@ -1,15 +1,17 @@
-// Quita los nombres y fotos reales que los rankings públicos guardaban antes de
-// dic-2026 y pone el apodo automático. Solo un administrador (botón en /admin).
+// Quita los apellidos y fotos que los rankings públicos guardaban antes de
+// dic-2026: deja el nombre de pila (o el apodo automático). Solo un administrador (botón en /admin).
 // Solo toca nombre y foto: ni puntos ni fechas. Se puede repetir sin problema.
 // Si no acaba en una llamada devuelve `sigue`, y el botón llama otra vez.
 //
 // POST { desde? }  con Authorization: Bearer <token>
 import { getDb, getAdminAuth, fail } from './_admin.js'
-import { apodoDe } from '../src/lib/apodoAuto.js'
+import { apodoDe, nombreDePila } from '../src/lib/apodoAuto.js'
 
 // La misma lista de correos que isAdmin() en firestore.rules
 const ADMINS = ['pinya1994@gmail.com', 'consiguetualgogratis@gmail.com', 'consiguetualgogratis@tuthor.app', 'manel.willx@gmail.com']
 const PAGINA = 400
+const ES_APODO = /^\d{1,2}-\d{1,2}-\d{2}$/
+const corto = (nombre, uid) => (ES_APODO.test(nombre ?? '') ? nombre : nombreDePila(nombre) ?? apodoDe(uid))
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
@@ -32,7 +34,7 @@ export default async function handler(req, res) {
       for (const d of viejos.docs) {
         const top = d.data().top
         if (!d.id.startsWith('leaderboard_') || !Array.isArray(top)) continue
-        const limpio = top.map(e => ({ ...e, name: apodoDe(e.uid ?? e.name ?? ''), photoURL: null }))
+        const limpio = top.map(e => ({ ...e, name: corto(e.name, e.uid ?? e.name ?? ''), photoURL: null }))
         if (JSON.stringify(limpio) === JSON.stringify(top)) continue
         await d.ref.update({ top: limpio })
         cambiados++
@@ -48,8 +50,8 @@ export default async function handler(req, res) {
       for (const d of s.docs) {
         const x = d.data()
         const raiz = d.ref.path.split('/')[0]
-        if (raiz === 'leaderboards' && (x.photoURL || x.name !== apodoDe(d.id))) { lote.update(d.ref, { name: apodoDe(d.id), photoURL: null }); n++ }
-        if (raiz === 'rankings' && 'nombre' in x) { lote.update(d.ref, { nombre: FieldValue.delete() }); n++ }
+        if (raiz === 'leaderboards' && (x.photoURL || x.name !== corto(x.name, d.id))) { lote.update(d.ref, { name: corto(x.name, d.id), photoURL: null }); n++ }
+        if (raiz === 'rankings' && 'nombre' in x && x.nombre !== nombreDePila(x.nombre)) { lote.update(d.ref, { nombre: nombreDePila(x.nombre) ?? FieldValue.delete() }); n++ }
       }
       if (n) await lote.commit()
       cambiados += n
