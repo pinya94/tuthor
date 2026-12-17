@@ -142,6 +142,27 @@ export default function Recursos() {
         <RecursosImprimibles />
       </Bloque>
 
+      {/* Enlace de vuelta a Didákora (dic-2026), que recoge Tuthor en su
+          catálogo. Tarjeta discreta, sin destacado. El ?ref=tuthor es para que
+          Jorge vea las visitas que le llegan desde aquí: no lo quites. */}
+      <Bloque id="otros" numero="4"
+        titulo={tr({ es: 'Otros recursos', en: 'Other resources', ca: 'Altres recursos' })}
+        frase={tr({ es: 'Webs de otros que nos parecen útiles para dar clase.', en: 'Other people’s websites we find useful for teaching.', ca: 'Webs d’altres que ens semblen útils per fer classe.' })}>
+        <a href="https://didakora.es/?ref=tuthor" target="_blank" rel="noopener"
+          className="group block max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] px-5 py-4 transition-colors">
+          <span className="flex items-center gap-2 text-white font-black text-[15.5px]">
+            Didákora <span className="text-white/40 group-hover:text-white text-sm transition-colors" aria-hidden="true">↗</span>
+          </span>
+          <span className="block text-white/65 text-[14.5px] leading-relaxed mt-1">
+            {tr({
+              es: 'Catálogo de herramientas digitales para docentes, revisadas a mano por Jorge. Eliges etapa y dispositivos y te propone sesiones completas listas para usar en clase.',
+              en: 'A catalogue of digital tools for teachers, hand-reviewed by Jorge. Pick a stage and devices and it suggests complete sessions ready to use in class.',
+              ca: 'Catàleg d’eines digitals per a docents, revisades a mà per en Jorge. Tries etapa i dispositius i et proposa sessions completes llestes per fer servir a classe.',
+            })}
+          </span>
+        </a>
+      </Bloque>
+
       <aside className={`${PANEL} p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5`}>
         <span className="text-4xl" aria-hidden="true">🍎</span>
         <div className="flex-1">
