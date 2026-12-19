@@ -1,6 +1,6 @@
 // Aviso de cookies: una tira abajo que no bloquea la página. «Aceptar» y
 // «Solo necesarias» pesan lo mismo. Se vuelve a abrir desde el pie (PieLegal).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { alAbrirCookies, retirarAnalitica, sinAvisoCookies } from '../lib/consent'
@@ -19,6 +19,19 @@ export default function CookieBanner({ onConsent }) {
 
   useEffect(() => alAbrirCookies(() => setAbierto(true)), [])
 
+  // Mientras está abierto, la página deja hueco debajo: en un móvil pequeño
+  // tapaba el «Comprobar» de algunos juegos aunque se bajara hasta el final.
+  const visible = abierto || (pendiente && !sinAvisoCookies(lugar))
+  const caja = useRef(null)
+  useEffect(() => {
+    if (!visible || !caja.current) return
+    const mide = () => { document.body.style.paddingBottom = `${caja.current?.offsetHeight ?? 0}px` }
+    mide()
+    const ro = new ResizeObserver(mide)
+    ro.observe(caja.current)
+    return () => { ro.disconnect(); document.body.style.paddingBottom = '' }
+  }, [visible])
+
   function elegir(analytics) {
     const antes = leerConsentimiento()
     const prefs = { essential: true, analytics }
@@ -28,11 +41,11 @@ export default function CookieBanner({ onConsent }) {
     onConsent?.(prefs)
   }
 
-  if (!abierto && (!pendiente || sinAvisoCookies(lugar))) return null
+  if (!visible) return null
 
   const boton = 'flex-1 sm:flex-none rounded-lg bg-white text-slate-900 hover:bg-white/85 font-bold text-sm px-4 py-2 transition-colors'
   return (
-    <div role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] px-2 pb-2 pointer-events-none">
+    <div ref={caja} role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] px-2 pb-2 pointer-events-none">
       <div className="pointer-events-auto mx-auto max-w-3xl rounded-xl border border-white/15 bg-[#0d1324] shadow-2xl px-4 py-3 sm:flex sm:items-center sm:gap-4">
         <p className="text-white/80 text-xs sm:text-sm leading-snug sm:flex-1">
           {tr({ es: '🍪 ¿Nos dejas contar las visitas con cookies de analítica?', en: '🍪 May we count visits with analytics cookies?', ca: '🍪 Ens deixes comptar les visites amb galetes d’analítica?' })}{' '}

@@ -243,7 +243,7 @@ describe('estropear el texto no lo rompe', () => {
 })
 
 describe('la partida y su puntuación', () => {
-  it('cada partida trae tres textos distintos, en el idioma pedido', () => {
+  it('cada partida trae textos distintos, en el idioma pedido', () => {
     cadaBanco(idioma => {
       const ids = textosDe(idioma).map(t => t.id)
       for (let i = 0; i < 60; i++) {
@@ -274,7 +274,7 @@ describe('la partida y su puntuación', () => {
   it('marcar el texto entero sin leer no puntúa', () => {
     // La estrategia que rompería el juego si marcar de más fuese gratis:
     // tocar las ochenta palabras garantiza encontrar todos los fallos. Con la
-    // penalización simétrica, hacerlo en los tres textos deja la puntuación a
+    // penalización simétrica, hacerlo en toda la partida deja la puntuación a
     // cero incluso yendo a toda velocidad.
     cadaBanco(idioma => {
       const partida = generarPartida('dificil', [], idioma)
@@ -294,6 +294,11 @@ describe('la partida y su puntuación', () => {
   it('los puntos nunca son negativos y caben en el tope', () => {
     expect(puntosDe(TIEMPO_TOPE + 500)).toBe(0)
     expect(puntosDe(0)).toBe(TIEMPO_TOPE)
+  })
+
+  it('el mismo ritmo por texto puntúa igual que en las partidas de tres textos', () => {
+    // 60 s por texto: antes 180 s → 240 puntos. Si no, los récords viejos no valdrían.
+    expect(puntosDe(60 * TEXTOS_POR_PARTIDA)).toBe(TIEMPO_TOPE - 180)
   })
 })
 

@@ -142,6 +142,13 @@ const LISTA = {
 }
 export const tiene = (variante, iso) => (variante === 'miembro' ? !!pais(iso).entrada : !!pais(iso)[variante])
 
+// Entrada al nivel fácil (dic-2026, ver data/cambiosJuegos.js): con menos de
+// tres aciertos, países grandes y conocidos; hasta seis, los que se tocan bien
+// en un móvil; después, todos. El examen no pasa `aciertos` y sortea entre todos.
+export const CONOCIDOS = ['ESP', 'FRA', 'ITA', 'DEU', 'PRT', 'GRC']
+export const MEDIANOS = [...CONOCIDOS, 'POL', 'SWE', 'FIN', 'IRL', 'ROU', 'AUT', 'HUN', 'BGR']
+const escalon = (nivel, aciertos) => (nivel !== 'facil' || aciertos == null || aciertos >= 6 ? null : aciertos < 3 ? CONOCIDOS : MEDIANOS)
+
 let seq = 0
 const recientes = []
 
@@ -155,14 +162,15 @@ export function genRonda(nivel = 'facil', opts = {}) {
   }
 }
 
-function genUna(nivel, { rand = Math.random } = {}) {
+function genUna(nivel, { rand = Math.random, aciertos = null } = {}) {
   const cfg = NIVELES[nivel] ?? NIVELES.facil
+  const faciles = escalon(nivel, aciertos)
   for (;;) {
-    const tipo = elige(rand, cfg.tipos)
+    const tipo = faciles === CONOCIDOS ? 'busca' : elige(rand, cfg.tipos)
     const base = { id: ++seq, nivel, tipo }
 
     if (tipo === 'busca') {
-      const lista = PAISES.filter(p => !SIN_TOCAR.includes(p.iso) && (!cfg.soloMiembros || p.entrada))
+      const lista = PAISES.filter(p => !SIN_TOCAR.includes(p.iso) && (!cfg.soloMiembros || p.entrada) && (!faciles || faciles.includes(p.iso)))
       const p = elige(rand, lista)
       const modo = cfg.capital && rand() < 0.4 ? 'capital' : 'nombre'
       return { ...base, clave: `b${p.iso}`, pais: p.iso, modo, bueno: p.iso }

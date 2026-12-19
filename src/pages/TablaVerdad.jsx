@@ -49,9 +49,10 @@ export default function TablaVerdad() {
   const nivelRef = useRef('facil')
 
   const aciertosRef = useRef(0)
+  const rondaN = useRef(0) // número de ronda: en fácil, las primeras van graduadas
 
   const next = useCallback(niv => {
-    setRonda(genRonda(niv))
+    setRonda(genRonda(niv, { n: rondaN.current++ }))
     setElegida(null)
   }, [])
 
@@ -77,7 +78,7 @@ export default function TablaVerdad() {
   const startGame = useCallback((niv = 'facil') => {
     setNivel(niv); nivelRef.current = niv
     setScreen('playing')
-    aciertosRef.current = 0
+    aciertosRef.current = 0; rondaN.current = 0
     setAciertos(0); setStreak(0); setJugado(0)
     empezar()
     next(niv)

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,7 +10,10 @@ import ParticulasSVG from '../components/ParticulasSVG'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Termómetro en horizontal: la temperatura de la ronda y, si el nivel los
 // enseña, las marcas de fusión y ebullición. Las tres zonas NO se colorean
@@ -58,10 +61,11 @@ function Termometro({ temp, fusion, ebullicion, ocultar, revelado, textos }) {
   )
 }
 
-const GAME_TIME = 60
-const WRONG_TIME = 5
-const CORRECT_TIME = 3
-const REVEAL_MS = 3200
+// Ritmo de partida común (lib/ritmoPartida). Hasta dic-2026 tenía reloj propio
+// y +3 s por acierto sin tope: quien acertaba siempre no terminaba nunca (ver
+// data/cambiosJuegos.js). El acierto se enseña algo más que en otros juegos
+// para que dé tiempo a ver las tres zonas del termómetro.
+const PERFIL = { ...PERFILES.rapido, revelarOkMs: 1600 }
 const MEMORIA = 5
 
 const C = {
@@ -73,7 +77,7 @@ const C = {
   q2:      { es: 'Cuidado con lo que "parece": el hierro a 1000 °C sigue siendo sólido y el oxígeno a 20 °C ya es gas. Frío y caliente son cosa nuestra, no de la sustancia.', en: 'Careful with what "seems" right: iron at 1000 °C is still solid and oxygen at 20 °C is already gas. Hot and cold are about us, not about the substance.', ca: 'Compte amb el que "sembla": el ferro a 1000 °C encara és sòlid i l\'oxigen a 20 °C ja és gas.' },
   q3:      { es: 'Al acertar verás las partículas del estado: ordenadas y quietas en el sólido, sueltas en el líquido, disparadas en el gas.', en: 'When you get it right you see the particles for that state: ordered and still in a solid, loose in a liquid, flying in a gas.', ca: 'En encertar veuràs les partícules de l\'estat: ordenades i quietes al sòlid, soltes al líquid, disparades al gas.' },
   q4:      { es: 'En difícil los puntos están tapados y aparecen al corregir. Las temperaturas se sortean cada vez, así que no hay dos partidas iguales.', en: 'On hard the points are hidden and appear when the answer is revealed. Temperatures are drawn at random every time, so no two games are alike.', ca: 'En difícil els punts estan tapats i apareixen en corregir. Les temperatures se sortegen cada cop: no hi ha dues partides iguals.' },
-  ptsVal:  { es: 'Acierto +1 y +3s · Fallo −5s', en: 'Correct +1 and +3s · Wrong −5s', ca: 'Encert +1 i +3s · Error −5s' },
+  ptsVal:  { es: `Acierto +10 y +${PERFIL.porAcierto}s · Fallo −${PERFIL.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PERFIL.porAcierto}s · Wrong −${PERFIL.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PERFIL.porAcierto}s · Error −${PERFIL.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` },
   nivel:   { es: 'Elige nivel', en: 'Choose a level', ca: 'Tria nivell' },
   changeDif:{ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' },
   oculto:  { es: 'Sin los datos: tienes que conocer la sustancia', en: 'No data: you have to know the substance', ca: 'Sense les dades: has de conèixer la substància' },
@@ -83,7 +87,6 @@ const C = {
   hierve:  { es: 'Hierve a', en: 'Boils at', ca: 'Bull a' },
   end:     { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:    { es: 'aciertos', en: 'correct', ca: 'encerts' },
-  scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   era:     { es: 'Era', en: 'It was', ca: 'Era' },
   back:    { es: '← Volver', en: '← Back', ca: '← Tornar' },
 }
@@ -136,7 +139,7 @@ function IntroScreen({ onStart, l }) {
           <p>{T('q2', l)}</p>
           <p>{T('q3', l)}</p>
           <p>{T('q4', l)}</p>
-          <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {T('ptsVal', l)}</p></div>
+          <p className="text-white/40 text-xs pt-1">⏱️ {PERFIL.base}s · {T('ptsVal', l)}</p></div>
         </ComoSeJuega>
       </div>
     </div>
@@ -153,76 +156,59 @@ export default function CambioEstado() {
 
   const [screen, setScreen] = useState('intro')
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [correctCount, setCorrectCount] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
   const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
+  const [jugado, setJugado] = useState(0)
+
   const vistosRef = useRef([])
   const correctRef = useRef(0)
-  useEffect(() => { correctRef.current = correctCount }, [correctCount])
+  const difRef = useRef('facil')
 
   const next = useCallback(dif => {
     const r = genRound({ dificultad: dif, evitar: vistosRef.current })
     vistosRef.current = [r.id, ...vistosRef.current].slice(0, MEMORIA)
     setRound(r)
     setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setJugado(jugadoSeg)
+      setScreen('end')
+      const pts = correctRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'cambio-estado', category: 'estados-materia',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('cambio-estado', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida).
   const startGame = useCallback((dif = 'facil') => {
-    setDifficulty(dif)
+    setDifficulty(dif); difRef.current = dif
     setScreen('playing')
-    setCorrectCount(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    correctRef.current = 0
+    setCorrectCount(0); setStreak(0); setJugado(0)
     vistosRef.current = []
+    empezar()
     next(dif)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = correctRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'cambio-estado', category: 'estados-materia',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('cambio-estado', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(v) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando' || !round) return
     setElegida(v)
-    setPhase('result')
-    if (esCorrecta(round, v)) {
-      setCorrectCount(c => c + 1)
-      setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(difficulty), REVEAL_MS)
+    const bien = esCorrecta(round, v)
+    if (bien) { correctRef.current += 1; setCorrectCount(correctRef.current); setStreak(s => s + 1) } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -230,6 +216,9 @@ export default function CambioEstado() {
     en: { title: 'Change of State — States of matter game', desc: 'Solid, liquid or gas: decide each substance\'s state from its temperature. Three levels, with the melting and boiling points shown or hidden, and 30 real substances. Free chemistry game.', path: '/en/juegos/cambio-estado' },
     ca: { title: 'Canvi d\'Estat — Joc dels estats de la matèria', desc: 'Sòlid, líquid o gas: decideix l\'estat de cada substància segons la temperatura. Tres nivells, amb els punts de fusió i ebullició a la vista o tapats, i 30 substàncies reals. Joc de química gratis.', path: '/ca/juegos/cambio-estado' },
   }[l]
+
+  // Desde la cuadrícula de juegos se entra jugando (ver lib/arranqueDirecto)
+  useArranqueDirecto(startGame)
 
   if (screen === 'intro') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><IntroScreen onStart={startGame} l={l} /></>)
@@ -253,7 +242,8 @@ export default function CambioEstado() {
     ]
     return (
       <GameEndScreen game="cambio-estado" emoji="🌡️" title={T('end', l)} score={pts} message={msg}
-        stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }]}
+        stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' },
+          { label: { es: 'segundos', en: 'seconds', ca: 'segons' }[l], value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(difficulty)} secondaryActions={secondary} />
     )
@@ -261,10 +251,7 @@ export default function CambioEstado() {
 
   if (!round) return null
 
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = timeLeft / GAME_TIME
-  const isResult = phase === 'result'
-  const acerto = isResult && esCorrecta(round, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   const claseBoton = v => {
     if (!isResult) return 'bg-white/10 border-white/15 text-white hover:bg-white/20 active:scale-95'
@@ -277,26 +264,8 @@ export default function CambioEstado() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[difficulty].emoji} {tr(DIFS[difficulty].label, l)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {correctCount} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={correctCount * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white/50 text-xs uppercase tracking-widest mb-2">{T('aQue', l)}</p>
 
@@ -322,18 +291,12 @@ export default function CambioEstado() {
         ))}
       </div>
 
-      {isResult && (
-        <div className="w-full max-w-[460px] px-1 mt-3 space-y-2">
-          <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
-            <p className="text-white/70 text-sm">💡 {tr(round.sustancia.nota, l)}</p>
-          </div>
-          <p className="text-center text-xs font-bold">
-            {acerto
-              ? <span className="text-green-400">+1 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
-        </div>
-      )}
+      <div className="w-full max-w-[460px] px-1 mt-3">
+        {ritmo.fase === 'fallo' && (
+          <p className="text-white/70 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {tr(round.sustancia.nota, l)}</p>
+        )}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
+      </div>
     </div>
   )
 }

@@ -314,11 +314,17 @@ export const intensidad = c => Math.max(0.12, Math.min(1, c / 100))
 //   teclea     (el resto)   el número (la molaridad, con decimales)
 export const MECANICA_DE_TIPO = { partes: 'clasifica', comparar: 'ordena', gL: 'teclea', pct: 'teclea', solubilidad: 'teclea', diluir: 'teclea', molaridad: 'teclea' }
 
-export function genRonda(nivel = 'facil', { rand = Math.random } = {}) {
+// Entrada al nivel fácil (dic-2026, ver data/cambiosJuegos.js): la partida no
+// puede empezar por un cálculo. `n` es el número de ronda de la partida; el
+// examen no lo pasa y sortea como siempre.
+export const ENTRADA = ['partes', 'comparar', 'partes', 'gL']
+
+export function genRonda(nivel = 'facil', { rand = Math.random, n = null } = {}) {
   const cfg = NIVELES[nivel] ?? NIVELES.facil
-  const tipo = elige(rand, cfg.tipos)
+  const guiada = nivel === 'facil' && n != null ? ENTRADA[n] : undefined
+  const tipo = guiada ?? elige(rand, cfg.tipos)
   const r = genVieja(nivel, tipo, rand)
-  const out = { ...r, mecanica: MECANICA_DE_TIPO[tipo] }
+  const out = { ...r, mecanica: MECANICA_DE_TIPO[tipo], pista: guiada === 'gL' }
   if (tipo === 'partes') {
     // Dos mezclas y sus cuatro componentes (sin repetir: agua en dos mezclas
     // sería soluto o disolvente según la otra).
@@ -364,6 +370,12 @@ export function unidad(r) {
   if (r.tipo === 'gL') return r.despeje === 'c' ? 'g/L' : r.despeje === 'm' ? 'g' : 'mL'
   return { pct: '%', solubilidad: 'g', diluir: 'g/L', molaridad: 'M' }[r.tipo] ?? ''
 }
+
+// La fórmula, con los litros ya pasados, en el primer cálculo de la partida.
+export const textoPista = (r, l) => s(l,
+  `Concentración = gramos ÷ litros. Aquí, ${num(r.mL, l)} mL son ${num(r.mL / 1000, l)} L.`,
+  `Concentration = grams ÷ litres. Here, ${num(r.mL, l)} mL is ${num(r.mL / 1000, l)} L.`,
+  `Concentració = grams ÷ litres. Aquí, ${num(r.mL, l)} mL són ${num(r.mL / 1000, l)} L.`)
 
 export function enunciado(r, l) {
   if (r.mecanica === 'clasifica') return s(l, 'Lleva cada componente a su caja: ¿soluto o disolvente?', 'Put each component in its box: solute or solvent?', 'Porta cada component a la seva caixa: solut o dissolvent?')
