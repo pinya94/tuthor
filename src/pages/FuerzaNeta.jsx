@@ -10,6 +10,7 @@ import ForceDiagram from '../components/ForceDiagram'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import SelectorNivel from '../components/SelectorNivel'
 
 // ── Copys ────────────────────────────────────────────────────────────────────
 const C = {
@@ -241,14 +242,13 @@ export default function FuerzaNeta() {
 
       {/* Header */}
       <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🧭 {DIFS[difficulty].label[l] ?? DIFS[difficulty].label.es}</p>
+        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {T(Math.abs(score) === 1 ? 'scoreLbl1' : 'scoreLbl', l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

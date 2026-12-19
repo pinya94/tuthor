@@ -28,6 +28,12 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
    `computeCoins('mi-juego', result)` → `saveActivity({ game: 'mi-juego', type: 'juego', score, timeSpent, coinsEarned })`
    → `<GameEndScreen>` (nunca pantalla final a mano). La fórmula de monedas
    vive SOLO en games.js — la página no la duplica.
+   Desde la lista se entra JUGANDO, en fácil: `useArranqueDirecto(startGame)`
+   antes del primer return. Y el nivel se ve y se cambia arriba durante la
+   partida: `<HudPartida>` (ya lo lleva) o `<SelectorNivel>` si la cabecera es
+   propia. Al reempezar, limpiar los temporizadores pendientes del nivel
+   anterior. Lo vigila `entrarJugando.test.js`; con enlace directo o desde
+   Google sigue saliendo la presentación.
 2. **Registro** `src/lib/games.js`: entrada con `label {es,en,ca}`, `emoji`
    (Win10-safe: nada de U+1FA70–1FAFF ni 🟰 — hay test), `subject` (id
    existente de SUBJECT_DEFS), `route: '/juegos/mi-juego'`, `coins(result)`.

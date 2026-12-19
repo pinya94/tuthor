@@ -6,35 +6,26 @@
 //                       parado y «Seguir» (Enter/Espacio)
 //   <LineasCorreccion>  una línea por pieza con ✓/✗ (no solo color) y el
 //                       «¿Por qué?» desplegable
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useLang } from '../context/LangContext'
 import { Racha } from './Iconos'
+import SelectorNivel from './SelectorNivel'
 import { TXT } from '../lib/ritmoPartida'
 
 export function HudPartida({ niveles, nivel, onCambiarNivel, puntos, racha = 0, restante, total, onTerminar, fase }) {
   const { tr } = useLang()
-  const [pide, setPide] = useState(null) // nivel al que se quiere cambiar
   const color = restante > total * 0.66 ? '#22c55e' : restante > total * 0.28 ? '#f59e0b' : '#ef4444'
   const pct = Math.max(0, Math.min(1, restante / total))
   const pausa = fase === 'fallo' || fase === 'acierto'
   return (
     <div className="w-full max-w-[480px] mb-3 px-1">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div role="group" aria-label={tr(TXT.cambiarNivel)} className="inline-flex gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10 mb-1">
-            {Object.entries(niveles).map(([id, d]) => (
-              <button key={id} type="button" aria-pressed={nivel === id}
-                onClick={() => { if (id !== nivel) setPide(id) }}
-                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40 hover:text-white/75'}`}>
-                {d.emoji} {tr(d.label)}
-              </button>
-            ))}
-          </div>
+        <SelectorNivel niveles={niveles} nivel={nivel} onCambiar={onCambiarNivel} racha={racha}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
           </p>
-        </div>
+        </SelectorNivel>
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div className="relative w-14 h-14" role="timer" aria-label={tr({ es: `${restante} segundos`, en: `${restante} seconds`, ca: `${restante} segons` })}>
             <svg className="absolute inset-0" viewBox="0 0 56 56" aria-hidden="true">
@@ -52,13 +43,6 @@ export function HudPartida({ niveles, nivel, onCambiarNivel, puntos, racha = 0, 
           </button>
         </div>
       </div>
-      {pide && (
-        <div role="alertdialog" aria-label={tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' })} className="mt-2 rounded-xl border border-amber-300/40 bg-amber-400/10 px-3 py-2 text-sm text-white flex flex-wrap items-center gap-2">
-          <span className="flex-1 min-w-[12rem]">{tr({ es: `¿Pasar a ${tr(niveles[pide].label)}? La partida empieza de cero.`, en: `Switch to ${tr(niveles[pide].label)}? The game restarts from zero.`, ca: `Passar a ${tr(niveles[pide].label)}? La partida torna a començar.` })}</span>
-          <button type="button" onClick={() => { const n = pide; setPide(null); onCambiarNivel(n) }} className="px-3 py-1 rounded-lg bg-[#EDAE49] text-black font-black text-xs">{tr({ es: 'Sí, cambiar', en: 'Yes, switch', ca: 'Sí, canviar' })}</button>
-          <button type="button" onClick={() => setPide(null)} className="px-3 py-1 rounded-lg bg-white/10 text-white font-bold text-xs">{tr({ es: 'No', en: 'No', ca: 'No' })}</button>
-        </div>
-      )}
     </div>
   )
 }

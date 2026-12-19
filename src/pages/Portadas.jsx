@@ -10,6 +10,7 @@ import SEOHead from '../components/SEOHead'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import SelectorNivel from '../components/SelectorNivel'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',     emoji: '💚', tiempoInicio: 60, suma: 10, resta: 10, basePts: 100 },
@@ -74,6 +75,9 @@ const CAT_STYLE = {
   catástrofe: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
   espacio:    'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
 }
+
+// Los mismos niveles, con la forma que pide SelectorNivel
+const NIVELES_HUD = Object.fromEntries(Object.entries(DIFS).map(([id, d]) => [id, { emoji: d.emoji, label: { es: d.label, en: d.labelEn, ca: d.labelCa } }]))
 
 function shuffle(arr) {
   const a = [...arr]
@@ -345,6 +349,8 @@ export default function Portadas() {
             <span className="text-white/30">✓{aciertos} ✗{total - aciertos}</span>
           </div>
         </div>
+
+        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={racha} />
 
         {/* Timer */}
         <div className="mb-5">

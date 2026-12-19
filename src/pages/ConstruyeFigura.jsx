@@ -11,6 +11,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import SelectorNivel from '../components/SelectorNivel'
 
 // Cada figura lleva unos cuantos toques y, en difícil, pensar: más tiempo
 // cuanto más alto el nivel.
@@ -62,6 +63,7 @@ export default function ConstruyeFigura() {
 
   const startGame = useCallback((niv = 'facil') => {
     nivelRef.current = niv
+    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setAciertos(0); setStreak(0)
     setTimeLeft(TIEMPOS[niv])
@@ -196,14 +198,13 @@ export default function ConstruyeFigura() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
       <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
+        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
