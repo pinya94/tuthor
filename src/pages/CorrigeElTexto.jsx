@@ -16,7 +16,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-// Corrige el Texto: tres textos, todos los fallos marcados y el reloj como
+// Corrige el Texto: dos textos, todos los fallos marcados y el reloj como
 // única nota. Lo que hace que se pueda puntuar solo por tiempo es que fallar
 // también cuesta segundos — ver la explicación larga en lib/corrigeTexto.js.
 
@@ -25,7 +25,7 @@ const C = {
   // y eso lo dice el selector de la intro, que es donde se elige.
   badge:   { es: 'Lengua · Ortografía', en: 'Languages · Spelling', ca: 'Llengua · Ortografia' },
   title:   { es: '🔍 Corrige el Texto', en: '🔍 Spot the Mistakes', ca: '🔍 Corregeix el Text' },
-  sub:     { es: 'Tres textos, todos los fallos, el reloj corriendo', en: 'Three texts, every mistake, clock running', ca: 'Tres textos, tots els errors, el rellotge corrent' },
+  sub:     { es: 'Dos textos, todos los fallos, el reloj corriendo', en: 'Two texts, every mistake, clock running', ca: 'Dos textos, tots els errors, el rellotge corrent' },
   queEs:   { es: '¿De qué va?', en: 'What is it about?', ca: 'De què va?' },
   q1:      { es: 'Sale un texto con algunas palabras mal escritas. Tócalas todas y dale a comprobar.', en: 'A text appears with some misspelled words. Tap them all and check.', ca: 'Surt un text amb algunes paraules mal escrites. Toca-les totes i comprova.' },
   q2:      { es: 'Te decimos cuántos fallos hay, pero no dónde están ni de qué tipo son. Eso es corregir.', en: 'We tell you how many mistakes there are, but not where or what kind. That is proofreading.', ca: 'Et diem quants errors hi ha, però no on són ni de quin tipus. Això és corregir.' },
@@ -54,7 +54,7 @@ const T = (k, l) => C[k]?.[l] ?? C[k]?.es ?? k
 const tr3 = (o, l) => o?.[l] ?? o?.es ?? ''
 
 function IntroScreen({ onStart, l, idiomaInicial = l }) {
-  const [nivel, setNivel] = useState('medio')
+  const [nivel, setNivel] = useState('facil')
   const [idioma, setIdioma] = useState(idiomaInicial)
   const NIVELES = nivelesDe(idioma)
   return (
@@ -105,7 +105,7 @@ export default function CorrigeElTexto() {
   const idiomaInicial = idiomaDeTema(location.state?.tema) ?? l
 
   const [screen, setScreen] = useState('intro')
-  const [nivel, setNivel] = useState('medio')
+  const [nivel, setNivel] = useState('facil')
   // El idioma del TEXTO, no el de la interfaz. Es una elección: cada lengua
   // tiene su banco y sus propias faltas.
   const [idioma, setIdioma] = useState(idiomaInicial)
@@ -191,9 +191,9 @@ export default function CorrigeElTexto() {
   useEffect(() => () => clearInterval(timerRef.current), [])
 
   const seo = {
-    es: { title: 'Corrige el Texto — Juego de ortografía: encuentra las faltas', desc: 'Tres textos con faltas escondidas: tildes, b/v, g/j, h muda, ll/y y homófonos como tuvo y tubo. Marca todas las palabras mal escritas contrarreloj. Los fallos cambian en cada partida. También en inglés y en catalán.', path: '/juegos/corrige-el-texto' },
-    en: { title: 'Spot the Mistakes — spelling game', desc: 'Three short texts with hidden spelling mistakes, in English, Spanish or Catalan: double letters, silent letters, their and there, and more. Mark every misspelled word against the clock. The mistakes move every game.', path: '/en/juegos/corrige-el-texto' },
-    ca: { title: "Corregeix el Text — joc d'ortografia", desc: 'Tres textos amb faltes amagades, en català, castellà o anglès: accents, ela geminada, h muda, b/v i homòfons. Marca totes les paraules mal escrites contrarellotge. Els errors canvien a cada partida.', path: '/ca/juegos/corrige-el-texto' },
+    es: { title: 'Corrige el Texto — Juego de ortografía: encuentra las faltas', desc: 'Dos textos con faltas escondidas: tildes, b/v, g/j, h muda, ll/y y homófonos como tuvo y tubo. Marca todas las palabras mal escritas contrarreloj. Los fallos cambian en cada partida. También en inglés y en catalán.', path: '/juegos/corrige-el-texto' },
+    en: { title: 'Spot the Mistakes — spelling game', desc: 'Two short texts with hidden spelling mistakes, in English, Spanish or Catalan: double letters, silent letters, their and there, and more. Mark every misspelled word against the clock. The mistakes move every game.', path: '/en/juegos/corrige-el-texto' },
+    ca: { title: "Corregeix el Text — joc d'ortografia", desc: 'Dos textos amb faltes amagades, en català, castellà o anglès: accents, ela geminada, h muda, b/v i homòfons. Marca totes les paraules mal escrites contrarellotge. Els errors canvien a cada partida.', path: '/ca/juegos/corrige-el-texto' },
   }[l]
 
   // Desde la cuadrícula de juegos se entra jugando (ver lib/arranqueDirecto)
@@ -218,10 +218,10 @@ export default function CorrigeElTexto() {
       ca: limpio ? 'No se t\'ha escapat cap falta! 🔍' : total.sinMarcar <= 2 ? 'Molt bona vista' : 'Torna a llegir més a poc a poc',
     }[l]
     const shareText = l === 'en'
-      ? `I proofread three texts in ${formatoTiempo(final)} in Spot the Mistakes 🔍 — can you beat me? https://tuthor.es/juegos/corrige-el-texto`
+      ? `I proofread two texts in ${formatoTiempo(final)} in Spot the Mistakes 🔍 — can you beat me? https://tuthor.es/juegos/corrige-el-texto`
       : l === 'ca'
-        ? `He corregit tres textos en ${formatoTiempo(final)} a Corregeix el Text 🔍 — pots superar-me? https://tuthor.es/juegos/corrige-el-texto`
-        : `He corregido tres textos en ${formatoTiempo(final)} en Corrige el Texto 🔍 — ¿puedes superarme? https://tuthor.es/juegos/corrige-el-texto`
+        ? `He corregit dos textos en ${formatoTiempo(final)} a Corregeix el Text 🔍 — pots superar-me? https://tuthor.es/juegos/corrige-el-texto`
+        : `He corregido dos textos en ${formatoTiempo(final)} en Corrige el Texto 🔍 — ¿puedes superarme? https://tuthor.es/juegos/corrige-el-texto`
     // El examen se ofrece al acabar, que es cuando uno sabe si está para nota.
     // Solo en los idiomas que lo tienen (el catalán no: ver EXAMEN_POR_IDIOMA).
     const examen = EXAMEN_POR_IDIOMA[idioma]

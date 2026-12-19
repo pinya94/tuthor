@@ -7,7 +7,7 @@
 // (MechanicExam).
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import { enunciado, explicacion, intensidad, num, MEZCLAS, SOLUBLES, SOLUTOS_MOL, COMPONENTES, esCorrecta, respuestaBuena, leeNumero, unidad } from '../../lib/disoluciones'
+import { enunciado, explicacion, intensidad, num, MEZCLAS, SOLUBLES, SOLUTOS_MOL, COMPONENTES, esCorrecta, respuestaBuena, leeNumero, unidad, textoPista } from '../../lib/disoluciones'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const tecla = 'rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white text-lg font-black py-2.5'
@@ -214,6 +214,7 @@ export default function PreguntaDisolucion({ ronda, revelado, elegida, onRespond
   return (
     <div className="w-full">
       <p className="text-white font-bold text-center mb-3 leading-snug">{enunciado(ronda, l)}</p>
+      {ronda.pista && !revelado && <p className="mb-3 text-amber-100 text-sm text-center rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/30">💡 {textoPista(ronda, l)}</p>}
       {cuerpo}
       {revelado && <p className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {explicacion(ronda, l)}</p>}
     </div>

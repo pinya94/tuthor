@@ -11,6 +11,7 @@ import { fechaEspana } from '../../lib/ranking'
 import { GAMES, gameLabel, gameEmoji } from '../../lib/games'
 import { slugDeRuta } from '../arte'
 import { examLabel } from '../../lib/exams'
+import CambiosJuegos from './CambiosJuegos'
 
 const RANGOS = [
   { id: 'hoy', label: 'Hoy', dias: [0] },
@@ -35,9 +36,14 @@ const totalDia = d => ['juegos', 'examenes'].reduce((t, g) => t + Object.values(
 const RUTA_DE = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, slugDeRuta(g.route)]))
 const ID_DE_RUTA = {}
 for (const [id, r] of Object.entries(RUTA_DE)) if (r && !ID_DE_RUTA[r]) ID_DE_RUTA[r] = id
+const idsDe = slug => Object.keys(RUTA_DE).filter(id => RUTA_DE[id] === slug)
+const nombreDe = slug => (ID_DE_RUTA[slug] ? `${gameEmoji(ID_DE_RUTA[slug])} ${gameLabel(ID_DE_RUTA[slug])}` : slug)
 function embudo(docs) {
   const t = {}
   for (const d of docs) {
+    // Los días sin empezadas (del 2 al 9-dic) sí traen terminadas: sumarlas
+    // inflaba el «Terminan» de los 30 días.
+    if (!d?.entradas) continue
     for (const [slug, c] of Object.entries(d?.entradas ?? {})) {
       const e = (t[slug] ??= { empezadas: 0, personas: 0, repiten: 0, terminadas: 0, salidas: 0 })
       e.empezadas += c.empezadas ?? 0; e.personas += c.personas ?? 0; e.repiten += c.repiten ?? 0
@@ -166,6 +172,7 @@ export default function QueSeJuega() {
               <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">¿Gustan? Partidas, quién repite y quién termina</h3>
               <Embudo filas={abandono} />
             </div>
+            <CambiosJuegos porDia={porDia} idsDe={idsDe} nombreDe={nombreDe} />
           </>
         )}
     </div>

@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import {
   texto, variables, filas, columna, clase, lee, equivalentes, fraseDe, textoFrase, leyenda, lineasArgumento,
-  cajaArgumento, enunciado, explicacion, CLASES, REGLAS, VALIDEZ, VF, tx,
+  cajaArgumento, enunciado, explicacion, leyendaSimbolos, CLASES, REGLAS, VALIDEZ, VF, tx,
 } from '../../lib/tablaVerdad'
 
 const FORMULA = 'font-mono font-black tracking-wide'
@@ -170,6 +170,9 @@ export default function PreguntaTabla({ ronda, revelado, onResponder }) {
   return (
     <div className="w-full">
       <p className="text-white font-bold text-center mb-3 leading-snug">{enunciado(ronda, l)}</p>
+      {ronda.ayuda && !revelado && (ronda.tipo === 'tabla' || ronda.tipo === 'formaliza') && (
+        <p className="mb-3 text-amber-100 text-sm text-center rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/30">💡 {leyendaSimbolos(ronda.tipo === 'tabla' ? ronda.formula : null, l).join(' · ')}</p>
+      )}
       <Cuerpo {...props} />
       {revelado && <p className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {explicacion(ronda, l)}</p>}
     </div>

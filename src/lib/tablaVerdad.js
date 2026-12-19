@@ -198,13 +198,33 @@ export function genFormula(nivel, rand = Math.random) {
   return rand() < 0.5 ? elige(rand, OPS)(dentro, lit(c)) : elige(rand, OPS)(lit(c), dentro)
 }
 
-export function genRonda(nivel = 'facil', { rand = Math.random } = {}) {
+// Entrada al nivel fácil (dic-2026, ver data/cambiosJuegos.js): primero
+// tablas con «y»/«o» sin negar, luego con cualquier conector, y las frases
+// después. `n` es el número de ronda de la partida; el examen no lo pasa y
+// sortea como siempre.
+export const ENTRADA = ['tabla', 'tabla', 'tabla', 'formaliza']
+
+// Qué significa cada símbolo de la fórmula.
+const LECTURA = {
+  not: { es: 'no', en: 'not', ca: 'no' },
+  and: { es: 'y', en: 'and', ca: 'i' },
+  or: { es: 'o (vale con una de las dos)', en: 'or (either one is enough)', ca: 'o (n’hi ha prou amb una)' },
+  imp: { es: 'si…, entonces…', en: 'if…, then…', ca: 'si…, aleshores…' },
+  iff: { es: 'si y solo si', en: 'if and only if', ca: 'si i només si' },
+}
+export function leyendaSimbolos(f, l) {
+  const usados = f ? Object.keys(SIMBOLO).filter(op => JSON.stringify(f).includes(`"${op}"`)) : Object.keys(SIMBOLO)
+  return usados.map(op => `${SIMBOLO[op]} = ${tx(LECTURA[op], l)}`)
+}
+
+export function genRonda(nivel = 'facil', { rand = Math.random, n = null } = {}) {
   const cfg = NIVELES[nivel] ?? NIVELES.facil
-  const tipo = elige(rand, cfg.tipos)
-  const base = { id: ++seq, nivel, tipo }
+  const enPartida = nivel === 'facil' && n != null
+  const tipo = (enPartida && ENTRADA[n]) || elige(rand, cfg.tipos)
+  const base = { id: ++seq, nivel, tipo, ayuda: enPartida }
 
   if (tipo === 'tabla') {
-    const f = genFormula(nivel, rand)
+    const f = enPartida && n < 2 ? [y, o][n](at('p'), at('q')) : genFormula(nivel, rand)
     return { ...base, formula: f, bueno: 'tabla:0' }
   }
 

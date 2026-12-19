@@ -53,7 +53,7 @@ export default function Europa27() {
   const aciertosRef = useRef(0)
 
   const next = useCallback(niv => {
-    setRonda(genRonda(niv))
+    setRonda(genRonda(niv, { aciertos: aciertosRef.current }))
     setElegida(null)
   }, [])
 

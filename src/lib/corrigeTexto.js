@@ -53,7 +53,9 @@ export const nivelesDe = idioma => bancoDe(idioma).NIVELES
 export const textosDe = idioma => bancoDe(idioma).TEXTOS
 export const nivelIdsDe = idioma => Object.keys(nivelesDe(idioma))
 
-export const TEXTOS_POR_PARTIDA = 3
+// Dos y no tres desde dic-2026 (ver data/cambiosJuegos.js): tres eran unas 500
+// palabras y solo acababa una de cada cuatro partidas.
+export const TEXTOS_POR_PARTIDA = 2
 // El examen lleva uno más: sin reloj se lee más despacio, y con cuatro textos
 // salen unas veinte faltas en el nivel medio, que es lo que hace falta para
 // que una nota sobre diez no dependa de un solo despiste.
@@ -100,6 +102,9 @@ export const PENALIZACION = 10
 // leaderboard ordena por `score` descendente y no sabe de segundos. Siete
 // minutos es de sobra para tres textos incluso leyendo despacio.
 export const TIEMPO_TOPE = 420
+// El tope y los récords guardados son de partidas de TRES textos. Con dos, el
+// tiempo se pasa a su equivalente de tres: el mismo ritmo da los mismos puntos.
+const TEXTOS_DE_REFERENCIA = 3
 
 const rng = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 const shuffle = arr => {
@@ -183,7 +188,7 @@ export function generarRonda(textoId, nivel = 'medio', idioma = 'es') {
   }
 }
 
-// Tres textos distintos. `evitar` deja fuera los de la partida anterior para
+// Textos distintos entre sí. `evitar` deja fuera los de la partida anterior para
 // que jugar dos seguidas no repita el mismo texto con otros fallos.
 export function generarPartida(nivel = 'medio', evitar = [], idioma = 'es', n = TEXTOS_POR_PARTIDA) {
   const ids = textosDe(idioma).map(t => t.id)
@@ -268,7 +273,7 @@ export function tiempoFinal({ segundos = 0, sinMarcar = 0, deMas = 0 } = {}) {
 }
 
 export function puntosDe(final) {
-  return Math.max(0, Math.round(TIEMPO_TOPE - final))
+  return Math.max(0, Math.round(TIEMPO_TOPE - final * (TEXTOS_DE_REFERENCIA / TEXTOS_POR_PARTIDA)))
 }
 
 export function formatoTiempo(segundos) {
