@@ -342,6 +342,11 @@ export const EXAMS = {
     emoji: '🎻', subject: 'musica',
     path: 'examen/la-orquesta-test', page: () => import('../pages/LaOrquestaExamen'),
   },
+  'maquina-loca-test': {
+    label: { es: 'Instrucciones en inglés (La Máquina Loca)', en: 'Following instructions (The Crazy Machine)', ca: 'Instruccions en anglès (La Màquina Boja)' },
+    emoji: '🤖', subject: 'ingles',
+    path: 'examen/maquina-loca-test', page: () => import('../pages/MaquinaLocaExamen'),
+  },
   'el-mensajero-test': {
     label: { es: 'Reported speech: El Mensajero (con el juego)', en: 'Reported speech: The Messenger (with the game)', ca: 'Reported speech: El Missatger (amb el joc)' },
     emoji: '📨', subject: 'ingles',

@@ -616,6 +616,8 @@ export const TOPIC_CATALOG = {
       'irregular-verbs': examTema({ irregularesExamen: 'verbos-irregulares-test' }, { niveles: ['primaria', 'eso', 'bachillerato'] }),
       // Estilo indirecto: tema propio de 3.º-4.º de ESO, con su juego y su examen.
       'reported-speech': examTema({ mensajeroExamen: 'el-mensajero-test' }, { niveles: ['eso', 'bachillerato'] }),
+      // Seguir instrucciones: imperativo, preposiciones de lugar, then e if.
+      instructions: examTema({ maquinaExamen: 'maquina-loca-test' }, { niveles: ['primaria', 'eso'] }),
       // Coletillas y relativos: temas de 3.º-4.º de ESO, cada uno con su examen
       // de un toque por frase (es un test, así que no se ofrece como juego).
       'question-tags': examTema({ ganchoExamen: 'el-gancho-tags-test' }, { niveles: ['eso', 'bachillerato'] }),
@@ -671,6 +673,15 @@ export const TOPIC_CATALOG = {
         tracksTopic: true,
         temas: ['irregular-verbs'],
       },
+      maquina: {
+        label: { es: 'La Máquina Loca (juego)', en: 'The Crazy Machine (game)', ca: 'La Màquina Boja (joc)' },
+        emoji: '🤖',
+        game: 'maquina-loca',
+        usesLevel: false,
+        tracksTopic: true,
+        temas: ['instructions'],
+      },
+      maquinaExamen: examFormato({ es: 'Sigue la orden (examen)', en: 'Follow the order (exam)', ca: 'Segueix l’ordre (examen)' }, '🤖'),
       mensajero: {
         label: { es: 'El Mensajero (juego)', en: 'The Messenger (game)', ca: 'El Missatger (joc)' },
         emoji: '📨',

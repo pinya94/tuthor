@@ -233,6 +233,7 @@ const InglesGrammarIndex     = lazy(() => import('./pages/InglesGrammarIndex'))
 const PiezaQueFalta          = lazy(() => import('./pages/PiezaQueFalta'))
 const VerbosIrregulares      = lazy(() => import('./pages/VerbosIrregulares'))
 const ElMensajero            = lazy(() => import('./pages/ElMensajero'))
+const MaquinaLoca            = lazy(() => import('./pages/MaquinaLoca'))
 const TablaVerdad            = lazy(() => import('./pages/TablaVerdad'))
 
 // Rutas de exámenes generadas desde el registro central (src/lib/exams.js).
@@ -331,6 +332,7 @@ function AppRoutes() {
       <Route path="juegos/pieza-que-falta" element={<PiezaQueFalta />} />
       <Route path="juegos/verbos-irregulares" element={<VerbosIrregulares />} />
       <Route path="juegos/el-mensajero" element={<ElMensajero />} />
+      <Route path="juegos/maquina-loca" element={<MaquinaLoca />} />
       <Route path="juegos/el-gancho" element={<Navigate to="/examen/el-gancho-tags-test" replace />} />
       <Route path="examen/ingles/:tema/:formato" element={<ExamenTema materia="ingles" />} />
       <Route path="examen/economia/:tema/:formato" element={<ExamenTema materia="economia" />} />

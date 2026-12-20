@@ -58,6 +58,33 @@ export const FICHAS_ES = {
     ],
     asignatura: 'Biología', niveles: 'ESO, Bachillerato',
   },
+  'maquina-loca': {
+    titulo: "La Máquina Loca",
+    subtitulo: "Juego de instrucciones en inglés: imperativo, preposiciones de lugar y condiciones",
+    emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
+    intro: "Un juego de inglés para entender instrucciones. Sale una máquina con botones de colores y formas, dos luces, una palanca, una rueda y una pantalla, y arriba una orden en inglés: «Press the button under the screen, then turn the wheel twice». El alumno la cumple tocando la máquina. Si toca lo que no es, la máquina se queja y al corregir ve qué había que hacer. Se juega solo, en pareja (uno ve la máquina y el otro el manual, y lo tienen que hablar en inglés) o con toda la clase en directo.",
+    beneficios: [
+      { titulo: "Leer para hacer algo", texto: "No hay cuatro opciones entre las que adivinar: o has entendido la orden o la máquina no funciona. Es comprensión lectora con una consecuencia inmediata, que es como se usa un idioma de verdad." },
+      { titulo: "Un nivel por cada paso", texto: "Fácil: colores, formas y números (press the red button three times). Medio: preposiciones de lugar y pasos seguidos (the button under the green light, then pull the lever). Difícil: condiciones con if, negativas y contar lo que se ve (press it as many times as there are lights on)." },
+      { titulo: "Hablar en inglés en pareja", texto: "En el modo pareja uno ve la máquina y el otro tiene el manual con reglas del tipo «If the blue light is on, turn the wheel twice». Solo pueden arreglarla preguntando y describiendo en inglés. Tienen frases de ayuda para arrancar, y al terminar la máquina da un número que hay que dictar al compañero." },
+    ],
+    ejemplo: "La orden es «If the screen says MINT, press the yellow button. If not, pull the lever up». El alumno mira la pantalla, ve LEMON y sube la palanca. Si hubiera pulsado el amarillo, al corregir se le marcaría la pantalla, que era lo que había que mirar.",
+    enPapel: {
+      titulo: "La máquina en la pizarra",
+      pasos: [
+        "Dibuja en la pizarra una cuadrícula de 3 × 3 con botones de colores, una palanca y una luz.",
+        "Da órdenes en voz alta: «Touch the button next to the lever». Un alumno sale y lo señala.",
+        "Pasa a condiciones: «If the light is on, clap twice. If not, stand up».",
+        "Que sean los alumnos quienes den las órdenes a un compañero.",
+      ],
+    },
+    alternativas: [
+      { nombre: "Examen de instrucciones", desc: "Diez órdenes con la misma mecánica, sin reloj y con nota. Es también el que se lanza en directo con la clase." },
+      { nombre: "¿Qué Ves?", desc: "Inglés de Primaria con una escena: there is, preposiciones y vocabulario." },
+      { nombre: "Dilo en Inglés", desc: "Practicar a hablar inglés en situaciones del día a día." },
+    ],
+    asignatura: "Inglés", niveles: "Primaria, ESO",
+  },
   'el-mensajero': {
     titulo: 'El Mensajero',
     subtitulo: 'Juego de reported speech (estilo indirecto en inglés)',
@@ -3353,6 +3380,33 @@ export const FICHAS_EN = {
     ],
     asignatura: 'Biology', niveles: 'Secondary, Sixth Form',
   },
+  'maquina-loca': {
+    titulo: "The Crazy Machine",
+    subtitulo: "English instructions game: imperatives, prepositions of place and conditions",
+    emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
+    intro: "An English game for understanding instructions. A machine appears with coloured buttons of different shapes, two lights, a lever, a wheel and a screen, and above it an order in English: «Press the button under the screen, then turn the wheel twice». Students carry it out by touching the machine. If they touch the wrong thing, the machine complains, and on checking they see what they should have done. It can be played solo, in pairs (one sees the machine and the other has the manual, and they have to talk in English) or live with the whole class.",
+    beneficios: [
+      { titulo: "Reading in order to do something", texto: "There are no four options to guess from: either you understood the order or the machine does not work. It is reading comprehension with an immediate consequence, which is how a language is really used." },
+      { titulo: "One level for each step", texto: "Easy: colours, shapes and numbers (press the red button three times). Medium: prepositions of place and steps in order (the button under the green light, then pull the lever). Hard: if conditions, negatives and counting what you see (press it as many times as there are lights on)." },
+      { titulo: "Speaking English in pairs", texto: "In pair mode one student sees the machine and the other has the manual, with rules such as «If the blue light is on, turn the wheel twice». They can only fix it by asking and describing in English. There are starter phrases, and when the machine is fixed it shows a number to read out to the partner." },
+    ],
+    ejemplo: "The order is «If the screen says MINT, press the yellow button. If not, pull the lever up». The student looks at the screen, sees LEMON and pushes the lever up. Had they pressed the yellow button, the screen would be highlighted on checking, as that was what they needed to look at.",
+    enPapel: {
+      titulo: "The machine on the board",
+      pasos: [
+        "Draw a 3 × 3 grid on the board with coloured buttons, a lever and a light.",
+        "Give orders aloud: «Touch the button next to the lever». A student comes up and points to it.",
+        "Move on to conditions: «If the light is on, clap twice. If not, stand up».",
+        "Let the students give the orders to a classmate.",
+      ],
+    },
+    alternativas: [
+      { nombre: "Instructions exam", desc: "Ten orders with the same mechanic, no timer and a mark. It is also the one played live with the class." },
+      { nombre: "What Can You See?", desc: "Primary English with a picture: there is, prepositions and vocabulary." },
+      { nombre: "Dilo en Inglés", desc: "Practise speaking English in everyday situations." },
+    ],
+    asignatura: "English", niveles: "Primary, Secondary",
+  },
   'el-mensajero': {
     titulo: 'The Messenger',
     subtitulo: 'Reported speech game',
@@ -6114,6 +6168,33 @@ export const FICHAS_CA = {
       { nombre: 'Els pèsols de Mendel', desc: 'Repassa l’experiment original: per què va triar pèsols, quins set caràcters va estudiar i com va arribar a les proporcions sense saber que existia l’ADN.' },
     ],
     asignatura: 'Biologia', niveles: 'ESO, Batxillerat',
+  },
+  'maquina-loca': {
+    titulo: "La Màquina Boja",
+    subtitulo: "Joc d’instruccions en anglès: imperatiu, preposicions de lloc i condicions",
+    emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
+    intro: "Un joc d’anglès per entendre instruccions. Surt una màquina amb botons de colors i formes, dues llums, una palanca, una roda i una pantalla, i a dalt una ordre en anglès: «Press the button under the screen, then turn the wheel twice». L’alumne la compleix tocant la màquina. Si toca el que no és, la màquina es queixa i en corregir veu què calia fer. Es juga sol, en parella (un veu la màquina i l’altre el manual, i ho han de parlar en anglès) o amb tota la classe en directe.",
+    beneficios: [
+      { titulo: "Llegir per fer alguna cosa", texto: "No hi ha quatre opcions entre les quals endevinar: o has entès l’ordre o la màquina no funciona. És comprensió lectora amb una conseqüència immediata, que és com es fa servir un idioma de debò." },
+      { titulo: "Un nivell per cada pas", texto: "Fàcil: colors, formes i números (press the red button three times). Mitjà: preposicions de lloc i passos seguits (the button under the green light, then pull the lever). Difícil: condicions amb if, negatives i comptar el que es veu (press it as many times as there are lights on)." },
+      { titulo: "Parlar en anglès en parella", texto: "En el mode parella un veu la màquina i l’altre té el manual amb regles com «If the blue light is on, turn the wheel twice». Només la poden arreglar preguntant i descrivint en anglès. Tenen frases d’ajuda per començar i, en acabar, la màquina dona un número que cal dictar al company." },
+    ],
+    ejemplo: "L’ordre és «If the screen says MINT, press the yellow button. If not, pull the lever up». L’alumne mira la pantalla, veu LEMON i puja la palanca. Si hagués premut el groc, en corregir se li marcaria la pantalla, que era el que calia mirar.",
+    enPapel: {
+      titulo: "La màquina a la pissarra",
+      pasos: [
+        "Dibuixa a la pissarra una quadrícula de 3 × 3 amb botons de colors, una palanca i una llum.",
+        "Dona ordres en veu alta: «Touch the button next to the lever». Un alumne surt i ho assenyala.",
+        "Passa a condicions: «If the light is on, clap twice. If not, stand up».",
+        "Que siguin els alumnes qui donin les ordres a un company.",
+      ],
+    },
+    alternativas: [
+      { nombre: "Examen d’instruccions", desc: "Deu ordres amb la mateixa mecànica, sense rellotge i amb nota. També és el que es llança en directe amb la classe." },
+      { nombre: "Què Hi Veus?", desc: "Anglès de Primària amb una escena: there is, preposicions i vocabulari." },
+      { nombre: "Dilo en Inglés", desc: "Practicar a parlar anglès en situacions del dia a dia." },
+    ],
+    asignatura: "Anglès", niveles: "Primària, ESO",
   },
   'el-mensajero': {
     titulo: 'El Missatger',

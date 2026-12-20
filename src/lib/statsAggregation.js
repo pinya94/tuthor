@@ -225,6 +225,7 @@ export const SUBJECT_DEFS = [
       can:               { es: 'Can / Can’t',              en: 'Can / Can’t',      ca: 'Can / Can’t' },
       'word-order':      { es: 'Word Order (orden de las palabras)', en: 'Word Order', ca: 'Word Order (ordre de les paraules)' },
       'irregular-verbs': { es: 'Irregular Verbs (verbos irregulares)', en: 'Irregular Verbs', ca: 'Irregular Verbs (verbs irregulars)' },
+      instructions:      { es: 'Instructions (instrucciones y preposiciones)', en: 'Instructions', ca: 'Instructions (instruccions i preposicions)' },
       'reported-speech': { es: 'Reported Speech (estilo indirecto)', en: 'Reported Speech', ca: 'Reported Speech (estil indirecte)' },
       'question-tags': { es: 'Question Tags (coletillas)', en: 'Question Tags', ca: 'Question Tags (coletilles)' },
       'relative-pronouns': { es: 'Relative Pronouns (relativos)', en: 'Relative Pronouns', ca: 'Relative Pronouns (relatius)' },

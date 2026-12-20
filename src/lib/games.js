@@ -671,6 +671,14 @@ export const GAMES = {
     // 20 por frase perfecta, 12 si se entiende → hasta 20 monedas por situación
     coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 5), 40),
   },
+  'maquina-loca': {
+    label: { es: 'La Máquina Loca', en: 'The Crazy Machine', ca: 'La Màquina Boja' },
+    emoji: '🤖',
+    subject: 'ingles',
+    route: '/juegos/maquina-loca',
+    // aciertos × 10 (solo) o hasta 200 (pareja) → hasta 200 monedas
+    coins: ({ score = 0 } = {}) => Math.min(Math.floor(score / 10), 200),
+  },
   'el-mensajero': {
     label: { es: 'El Mensajero', en: 'The Messenger', ca: 'El Missatger' },
     emoji: '📨',
