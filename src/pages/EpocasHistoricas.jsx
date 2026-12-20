@@ -10,6 +10,7 @@ import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const VIDAS_INICIALES = 2 // margen pequeño: un fallo no acaba la partida, dos sí
 // Reloj (22-nov-2026, a petición del usuario: «se hace largo»): con solo
@@ -58,6 +59,7 @@ const UI = {
     paso4: `Tienes ${VIDAS_INICIALES} vidas y ${TIEMPO} segundos (cada acierto suma ${SEG_ACIERTO} s): la partida acaba al quedarte sin vidas o sin tiempo`,
     aviso: 'Ojo: algunas fotos son de excavaciones, pinturas o reconstrucciones modernas de algo mucho más antiguo. Lo que cuenta es la época que retrata la imagen, no cuándo se hizo la fotografía o el cuadro.',
     salir: '← Salir', ronda: 'Ronda',
+    avisoCorto: '¿Qué época se ve? No cuenta cuándo se hizo la foto o el cuadro.',
     tuRespuesta: 'Tu respuesta', confirmar: 'Confirmar →',
     correcto: '¡Correcto!', incorrecto: '¡Incorrecto!', vidaPerdida: '💔 −1 vida', finAqui: 'Fin de la partida',
     eraTexto: 'Esto retrata…', fechaTexto: 'Fecha real',
@@ -76,6 +78,7 @@ const UI = {
     paso4: `You have ${VIDAS_INICIALES} lives and ${TIEMPO} seconds (each correct answer adds ${SEG_ACIERTO} s): the game ends when you run out of lives or time`,
     aviso: "Heads up: some photos are of excavations, paintings or modern reconstructions of something much older. What counts is the era shown, not when the photograph or painting was made.",
     salir: '← Exit', ronda: 'Round',
+    avisoCorto: 'Which era does it show? Not when the photo or painting was made.',
     tuRespuesta: 'Your answer', confirmar: 'Confirm →',
     correcto: 'Correct!', incorrecto: 'Wrong!', vidaPerdida: '💔 −1 life', finAqui: 'Game over',
     eraTexto: 'This shows…', fechaTexto: 'Real date',
@@ -94,6 +97,7 @@ const UI = {
     paso4: `Tens ${VIDAS_INICIALES} vides i ${TIEMPO} segons (cada encert suma ${SEG_ACIERTO} s): la partida s'acaba quan et quedes sense vides o sense temps`,
     aviso: "Compte: algunes fotos són d'excavacions, pintures o reconstruccions modernes d'alguna cosa molt més antiga. El que compta és l'època que retrata la imatge, no pas quan es va fer la fotografia o el quadre.",
     salir: '← Sortir', ronda: 'Ronda',
+    avisoCorto: 'Quina època s’hi veu? No compta quan es va fer la foto o el quadre.',
     tuRespuesta: 'La teva resposta', confirmar: 'Confirmar →',
     correcto: 'Correcte!', incorrecto: 'Incorrecte!', vidaPerdida: '💔 −1 vida', finAqui: 'Fi de la partida',
     eraTexto: 'Això retrata…', fechaTexto: 'Data real',
@@ -256,6 +260,9 @@ export default function EpocasHistoricas() {
   useEffect(() => { siguienteRef.current = siguiente })
 
   // ── INTRO ─────────────────────────────────────────────────────────────────
+  // Desde la lista se juega directamente
+  useArranqueDirecto(iniciar)
+
   if (fase === 'intro') {
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
@@ -330,13 +337,14 @@ export default function EpocasHistoricas() {
           </div>
         </div>
 
-        <div className="mb-5 rounded-2xl overflow-hidden border border-white/10 bg-black/30">
+        <div className="mb-3 rounded-2xl overflow-hidden border border-white/10 bg-black/30">
           <img
             src={foto.src}
             alt=""
             className="w-full max-h-[50vh] object-contain bg-black"
           />
         </div>
+        <p className="text-amber-200/90 text-xs text-center mb-3">{t.avisoCorto}</p>
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
           <div className="text-center mb-4">

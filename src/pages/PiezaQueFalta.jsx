@@ -9,6 +9,7 @@ import PiezasBoard from '../components/PiezasBoard'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // 45 segundos y +2 por acierto. El reloj SE PARA mientras se lee la regla (ver
 // el efecto del temporizador): así la dificultad está en resolver rápido, que
@@ -233,6 +234,9 @@ export default function PiezaQueFalta() {
     en: { title: 'Missing Piece — English grammar game', desc: 'Complete the sentence with the right pieces: present simple, past simple, present perfect, articles, the passive, conditionals and modals. Every miss explains the rule. Free English game.', path: '/en/juegos/pieza-que-falta' },
     ca: { title: 'La Peça que Falta — Gramàtica anglesa jugant', desc: 'Completa la frase amb les peces correctes: present simple, past simple, present perfect, articles, passiva, condicionals i modals. Cada error explica la regla. Joc d’anglès gratis.', path: '/ca/juegos/pieza-que-falta' },
   }[l]
+
+  // Desde la lista se juega directamente
+  useArranqueDirecto(startGame)
 
   if (screen === 'intro') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><IntroScreen onSelect={startGame} l={l} /></>)

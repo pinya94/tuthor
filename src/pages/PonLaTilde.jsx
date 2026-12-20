@@ -8,6 +8,7 @@ import { TIPOS, genRound, explicacion } from '../lib/ponLaTilde'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 60
 const WRONG_TIME = 5
@@ -157,6 +158,9 @@ export default function PonLaTilde() {
     en: { title: 'Spanish Accents — Stress and accent-mark game', desc: 'Find the stressed syllable and decide whether the Spanish word takes an accent. Agudas, llanas, esdrújulas and hiatus, with the rule explained every time. Free language game.', path: '/en/juegos/pon-la-tilde' },
     ca: { title: 'Posa l\'Accent — Joc d\'accentuació castellana', desc: 'Troba la síl·laba tònica i decideix si la paraula porta accent. Agudes, planes, esdrúixoles i hiats, amb la regla explicada a cada paraula. Joc de llengua gratis.', path: '/ca/juegos/pon-la-tilde' },
   }[l]
+
+  // Desde la lista se juega directamente
+  useArranqueDirecto(startGame)
 
   if (screen === 'intro') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><IntroScreen onStart={startGame} l={l} /></>)

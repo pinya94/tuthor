@@ -33,6 +33,7 @@ import { FAILS_LIMIT, LOOKAHEAD_BEATS, stageFor, siguienteEvento } from '../lib/
 import { useMidiPiano, transponer } from '../lib/midiInput'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const LS_SURVIVOR_BEST = 'pentagrama-path-survivor-best'
 
@@ -402,6 +403,9 @@ export default function PentagramaPath() {
     return () => { midi.onNoteRef.current = null }
   }, [pantalla])
 
+  // Desde la lista se juega directamente
+  useArranqueDirecto(startSurvivor)
+
   // ── INTRO ─────────────────────────────────────────────────────────────────
   if (pantalla === 'intro') {
     return (
@@ -621,6 +625,11 @@ export default function PentagramaPath() {
             }`} />
           ))}
         </div>
+
+        {/* La regla, hasta que se han tocado unas cuantas (guarda su sitio) */}
+        <p className={`text-white/70 text-sm text-center mb-2 ${survResueltas > 4 ? 'invisible' : ''}`}>
+          {tr({ es: 'Toca cada nota cuando la línea pase por ella', en: 'Play each note when the line reaches it', ca: 'Toca cada nota quan la línia hi passi' })}
+        </p>
 
         <div className="relative bg-white/5 border border-white/10 rounded-2xl px-2 py-3 mb-3">
           <PentagramaSVG

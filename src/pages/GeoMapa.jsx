@@ -10,6 +10,7 @@ import WorldMap from '../components/WorldMap'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 function flagToCode(emoji) {
   return [...emoji].map(c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 65)).join('').toLowerCase()
@@ -294,6 +295,9 @@ export default function GeoMapa() {
     }
   }
 
+  // Desde la lista se juega directamente
+  useArranqueDirecto(iniciar)
+
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
     return (
@@ -404,6 +408,8 @@ export default function GeoMapa() {
             style={{ width: `${timerPct}%` }} />
         </div>
       </div>
+
+      <p className="text-white/70 text-sm font-semibold text-center mb-2">{u.desc}</p>
 
       {/* Map */}
       <div className="bg-black/40 border border-white/10 rounded-2xl p-3 mb-4">

@@ -6,6 +6,7 @@ import { Analytics } from '@vercel/analytics/react'
 import Particles from './components/Particles'
 import { useFondo } from './lib/fondo'
 import Navbar from './components/Navbar'
+import EmpezarArriba from './components/EmpezarArriba'
 import SideNav, { useConBarraLateral } from './components/SideNav'
 import AvisoRetoDirecto from './components/AvisoRetoDirecto'
 import AccessGate from './components/AccessGate'
@@ -661,6 +662,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <EmpezarArriba />
       <Layout onConsent={setConsent} />
       {/* Vercel Analytics no usa cookies ni guarda nada en el dispositivo:
           cuenta a todo el mundo sin preguntar. */}

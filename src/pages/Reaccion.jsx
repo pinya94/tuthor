@@ -28,8 +28,9 @@ import ReaccionCaso from '../components/ReaccionCaso'
 import ReaccionMejora from '../components/ReaccionMejora'
 import ReaccionResumenFinal from '../components/ReaccionResumenFinal'
 import { ESCENARIOS } from '../data/reaccionEscenarios'
-import { CASOS } from '../data/reaccionCasos'
+import { CASOS, DISCLAIMER } from '../data/reaccionCasos'
 import { RELOJ_INICIAL_MS, ACIERTO_MS, FALLO_MS, MEJORA_CADA, barajarMazo, puntosPorCaso } from '../lib/reaccionArcade'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const LS_BEST = 'reaccion-best'
 const TICK_MS = 100
@@ -210,6 +211,9 @@ export default function Reaccion() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pantalla])
 
+  // Desde la lista se juega directamente
+  useArranqueDirecto(empezar)
+
   if (pantalla === 'final') {
     return (
       <GameEndScreen
@@ -295,7 +299,20 @@ export default function Reaccion() {
       )}
 
       {pantalla === 'jugando' && pasoActual && (
-        <ReaccionCaso key={`${resueltos}-${escenarioActual.id}-${pasoIndex}`} caso={pasoActual} onResuelto={onResuelto} />
+        <>
+          {resueltos === 0 && (
+            <p className="text-white/70 text-sm text-center mb-3">
+              {tr({
+                es: `Elige qué harías. Acertar suma ${Math.round(ACIERTO_MS / 1000)} s y fallar resta ${Math.round(FALLO_MS / 1000)} s.`,
+                en: `Choose what you would do. Right adds ${Math.round(ACIERTO_MS / 1000)} s, wrong takes ${Math.round(FALLO_MS / 1000)} s.`,
+                ca: `Tria què faries. Encertar suma ${Math.round(ACIERTO_MS / 1000)} s i fallar resta ${Math.round(FALLO_MS / 1000)} s.`,
+              })}
+            </p>
+          )}
+          <ReaccionCaso key={`${resueltos}-${escenarioActual.id}-${pasoIndex}`} caso={pasoActual} onResuelto={onResuelto} />
+          {/* A la vista en toda la partida: desde la lista ya no se pasa por la presentación */}
+          <p className="text-amber-300/70 text-[11px] leading-snug text-center mt-4 max-w-md">{tr(DISCLAIMER)}</p>
+        </>
       )}
 
       {pantalla === 'mejora' && (

@@ -11,6 +11,7 @@ import TimelineBoard from '../components/TimelineBoard'
 import { ArteJuego } from '../components/arte'
 import { ComoSeJuega, IconoIntro } from '../components/IntroJuego'
 import { Corazon } from '../components/Iconos'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const MAX_LIVES = 3
 
@@ -140,6 +141,9 @@ export default function OrdenTemporal() {
       setPhase('placing'); setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
     }, 2000)
   }
+
+  // Desde la lista se juega directamente
+  useArranqueDirecto(startGame)
 
   if (fase === 'intro')    return <div className="relative z-10"><SEOHead title={lang==='en'?'Timeline — Sort Historical Events':lang==='ca'?'Línia Temporal — Ordena Esdeveniments Històrics':'Línea Temporal — Ordena Eventos Históricos'} description={lang==='en'?'Place historical events in chronological order without dates. Test your historical knowledge in this free educational game.':lang==='ca'?'Col·loca esdeveniments històrics en ordre cronològic sense veure les dates. Posa a prova el teu coneixement.':'Coloca eventos históricos en orden cronológico sin ver las fechas. Pon a prueba tu conocimiento histórico.'} path={lang==='en'?'/en/juegos/linea-temporal':lang==='ca'?'/ca/juegos/linea-temporal':'/juegos/linea-temporal'} lang={lang} /><Intro onStart={startGame} lang={lang} /></div>
   if (fase === 'gameover') return <div className="relative z-10"><GameOver score={score} placed={timeline.length} onRepetir={startGame} onSalir={() => navigate(localPath('/juegos'))} lang={lang} user={user} /></div>

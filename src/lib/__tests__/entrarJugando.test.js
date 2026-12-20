@@ -9,10 +9,8 @@ import { porNivel } from '../../components/admin/NivelesJugados'
 
 // Hay que elegir algo antes de empezar, o es un escape room.
 const EXCEPCIONES = ['dilo-en-ingles', 'toca-con-la-orquesta', 'codice-robado', 'taller-congelado']
-// No tienen niveles: les basta con empezar directos (tanda 3).
+// No tienen niveles: les basta con empezar directos.
 const SIN_NIVELES = ['geomapa', 'coordenadas', 'linea-temporal', 'quien-es-quien', 'epocas-historicas', 'pon-la-tilde', 'pieza-que-falta', 'pentagrama-path', 'spicy', 'reaccion']
-// Antiguos por pasar (tanda 3): esta lista solo puede menguar.
-const PENDIENTES = [...SIN_NIVELES]
 
 const app = fs.readFileSync('src/App.jsx', 'utf8')
 const paginas = [...new Set(Object.values(GAMES).map(g => g.route).filter(r => r?.startsWith('/juegos/')))].map(r => {
@@ -26,13 +24,12 @@ describe('entrar jugando y cambiar de nivel arriba', () => {
     expect(paginas.length).toBeGreaterThan(100)
   })
 
-  it('cada juego cumple la regla, salvo las excepciones y los pendientes', () => {
+  it('cada juego cumple la regla, salvo las excepciones', () => {
     for (const { slug, fichero } of paginas) {
       const t = fs.readFileSync(fichero, 'utf8')
       const cumple = /useArranqueDirecto\(/.test(t) && (/<(SelectorNivel|HudPartida)\b/.test(t) || SIN_NIVELES.includes(slug))
       if (EXCEPCIONES.includes(slug)) continue
-      if (PENDIENTES.includes(slug)) expect(cumple, `${slug} ya cumple: quítalo de PENDIENTES`).toBe(false)
-      else expect(cumple, `${slug}: falta useArranqueDirecto(...) o <SelectorNivel>/<HudPartida>`).toBe(true)
+      expect(cumple, `${slug}: falta useArranqueDirecto(...) o <SelectorNivel>/<HudPartida>`).toBe(true)
     }
   })
 

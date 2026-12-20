@@ -7,6 +7,7 @@ import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import {
   crearPartida, avanzarMes, elegirOpcion, interpolar,
   patrimonio, patrimonioReal, notaFinanciera, fmt, escala, SENALES,
@@ -54,6 +55,13 @@ export default function Spicy() {
     setPartida(nueva)
     savedRef.current = false
     logsRef.current = [{
+      edad: 5, mes: 0, tipo: 'hito',
+      texto: {
+        es: '⏳ Los meses corren solos. Cuando toca decidir, el tiempo se para. Objetivo: acabar con el máximo patrimonio.',
+        en: '⏳ The months run on their own. When there is a decision to make, time stops. Goal: end with the most wealth.',
+        ca: '⏳ Els mesos corren sols. Quan toca decidir, el temps es para. Objectiu: acabar amb el màxim patrimoni.',
+      },
+    }, {
       edad: 5, mes: 0, tipo: 'hito',
       texto: {
         es: `👶 Naces en una ${tr(FAMILIAS[nueva.familia].label).toLowerCase()}. No lo has elegido — pero marca tu punto de salida${nueva.familia === 'humilde' ? ': sin paga fija y la universidad tocará pagártela tú' : nueva.familia === 'acomodada' ? ': paga generosa y la universidad, cubierta' : ': con una paga modesta y algún esfuerzo para los estudios'}.`,
@@ -161,6 +169,9 @@ export default function Spicy() {
     if (res?.nota) setAccionNota(res.nota)
   }
 
+
+  // Desde la lista se juega directamente
+  useArranqueDirecto(empezar)
 
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
