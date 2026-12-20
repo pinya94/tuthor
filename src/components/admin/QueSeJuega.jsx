@@ -12,6 +12,7 @@ import { GAMES, gameLabel, gameEmoji } from '../../lib/games'
 import { slugDeRuta } from '../arte'
 import { examLabel } from '../../lib/exams'
 import CambiosJuegos from './CambiosJuegos'
+import NivelesJugados from './NivelesJugados'
 
 const RANGOS = [
   { id: 'hoy', label: 'Hoy', dias: [0] },
@@ -172,6 +173,7 @@ export default function QueSeJuega() {
               <h3 className="text-white/70 text-xs font-bold uppercase tracking-wide mb-2">¿Gustan? Partidas, quién repite y quién termina</h3>
               <Embudo filas={abandono} />
             </div>
+            <NivelesJugados docs={docs} idsDe={idsDe} nombreDe={nombreDe} />
             <CambiosJuegos porDia={porDia} idsDe={idsDe} nombreDe={nombreDe} />
           </>
         )}

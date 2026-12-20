@@ -15,6 +15,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import SelectorNivel from '../components/SelectorNivel'
 
 // Corrige el Texto: dos textos, todos los fallos marcados y el reloj como
 // única nota. Lo que hace que se pueda puntuar solo por tiempo es que fallar
@@ -254,12 +255,12 @@ export default function CorrigeElTexto() {
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
       <div className="w-full max-w-[620px] flex items-center justify-between mb-3 px-1">
-        <div>
+        <SelectorNivel niveles={nivelesDe(idioma)} nivel={nivel} onCambiar={n => empezar(n, idioma)}>
           <p className="text-white/40 text-xs uppercase tracking-widest">
             {ronda.emoji} {T('texto', l)} {idx + 1} {T('de', l)} {TEXTOS_POR_PARTIDA}
           </p>
           <p className="text-white font-bold text-lg">{tr3(ronda.titulo, l)}</p>
-        </div>
+        </SelectorNivel>
         <p className="text-2xl font-black tabular-nums" style={{ color: revisando ? '#ffffff55' : '#EDAE49' }}>
           {formatoTiempo(segundos)}
         </p>

@@ -13,6 +13,7 @@
 import { doc, setDoc, increment, serverTimestamp } from 'firebase/firestore'
 import { db, auth } from './firebase'
 import { fechaEspana, sesionInvitado } from './ranking'
+import { nivelActual } from './nivelPartida'
 
 // El servidor local (npm run dev) escribe en la base de datos de producción:
 // ahí no se apunta nada, solo se enseña en la consola. Los tests sí pasan.
@@ -21,6 +22,11 @@ const LOCAL = import.meta.env.DEV && import.meta.env.MODE !== 'test'
 // partidas cuenta TODAS las pantallas finales (como hasta ahora: los datos
 // viejos siguen valiendo); salidas, desde el 10-dic, las que el jugador cortó
 // con «Terminar». Acabadas por el juego = partidas − salidas.
+//
+// Desde dic-2026 también el NIVEL, en los juegos que lo enseñan arriba
+// (SelectorNivel): juegos.{id}.niveles.{nivel} al terminar,
+// entradas.{slug}.niveles.{nivel} al empezar y entradas.{slug}.cambios.{nivel}
+// al pasarse a ese nivel en plena partida.
 export async function registrarPartida(tipo, id, lang = 'es', { salida = false } = {}) {
   try {
     if (!id) return
@@ -28,9 +34,10 @@ export async function registrarPartida(tipo, id, lang = 'es', { salida = false }
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const grupo = tipo === 'examen' ? 'examenes' : 'juegos'
+    const nivel = tipo === 'examen' ? null : nivelActual()
     const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
     await setDoc(doc(db, '_estadisticas', fechaEspana()), {
-      [grupo]: { [id]: { partidas: increment(1), [u.isAnonymous ? 'invitado' : 'cuenta']: increment(1), [idioma]: increment(1), ...(salida ? { salidas: increment(1) } : {}) } },
+      [grupo]: { [id]: { partidas: increment(1), [u.isAnonymous ? 'invitado' : 'cuenta']: increment(1), [idioma]: increment(1), ...(salida ? { salidas: increment(1) } : {}), ...(nivel ? { niveles: { [nivel]: increment(1) } } : {}) } },
       actualizado: serverTimestamp(),
     }, { merge: true })
   } catch { /* no crítico */ }
@@ -66,7 +73,8 @@ export async function registrarEmpezada(slug, lang = 'es') {
   try {
     if (!slug) return
     const n = (JUGADAS_VISITA[slug] = (JUGADAS_VISITA[slug] ?? 0) + 1)
-    if (LOCAL) { console.debug('[estadisticas] empezada', slug, lang, `(${n}.ª en esta visita)`); return }
+    const nivel = nivelActual()
+    if (LOCAL) { console.debug('[estadisticas] empezada', slug, lang, nivel ?? 'sin nivel', `(${n}.ª en esta visita)`); return }
     const u = auth.currentUser ?? await sesionInvitado()
     if (!u) return
     const idioma = lang === 'en' || lang === 'ca' ? lang : 'es'
@@ -75,7 +83,21 @@ export async function registrarEmpezada(slug, lang = 'es') {
         empezadas: increment(1), [idioma]: increment(1),
         ...(n === 1 ? { personas: increment(1) } : {}),
         ...(n === 2 ? { repiten: increment(1) } : {}),
+        ...(nivel ? { niveles: { [nivel]: increment(1) } } : {}),
       } },
+      actualizado: serverTimestamp(),
+    }, { merge: true })
+  } catch { /* no crítico */ }
+}
+
+// Se cambia de nivel en plena partida (no cuenta como otra empezada).
+export async function registrarCambioNivel(nivel, slug = window.location.pathname.match(/\/juegos\/([^/?#]+)/)?.[1]) {
+  try {
+    if (!slug || !/^[a-z]+$/i.test(nivel)) return
+    if (LOCAL) { console.debug('[estadisticas] cambio de nivel', slug, nivel); return }
+    if (!(auth.currentUser ?? await sesionInvitado())) return
+    await setDoc(doc(db, '_estadisticas', fechaEspana()), {
+      entradas: { [slug]: { cambios: { [nivel]: increment(1) } } },
       actualizado: serverTimestamp(),
     }, { merge: true })
   } catch { /* no crítico */ }

@@ -15,7 +15,8 @@ vi.mock('../ranking', () => ({
   sesionInvitado: async () => { usuario = { uid: 'anon', isAnonymous: true }; return usuario },
 }))
 
-const { registrarPartida, registrarEmpezada } = await import('../estadisticasInternas')
+const { registrarPartida, registrarEmpezada, registrarCambioNivel } = await import('../estadisticasInternas')
+const { anotaNivel, nivelSugerido } = await import('../nivelPartida')
 
 describe('estadísticas internas de qué se juega', () => {
   beforeEach(() => { escrituras.length = 0; usuario = null })
@@ -49,6 +50,32 @@ describe('estadísticas internas de qué se juega', () => {
   it('una partida cortada con «Terminar» suma también en «salidas»', async () => {
     await registrarPartida('juego', 'orbita', 'es', { salida: true })
     expect(escrituras[0].datos.juegos.orbita).toEqual({ partidas: { inc: 1 }, invitado: { inc: 1 }, es: { inc: 1 }, salidas: { inc: 1 } })
+  })
+
+  it('el nivel se apunta al empezar, al terminar y al cambiar; en los exámenes, no', async () => {
+    vi.stubGlobal('window', { location: { pathname: '/ca/juegos/orbita' } })
+    anotaNivel('medio')
+    await registrarEmpezada('orbita', 'ca')
+    await registrarPartida('juego', 'orbita', 'ca')
+    await registrarPartida('examen', 'orbita-test', 'ca')
+    await registrarCambioNivel('dificil')
+    expect(escrituras[0].datos.entradas.orbita.niveles).toEqual({ medio: { inc: 1 } })
+    expect(escrituras[1].datos.juegos.orbita.niveles).toEqual({ medio: { inc: 1 } })
+    expect(escrituras[2].datos.examenes['orbita-test'].niveles).toBeUndefined()
+    expect(escrituras[3].datos.entradas).toEqual({ orbita: { cambios: { dificil: { inc: 1 } } } })
+    // En otro juego sin niveles no se arrastra el del anterior
+    vi.stubGlobal('window', { location: { pathname: '/juegos/geomapa' } })
+    await registrarPartida('juego', 'geomapa', 'es')
+    expect(escrituras[4].datos.juegos.geomapa.niveles).toBeUndefined()
+    vi.unstubAllGlobals()
+  })
+
+  it('el nivel siguiente se ofrece con cuatro aciertos seguidos, y nunca en el último', () => {
+    const ids = ['facil', 'medio', 'dificil']
+    expect(nivelSugerido(ids, 'facil', 3)).toBe(null)
+    expect(nivelSugerido(ids, 'facil', 4)).toBe('medio')
+    expect(nivelSugerido(ids, 'medio', 9)).toBe('dificil')
+    expect(nivelSugerido(ids, 'dificil', 9)).toBe(null)
   })
 
   it('sin id no escribe nada', async () => {

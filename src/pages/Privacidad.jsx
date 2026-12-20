@@ -25,7 +25,7 @@ const SECCIONES = [
 • Si en su día contrataste un plan: los datos de esa suscripción. El pago lo gestiona Stripe y no vemos tu tarjeta.
 • Voz en «Dilo en Inglés», solo si pulsas el micrófono: la convierte en texto el servicio de tu navegador (Google en Chrome, Microsoft en Edge). No recibimos ni guardamos el audio. Solo guardamos las frases no aceptadas si marcas la casilla para adjuntarlas a tu opinión.
 • Micrófono en «Toca con la Orquesta»: el sonido se analiza en tu dispositivo. No se graba ni se envía.
-• Recuentos de uso: cuántas veces se juega cada juego, sin decir quién.`,
+• Recuentos de uso: cuántas veces se juega cada juego y en qué nivel, sin decir quién.`,
       en: `• If you play without an account: when a game ends, a random identifier is created to add your points to the leaderboard under an automatic nickname. We do not know who you are.
 • If you create an account with Google: name, email, photo, language, last sign-in and your games, results, coins and streaks.
 • Leaderboards are public and only show points, a drawing and your first name (or an automatic nickname if you play without an account). Never your surname or photo. Also, in Tuthor Time you type the nickname your score is saved under.
@@ -36,7 +36,7 @@ const SECCIONES = [
 • If you once bought a plan: the details of that subscription. Stripe handles payment and we never see your card.
 • Voice in “Dilo en Inglés”, only if you press the microphone: your browser’s service turns it into text (Google in Chrome, Microsoft in Edge). We neither receive nor store the audio. We only store rejected sentences if you tick the box to attach them to your feedback.
 • Microphone in “Play with the Orchestra”: the sound is analysed on your device. It is not recorded or sent.
-• Usage counts: how many times each game is played, without saying by whom.`,
+• Usage counts: how many times each game is played and at what level, without saying by whom.`,
       ca: `• Si jugues sense compte: en acabar una partida es crea un identificador aleatori per sumar els teus punts al rànquing amb un àlies automàtic. No sabem qui ets.
 • Si crees un compte amb Google: nom, correu, foto, idioma, última connexió i les teves partides, resultats, monedes i ratxes.
 • Rànquings: són públics i només mostren els punts, un dibuix i el teu nom de pila (o un àlies automàtic si jugues sense compte). Mai els teus cognoms ni la teva foto. A més, a Tuthor Time escrius tu l’àlies amb què deses la puntuació.
@@ -47,7 +47,7 @@ const SECCIONES = [
 • Si en el seu moment vas contractar un pla: les dades d’aquesta subscripció. El pagament el gestiona Stripe i no veiem la teva targeta.
 • Veu a «Dilo en Inglés», només si prems el micròfon: la converteix en text el servei del teu navegador (Google a Chrome, Microsoft a Edge). No rebem ni desem l’àudio. Només desem les frases no acceptades si marques la casella per adjuntar-les a la teva opinió.
 • Micròfon a «Toca amb l’Orquestra»: el so s’analitza al teu dispositiu. No es grava ni s’envia.
-• Recomptes d’ús: quantes vegades es juga cada joc, sense dir qui.`,
+• Recomptes d’ús: quantes vegades es juga cada joc i en quin nivell, sense dir qui.`,
     },
   },
   {
