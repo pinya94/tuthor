@@ -12,6 +12,8 @@ import PreguntaOrbita from '../components/orbita/PreguntaOrbita'
 import { IconoIntro, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Órbita 2.0 (1-dic-2026): campaña de 10 misiones variadas sin reloj, con
 // 3 vidas (ver lib/orbitaMisiones). La sonda y el lanzamiento deliberado
@@ -39,7 +41,6 @@ export default function Orbita() {
   const [mejorRacha, setMejorRacha] = useState(0)
   const [aciertos, setAciertos] = useState(0)
   const [feedback, setFeedback] = useState(null)
-  const [cambio, setCambio] = useState(null)
   const bolsaRef = useRef(nuevaBolsaOrbita())
   const inicioRef = useRef(null)
   const guardadoRef = useRef(false)
@@ -51,7 +52,7 @@ export default function Orbita() {
     if (import.meta.env.DEV) { const m = new URLSearchParams(window.location.search).get('mecanica'); if (m) { bolsaRef.current.mecs = Array(200).fill(m); bolsaRef.current.ultima = '-' } }
     setMision({ ...genMisionOrbita(niv, { bolsa: bolsaRef.current }), uid: Math.random() })
     setNum(1); setVidas(VIDAS_INICIALES); setPuntos(0); setRacha(0); setMejorRacha(0); setAciertos(0)
-    setFeedback(null); setCambio(null)
+    setFeedback(null)
     guardadoRef.current = false
     inicioRef.current = Date.now()
     setFase('jugando')
@@ -100,6 +101,8 @@ export default function Orbita() {
     path: '/juegos/orbita',
   }
   const head = <SEOHead title={seo.title} description={seo.desc} path={seo.path} />
+
+  useArranqueDirecto(() => iniciar('facil'))
 
   if (fase === 'intro') {
     return (
@@ -171,20 +174,9 @@ export default function Orbita() {
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
       {head}
       <div className="flex items-center justify-between gap-2 mb-2 text-sm">
-        <div className="flex gap-1 p-0.5 bg-white/5 border border-white/10 rounded-lg">
-          {Object.entries(NIVELES).map(([id, d]) => (
-            <button key={id} type="button" onClick={() => id !== nivel && setCambio(id)} className={`px-2 py-1 rounded-md text-xs font-semibold ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40'}`}>{d.emoji} {tr(d.label)}</button>
-          ))}
-        </div>
+        <SelectorNivel niveles={NIVELES} nivel={nivel} onCambiar={iniciar} racha={racha} />
         <span className="flex gap-0.5">{Array.from({ length: VIDAS_INICIALES }).map((_, i) => <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />)}</span>
       </div>
-      {cambio && (
-        <div className="rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 mb-2 flex items-center gap-2 text-sm text-white">
-          <span className="flex-1">{tr(T(`¿Pasar a ${NIVELES[cambio].label.es}? La campaña empieza de cero.`, `Switch to ${NIVELES[cambio].label.en}? The campaign starts again.`, `Passar a ${NIVELES[cambio].label.ca}? La campanya comença de zero.`))}</span>
-          <button type="button" onClick={() => iniciar(cambio)} className="px-3 py-1.5 rounded-lg bg-amber-300 text-black font-bold">{tr(T('Sí', 'Yes', 'Sí'))}</button>
-          <button type="button" onClick={() => setCambio(null)} className="px-3 py-1.5 rounded-lg bg-white/10 font-bold">{tr(T('No', 'No', 'No'))}</button>
-        </div>
-      )}
       <div className="flex items-center justify-between mb-4 text-sm text-white/50">
         <span>{tr(T('Misión', 'Mission', 'Missió'))} <b className="text-white">{num}/{MISIONES_POR_PARTIDA}</b>{racha >= 2 && <span className="text-amber-400 font-bold ml-2">🔥 ×{racha}</span>}</span>
         <span className="text-white font-bold tabular-nums">{puntos} pts</span>

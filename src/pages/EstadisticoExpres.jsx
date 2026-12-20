@@ -10,6 +10,10 @@ import { ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 // ── Estadístico Exprés ───────────────────────────────────────────────────
 // Deliberadamente NO es una ruleta ni nada con pinta de azar/apuesta: se
@@ -79,6 +83,7 @@ export default function EstadisticoExpres() {
   const inputRef = useRef(null)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
 
   function nuevaRonda(d) {
     setRonda(generarRonda(d || dif, TIPOS))
@@ -88,6 +93,7 @@ export default function EstadisticoExpres() {
   }
 
   function startGame(selectedDif) {
+    olvida()
     const id = selectedDif || difId
     const d = DIFS[id]
     setDifId(id)
@@ -143,7 +149,7 @@ export default function EstadisticoExpres() {
       setRacha(0)
     }
 
-    setTimeout(() => nuevaRonda(), 1100)
+    espera(() => nuevaRonda(), 1100)
   }
 
   function saveOnEnd() {
@@ -163,6 +169,8 @@ export default function EstadisticoExpres() {
     en: 'Calculate the mean, median, mode and range of a real dataset against the clock. No wheels, no chance: just apply the formula.',
     ca: 'Calcula mitjana, mediana, moda i rang d\'un dataset real a contrarellotge. Sense rodes ni atzar: aplicar la fórmula, i prou.',
   })
+
+  useArranqueDirecto(() => startGame())
 
   if (fase === 'intro') {
     const d = DIFS[difId]
@@ -276,6 +284,8 @@ export default function EstadisticoExpres() {
           {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}
         </div>
       </div>
+
+      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
       <div className="mb-3">
         <div className="flex justify-between text-xs text-white/40 mb-1">

@@ -10,6 +10,8 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const REVEAL_MS = 3500 // lo justo para ver en el mapa dónde estaba
 // La partida es un recorrido: un mapa entero (todos sus ríos y montañas del
@@ -99,6 +101,7 @@ export default function RiosMontanas() {
   useEffect(() => { inicioRondaRef.current = Date.now() }, [ronda])
 
   const startGame = (niv = 'facil') => {
+    clearTimeout(nextRef.current)
     recorridoRef.current = { i: 0, vistos: new Set() }
     setAviso(null)
     setNivel(niv); setScreen('playing')
@@ -157,6 +160,8 @@ export default function RiosMontanas() {
     path: '/juegos/rios-montanas',
   }
   const head = <SEOHead title={seo.title} description={seo.desc} path={seo.path} />
+
+  useArranqueDirecto(() => startGame('facil'))
 
   if (screen === 'intro') {
     return (
@@ -237,13 +242,12 @@ export default function RiosMontanas() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
       <div className="w-full max-w-[560px] flex items-center justify-between mb-2 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)}</p>
+        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
           </p>
-        </div>
+        </SelectorNivel>
         <span className="font-black text-white/70 tabular-nums">⏱️ {mmss(segundos)}</span>
       </div>
       {/* Por dónde va el recorrido: cada mapa con lo que ya ha salido */}

@@ -9,6 +9,8 @@ import GameEndScreen from '../components/GameEndScreen'
 import PunnettBoard from '../components/PunnettBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 90
 const WRONG_TIME = 5
@@ -123,6 +125,7 @@ export default function Genetica() {
   }, [])
 
   function startGame(diff) {
+    clearTimeout(nextRef.current)
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrectCount(0); setStreak(0)
@@ -180,6 +183,8 @@ export default function Genetica() {
     ca: { title: 'Genètica — Quadre de Punnett i herència mendeliana', desc: 'Prediu la descendència d’un creuament amb el quadre de Punnett: dominant i recessiu, portadors i dominància incompleta. Aprèn genètica jugant. Joc de biologia gratis.', path: '/ca/juegos/genetica' },
   }[l]
 
+  useArranqueDirecto(() => startGame('facil'))
+
   if (screen === 'difficulty') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><DifficultyScreen onSelect={startGame} l={l} /></>)
   }
@@ -213,14 +218,13 @@ export default function Genetica() {
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
       <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🧬 {DIFS[difficulty].label[l] ?? DIFS[difficulty].label.es}</p>
+        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {T('scoreLbl', l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

@@ -3,14 +3,15 @@
 // partida empieza de cero. Con una buena racha ofrece el siguiente.
 //   niveles   { id: { emoji, label: {es,en,ca} } }, de menos a más difícil
 //   children  lo que va debajo (los puntos)
+//   racha     aciertos seguidos; sin ella no hay sugerencia ni hueco para ella
 // La sugerencia tiene su hueco reservado y la confirmación flota: nada se
 // mueve de sitio en plena partida (se tocaría otra cosa sin querer).
 import { useEffect, useState } from 'react'
 import { useLang } from '../context/LangContext'
 import { TXT } from '../lib/ritmoPartida'
-import { anotaNivel, nivelSugerido } from '../lib/nivelPartida'
+import { anotaNivel, nivelComun, nivelSugerido } from '../lib/nivelPartida'
 
-export default function SelectorNivel({ niveles, nivel, onCambiar, racha = 0, children }) {
+export default function SelectorNivel({ niveles, nivel, onCambiar, racha, children }) {
   const { tr } = useLang()
   const [pide, setPide] = useState(null) // nivel al que se quiere cambiar
   useEffect(() => { anotaNivel(nivel) }, [nivel])
@@ -18,7 +19,7 @@ export default function SelectorNivel({ niveles, nivel, onCambiar, racha = 0, ch
   const cambia = () => {
     const n = pide
     setPide(null)
-    import('../lib/estadisticasInternas').then(m => m.registrarCambioNivel(n)).catch(() => {})
+    import('../lib/estadisticasInternas').then(m => m.registrarCambioNivel(nivelComun(n))).catch(() => {})
     onCambiar(n)
   }
   return (
@@ -33,13 +34,15 @@ export default function SelectorNivel({ niveles, nivel, onCambiar, racha = 0, ch
         ))}
       </div>
       {children}
-      <div className="h-4 leading-4">
-        {sugerido && (
-          <button type="button" onClick={() => setPide(sugerido)} className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 whitespace-nowrap">
-            {tr({ es: `¿Muy fácil? Pasa a ${tr(niveles[sugerido].label)}`, en: `Too easy? Try ${tr(niveles[sugerido].label)}`, ca: `Massa fàcil? Passa a ${tr(niveles[sugerido].label)}` })} →
-          </button>
-        )}
-      </div>
+      {racha !== undefined && (
+        <div className="h-4 leading-4">
+          {sugerido && (
+            <button type="button" onClick={() => setPide(sugerido)} className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 whitespace-nowrap">
+              {tr({ es: `¿Muy fácil? Pasa a ${tr(niveles[sugerido].label)}`, en: `Too easy? Try ${tr(niveles[sugerido].label)}`, ca: `Massa fàcil? Passa a ${tr(niveles[sugerido].label)}` })} →
+            </button>
+          )}
+        </div>
+      )}
       {pide && (
         <div role="alertdialog" aria-label={tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' })}
           className="absolute left-0 top-full z-30 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-amber-300/50 bg-[#231d16] shadow-2xl px-3 py-2 text-sm text-white flex flex-wrap items-center gap-2">

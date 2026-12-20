@@ -10,6 +10,9 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
 
 // Rayo de Luz (física · ondas y luz). Gira los espejos hasta que el láser
 // llegue al sensor. Partida contra reloj: cada tablero resuelto suma tiempo y
@@ -61,6 +64,7 @@ export default function RayoDeLuz() {
   }, [])
 
   function empezar(niv) {
+    clearTimeout(nextRef.current)
     setNivel(niv)
     setScore(0); setResueltos(0); setPerfectos(0); setRacha(0); setUltimo(null)
     setTimeLeft(GAME_TIME)
@@ -129,6 +133,8 @@ export default function RayoDeLuz() {
       ca: 'Gira els miralls i porta el làser fins al sensor. Aprèn la llei de la reflexió jugant: el raig surt del mirall amb el mateix angle amb què arriba. Joc de física gratis.',
     }),
   }
+
+  useArranqueDirecto(() => empezar('facil'))
 
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (screen === 'intro') {
@@ -213,14 +219,13 @@ export default function RayoDeLuz() {
       <SEOHead title={seo.title} description={seo.desc} path="/juegos/rayo-de-luz" />
 
       <div className="w-full max-w-[460px] flex items-center justify-between mb-2 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">{tr(NIVELES[nivel].label)}</p>
+        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
           <p className="text-white font-bold text-lg flex items-center gap-2 tabular-nums">
             {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

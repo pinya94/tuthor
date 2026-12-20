@@ -9,6 +9,8 @@ import GameEndScreen from '../components/GameEndScreen'
 import AjustaGrafica from '../components/AjustaGrafica'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 60
 const WRONG_TIME = 4
@@ -199,6 +201,8 @@ export default function FuncionesGrafica() {
     ca: { title: 'Caça la Funció — Gràfiques de rectes i paràboles', desc: 'Llegeix la gràfica i ajusta el pendent i l’ordenada (o a, b, c) fins que la teva corba encaixi sobre la funció objectiu. Aprèn funcions lineals i quadràtiques jugant. Joc de matemàtiques gratis.', path: '/ca/juegos/funciones-grafica' },
   }[l]
 
+  useArranqueDirecto(() => startGame('facil'))
+
   if (screen === 'difficulty') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><DifficultyScreen onSelect={startGame} l={l} /></>)
   }
@@ -232,14 +236,13 @@ export default function FuncionesGrafica() {
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
       <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">📈 {DIFS[difficulty].label[l] ?? DIFS[difficulty].label.es}</p>
+        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {T('scoreLbl', l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

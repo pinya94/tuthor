@@ -9,6 +9,8 @@ import RelojAnalogico from '../components/RelojAnalogico'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 40
 const STEP = 3
@@ -103,6 +105,8 @@ export default function RelojHoras() {
     ca: { title: 'Quina hora és? — Aprèn a llegir el rellotge jugant', desc: 'Col·loca les manetes del rellotge a l\'hora que es demana: en punt, i mitja, i quart, menys quart i minuts exactes. Aprèn a llegir les hores al rellotge analògic. Joc de matemàtiques gratis.', path: '/ca/juegos/reloj-horas' },
   }[l]
 
+  useArranqueDirecto(() => empezar('facil'))
+
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (screen === 'difficulty') {
     return (
@@ -182,14 +186,13 @@ export default function RelojHoras() {
 
       {/* Header */}
       <div className="w-full max-w-[380px] flex items-center justify-between mb-2 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🕐 {tr(DIFS[dif].label, l)}</p>
+        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

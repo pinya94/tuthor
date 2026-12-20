@@ -10,6 +10,8 @@ import GameEndScreen from '../components/GameEndScreen'
 import SentenceBoard from '../components/SentenceBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 40
 const WRONG_TIME = 3
@@ -90,6 +92,13 @@ const DIFS = {
   primaria: { emoji: '💚', label: { es: 'Primaria', en: 'Primary', ca: 'Primària' }, desc: { es: 'Clases de palabras y sujeto/predicado', en: 'Word classes and subject/predicate', ca: 'Classes de paraules i subjecte/predicat' } },
   eso:      { emoji: '💛', label: { es: 'Secundaria (ESO)', en: 'Secondary (ESO)', ca: 'Secundària (ESO)' }, desc: { es: 'Pronombres, adverbios y complementos (CD, CI, CC)', en: 'Pronouns, adverbs and objects (DO, IO)', ca: 'Pronoms, adverbis i complements' } },
   bach:     { emoji: '🔴', label: { es: 'Bachillerato', en: 'Sixth Form', ca: 'Batxillerat' }, desc: { es: 'Frases largas, atributo y CD/CI/CC', en: 'Long sentences, attribute and objects', ca: 'Frases llargues, atribut i complements' } },
+}
+
+// Los mismos tres niveles con nombre corto: en la cabecera de la partida no cabe más
+const NIVELES_CORTOS = {
+  primaria: { emoji: '💚', label: { es: 'Primaria', en: 'Primary', ca: 'Primària' } },
+  eso:      { emoji: '💛', label: { es: 'ESO', en: 'Secondary', ca: 'ESO' } },
+  bach:     { emoji: '🔴', label: { es: 'Bach', en: 'Sixth Form', ca: 'Batx' } },
 }
 
 function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma }) {
@@ -310,6 +319,8 @@ export default function AnalizaFrases() {
     ca: { title: 'Analitza la Frase — Sintaxi i classes de paraules', desc: 'Assenyala a la frase el subjecte, el predicat, els pronoms, el verb o els complements. Joc d’anàlisi gramatical gratis, amb nivells i explicació.', path: '/ca/juegos/analiza-frases' },
   }[l]
 
+  useArranqueDirecto(() => startGame('primaria'))
+
   if (screen === 'difficulty') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
       <DifficultyScreen onSelect={startGame} onFocus={() => setScreen('topics')} l={l} localPath={localPath}
@@ -346,6 +357,12 @@ export default function AnalizaFrases() {
   const timerPct = timeLeft / GAME_TIME
   const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
   const isResult = phase === 'result'
+  const puntos = (
+    <p className="text-white font-bold text-lg flex items-center gap-2">
+      {score} {T('scoreLbl', l)}
+      {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
+    </p>
+  )
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
@@ -353,18 +370,15 @@ export default function AnalizaFrases() {
 
       {/* Header */}
       <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">
-            {activeTopic
-              ? <>🎯 {T('practising', l)}: {activeTopic.label[l] ?? activeTopic.label.es}</>
-              : <>🧐 {DIFS[difficulty].label[l] ?? DIFS[difficulty].label.es}</>}
-          </p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
+        {activeTopic ? (
+          <div>
+            <p className="text-white/40 text-xs uppercase tracking-widest">🎯 {T('practising', l)}: {activeTopic.label[l] ?? activeTopic.label.es}</p>
+            {puntos}
+          </div>
+        ) : (
+          <SelectorNivel niveles={NIVELES_CORTOS} nivel={difficulty} onCambiar={startGame} racha={streak}>{puntos}</SelectorNivel>
+        )}
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -418,6 +432,13 @@ export default function AnalizaFrases() {
           </button>
         )}
       </div>
+
+      {/* Ya no se pasa por la pantalla de inicio: el idioma se elige aquí */}
+      {!activeTopic && (
+        <div className="w-full max-w-[360px] mt-8">
+          <SelectorIdioma valor={idioma} onCambio={id => { setIdioma(id); idiomaRef.current = id; next(difficulty) }} l={l} />
+        </div>
+      )}
     </div>
   )
 }
