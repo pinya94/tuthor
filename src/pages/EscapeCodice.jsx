@@ -138,7 +138,7 @@ export default function EscapeCodice() {
       <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr_auto] gap-6 items-end">
         <div className={`${PERGAMINO} rounded-3xl p-6 sm:p-10 shadow-2xl relative`}>
           <span className="absolute top-4 right-4 sm:top-6 sm:right-6 rotate-6 border-4 border-red-700 text-red-700 font-black text-sm sm:text-lg px-2 py-0.5 rounded">URGENTE</span>
-          <p className="text-sm sm:text-base font-bold opacity-70">Escape room · Historia de España · ESO · {MINUTOS} minutos</p>
+          <p className="text-sm sm:text-base font-bold opacity-70 pr-28 sm:pr-36">Escape room · Historia de España · ESO · {MINUTOS} minutos</p>
           <h1 className="text-4xl sm:text-6xl font-black mt-2 mb-4 font-serif">El Códice Robado</h1>
           <p className="text-lg sm:text-xl leading-relaxed mb-3">Esta noche alguien ha robado las seis páginas de la Gran Crónica de Hispania, y la historia de España se está borrando. {GUIA} necesita a toda la clase para recuperarlas antes de que toquen a vísperas.</p>
           <p className="text-base sm:text-lg leading-relaxed mb-6 opacity-85">Seis salas, de la Prehistoria a la Transición. Para jugar en el proyector: uno maneja el ordenador y el resto de la clase piensa en voz alta.</p>

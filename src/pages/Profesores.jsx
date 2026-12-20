@@ -539,7 +539,7 @@ export default function Profesores() {
                 })}
               </p>
             </div>
-            <div><MockTasks /></div>
+            <div className="min-w-0"><MockTasks /></div>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-10 items-center">
