@@ -348,6 +348,27 @@ function VerbosIrregulares(p) {
   )
 }
 
+function MaquinaLoca(p) {
+  // La máquina con su orden en inglés: un bocadillo arriba y, debajo, el panel
+  // con botones, una luz encendida y la palanca.
+  return (
+    <Lienzo {...p}>
+      <rect x="14" y="10" width="212" height="30" rx="8" fill="#1E293B" />
+      <T x={120} y={30} s={13} c="#FFFFFF">Press the red button!</T>
+      <rect x="40" y="48" width="160" height="80" rx="12" fill="#FBCFE8" stroke="#F472B6" strokeWidth="3" />
+      <circle cx="74" cy="76" r="14" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
+      <rect x="104" y="63" width="26" height="26" rx="5" fill="#3B82F6" />
+      <path d="M74 98L88 120H60Z" fill="#22C55E" />
+      <circle cx="117" cy="108" r="10" fill="#FACC15" />
+      <circle cx="117" cy="108" r="15" fill="#FACC15" opacity=".3" />
+      <rect x="156" y="62" width="12" height="50" rx="6" fill="#334155" />
+      <line x1="162" y1="87" x2="162" y2="68" stroke="#94A3B8" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="162" cy="68" r="8" fill="#DC2626" />
+      <Flecha x1={44} y1={46} x2={64} y2={64} c="#FBBF24" />
+    </Lienzo>
+  )
+}
+
 export const ARTE_LENGUA = {
   intruso: Intruso,
   'analiza-frases': AnalizaFrases,
@@ -355,6 +376,7 @@ export const ARTE_LENGUA = {
   'pieza-que-falta': PiezaQueFalta,
   'verbos-irregulares': VerbosIrregulares,
   'el-mensajero': ElMensajero,
+  'maquina-loca': MaquinaLoca,
   'dilo-en-ingles': DiloEnIngles,
   'monta-el-verbo': MontaVerbo,
   'que-ves': QueVes,
