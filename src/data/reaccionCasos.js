@@ -559,9 +559,9 @@ export const CASOS = [
   {
     id: 'hipotermia-grave',
     situacion: {
-      es: 'La misma persona, tras un rato a la intemperie, deja de temblar, está muy confusa y apenas puede mantenerse en pie.',
-      en: 'The same person, after a while in the cold, stops shivering, is very confused and can barely stand.',
-      ca: 'La mateixa persona, després d\'una estona a la intempèrie, deixa de tremolar, està molt confusa i a penes es pot mantenir dreta.',
+      es: 'Una persona lleva horas pasando frío a la intemperie: ha dejado de temblar, está muy confusa y apenas puede mantenerse en pie.',
+      en: 'Someone has been out in the cold for hours: they have stopped shivering, are very confused and can barely stand.',
+      ca: 'Una persona fa hores que passa fred a la intempèrie: ha deixat de tremolar, està molt confusa i a penes es pot mantenir dreta.',
     },
     opciones: [
       {

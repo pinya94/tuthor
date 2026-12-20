@@ -11,6 +11,7 @@ import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenada
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Roguelike corto: 10 rondas como máximo (el pool tiene 40 países, no hace
 // falta cubrirlo entero en una partida) o hasta que se acaben las vidas. Sin
@@ -177,6 +178,9 @@ export default function Coordenadas() {
   }[l]
 
   // ── INTRO ──────────────────────────────────────────────────────────────────
+  // Desde la lista se juega directamente
+  useArranqueDirecto(iniciar)
+
   if (fase === 'intro') {
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100dvh-4rem)] px-4 py-8">

@@ -11,6 +11,7 @@ import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
 import Retrato from '../components/quienEsQuien/Retrato'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const BOARD_SIZE = 12
 const MAX_FALLOS = 2
@@ -388,6 +389,9 @@ export default function QuienEsQuien() {
     setModoAdivinar(false)
   }
 
+  // Desde la lista se juega directamente
+  useArranqueDirecto(startGame)
+
   if (fase === 'intro') return <><SEOHead title={lang==='en'?'Who is Who? — Historical Figures Deduction Game':lang==='ca'?'Qui és Qui? — Joc de Deducció de Personatges Històrics':'¿Quién es Quién? — Juego de Deducción con Personajes Históricos'} description={lang==='en'?'Guess the secret historical figure using logical clues. Cross out candidates and prove your knowledge in this free history game.':lang==='ca'?'Endevina el personatge històric secret amb pistes lògiques. Descarta candidats i demostra el teu coneixement.':'Adivina el personaje histórico secreto usando pistas lógicas. Tacha candidatos y demuestra tu conocimiento de la historia.'} path="/juegos/quien-es-quien" /><Intro pool={poolKey} onStart={startGame} lang={lang} /></>
   if (fase === 'fin') {
     const shareText = `He conseguido ${puntos.toLocaleString()} pts en ¿Quién es Quién? 🕵️ — ¿puedes superarme? https://tuthor.es/juegos/quien-es-quien`
@@ -498,7 +502,10 @@ export default function QuienEsQuien() {
 
       {/* Lives + count */}
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="text-white/40 text-xs">{activosCount} {lang === 'ca' ? 'sense ratllar' : en ? 'remaining' : 'sin tachar'}</span>
+        {rondas === 0 && tachados.size === 0
+          // La regla, hasta que se tacha al primero
+          ? <span className="text-white/70 text-xs font-semibold">{tr({ es: 'Lee la pista y tacha a quien no encaje', en: 'Read the clue and cross out who doesn’t fit', ca: 'Llegeix la pista i ratlla qui no hi encaixi' })}</span>
+          : <span className="text-white/40 text-xs">{activosCount} {lang === 'ca' ? 'sense ratllar' : en ? 'remaining' : 'sin tachar'}</span>}
         <div className="flex gap-1">
           {Array.from({ length: MAX_FALLOS }).map((_, i) => (
             <Corazon key={i} className={`w-5 h-5 transition-opacity ${i < fallos ? 'opacity-20 grayscale' : ''}`} />
