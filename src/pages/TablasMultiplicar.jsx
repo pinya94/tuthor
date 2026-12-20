@@ -8,6 +8,8 @@ import { nuevaPregunta, esCorrecta } from '../lib/tablas'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 50
 const STEP = 2
@@ -102,6 +104,8 @@ export default function TablasMultiplicar() {
     ca: { title: 'Taules de Multiplicar — practica-les jugant i a contrarellotge', desc: 'Practica les taules de multiplicar de l\'1 al 10 (i les divisions) a contrarellotge: tria el resultat abans que s\'acabi el temps. Joc de matemàtiques gratis per a primària.', path: '/ca/juegos/tablas-multiplicar' },
   }[l]
 
+  useArranqueDirecto(() => empezar('facil'))
+
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (screen === 'difficulty') {
     return (
@@ -188,14 +192,13 @@ export default function TablasMultiplicar() {
 
       {/* Header */}
       <div className="w-full max-w-[420px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">✖️ {tr(DIFS[dif].label, l)}</p>
+        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

@@ -11,14 +11,8 @@ import { porNivel } from '../../components/admin/NivelesJugados'
 const EXCEPCIONES = ['dilo-en-ingles', 'toca-con-la-orquesta', 'codice-robado', 'taller-congelado']
 // No tienen niveles: les basta con empezar directos (tanda 3).
 const SIN_NIVELES = ['geomapa', 'coordenadas', 'linea-temporal', 'quien-es-quien', 'epocas-historicas', 'pon-la-tilde', 'pieza-que-falta', 'pentagrama-path', 'spicy', 'reaccion']
-// Antiguos por pasar (tandas 2 y 3): esta lista solo puede menguar.
-const PENDIENTES = [
-  ...SIN_NIVELES,
-  'numpath', 'menor-a-mayor', 'reloj-horas', 'el-cambio', 'numeros-romanos', 'redondeo', 'tablas-multiplicar', 'reparte-pastel',
-  'salta-recta', 'lee-el-grafico', 'estadistico-expres', 'trayectoria', 'portero', 'funciones-grafica', 'balanza-algebraica',
-  'balanza', 'circuito-cerrado', 'rayo-de-luz', 'balanza-ecuaciones', 'encuentra-elemento', 'genetica', 'orbita', 'rayos-x',
-  'microscopio', 'cadena-alimentaria', 'tuthor-time', 'acercate', 'georush', 'rios-montanas', 'intruso', 'ordena-frase', 'analiza-frases',
-]
+// Antiguos por pasar (tanda 3): esta lista solo puede menguar.
+const PENDIENTES = [...SIN_NIVELES]
 
 const app = fs.readFileSync('src/App.jsx', 'utf8')
 const paginas = [...new Set(Object.values(GAMES).map(g => g.route).filter(r => r?.startsWith('/juegos/')))].map(r => {

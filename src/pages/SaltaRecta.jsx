@@ -10,6 +10,10 @@ import SEOHead from '../components/SEOHead'
 import NumberLine from '../components/NumberLine'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 // ── Salta la Recta ───────────────────────────────────────────────────────
 // Enteros y su regla de signos (ESO), con una recta numérica y una rana que
@@ -67,6 +71,7 @@ export default function SaltaRecta() {
   const mejorRachaRef = useRef(0)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
 
   function nuevaRonda(d) {
     const r = generarRonda(d || dif)
@@ -77,6 +82,7 @@ export default function SaltaRecta() {
   }
 
   function startGame(selectedDif) {
+    olvida()
     const id = selectedDif || difId
     const d = DIFS[id]
     setDifId(id)
@@ -128,7 +134,7 @@ export default function SaltaRecta() {
       setRacha(0)
     }
 
-    setTimeout(() => nuevaRonda(), 900)
+    espera(() => nuevaRonda(), 900)
   }
 
   function tapSalta(n) {
@@ -158,6 +164,8 @@ export default function SaltaRecta() {
     en: 'Practise integers and the sign rule with a number line: jump to the result or guess which operation it was. Against the clock.',
     ca: 'Practica enters i la regla de signes amb una recta numèrica: salta al resultat o endevina quina operació va ser. A contrarellotge.',
   })
+
+  useArranqueDirecto(() => startGame())
 
   if (fase === 'intro') {
     const d = DIFS[difId]
@@ -269,6 +277,8 @@ export default function SaltaRecta() {
           {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}
         </div>
       </div>
+
+      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
       <div className="mb-3">
         <div className="flex justify-between text-xs text-white/40 mb-1">

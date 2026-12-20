@@ -10,6 +10,9 @@ import { getQuestionsForPool } from '../data/palabrasIntrusas'
 import SelectorIdioma from '../components/SelectorIdioma'
 import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
 
 const NIVELES = [
   { id: 'facil',   label: 'Fácil',   labelEn: 'Easy',   labelCa: 'Fàcil',   emoji: '💚', tiempo: 60, preguntas: 15 },
@@ -248,6 +251,8 @@ export default function ElIntruso() {
   const seoDesc  = en ? 'Four words, one does not fit. Learn vocabulary, grammar and spelling in Spanish, Catalan and English. Free educational game.' : ca ? 'Quatre paraules, una no hi encaixa. Aprèn vocabulari, gramàtica i ortografia en català, castellà i anglès.' : 'Cuatro palabras, una no encaja. Aprende vocabulario, gramática y ortografía en español, catalán e inglés. Gratis.'
   const seoPath  = en ? '/en/juegos/intruso' : ca ? '/ca/juegos/intruso' : '/juegos/intruso'
 
+  useArranqueDirecto(() => startGame('facil'))
+
   /* ── SELECT ───────────────────────────────────────────────── */
   if (screen === 'select') {
     return (
@@ -331,6 +336,8 @@ export default function ElIntruso() {
               <span className="text-white/60 font-bold text-sm tabular-nums">⭐ {score} pts</span>
             </div>
           </div>
+
+          {!dailyNivel && <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={startGame} racha={wrongCount ? 0 : correctCount} />}
 
           {/* Timer bar */}
           <div className="w-full bg-white/10 rounded-full h-2.5 mb-1 overflow-hidden">

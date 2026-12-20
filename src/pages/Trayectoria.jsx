@@ -8,6 +8,9 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { POOLS } from '../data/trayectoriaLevels'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { useEsperas } from '../lib/esperas'
 import {
   VIEW, W, H, ANIM_DURATION,
   toSVG, GridLines, Goal, Barrier, Ball, FnCurve,
@@ -286,6 +289,8 @@ export default function Trayectoria() {
   const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [question, setQuestion] = useState(null)
+  const [racha, setRacha] = useState(0)
+  const { espera, olvida } = useEsperas()
   const [barriers, setBarriers] = useState([])
   const [goal, setGoal] = useState(null)
   const [usedIds, setUsedIds] = useState([])
@@ -383,6 +388,8 @@ export default function Trayectoria() {
   }, [])
 
   function startGame(diff) {
+    olvida()
+    setRacha(0)
     setDifficulty(diff)
     setScreen('playing')
     setScore(0)
@@ -484,7 +491,7 @@ export default function Trayectoria() {
         const hit = (barriers || []).find(b => Math.abs(b.x - x) < 0.35 && Math.abs(b.y - y) < 0.7)
         if (hit) {
           if (animRef.current) cancelAnimationFrame(animRef.current)
-          setTimeout(() => doFinish('collision'), 700)
+          espera(() => doFinish('collision'), 700)
           return
         }
       }
@@ -513,11 +520,12 @@ export default function Trayectoria() {
   function doFinish(result) {
     if (animRef.current) cancelAnimationFrame(animRef.current)
     setOutcome(result)
+    setRacha(r => (result === 'goal' ? r + 1 : 0))
     setPhase('result')
     if (result === 'goal') {
       setScore(s => s + 1)
       // small delay then show powerup
-      setTimeout(() => {
+      espera(() => {
         setPendingPowerups(pickPowerups())
         setPhase('powerup')
       }, 900)
@@ -557,6 +565,8 @@ export default function Trayectoria() {
   }, [])
 
   // ── screens ──
+
+  useArranqueDirecto(() => startGame('easy'))
 
   if (screen === 'difficulty') {
     return <><SEOHead title={l==='en'?'Trajectory — Maths Functions Football Game':l==='ca'?'Trajectòria — Joc de Funcions Matemàtiques amb Futbol':'Trayectoria — Juego de Funciones Matemáticas con Fútbol'} description={l==='en'?'Choose the right mathematical function to score a goal. Learn linear, quadratic and piecewise functions playing football.':l==='ca'?'Tria la funció matemàtica correcta per marcar gol. Aprèn funcions lineals, quadràtiques i a trossos jugant a futbol.':'Elige la función matemática correcta para marcar gol. Aprende funciones lineales, cuadráticas y a trozos jugando al fútbol.'} path={l==='en'?'/en/juegos/trayectoria':l==='ca'?'/ca/juegos/trayectoria':'/juegos/trayectoria'} lang={l} /><DifficultyScreen onSelect={startGame} l={l} /></>
@@ -608,12 +618,11 @@ export default function Trayectoria() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       {/* Header */}
       <div className="w-full max-w-[600px] flex items-center justify-between mb-3 px-2">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">⚽ Trayectoria</p>
+        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
           <p className="text-white font-bold text-lg">{score} {l === 'es' ? 'goles' : l === 'en' ? 'goals' : 'gols'}</p>
-        </div>
+        </SelectorNivel>
         {/* Timer circle */}
-        <div className="relative w-14 h-14">
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

@@ -12,6 +12,9 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
 
 const GAME_TIME = 20
 const WRONG_TIME = 5
@@ -158,6 +161,7 @@ export default function Microscopio() {
   }, [l])
 
   const startGame = useCallback((f = 'celula', niv = 'facil') => {
+    clearTimeout(nextRef.current)
     setFuente(f)
     setNivel(niv)
     setScreen('playing')
@@ -229,6 +233,8 @@ export default function Microscopio() {
     ca: { title: 'Sota el Microscopi — La cèl·lula i preparacions reals', desc: 'Toca l\'orgànul que se\'t demana sobre una cèl·lula animal o vegetal, o identifica el que està marcat en fotos de veritat al microscopi: un poll, una puça, una fulla, sang i cristalls de sal. Joc de biologia gratis.', path: '/ca/juegos/microscopio' },
   }[l]
 
+  useArranqueDirecto(() => startGame('celula', 'facil'))
+
   if (screen === 'intro') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><IntroScreen onStart={startGame} l={l} /></>)
   }
@@ -263,6 +269,12 @@ export default function Microscopio() {
   const isResult = phase === 'result'
   const acerto = isResult && acierta(round, elegido)
   const esPrep = Boolean(round.preparacion)
+  const aciertos = (
+    <p className="text-white font-bold text-lg flex items-center gap-2">
+      {correctCount} {T(correctCount === 1 ? 'hit' : 'hits', l)}
+      {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
+    </p>
+  )
   const celula = esPrep ? null : CELULAS[round.tipo]
   const nombreZona = esPrep ? (round.zona.nombre[l] ?? round.zona.nombre.es) : null
 
@@ -271,19 +283,21 @@ export default function Microscopio() {
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
       <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        <div>
+        {esPrep ? <div>
           {/* En preparaciones NO se nombra la foto hasta responder: decir
               "piojo humano" aquí resolvería la pregunta sin mirar la marca,
               porque bastaría descartar las opciones de los otros bichos. */}
           <p className="text-white/40 text-xs uppercase tracking-widest">
-            {esPrep ? T('realLbl', l) : (celula.label[l] ?? celula.label.es)}
+            {T('realLbl', l)}
           </p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {correctCount} {T(correctCount === 1 ? 'hit' : 'hits', l)}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
+            {aciertos}
+          </div> : (
+          <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={niv => startGame('celula', niv)} racha={streak}>
+            <p className="text-white/40 text-xs uppercase tracking-widest">{celula.label[l] ?? celula.label.es}</p>
+            {aciertos}
+          </SelectorNivel>
+        )}
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -398,6 +412,12 @@ export default function Microscopio() {
           </p>
         </div>
       )}
+
+      {/* Ya no se pasa por la pantalla de inicio: lo que se mira se cambia aquí */}
+      <button type="button" onClick={() => startGame(esPrep ? 'celula' : 'prep', nivel)}
+        className="mt-6 px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors">
+        {T(esPrep ? 'fCelula' : 'fPrep', l)} →
+      </button>
     </div>
   )
 }

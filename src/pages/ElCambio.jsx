@@ -9,6 +9,8 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { MonedaEuro, BilleteEuro } from '../components/dinero/Euro'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const GAME_TIME = 50
 const STEP = 3
@@ -118,6 +120,8 @@ export default function ElCambio() {
     ca: { title: 'El Canvi — compta euros, monedes i bitllets jugant', desc: 'Forma quantitats amb monedes i bitllets d\'euro i aprèn a donar el canvi. Joc de matemàtiques per practicar els diners: sistema monetari, sumar cèntims i tornar el canvi. Gratis.', path: '/ca/juegos/el-cambio' },
   }[l]
 
+  useArranqueDirecto(() => empezar('facil'))
+
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (screen === 'difficulty') {
     return (
@@ -199,14 +203,13 @@ export default function ElCambio() {
 
       {/* Header */}
       <div className="w-full max-w-[440px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">💶 {tr(DIFS[dif].label, l)}</p>
+        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
             {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

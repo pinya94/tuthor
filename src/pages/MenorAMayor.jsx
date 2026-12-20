@@ -11,6 +11,10 @@ import TimelineBoard from '../components/TimelineBoard'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { Corazon } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 const MAX_VIDAS = 3
 const CARTAS = 12
@@ -46,8 +50,10 @@ export default function MenorAMayor() {
   const [wasCorrect, setWasCorrect]   = useState(null)
   const [saved, setSaved]     = useState(false)
   const startRef = useRef(null)
+  const { espera, olvida } = useEsperas()
 
   function empezar(selected) {
+    olvida()
     const mazo = nuevoMazo(selected, CARTAS)
     setDifId(selected)
     setRecta([mazo[0]])
@@ -77,7 +83,7 @@ export default function MenorAMayor() {
       vidasR = vidas - 1; setVidas(vidasR)
     }
 
-    setTimeout(() => {
+    espera(() => {
       if (vidasR <= 0 || pending.length === 0) {
         if (user && !saved) {
           setSaved(true)
@@ -101,6 +107,8 @@ export default function MenorAMayor() {
     en: { title: 'Least to Greatest — order fractions, decimals and percentages', desc: 'Place each number in order from least to greatest: fractions, decimals, percentages and negatives mixed. Its decimal value is revealed when you place it. Free maths game.', path: '/en/juegos/menor-a-mayor' },
     ca: { title: 'De Menor a Major — ordena fraccions, decimals i percentatges', desc: 'Col·loca cada nombre al seu lloc a la recta, de menor a major: fraccions, decimals, percentatges i negatius barrejats. En col·locar-lo es revela el seu valor decimal. Joc de matemàtiques gratis.', path: '/ca/juegos/menor-a-mayor' },
   }[lang] ?? null
+
+  useArranqueDirecto(() => empezar(difId))
 
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
@@ -209,6 +217,10 @@ export default function MenorAMayor() {
             <div className="h-full bg-sky-500 rounded-full transition-all duration-500" style={{ width: `${progreso}%` }} />
           </div>
         </div>
+      </div>
+
+      <div className="px-4 sm:px-8 pt-2 shrink-0">
+        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={empezar} racha={vidas === MAX_VIDAS ? colocadas : 0} />
       </div>
 
       <TimelineBoard

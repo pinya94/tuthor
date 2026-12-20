@@ -9,6 +9,8 @@ import { ROLES } from '../data/cadenaTrofica'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Mecánica: "construye la cadena". Se sortea una cadena real (p. ej. hierba →
 // conejo → zorro → águila), se baraja, y hay que ir tocando el SIGUIENTE
@@ -185,6 +187,7 @@ export default function CadenaAlimentaria() {
   }, [])
 
   function startGame(dif) {
+    clearTimeout(nextChainTimeoutRef.current)
     setDificultad(dif)
     setScreen('playing')
     setScore(0); setCorrectas(0); setCadenasCompletas(0); setStreak(0)
@@ -259,6 +262,8 @@ export default function CadenaAlimentaria() {
     ca: { title: 'Cadena Alimentària — Reconstrueix qui es menja qui', desc: 'Es barreja una cadena alimentària real i cal tocar les fitxes en l\'ordre correcte, del productor a l\'últim esglaó: un depredador o un descomponedor. Contrarellotge. Joc de biologia.', path: '/ca/juegos/cadena-alimentaria' },
   }[l]
 
+  useArranqueDirecto(() => startGame('facil'))
+
   if (screen === 'difficulty') {
     return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><DifficultyScreen onSelect={startGame} t={t} l={l} /></>)
   }
@@ -292,14 +297,13 @@ export default function CadenaAlimentaria() {
 
       {/* Header */}
       <div className="w-full max-w-lg flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🌿 {DIFS[dificultad].label[l] ?? DIFS[dificultad].label.es}</p>
+        <SelectorNivel niveles={DIFS} nivel={dificultad} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {t.pts.toLowerCase()}
             {streak >= 3 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

@@ -11,6 +11,9 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega, IconoIntro } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
 
 // Rayos X (biología · cuerpo humano). Contra reloj, como el resto de juegos:
 // se pide un órgano o un hueso y se toca en el cuerpo dibujado. Si es un
@@ -59,6 +62,7 @@ export default function RayosX() {
   }, [])
 
   function empezar(niv) {
+    clearTimeout(nextRef.current)
     setNivel(niv)
     setAciertos(0); setRacha(0); setMejorRacha(0)
     setTimeLeft(GAME_TIME)
@@ -120,6 +124,8 @@ export default function RayosX() {
       ca: 'Toca cada òrgan o os en un cos dibuixat: cor, pulmons, ronyons, fèmur, radi, cúbit… Contra rellotge i amb tres nivells. Joc de biologia gratis.',
     }),
   }
+
+  useArranqueDirecto(() => empezar('facil'))
 
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (screen === 'intro') {
@@ -214,7 +220,7 @@ export default function RayosX() {
 
       <div className="contents lg:flex lg:flex-col lg:order-2 lg:w-[380px] lg:shrink-0 lg:pt-6">
       <div className="w-full max-w-[460px] flex items-center justify-between mb-2 px-1">
-        <div>
+        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
           <p className="text-white/40 text-xs uppercase tracking-widest">
             {ronda.capa === 'huesos' ? tr({ es: 'Esqueleto', en: 'Skeleton', ca: 'Esquelet' })
               : ronda.capa === 'musculos' ? tr({ es: 'Músculos · de frente', en: 'Muscles · front', ca: 'Músculs · de cara' })
@@ -225,8 +231,8 @@ export default function RayosX() {
             {aciertos} {aciertos === 1 ? tr({ es: 'acierto', en: 'correct', ca: 'encert' }) : tr({ es: 'aciertos', en: 'correct', ca: 'encerts' })}
             {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
           </p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

@@ -9,6 +9,10 @@ import SEOHead from '../components/SEOHead'
 import Pastel from '../components/Pastel'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 // ── Reparte el Pastel ─────────────────────────────────────────────────────
 // Lectura visual e intuitiva de fracciones (Primaria/ESO): un pastel circular
@@ -99,6 +103,7 @@ export default function RepartePastel() {
   const mejorRachaRef = useRef(0)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
 
   function nuevaRonda(d) {
     const r = generarRonda(d || dif)
@@ -115,6 +120,7 @@ export default function RepartePastel() {
   }
 
   function startGame(selectedDif) {
+    olvida()
     const id = selectedDif || difId
     const d = DIFS[id]
     setDifId(id)
@@ -166,7 +172,7 @@ export default function RepartePastel() {
       setRacha(0)
     }
 
-    setTimeout(() => nuevaRonda(), 700)
+    espera(() => nuevaRonda(), 700)
   }
 
   function toggleSlice(i) {
@@ -200,6 +206,8 @@ export default function RepartePastel() {
     en: 'Learn fractions by tapping cake slices: identify the shaded fraction and build the one you are asked for. Primary and Secondary.',
     ca: 'Aprèn fraccions tocant porcions d\'un pastís: identifica quina fracció està ombrejada i construeix la que et demanen. Primària i ESO.',
   })
+
+  useArranqueDirecto(() => startGame())
 
   // ── INTRO ─────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
@@ -313,6 +321,8 @@ export default function RepartePastel() {
           {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}
         </div>
       </div>
+
+      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
       <div className="mb-3">
         <div className="flex justify-between text-xs text-white/40 mb-1">

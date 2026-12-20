@@ -7,6 +7,9 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { generarNivel } from '../lib/portero'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { useEsperas } from '../lib/esperas'
 import {
   VIEW, W, H, ANIM_DURATION,
   toSVG, GridLines, Ball, FnCurve,
@@ -414,6 +417,8 @@ export default function Portero() {
   const [timeLeft, setTimeLeft]     = useState(GAME_TIME)
   const [score, setScore]           = useState(0)
   const [question, setQuestion]     = useState(null)
+  const [racha, setRacha] = useState(0)
+  const { espera, olvida } = useEsperas()
   const [usedIds, setUsedIds]       = useState([])
 
   const [phase, setPhase]           = useState('choose')
@@ -471,6 +476,9 @@ export default function Portero() {
   }, [])
 
   function startGame(diff) {
+    olvida()
+    setRacha(0)
+    bonusPointRef.current = false
     setDifficulty(diff)
     setScreen('playing')
     setScore(0)
@@ -582,12 +590,13 @@ export default function Portero() {
   function doFinish(result) {
     if (animRef.current) cancelAnimationFrame(animRef.current)
     setOutcome(result)
+    setRacha(r => (result === 'save' ? r + 1 : 0))
     setPhase('result')
     if (result === 'save') {
       const pts = bonusPointRef.current ? 2 : 1
       bonusPointRef.current = false
       setScore(s => s + pts)
-      setTimeout(() => {
+      espera(() => {
         setPendingPowerups(pickPowerups())
         setPhase('powerup')
       }, 1200)
@@ -609,6 +618,8 @@ export default function Portero() {
   function skipResult() { nextQuestion(difficulty, usedIds) }
 
   // ── render ──
+
+  useArranqueDirecto(() => startGame('easy'))
 
   if (screen === 'difficulty') return <><SEOHead title={l==='en'?'Goalkeeper — Spatial Reasoning Game':l==='ca'?'Porter — Joc de Raonament Espacial':'Portero — Juego de Razonamiento Espacial'} description={l==='en'?'Step between the posts and stop the shot. Read the striker\'s position and pick the right quadrant. Free maths and reasoning game.':l==='ca'?'Posa\'t sota els pals i atura el tir. Llegeix la posició del davanter i tria el quadrant correcte.':'Ponte bajo los palos y para el disparo. Lee la posición del delantero y elige el cuadrante correcto. Juego de razonamiento espacial.'} path={l==='en'?'/en/juegos/portero':l==='ca'?'/ca/juegos/portero':'/juegos/portero'} lang={l} /><DifficultyScreen onSelect={startGame} l={l} /></>
 
@@ -654,11 +665,10 @@ export default function Portero() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       {/* Header */}
       <div className="w-full max-w-[600px] flex items-center justify-between mb-3 px-2">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🧤 Portero</p>
+        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
           <p className="text-white font-bold text-lg">{score} {T('saves', l)}</p>
-        </div>
-        <div className="relative w-14 h-14">
+        </SelectorNivel>
+        <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"

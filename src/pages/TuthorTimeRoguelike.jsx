@@ -10,6 +10,9 @@ import SEOHead from '../components/SEOHead'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { SelectorAnio, LineaEras, Agente } from '../components/tuthorTime/TuthorTimeUI'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
 
 const VIDA_BIXO = 120
 
@@ -445,6 +448,8 @@ export default function TuthorTimeRoguelike() {
     setLevelKey(k => k + 1)
   }
 
+  useArranqueDirecto(() => iniciarPartida(difId))
+
   // ── INTRO ──────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
     const d = DIFS[difId]
@@ -570,11 +575,13 @@ export default function TuthorTimeRoguelike() {
       <div className="relative z-10 flex flex-col items-center px-4 pt-4 pb-6">
         <div className="w-full max-w-md flex flex-col gap-3">
 
-          {/* Cabecera: salir, misión, puntos */}
-          <div className="flex items-center justify-between">
-            <Link to={localPath('/juegos')} className="inline-block text-center text-white/40 hover:text-white text-sm">{tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}</Link>
-            <span className="text-white/60 text-sm font-bold">{tr({ es: `Misión ${nivel}`, en: `Mission ${nivel}`, ca: `Missió ${nivel}` })}</span>
-            <span className="text-white font-black tabular-nums">{scoreTotal.toLocaleString()} <span className="text-white/40 text-xs font-bold">pts</span></span>
+          {/* Cabecera: nivel, misión y puntos */}
+          <div className="flex items-center justify-between gap-2">
+            <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciarPartida} />
+            <p className="text-right leading-tight">
+              <span className="block text-white font-black tabular-nums">{scoreTotal.toLocaleString()} <span className="text-white/40 text-xs font-bold">pts</span></span>
+              <span className="block text-white/60 text-xs font-bold">{tr({ es: `Misión ${nivel}`, en: `Mission ${nivel}`, ca: `Missió ${nivel}` })}</span>
+            </p>
           </div>
 
           {/* Agentes y tiempo */}
@@ -606,11 +613,17 @@ export default function TuthorTimeRoguelike() {
                 {tr({ es: 'Entre', en: 'Between', ca: 'Entre' })} <strong>{formatAño(pistaInfo.desde)}</strong> {tr({ es: 'y', en: 'and', ca: 'i' })} <strong>{formatAño(pistaInfo.hasta)}</strong>
               </p>
             )}
+            {nivel === 1 && (
+              <p className="mt-2 text-amber-200/90 text-xs">
+                {tr({ es: '¿En qué año pasó? Manda al agente a ese año o un poco antes: si llega tarde, lo pierdes.', en: 'What year was it? Send the agent to that year or a little earlier: arrive late and you lose them.', ca: 'En quin any va passar? Envia l’agent a aquell any o una mica abans: si arriba tard, el perds.' })}
+              </p>
+            )}
             {/* Dónde cae el año que estás escribiendo */}
             <LineaEras año={añoEscrito} etiquetaAño={añoEscrito != null ? formatAño(añoEscrito) : ''} tr={tr} />
           </div>
 
           <SelectorAnio digitos={digitos} ac={ac} onDigitos={setDigitos} onAc={setAc} onEnviar={handleGuess} tr={tr} />
+          <Link to={localPath('/juegos')} className="inline-block text-center text-white/40 hover:text-white text-sm mt-1">{tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}</Link>
         </div>
       </div>
     )

@@ -10,6 +10,10 @@ import { Corazon } from '../components/Iconos'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 const ALL_OPS = ['+', '-', '×', '÷']
 
@@ -205,6 +209,7 @@ export default function AcercateRoguelike() {
   const numerosRef = useRef(numeros)
   const objetivoRef = useRef(objetivo)
   const rdRef = useRef(rd)
+  const { espera, olvida } = useEsperas()
   numerosRef.current = numeros
   objetivoRef.current = objetivo
   rdRef.current = rd
@@ -261,8 +266,10 @@ export default function AcercateRoguelike() {
     setFase('jugando')
   }
 
-  function startRun() {
-    const dif = DIFS[difId]
+  function startRun(nuevo = difId) {
+    olvida()
+    const dif = DIFS[nuevo]
+    setDifId(nuevo)
     startRef.current = Date.now()
     setSaved(false)
     iniciarNivel({
@@ -270,7 +277,7 @@ export default function AcercateRoguelike() {
       bonusTiempo: 0, bonusCount: 0,
       escudo: false, mejoras: [],
       multiplicador: 1.0,
-      difId,
+      difId: nuevo,
     }, true)
   }
 
@@ -297,14 +304,14 @@ export default function AcercateRoguelike() {
       setVictoria(true)
       const nextNivel = cur.nivel + 1
       if (cur.nivel % 3 === 0) {
-        setTimeout(() => {
+        espera(() => {
           const pool = getMejorasDisponibles(cur.difId, cur, lang)
           setOpciones(shuffle(pool).slice(0, 3))
           setRd({ ...cur, nivel: nextNivel })
           setFase('mejora')
         }, 1400)
       } else {
-        setTimeout(() => iniciarNivel({ ...cur, nivel: nextNivel }), 1200)
+        espera(() => iniciarNivel({ ...cur, nivel: nextNivel }), 1200)
       }
     } else {
       if (cur.escudo) {
@@ -312,7 +319,7 @@ export default function AcercateRoguelike() {
         const newRd = { ...cur, escudo: false }
         setRd(newRd)
         setFase('fallo')
-        setTimeout(() => iniciarNivel(newRd), 2000)
+        espera(() => iniciarNivel(newRd), 2000)
       } else {
         const newVidas = cur.vidas - 1
         const newRd = { ...cur, vidas: Math.max(newVidas, 0) }
@@ -321,14 +328,14 @@ export default function AcercateRoguelike() {
           setFalloMsg(`${au.fallo} ${au.teQuedan} ${newVidas} ${newVidas !== 1 ? au.vidasP : au.vida}`)
           setFase('fallo')
           if (newVidas === 0) {
-            setTimeout(() => setFase('resultado'), 2000)
+            espera(() => setFase('resultado'), 2000)
           } else {
-            setTimeout(() => iniciarNivel(newRd), 2000)
+            espera(() => iniciarNivel(newRd), 2000)
           }
         } else {
           setFalloMsg(porTiempo ? au.tiempoAgotado : au.fallo)
           setFase('fallo')
-          setTimeout(() => setFase('resultado'), 2000)
+          espera(() => setFase('resultado'), 2000)
         }
       }
     }
@@ -365,7 +372,7 @@ export default function AcercateRoguelike() {
     const res = aplicar(sel1.valor, opSel, n.valor)
     if (res === null) {
       setErrorFlash(true)
-      setTimeout(() => setErrorFlash(false), 500)
+      espera(() => setErrorFlash(false), 500)
       return
     }
     setHistorial(h => [...h, numeros])
@@ -373,7 +380,7 @@ export default function AcercateRoguelike() {
     const nuevos = numeros.filter(x => x.id !== sel1.id && x.id !== n.id).concat([{ id: newId, valor: res }])
     setNumeros(nuevos)
     setFlashId(newId)
-    setTimeout(() => setFlashId(null), 700)
+    espera(() => setFlashId(null), 700)
     setSel1(null); setOpSel(null)
     setPreviousSel({ id: newId, valor: res })
 
@@ -381,7 +388,7 @@ export default function AcercateRoguelike() {
     if (hayVictoria) {
       setPreviousSel(null)
       clearInterval(timerRef.current)
-      setTimeout(() => acabar(false, nuevos, objetivo), 600)
+      espera(() => acabar(false, nuevos, objetivo), 600)
     }
     // Sin victoria y sin números no se acaba: el jugador puede deshacer o
     // reiniciar y seguir intentándolo hasta que se agote el tiempo.
@@ -407,6 +414,8 @@ export default function AcercateRoguelike() {
   }
 
   // ═══════════════════════════════════════════════════════════════════════
+  useArranqueDirecto(() => startRun())
+
   // INTRO
   if (fase === 'intro') {
     const dif = DIFS[difId]
@@ -445,7 +454,7 @@ export default function AcercateRoguelike() {
               </button>
             ))}
           </div>
-          <button onClick={startRun}
+          <button onClick={() => startRun()}
             className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {au.empezar}
           </button>
@@ -553,7 +562,7 @@ export default function AcercateRoguelike() {
         score={score}
         stats={[{ label: au.nivel, value: nivelAlcanzado, emoji: '🎲' }]}
         shareText={getShareTexto()}
-        onPlayAgain={startRun}
+        onPlayAgain={() => startRun()}
         playAgainLabel={au.nuevaRun}
         secondaryActions={[{ label: au.menu, onClick: () => setFase('intro') }]}
         user={user} lang={lang}
@@ -590,6 +599,8 @@ export default function AcercateRoguelike() {
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 sm:px-6 py-4 max-w-lg mx-auto w-full select-none">
       {victoria && <Confetti />}
+
+      <SelectorNivel niveles={NIVELES_HUD} nivel={rd?.difId || difId} onCambiar={startRun} racha={(rd?.nivel || 1) - 1} />
 
       {/* Barra de progreso */}
       <div className="mb-3">

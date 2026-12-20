@@ -10,6 +10,10 @@ import TablaDatos from '../components/TablaDatos'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 // ── Lee el Gráfico ───────────────────────────────────────────────────────────
 // Se enseña una gráfica con datos y se pregunta POR ELLA: si crece o decrece,
@@ -84,6 +88,7 @@ export default function LeeElGrafico() {
   const [elegida, setElegida] = useState(null)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
   const scoreRef = useRef(0)
   const timeRef = useRef(70)
   const finRef = useRef(false)
@@ -94,6 +99,7 @@ export default function LeeElGrafico() {
   }
 
   function startGame(id) {
+    olvida()
     const d = DIFS[id]
     setDifId(id)
     setScore(0); scoreRef.current = 0
@@ -129,7 +135,7 @@ export default function LeeElGrafico() {
       }
     }, 1000)
     return () => clearInterval(t)
-  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fase, difId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function responder(op) {
     if (elegida !== null) return
@@ -147,7 +153,7 @@ export default function LeeElGrafico() {
     } else {
       setRacha(0)
     }
-    setTimeout(() => { if (!finRef.current) nuevaRonda() }, bien ? 900 : 1900)
+    espera(() => { if (!finRef.current) nuevaRonda() }, bien ? 900 : 1900)
   }
 
   const seoTitle = tr({
@@ -160,6 +166,8 @@ export default function LeeElGrafico() {
     en: 'Look at a chart and answer: growing or shrinking? when was the peak? between which years did it rise most? Demographic, business and climate data, including the axis that skips zero.',
     ca: 'Mira un gràfic i respon: creix o decreix? quan va ser el màxim? Dades de demografia, empresa i clima, amb el parany de l\'eix que no comença a zero.',
   })
+
+  useArranqueDirecto(() => startGame(difId))
 
   if (fase === 'intro') {
     return (
@@ -250,6 +258,8 @@ export default function LeeElGrafico() {
           </span>
           <span className="text-teal-300 text-[13px] font-black tabular-nums">{score}</span>
         </div>
+
+        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
         {ronda && (
           <>

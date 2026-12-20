@@ -8,6 +8,10 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',     emoji: '💚', size: 5, time: 90,  bonus: 15, ops: ['+','-'],       goalsNeeded: 1 },
@@ -148,7 +152,7 @@ function calificacion(aciertos, lang) {
 export default function NumPath() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const u = UI[lang] || UI.es
   const en = lang === 'en'
@@ -187,6 +191,7 @@ export default function NumPath() {
   const boardsRef = useRef(0)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
 
   function initBoard(d) {
     const dd = d || dif
@@ -209,6 +214,7 @@ export default function NumPath() {
   }
 
   function startGame(selectedDif) {
+    olvida()
     const d = DIFS[selectedDif || difId]
     setDifId(selectedDif || difId)
     if (modoDaily) {
@@ -297,26 +303,26 @@ export default function NumPath() {
           setExAciertos(newAciertos)
           setExHistorial(h => [...h, { passed: true }])
           if (exRonda >= EXAM_TOTAL) {
-            setTimeout(() => setFase('resultado'), 800)
+            espera(() => setFase('resultado'), 800)
           } else {
             setExRonda(r => r + 1)
-            setTimeout(() => { initBoard(); setFlash(null) }, 800)
+            espera(() => { initBoard(); setFlash(null) }, 800)
           }
         } else if (modoDaily) {
           setBoards(1); boardsRef.current = 1
-          setTimeout(() => setFase('resultado'), 800)
+          espera(() => setFase('resultado'), 800)
         } else {
           timeRef.current += dif.bonus
           setTimeLeft(timeRef.current)
           setBoards(b => { boardsRef.current = b + 1; return b + 1 })
-          setTimeout(() => { initBoard(); setFlash(null) }, 800)
+          espera(() => { initBoard(); setFlash(null) }, 800)
         }
       } else {
-        setTimeout(() => setFlash(null), 500)
+        espera(() => setFlash(null), 500)
       }
     } else if (cell.isGoal) {
       setFlash('wrong')
-      setTimeout(() => setFlash(null), 400)
+      espera(() => setFlash(null), 400)
     }
   }
 
@@ -331,6 +337,8 @@ export default function NumPath() {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [handleKey])
+
+  useArranqueDirecto(() => startGame())
 
   // ── INTRO ─────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
@@ -535,6 +543,10 @@ export default function NumPath() {
         </div>
       )}
 
+      {!modoExamen && !modoDaily && (
+        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={boards} />
+      )}
+
       {!modoExamen && (
         <div className="mb-2">
           <div className="flex justify-between text-xs text-white/40 mb-1">
@@ -556,6 +568,13 @@ export default function NumPath() {
         <p className="text-white/30 text-[10px] uppercase tracking-widest">{u.puntuacion}</p>
         <p className="text-white font-black text-3xl tabular-nums leading-none">{score}</p>
       </div>
+
+      {/* Se entra jugando, sin pasar por la presentación: la regla va aquí */}
+      {!modoExamen && (
+        <p className="text-white/60 text-xs text-center px-2 mb-1">
+          {tr({ es: 'Toca una casilla vecina: su operación cambia tu puntuación. Llega a una meta con su número exacto.', en: 'Tap a neighbouring square: its operation changes your score. Reach a goal with its exact number.', ca: 'Toca una casella veïna: la seva operació canvia la teva puntuació. Arriba a una meta amb el seu nombre exacte.' })}
+        </p>
+      )}
 
       <div className="flex-1 flex items-center justify-center">
         <div className="grid gap-1 w-full" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>

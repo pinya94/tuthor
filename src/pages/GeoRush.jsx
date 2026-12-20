@@ -9,6 +9,10 @@ import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
+import SelectorNivel from '../components/SelectorNivel'
+import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { NIVELES_HUD } from '../lib/nivelPartida'
+import { useEsperas } from '../lib/esperas'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',   emoji: '💚', tiempoInicio: 120, obligatorio: false },
@@ -128,13 +132,16 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
   const [highlightIdx, setHighlightIdx] = useState(-1)
   const inputRef = useRef(null)
 
+  // Al empezar no se mueve la página: arriba están el nivel y el tiempo
+  const primera = useRef(true)
   useEffect(() => {
-    if (!disabled) inputRef.current?.focus()
+    if (!disabled) inputRef.current?.focus({ preventScroll: primera.current })
   }, [focusKey, disabled])
 
   // Al enfocar en móvil, sube el input a la vista: el teclado no debe taparlo
   function traerAVista() {
     setFocused(true)
+    if (primera.current) { primera.current = false; return }
     setTimeout(() => inputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100)
   }
 
@@ -295,6 +302,7 @@ export default function GeoRush() {
   const tiempoRef = useRef(60)
 
   const dif = DIFS[difId]
+  const { espera, olvida } = useEsperas()
 
   useEffect(() => {
     if (fase !== 'fin' || puntos <= 0 || saved || !user) return
@@ -326,6 +334,7 @@ export default function GeoRush() {
   }, [fase, levelKey, faseRonda])
 
   function iniciar(selectedDif) {
+    olvida()
     const d = DIFS[selectedDif]
     setDifId(selectedDif)
     setTimeLeft(d.tiempoInicio)
@@ -367,7 +376,7 @@ export default function GeoRush() {
     const paisResp = PAISES.find(p => p.nombre === nombreInput)
     if (!paisResp) {
       setFeedback({ ok: false, msg: u.noReconocido })
-      setTimeout(() => setFeedback(null), 1200)
+      espera(() => setFeedback(null), 1200)
       return
     }
 
@@ -385,15 +394,15 @@ export default function GeoRush() {
         : `✓ ${nombreInput} ${u.cumple}`
       setFeedback({ ok: true, msg })
       setInputVal('')
-      setTimeout(() => { setFeedback(null); avanzar() }, 700)
+      espera(() => { setFeedback(null); avanzar() }, 700)
     } else if (!dif.obligatorio) {
       setFeedback({ ok: 'neutral', msg: `${nombreInput} ${u.noCumpleAvanzamos}` })
       setInputVal('')
-      setTimeout(() => { setFeedback(null); avanzar() }, 1000)
+      espera(() => { setFeedback(null); avanzar() }, 1000)
     } else {
       setFeedback({ ok: false, msg: `✗ ${nombreInput} ${u.noCumple}` })
       setInputVal('')
-      setTimeout(() => setFeedback(null), 1200)
+      espera(() => setFeedback(null), 1200)
     }
   }
 
@@ -406,7 +415,7 @@ export default function GeoRush() {
       setTimeLeft(tiempoRef.current)
       setFeedback({ ok: false, msg: `❌ Era ${paisActual.nombre} · −5s` })
       if (tiempoRef.current <= 0) { setFase('fin'); return }
-      setTimeout(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
+      espera(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
       return
 }
   }
@@ -457,6 +466,8 @@ export default function GeoRush() {
   }
 
 
+
+  useArranqueDirecto(() => iniciar(difId))
 
   // ── INTRO ─────────────────────────────────────────────────────────────────
   if (fase === 'intro') {
@@ -607,6 +618,8 @@ export default function GeoRush() {
           <span className="text-white/30">🌍 {paisesAcertados}</span>
         </div>
       </div>
+
+      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={combo} />
 
       {/* Timer */}
       <div className="mb-5">
