@@ -285,7 +285,7 @@ export function dibujoEnlaces(mol, ordenes) {
 export function enunciado(r, l) {
   switch (r.tipo) {
     case 'ionico': return s(l, `Pasa electrones del ${nombre(r.metal, l).toLowerCase()} al ${nombre(r.nometal, l).toLowerCase()} hasta que todos completen su capa`, `Move electrons from ${nombre(r.metal, l).toLowerCase()} to ${nombre(r.nometal, l).toLowerCase()} until every atom has a full shell`, `Passa electrons del ${nombre(r.metal, l).toLowerCase()} al ${nombre(r.nometal, l).toLowerCase()} fins que tots completin la capa`)
-    case 'covalente': { const m = molecula(r.molecula); return s(l, `Une los átomos del ${tx(m.n, l)} (${m.f}): que todos completen su octeto`, `Join the atoms of ${tx(m.n, l)} (${m.f}): every atom must complete its octet`, `Uneix els àtoms del ${tx(m.n, l)} (${m.f}): que tots completin l’octet`) }
+    case 'covalente': { const m = molecula(r.molecula), h = m.atomos.some(([e]) => e === 'H'); return s(l, `Une los átomos del ${tx(m.n, l)} (${m.f}): que todos completen su octeto${h ? ' (el H, con 2)' : ''}`, `Join the atoms of ${tx(m.n, l)} (${m.f}): every atom must complete its octet${h ? ' (H, with 2)' : ''}`, `Uneix els àtoms del ${tx(m.n, l)} (${m.f}): que tots completin l’octet${h ? ' (l’H, amb 2)' : ''}`) }
     case 'pinta': return s(l, 'Pinta cada casilla marcada: ¿metal o no metal?', 'Paint each marked square: metal or non-metal?', 'Pinta cada casella marcada: metall o no metall?')
     default: return s(l, 'Coloca cada una en su tipo de sustancia', 'Put each one in its type of substance', 'Col·loca cadascuna al seu tipus de substància')
   }

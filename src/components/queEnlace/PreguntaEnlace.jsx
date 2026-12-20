@@ -102,7 +102,7 @@ function Covalente({ r, revelado, onResponder, tr, l }) {
     <>
       <p className="text-white font-bold text-center mb-2 leading-snug text-[15px]">{enunciado(r, l)}</p>
       <div className={caja}>
-        <svg viewBox="0 0 200 120" className="w-full h-auto max-h-64">
+        <svg viewBox="0 -7 200 133" className="w-full h-auto max-h-64">
           {mol.enlaces.map(([a, b], i) => {
             const [, x1, y1] = mol.atomos[a], [, x2, y2] = mol.atomos[b]
             const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d
@@ -125,13 +125,21 @@ function Covalente({ r, revelado, onResponder, tr, l }) {
             // Lados libres: los que no apuntan a un enlace.
             const angs = mol.enlaces.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : [])).map(j => (Math.atan2(mol.atomos[j][2] - y, mol.atomos[j][1] - x) * 180) / Math.PI)
             const dirs = [270, 0, 90, 180].filter(d => angs.every(g => Math.abs(((d - g + 540) % 360) - 180) > 50))
+            // La cuenta va debajo (o encima, si está abajo del todo); si por ahí
+            // pasa un enlace, a la primera esquina libre.
+            const libre = (d, m) => angs.every(g => Math.abs(((d - g + 540) % 360) - 180) > m)
+            const recto = libre(y > 90 ? 270 : 90, 50)
+            const esquina = recto ? null : [45, 135, 315, 225].find(d => libre(d, 30)) ?? 45
+            const rad = ((esquina ?? 0) * Math.PI) / 180
+            const tx = recto ? x : x + Math.cos(rad) * (R + 3), ty = recto ? y + (y > 90 ? -R - 3 : R + 10) : y + Math.sin(rad) * (R + 3) + 2.5
+            const ancla = recto ? 'middle' : Math.cos(rad) > 0 ? 'start' : 'end'
             const color = cuenta === objetivo(el) ? '#4ADE80' : cuenta > objetivo(el) ? '#F87171' : '#FBBF24'
             return (
               <g key={i}>
                 <circle cx={x} cy={y} r={R - 3} fill="#0f172a" stroke={color} strokeWidth="1.6" />
                 <text x={x} y={y + 4.5} textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">{el}</text>
                 {libres > 0 && dirs.length > 0 && puntos(libres, x, y, R + 2, dirs).map(([px, py], k) => <circle key={k} cx={px} cy={py} r="1.8" fill="#E2E8F0" />)}
-                <text x={x} y={y + (y > 90 ? -R - 3 : R + 10)} textAnchor="middle" fontSize="7" fontWeight="700" fill={color}>{Math.max(0, cuenta)}/{objetivo(el)}</text>
+                <text x={tx} y={ty} textAnchor={ancla} fontSize="7" fontWeight="700" fill={color}>{Math.max(0, cuenta)}/{objetivo(el)}</text>
               </g>
             )
           })}
