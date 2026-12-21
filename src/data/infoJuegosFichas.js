@@ -1130,7 +1130,7 @@ export const FICHAS_ES = {
     alternativas: [
       { nombre: 'Juego de clasificación de palabras', desc: 'Escribe palabras en tarjetas y pide que las agrupen por categoría: sustantivos/verbos/adjetivos, masculino/femenino, singular/plural.' },
       { nombre: 'Bingo gramatical', desc: 'Crea un bingo donde las casillas son clases de palabras. El presentador dice una palabra y el jugador la coloca en su categoría correcta.' },
-      { nombre: 'Kahoot de vocabulario', desc: 'Herramienta digital similar para trabajar vocabulario en grupo en clase. Ideal como calentamiento de 10 minutos.' },
+      { nombre: 'Concurso de vocabulario', desc: 'El profe dice una palabra y los equipos tienen 10 segundos para decir su clase y otra del mismo grupo. Ideal como calentamiento de 10 minutos.' },
     ],
     asignatura: 'Lengua e Idiomas', niveles: 'Primaria, ESO, Bachillerato',
   },
@@ -4298,7 +4298,7 @@ export const FICHAS_EN = {
     alternativas: [
       { nombre: 'Word sorting game', desc: 'Write words on cards and ask players to group them by category: nouns/verbs/adjectives, masculine/feminine, singular/plural.' },
       { nombre: 'Grammar bingo', desc: 'Create a bingo where squares are word classes. The host says a word and the player places it in the correct category.' },
-      { nombre: 'Vocabulary Kahoot', desc: 'Similar digital tool for group vocabulary practice in class. Great as a 10-minute warm-up.' },
+      { nombre: 'Vocabulary contest', desc: 'The teacher says a word and teams have 10 seconds to name its word class and another word from the same group. Great as a 10-minute warm-up.' },
     ],
     asignatura: 'Languages', niveles: 'Primary, Secondary, Sixth Form',
   },
@@ -7165,7 +7165,7 @@ export const FICHAS_CA = {
     alternativas: [
       { nombre: 'Joc de classificació de paraules', desc: 'Escriu paraules en targetes i demana que les agrupin per categoria: substantius/verbs/adjectius, masculí/femení, singular/plural.' },
       { nombre: 'Bingo gramatical', desc: 'Crea un bingo on les caselles són classes de paraules. El presentador diu una paraula i el jugador la col·loca en la categoria correcta.' },
-      { nombre: 'Kahoot de vocabulari', desc: 'Eina digital similar per treballar vocabulari en grup a classe. Ideal com a escalfament de 10 minuts.' },
+      { nombre: 'Concurs de vocabulari', desc: 'El profe diu una paraula i els equips tenen 10 segons per dir-ne la classe i una altra del mateix grup. Ideal com a escalfament de 10 minuts.' },
     ],
     asignatura: 'Llengua i Idiomes', niveles: 'Primària, ESO, Batxillerat',
   },
