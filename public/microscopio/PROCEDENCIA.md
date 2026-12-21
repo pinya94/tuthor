@@ -28,7 +28,8 @@ Descargadas de Wikimedia Commons a 960 px (no los originales, de 1–4 MB).
    visible; **evitar CC BY-SA** si se piensa modificar la imagen, porque
    obliga a publicar el derivado con la misma licencia.
 2. **No modificar el fichero**. Las marcas de color van como capa SVG encima,
-   en tiempo de ejecución: así la foto original se queda intacta y no se crea
+   y el recorte y el ajuste de luz, con CSS (`FotoPreparacion.jsx`), en
+   tiempo de ejecución: así la foto original se queda intacta y no se crea
    una obra derivada.
 3. **Mirarla antes de usarla.** De las primeras cinco hubo que descartar una
    (un piojo desenfocado en el que no se distinguía nada): que el pie de foto

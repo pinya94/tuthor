@@ -651,7 +651,7 @@ export default function AcercateRoguelike() {
 
       {/* Puntos */}
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="text-white/25 text-xs font-semibold">
+        <span className="text-white/55 text-xs font-semibold">
           {score.toLocaleString()} pts
           {rd?.multiplicador > 1 && (
             <span className="text-violet-400 ml-1.5">×{rd.multiplicador.toFixed(1)}</span>
@@ -669,7 +669,7 @@ export default function AcercateRoguelike() {
           :            'border-white/10 bg-white/3'
       }`}>
         {!sel1 ? (
-          <p className="text-white/20 text-sm">{au.selecciona}</p>
+          <p className="text-white/55 text-sm">{au.selecciona}</p>
         ) : (
           <>
             <span className="text-white font-black text-3xl">{sel1.valor}</span>
@@ -684,7 +684,7 @@ export default function AcercateRoguelike() {
 
       {/* Números */}
       <div className="mb-3">
-        <p className="text-white/25 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{au.disponibles}</p>
+        <p className="text-white/55 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{au.disponibles}</p>
         <div className="flex gap-2 justify-center">
           {numeros.map(n => {
             const isSelected = sel1?.id === n.id
@@ -708,7 +708,7 @@ export default function AcercateRoguelike() {
 
       {/* Operadores */}
       <div className="mb-3">
-        <p className="text-white/25 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{au.operacion}</p>
+        <p className="text-white/55 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{au.operacion}</p>
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${DIFS[rd?.difId || difId].ops.length}, minmax(0, 1fr))` }}>
           {(DIFS[rd?.difId || difId].ops).map(op => {
             const style = OP_STYLE[op]
@@ -718,7 +718,7 @@ export default function AcercateRoguelike() {
               <button key={op} onClick={() => clickOp(op)} disabled={disabled}
                 className={`h-14 rounded-2xl font-black text-2xl border-2 transition-all duration-150 ${
                   active   ? `${style.activeClass} scale-105 shadow-lg`
-                  : disabled ? 'bg-white/3 border-white/8 text-white/15 cursor-not-allowed'
+                  : disabled ? 'bg-white/[0.05] border-white/15 text-white/45 cursor-not-allowed'
                   :             'bg-white/10 border-white/20 text-white hover:bg-white/20 hover:scale-105 active:scale-95'
                 }`}>
                 {style.label}
@@ -731,11 +731,11 @@ export default function AcercateRoguelike() {
       {/* Controles */}
       <div className="grid grid-cols-2 gap-2">
         <button onClick={undo} disabled={!historial.length}
-          className="py-3 bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white font-bold rounded-2xl transition-all text-sm">
+          className="py-3 bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white font-bold rounded-2xl transition-all text-sm">
           {au.deshacer}
         </button>
         <button onClick={resetear} disabled={historial.length === 0}
-          className="py-3 bg-white/5 hover:bg-white/10 disabled:opacity-20 text-white/60 hover:text-white font-bold rounded-2xl transition-all text-sm">
+          className="py-3 bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white font-bold rounded-2xl transition-all text-sm">
           {au.reiniciar}
         </button>
       </div>

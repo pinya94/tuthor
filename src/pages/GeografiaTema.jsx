@@ -1,4 +1,4 @@
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { Navigate, useParams, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
 import { paisesDeRegion } from '../lib/coordenadas'
@@ -47,16 +47,14 @@ const TEMAS_META = {
   },
 }
 
-export default function GeografiaTema() {
-  const navigate    = useNavigate()
-  const { lang, localPath } = useLang()
+export default function GeografiaTema() {  const { lang, localPath } = useLang()
   const en = lang === 'en'
   const ca = lang === 'ca'
   const { region }  = useParams()
   const temasMeta   = TEMAS_META[lang] || TEMAS_META.es
   const meta        = temasMeta[region]
 
-  if (!meta) { navigate(localPath('/estudiar/geografia')); return null }
+  if (!meta) return <Navigate to={localPath('/estudiar/geografia')} replace />
 
   const cMeta = contenidoMeta(region, lang)
   const metaDesc = cMeta?.desc || meta.descripcion

@@ -7,9 +7,15 @@
 // varias opciones. El círculo es un señalador, no una diana: que esté un 5%
 // desplazado no rompe nada, mientras rodee lo que tiene que rodear.
 //
-// Las fotos NO se modifican nunca: la marca se dibuja encima en SVG en
-// tiempo de ejecución. Además de ser más simple, evita crear una obra
-// derivada de la imagen original (ver public/microscopio/PROCEDENCIA.md).
+// Los ficheros NO se modifican nunca (ver public/microscopio/PROCEDENCIA.md):
+// la marca, el recorte y el ajuste de luz se aplican al pintar la foto
+// (components/FotoPreparacion.jsx).
+//   medidas   ancho y alto del fichero, en píxeles
+//   recorte   el trozo que se enseña, en % de la foto; una zona pequeña
+//             puede llevar el suyo (el estoma, ampliado)
+//   filtro    luz y contraste, en CSS
+//   otras     respuestas falsas del mismo tipo de cosa, escritas a mano:
+//             ninguna puede valer para ninguna zona de la foto
 //
 // `marca` va en porcentaje del ancho/alto de la foto (0-100), no en píxeles,
 // para que no dependa del tamaño al que se sirva la imagen.
@@ -34,12 +40,21 @@ export const PREPARACIONES = [
     id: 'mejilla',
     grupo: 'celula',
     foto: '/microscopio/mejilla.jpg',
+    medidas: [960, 720],
+    recorte: { x: 30, y: 22, w: 40, h: 50 },
+    filtro: 'contrast(1.25) saturate(1.3)',
+    otras: [
+      { es: "Pared celular", en: "Cell wall", ca: "Paret cel·lular" },
+      { es: "Cloroplasto", en: "Chloroplast", ca: "Cloroplast" },
+      { es: "Glóbulo rojo", en: "Red blood cell", ca: "Glòbul vermell" },
+      { es: "Grano de almidón", en: "Starch grain", ca: "Gra de midó" },
+    ],
     titulo: { es: 'Célula de tu mejilla', en: 'Cell from your cheek', ca: 'Cèl·lula de la teva galta' },
     credito: 'Kyreb · CC0',
     zonas: [
       {
         id: 'nucleo-mejilla',
-        marca: { cx: 49, cy: 43, r: 3.5 },
+        marca: { cx: 50, cy: 44.3, r: 3.4 },
         nombre: { es: 'Núcleo de la célula animal', en: 'Animal cell nucleus', ca: 'Nucli de la cèl·lula animal' },
         dato: {
           es: 'El punto oscuro del centro. Se tiñe más que el resto porque dentro está el ADN, y por eso es lo primero que se distingue al microscopio.',
@@ -49,7 +64,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'citoplasma-mejilla',
-        marca: { cx: 45, cy: 50, r: 3.5 },
+        marca: { cx: 56, cy: 38.5, r: 3.4 },
         nombre: { es: 'Citoplasma de la célula animal', en: 'Animal cell cytoplasm', ca: 'Citoplasma de la cèl·lula animal' },
         dato: {
           es: 'Todo el interior azulado que rodea al núcleo. No está vacío: ahí flotan los orgánulos, demasiado pequeños para verse con este microscopio.',
@@ -64,12 +79,21 @@ export const PREPARACIONES = [
     id: 'cebolla',
     grupo: 'celula',
     foto: '/microscopio/cebolla.jpg',
+    medidas: [960, 541],
+    recorte: { x: 32, y: 14, w: 66, h: 82 },
+    filtro: 'brightness(1.55) contrast(1.2)',
+    otras: [
+      { es: "Cloroplasto", en: "Chloroplast", ca: "Cloroplast" },
+      { es: "Estoma", en: "Stoma", ca: "Estoma" },
+      { es: "Grano de polen", en: "Pollen grain", ca: "Gra de pol·len" },
+      { es: "Pelo de la raíz", en: "Root hair", ca: "Pèl de l’arrel" },
+    ],
     titulo: { es: 'Células de una cebolla', en: 'Onion cells', ca: 'Cèl·lules d\'una ceba' },
     credito: 'Berkshire Community College · CC0',
     zonas: [
       {
         id: 'nucleo-cebolla',
-        marca: { cx: 60, cy: 53, r: 5 },
+        marca: { cx: 60.5, cy: 54, r: 7 },
         nombre: { es: 'Núcleo de la célula vegetal', en: 'Plant cell nucleus', ca: 'Nucli de la cèl·lula vegetal' },
         dato: {
           es: 'En la cebolla el núcleo suele quedar pegado a la pared: la vacuola es tan grande que empuja todo lo demás hacia el borde.',
@@ -79,7 +103,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'pared-cebolla',
-        marca: { cx: 20, cy: 55, r: 7 },
+        marca: { cx: 82, cy: 54, r: 6 },
         nombre: { es: 'Pared celular', en: 'Cell wall', ca: 'Paret cel·lular' },
         dato: {
           es: 'La línea recta que separa una célula de la siguiente. Es rígida, y por eso las células vegetales tienen esquinas en vez de ser redondeadas.',
@@ -94,12 +118,19 @@ export const PREPARACIONES = [
     id: 'piojo',
     grupo: 'bichos',
     foto: '/microscopio/piojo.jpg',
+    medidas: [960, 1321],
+    recorte: { x: 3, y: 7, w: 94, h: 85 },
+    otras: [
+      { es: "Ala", en: "Wing", ca: "Ala" },
+      { es: "Aguijón", en: "Sting", ca: "Fibló" },
+      { es: "Huevo (liendre)", en: "Egg (nit)", ca: "Ou (llémena)" },
+    ],
     titulo: { es: 'Piojo humano', en: 'Human louse', ca: 'Poll humà' },
     credito: 'CDC / Janice Harney Carr · dominio público',
     zonas: [
       {
         id: 'pata',
-        marca: { cx: 20, cy: 34, r: 11 },
+        marca: { cx: 22, cy: 37.5, r: 11 },
         nombre: { es: 'Pata del piojo', en: 'Louse leg', ca: 'Pota del poll' },
         dato: {
           es: 'Cada pata acaba en una garra curva del grosor justo de un pelo. Por eso no se cae aunque te muevas.',
@@ -109,7 +140,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'abdomen',
-        marca: { cx: 50, cy: 72, r: 15 },
+        marca: { cx: 50, cy: 68, r: 16 },
         nombre: { es: 'Abdomen del piojo', en: 'Louse abdomen', ca: 'Abdomen del poll' },
         dato: {
           es: 'Se ve rojo porque está lleno de sangre recién chupada: es lo único de lo que se alimenta.',
@@ -119,7 +150,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'cabeza',
-        marca: { cx: 50, cy: 19, r: 8 },
+        marca: { cx: 51, cy: 21, r: 8 },
         nombre: { es: 'Cabeza del piojo', en: 'Louse head', ca: 'Cap del poll' },
         dato: {
           es: 'Más estrecha que el tórax y con el aparato picador escondido dentro hasta que pica.',
@@ -134,12 +165,19 @@ export const PREPARACIONES = [
     id: 'pulga',
     grupo: 'bichos',
     foto: '/microscopio/pulga.jpg',
+    medidas: [960, 1238],
+    recorte: { x: 3, y: 5, w: 94, h: 93 },
+    otras: [
+      { es: "Ala", en: "Wing", ca: "Ala" },
+      { es: "Pinza", en: "Pincer", ca: "Pinça" },
+      { es: "Huevo", en: "Egg", ca: "Ou" },
+    ],
     titulo: { es: 'Pulga', en: 'Flea', ca: 'Puça' },
     credito: 'CDC / Janice Haney Carr · dominio público',
     zonas: [
       {
         id: 'pata-salto',
-        marca: { cx: 30, cy: 72, r: 16 },
+        marca: { cx: 26, cy: 72, r: 15 },
         nombre: { es: 'Pata de la pulga', en: 'Flea leg', ca: 'Pota de la puça' },
         dato: {
           es: 'La pata trasera es enorme comparada con el cuerpo: le deja saltar más de cien veces su tamaño.',
@@ -149,7 +187,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'cuerpo-aplanado',
-        marca: { cx: 55, cy: 27, r: 15 },
+        marca: { cx: 57, cy: 25, r: 15 },
         nombre: { es: 'Cuerpo de la pulga', en: 'Flea body', ca: 'Cos de la puça' },
         dato: {
           es: 'Está aplastado de lado, no de arriba abajo: así se cuela entre los pelos como una carta entre páginas.',
@@ -159,7 +197,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'espinas',
-        marca: { cx: 34, cy: 18, r: 10 },
+        marca: { cx: 26, cy: 17.5, r: 9 },
         nombre: { es: 'Espinas de la pulga', en: 'Flea spines', ca: 'Espines de la puça' },
         dato: {
           es: 'Todas apuntan hacia atrás. Dejan avanzar entre el pelo pero hacen dificilísimo sacarla tirando.',
@@ -174,12 +212,21 @@ export const PREPARACIONES = [
     id: 'hoja',
     grupo: 'vegetal',
     foto: '/microscopio/hoja.jpg',
+    medidas: [960, 972],
+    recorte: { x: 0, y: 0, w: 100, h: 98 },
+    otras: [
+      { es: "Nervio de la hoja", en: "Leaf vein", ca: "Nervi de la fulla" },
+      { es: "Grano de polen", en: "Pollen grain", ca: "Gra de pol·len" },
+      { es: "Semilla", en: "Seed", ca: "Llavor" },
+      { es: "Espora", en: "Spore", ca: "Espora" },
+    ],
     titulo: { es: 'Epidermis de una hoja', en: 'Leaf epidermis', ca: 'Epidermis d\'una fulla' },
     credito: 'Louisa Howard, Dartmouth · dominio público',
     zonas: [
       {
         id: 'estoma',
-        marca: { cx: 13.5, cy: 28, r: 5 },
+        marca: { cx: 55, cy: 91.5, r: 2.6 },
+        recorte: { x: 40, y: 72, w: 30, h: 26 },
         nombre: { es: 'Estoma de la hoja', en: 'Leaf stoma', ca: 'Estoma de la fulla' },
         dato: {
           es: 'Es la boca por la que la hoja respira: dos células la abren y la cierran para dejar entrar CO₂ sin perder agua.',
@@ -189,7 +236,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'tricoma',
-        marca: { cx: 52, cy: 46, r: 13 },
+        marca: { cx: 55, cy: 45.5, r: 13 },
         nombre: { es: 'Pelo de la hoja', en: 'Leaf hair', ca: 'Pèl de la fulla' },
         dato: {
           es: 'Los pelos de la hoja. En la ortiga son agujas huecas que se rompen al tocarlas y sueltan el líquido que escuece.',
@@ -204,12 +251,21 @@ export const PREPARACIONES = [
     id: 'sangre',
     grupo: 'cuerpo',
     foto: '/microscopio/sangre.jpg',
+    medidas: [960, 960],
+    recorte: { x: 14, y: 28, w: 56, h: 48 },
+    filtro: 'contrast(1.35) saturate(1.5)',
+    otras: [
+      { es: "Glóbulo blanco", en: "White blood cell", ca: "Glòbul blanc" },
+      { es: "Plaqueta", en: "Platelet", ca: "Plaqueta" },
+      { es: "Bacteria", en: "Bacterium", ca: "Bacteri" },
+      { es: "Burbuja de aire", en: "Air bubble", ca: "Bombolla d’aire" },
+    ],
     titulo: { es: 'Gota de sangre', en: 'Drop of blood', ca: 'Gota de sang' },
     credito: 'MichaelZahniser · dominio público',
     zonas: [
       {
         id: 'globulo-rojo',
-        marca: { cx: 82, cy: 74, r: 6 },
+        marca: { cx: 32.5, cy: 51.6, r: 5 },
         nombre: { es: 'Glóbulo rojo', en: 'Red blood cell', ca: 'Glòbul vermell' },
         dato: {
           es: 'Se ve más claro en el centro porque tiene forma de donut sin agujero: hundido por las dos caras para llevar más oxígeno.',
@@ -219,7 +275,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'parasito',
-        marca: { cx: 34, cy: 41, r: 6 },
+        marca: { cx: 34.6, cy: 42.2, r: 4.8 },
         nombre: { es: 'Parásito en la sangre', en: 'Parasite in the blood', ca: 'Paràsit a la sang' },
         dato: {
           es: 'Los puntos morados son parásitos metidos DENTRO de los glóbulos rojos. Así se ve la malaria al microscopio.',
@@ -234,27 +290,27 @@ export const PREPARACIONES = [
     id: 'sal',
     grupo: 'cristales',
     foto: '/microscopio/sal.jpg',
+    medidas: [960, 1280],
+    recorte: { x: 18, y: 26, w: 62, h: 44 },
+    filtro: 'brightness(1.3) contrast(1.1)',
+    otras: [
+      { es: "Copo de nieve", en: "Snowflake", ca: "Floc de neu" },
+      { es: "Grano de arena", en: "Grain of sand", ca: "Gra de sorra" },
+      { es: "Grano de polen", en: "Pollen grain", ca: "Gra de pol·len" },
+      { es: "Grano de almidón", en: "Starch grain", ca: "Gra de midó" },
+      { es: "Escama de pez", en: "Fish scale", ca: "Escata de peix" },
+    ],
     titulo: { es: 'Cristales de sal', en: 'Salt crystals', ca: 'Cristalls de sal' },
     credito: 'McSquare1337 · CC0',
     zonas: [
       {
         id: 'cubo',
-        marca: { cx: 46, cy: 55, r: 9 },
+        marca: { cx: 51, cy: 59, r: 12 },
         nombre: { es: 'Cristal de sal', en: 'Salt crystal', ca: 'Cristall de sal' },
         dato: {
           es: 'La sal siempre forma cubos, no por casualidad: sus átomos de sodio y cloro se colocan en una rejilla cúbica.',
           en: 'Salt always forms cubes, and not by chance: its sodium and chlorine atoms sit in a cubic grid.',
           ca: 'La sal sempre forma cubs, i no per casualitat: els seus àtoms de sodi i clor es col·loquen en una reixa cúbica.',
-        },
-      },
-      {
-        id: 'campo',
-        marca: { cx: 50, cy: 50, r: 40 },
-        nombre: { es: 'Campo del microscopio', en: 'Microscope field', ca: 'Camp del microscopi' },
-        dato: {
-          es: 'El círculo iluminado es todo lo que se ve por el ocular. Fuera de él no hay nada que mirar: es el borde de la lente.',
-          en: 'The lit circle is everything you can see through the eyepiece. Outside it there is nothing to look at: that is the edge of the lens.',
-          ca: 'El cercle il·luminat és tot el que es veu per l\'ocular. Fora no hi ha res a mirar: és la vora de la lent.',
         },
       },
     ],
@@ -270,12 +326,19 @@ export const PREPARACIONES = [
     id: 'polen',
     grupo: 'vegetal',
     foto: '/microscopio/polen.jpg',
+    medidas: [960, 731],
+    recorte: { x: 0, y: 0, w: 100, h: 100 },
+    otras: [
+      { es: "Semilla", en: "Seed", ca: "Llavor" },
+      { es: "Huevo de insecto", en: "Insect egg", ca: "Ou d’insecte" },
+      { es: "Diatomea", en: "Diatom", ca: "Diatomea" },
+    ],
     titulo: { es: 'Granos de polen', en: 'Pollen grains', ca: 'Grans de pol·len' },
     credito: 'Dartmouth Electron Microscope Facility · dominio público',
     zonas: [
       {
         id: 'polen-espinoso',
-        marca: { cx: 49, cy: 27, r: 10 },
+        marca: { cx: 82, cy: 69, r: 11.5 },
         nombre: { es: 'Grano de polen con espinas', en: 'Spiky pollen grain', ca: 'Gra de pol·len amb espines' },
         dato: {
           es: 'Las espinas se enganchan al pelo de los insectos. La planta no puede moverse, así que su polen viaja pegado a quien la visita.',
@@ -284,13 +347,23 @@ export const PREPARACIONES = [
         },
       },
       {
-        id: 'polen-liso',
-        marca: { cx: 20, cy: 27, r: 6 },
-        nombre: { es: 'Grano de polen liso', en: 'Smooth pollen grain', ca: 'Gra de pol·len llis' },
+        id: 'polen-surco',
+        marca: { cx: 19, cy: 28, r: 8 },
+        nombre: { es: "Grano de polen con surco", en: "Pollen grain with a furrow", ca: "Gra de pol·len amb solc" },
         dato: {
-          es: 'Cada especie de planta tiene su grano propio, con su forma y su superficie. Por eso se puede saber qué plantas había en un sitio analizando el polen que quedó.',
-          en: 'Every plant species has its own grain, with its own shape and surface. That is why the pollen left behind reveals which plants grew somewhere.',
-          ca: 'Cada espècie de planta té el seu gra propi, amb la seva forma i superfície. Per això el pol·len que queda revela quines plantes hi havia.',
+          es: "Es de azucena: ovalado, con una red en relieve y un surco a lo largo. Cada planta tiene su propio grano, y por eso el polen que queda en un sitio dice qué plantas había.",
+          en: "It is from a lily: oval, with a raised net and a furrow along it. Every plant has its own grain, which is why the pollen left somewhere tells you which plants grew there.",
+          ca: "És d’assutzena: ovalat, amb una xarxa en relleu i un solc al llarg. Cada planta té el seu gra, i per això el pol·len que queda en un lloc diu quines plantes hi havia.",
+        },
+      },
+      {
+        id: 'polen-triangular',
+        marca: { cx: 83, cy: 35, r: 12 },
+        nombre: { es: "Grano de polen triangular", en: "Triangular pollen grain", ca: "Gra de pol·len triangular" },
+        dato: {
+          es: "Es de onagra. Los hilos que le cuelgan son pegajosos: se enredan en las patas de los insectos y arrastran varios granos a la vez.",
+          en: "It is from evening primrose. The threads hanging off it are sticky: they tangle around insects’ legs and drag several grains along at once.",
+          ca: "És d’onagra. Els fils que li pengen són enganxosos: s’enreden a les potes dels insectes i arrosseguen uns quants grans alhora.",
         },
       },
     ],
@@ -300,12 +373,20 @@ export const PREPARACIONES = [
     id: 'diatomeas',
     grupo: 'celula',
     foto: '/microscopio/diatomeas.jpg',
+    medidas: [960, 631],
+    recorte: { x: 0, y: 0, w: 100, h: 100 },
+    filtro: 'contrast(1.1)',
+    otras: [
+      { es: "Bacteria", en: "Bacterium", ca: "Bacteri" },
+      { es: "Grano de arena", en: "Grain of sand", ca: "Gra de sorra" },
+      { es: "Glóbulo rojo", en: "Red blood cell", ca: "Glòbul vermell" },
+    ],
     titulo: { es: 'Diatomeas del mar', en: 'Sea diatoms', ca: 'Diatomees del mar' },
     credito: 'Gordon T. Taylor, Stony Brook University · dominio público',
     zonas: [
       {
         id: 'diatomea-redonda',
-        marca: { cx: 60, cy: 29, r: 9 },
+        marca: { cx: 60.5, cy: 32, r: 12.5 },
         nombre: { es: 'Diatomea redonda', en: 'Round diatom', ca: 'Diatomea rodona' },
         dato: {
           es: 'Cada diatomea es UN solo ser vivo de una sola célula, metido en una caja de sílice: el mismo material del cristal de una ventana.',
@@ -314,13 +395,23 @@ export const PREPARACIONES = [
         },
       },
       {
-        id: 'diatomea-estriada',
-        marca: { cx: 47, cy: 79, r: 9 },
-        nombre: { es: 'Diatomea con estrías', en: 'Striped diatom', ca: 'Diatomea amb estries' },
+        id: 'diatomea-cadena',
+        marca: { cx: 49, cy: 81, r: 12 },
+        nombre: { es: "Diatomeas en cadena", en: "Diatoms in a chain", ca: "Diatomees en cadena" },
         dato: {
-          es: 'Las rayas son filas de agujeros finísimos por donde la célula toma lo que necesita. El dibujo es distinto en cada especie y sirve para identificarlas.',
-          en: 'The stripes are rows of tiny holes the cell feeds through. The pattern differs in every species and is used to tell them apart.',
-          ca: 'Les ratlles són files de forats finíssims per on la cèl·lula pren el que necessita. El dibuix canvia en cada espècie i serveix per identificar-les.',
+          es: "No es un solo ser vivo: cada franja es una diatomea distinta, una célula entera. Viven pegadas unas a otras formando una cinta.",
+          en: "This is not a single living thing: each band is a different diatom, a whole cell. They live stuck together in a ribbon.",
+          ca: "No és un sol ésser viu: cada franja és una diatomea diferent, una cèl·lula sencera. Viuen enganxades les unes a les altres formant una cinta.",
+        },
+      },
+      {
+        id: 'diatomea-alargada',
+        marca: { cx: 19, cy: 51, r: 12 },
+        nombre: { es: "Diatomea alargada", en: "Long, thin diatom", ca: "Diatomea allargada" },
+        dato: {
+          es: "Tiene forma de barca, muy distinta de las redondas. Las diatomeas del mar producen una parte enorme del oxígeno que respiras.",
+          en: "It is boat-shaped, very different from the round ones. Sea diatoms make a huge share of the oxygen you breathe.",
+          ca: "Té forma de barca, molt diferent de les rodones. Les diatomees del mar produeixen una part enorme de l’oxigen que respires.",
         },
       },
     ],
@@ -330,12 +421,20 @@ export const PREPARACIONES = [
     id: 'ojo-mosca',
     grupo: 'bichos',
     foto: '/microscopio/ojo-mosca.jpg',
+    medidas: [960, 767],
+    recorte: { x: 0, y: 6, w: 100, h: 91 },
+    otras: [
+      { es: "Ala de la mosca", en: "The fly’s wing", ca: "Ala de la mosca" },
+      { es: "Pata de la mosca", en: "The fly’s leg", ca: "Pota de la mosca" },
+      { es: "Antena de la mosca", en: "The fly’s antenna", ca: "Antena de la mosca" },
+      { es: "Boca de la mosca", en: "The fly’s mouth", ca: "Boca de la mosca" },
+    ],
     titulo: { es: 'Ojo de una mosca', en: "A fly's eye", ca: "Ull d'una mosca" },
     credito: 'Dominio público (Wikimedia Commons)',
     zonas: [
       {
         id: 'faceta-ojo-mosca',
-        marca: { cx: 30, cy: 88, r: 6 },
+        marca: { cx: 24.5, cy: 88, r: 5.5 },
         nombre: { es: 'Faceta del ojo de la mosca', en: "Facet of the fly's eye", ca: "Faceta de l'ull de la mosca" },
         dato: {
           es: 'Cada cúpula es un ojo diminuto con su propia lente, y hay cientos o miles en cada ojo. La mosca no ve una imagen nítida, pero detecta el movimiento antes que tú.',
@@ -345,7 +444,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'pelos-ojo-mosca',
-        marca: { cx: 32, cy: 28, r: 6 },
+        marca: { cx: 52, cy: 20, r: 8 },
         nombre: { es: 'Pelos del ojo de la mosca', en: "Hairs on the fly's eye", ca: "Pèls de l'ull de la mosca" },
         dato: {
           es: 'Entre faceta y faceta salen pelos. Notan el aire y el polvo, así que el ojo de la mosca también toca, no solo mira.',
@@ -360,12 +459,22 @@ export const PREPARACIONES = [
     id: 'cabello',
     grupo: 'cuerpo',
     foto: '/microscopio/cabello.jpg',
+    medidas: [640, 550],
+    recorte: { x: 0, y: 0, w: 100, h: 87 },
+    filtro: 'brightness(1.15) contrast(1.3)',
+    otras: [
+      { es: "Superficie de una uña", en: "Surface of a fingernail", ca: "Superfície d’una ungla" },
+      { es: "Hilo de algodón", en: "Cotton thread", ca: "Fil de cotó" },
+      { es: "Piel de la mano", en: "Skin of the hand", ca: "Pell de la mà" },
+      { es: "Corteza de un árbol", en: "Tree bark", ca: "Escorça d’un arbre" },
+      { es: "Ala de una mariposa", en: "Butterfly wing", ca: "Ala d’una papallona" },
+    ],
     titulo: { es: 'Un pelo tuyo de cerca', en: 'One of your hairs, close up', ca: 'Un pèl teu de prop' },
     credito: 'Arlo James Barnes · CC0',
     zonas: [
       {
         id: 'escamas-cabello',
-        marca: { cx: 50, cy: 45, r: 13 },
+        marca: { cx: 62, cy: 58, r: 13 },
         nombre: { es: 'Escamas del cabello', en: 'Hair scales', ca: 'Escates del cabell' },
         dato: {
           es: 'El pelo está cubierto de escamas montadas como las tejas de un tejado, todas apuntando hacia la punta. Por eso se nota liso hacia abajo y áspero hacia arriba.',
@@ -380,12 +489,20 @@ export const PREPARACIONES = [
     id: 'nieve',
     grupo: 'cristales',
     foto: '/microscopio/nieve.jpg',
+    medidas: [960, 758],
+    recorte: { x: 14, y: 4, w: 72, h: 81 },
+    otras: [
+      { es: "Cristal de sal", en: "Salt crystal", ca: "Cristall de sal" },
+      { es: "Cristal de cuarzo", en: "Quartz crystal", ca: "Cristall de quars" },
+      { es: "Grano de polen", en: "Pollen grain", ca: "Gra de pol·len" },
+      { es: "Diatomea", en: "Diatom", ca: "Diatomea" },
+    ],
     titulo: { es: 'Un copo de nieve', en: 'A snowflake', ca: 'Un floc de neu' },
     credito: 'Wilson Bentley, 1902 · dominio público',
     zonas: [
       {
         id: 'brazo-copo',
-        marca: { cx: 37, cy: 17, r: 10 },
+        marca: { cx: 75, cy: 45, r: 9.5 },
         nombre: { es: 'Brazo del copo de nieve', en: 'Arm of the snowflake', ca: 'Braç del floc de neu' },
         dato: {
           es: 'Los seis brazos crecen a la vez y atraviesan el mismo aire, por eso salen casi idénticos. La forma exacta la deciden la temperatura y la humedad de la nube.',
@@ -395,7 +512,7 @@ export const PREPARACIONES = [
       },
       {
         id: 'centro-copo',
-        marca: { cx: 49, cy: 42, r: 9 },
+        marca: { cx: 50, cy: 45, r: 9 },
         nombre: { es: 'Centro del copo de nieve', en: 'Centre of the snowflake', ca: 'Centre del floc de neu' },
         dato: {
           es: 'Todo copo empieza aquí, en un cristal minúsculo de seis lados: el agua al congelarse siempre forma hexágonos, y de ahí salen los seis brazos.',

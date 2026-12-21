@@ -1,4 +1,4 @@
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { Navigate, useParams, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
@@ -165,16 +165,14 @@ const TEMAS = {
   },
 }
 
-export default function EspanolGramaticaTema() {
-  const navigate = useNavigate()
-  const { lang, localPath } = useLang()
+export default function EspanolGramaticaTema() {  const { lang, localPath } = useLang()
   const { tema } = useParams()
   const en = lang === 'en', ca = lang === 'ca'
   const l = obj => (en ? obj.en : ca ? obj.ca : obj.es)
 
   const data = TEMAS[tema]
   const gramaticaPath = '/estudiar/idiomas/espanol/gramatica'
-  if (!data) { navigate(localPath(gramaticaPath)); return null }
+  if (!data) return <Navigate to={localPath(gramaticaPath)} replace />
 
   const cMeta = contenidoMeta(tema, lang)
   // El juego del tema, también como ejercicio dentro de la página

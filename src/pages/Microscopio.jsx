@@ -6,7 +6,8 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { CELULAS } from '../data/organulos'
 import { genRound, esCorrecta, enunciado } from '../lib/microscopio'
-import { nuevaRonda } from '../lib/preparaciones'
+import { nuevaRonda, claveRonda, OPCIONES_NIVEL } from '../lib/preparaciones'
+import FotoPreparacion from '../components/FotoPreparacion'
 import CelulaSVG, { OrganuloIcono, aspectoCelula } from '../components/CelulaSVG'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -46,6 +47,7 @@ const C = {
   realLbl: { es: 'Preparación real', en: 'Real slide', ca: 'Preparació real' },
   era:     { es: 'Era', en: 'It was', ca: 'Era' },
   back:    { es: '← Volver', en: '← Back', ca: '← Tornar' },
+  nRespuestas: { es: 'Eliges entre N respuestas', en: 'You choose from N answers', ca: 'Tries entre N respostes' },
   otroModo:{ es: 'Cambiar de modo', en: 'Change mode', ca: 'Canviar de mode' },
 }
 const T = (k, l) => C[k]?.[l] ?? C[k]?.es ?? k
@@ -53,8 +55,8 @@ const T = (k, l) => C[k]?.[l] ?? C[k]?.es ?? k
 // Solo en desarrollo: ?depurar-celula pinta las zonas táctiles encima del dibujo
 const DEPURAR = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('depurar-celula')
 
-// Niveles de la célula dibujada (las preparaciones reales no tienen). Una
-// sola mecánica; cambia la ayuda del enunciado:
+// Niveles de la célula dibujada (en las fotos reales, el nivel son las
+// respuestas entre las que se elige). Una sola mecánica; cambia la ayuda del enunciado:
 //   facil   → el nombre y, al lado, el dibujo del orgánulo («así se ve»)
 //   medio   → solo el nombre
 //   dificil → mezclado: unas veces el nombre y otras solo lo que hace
@@ -87,19 +89,16 @@ function IntroScreen({ onStart, l }) {
           ))}
         </div>
 
-        {fuente === 'celula' && (
-          <>
-            <div className="flex justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2 mx-auto w-fit">
-              {Object.entries(NIVELES).map(([id, n], i) => (
-                <button key={id} onClick={() => setNivel(id)}
-                  className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${nivel === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'}`}>
-                  <NivelBarras clave={id} i={i} />{n.label[l] ?? n.label.es}
-                </button>
-              ))}
-            </div>
-            <p className="text-white/45 text-xs text-center mb-2">{NIVELES[nivel].desc[l] ?? NIVELES[nivel].desc.es}</p>
-          </>
-        )}
+        {/* Los niveles valen para las dos cosas */}
+        <div className="flex justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2 mx-auto w-fit">
+          {Object.entries(NIVELES).map(([id, n], i) => (
+            <button key={id} onClick={() => setNivel(id)}
+              className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${nivel === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'}`}>
+              <NivelBarras clave={id} i={i} />{n.label[l] ?? n.label.es}
+            </button>
+          ))}
+        </div>
+        <p className="text-white/45 text-xs text-center mb-2">{fuente === 'celula' ? (NIVELES[nivel].desc[l] ?? NIVELES[nivel].desc.es) : T('nRespuestas', l).replace('N', OPCIONES_NIVEL[nivel])}</p>
         <p className="text-white/40 text-xs text-center mb-5">⏱️ {GAME_TIME}s · {T('ptsVal', l)}</p>
 
         <button onClick={() => onStart(fuente, nivel)}
@@ -132,7 +131,6 @@ export default function Microscopio() {
   // de la gracia. Antes era un selector de tres botones en la pantalla de
   // inicio; sobraba.
   const [nivel, setNivel] = useState('facil')
-  const MODO = NIVELES[nivel].modo
   const [fuente, setFuente] = useState('celula')
   const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [correctCount, setCorrectCount] = useState(0)
@@ -147,14 +145,14 @@ export default function Microscopio() {
   const correctRef = useRef(0)
   useEffect(() => { correctRef.current = correctCount }, [correctCount])
 
-  const next = useCallback((m, f) => {
+  const next = useCallback((niv, f) => {
     // Dos generadores, una sola pantalla: la ronda de preparación se
     // reconoce por traer `preparacion`. La memoria de vistos evita repetir
     // lo mismo seguido en los dos casos.
     const r = f === 'prep'
-      ? nuevaRonda('todas', l)
-      : genRound(m, { evitar: vistosRef.current })
-    vistosRef.current = [r.preparacion ? `${r.preparacion.id}:${r.zona.id}` : r.organulo.id, ...vistosRef.current].slice(0, MEMORIA)
+      ? nuevaRonda('todas', l, Math.random, { n: OPCIONES_NIVEL[niv], evitar: vistosRef.current })
+      : genRound(NIVELES[niv].modo, { evitar: vistosRef.current })
+    vistosRef.current = [r.preparacion ? claveRonda(r.preparacion, r.zona) : r.organulo.id, ...vistosRef.current].slice(0, MEMORIA)
     setRound(r)
     setElegido(null)
     setPhase('choose')
@@ -168,7 +166,7 @@ export default function Microscopio() {
     setCorrectCount(0); setStreak(0)
     setTimeLeft(GAME_TIME)
     vistosRef.current = []
-    next(NIVELES[niv].modo, f)
+    next(niv, f)
   }, [next])
 
   // Declarada antes del reloj que la llama, para que el intervalo no se quede
@@ -224,7 +222,7 @@ export default function Microscopio() {
       setStreak(0)
       setTimeLeft(t => Math.max(0, t - WRONG_TIME))
     }
-    nextRef.current = setTimeout(() => next(MODO, fuente), REVEAL_MS)
+    nextRef.current = setTimeout(() => next(nivel, fuente), REVEAL_MS)
   }
 
   const seo = {
@@ -283,20 +281,11 @@ export default function Microscopio() {
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
       <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        {esPrep ? <div>
-          {/* En preparaciones NO se nombra la foto hasta responder: decir
-              "piojo humano" aquí resolvería la pregunta sin mirar la marca,
-              porque bastaría descartar las opciones de los otros bichos. */}
-          <p className="text-white/40 text-xs uppercase tracking-widest">
-            {T('realLbl', l)}
-          </p>
-            {aciertos}
-          </div> : (
-          <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={niv => startGame('celula', niv)} racha={streak}>
-            <p className="text-white/40 text-xs uppercase tracking-widest">{celula.label[l] ?? celula.label.es}</p>
-            {aciertos}
-          </SelectorNivel>
-        )}
+        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={niv => startGame(fuente, niv)} racha={streak}>
+          {/* La foto no se nombra hasta responder: sería una pista */}
+          <p className="text-white/40 text-xs uppercase tracking-widest">{esPrep ? T('realLbl', l) : (celula.label[l] ?? celula.label.es)}</p>
+          {aciertos}
+        </SelectorNivel>
         <div className="relative w-14 h-14 shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
@@ -329,34 +318,7 @@ export default function Microscopio() {
 
       {esPrep ? (
         <>
-          {/* La marca va como capa encima, nunca tocando el fichero: además
-              de ser más simple, evita crear una obra derivada de la foto
-              (ver public/microscopio/PROCEDENCIA.md). Se dimensiona en % del
-              ANCHO con aspect-square para que siga siendo un círculo sea
-              cual sea la proporción de la imagen. */}
-          <div className="relative w-full max-w-[420px] rounded-2xl overflow-hidden border border-white/10 mb-3">
-            <img src={round.preparacion.foto} alt="" className="w-full block" />
-            {/* Se coloca por el CENTRO y se centra con translate(-50%,-50%),
-                no restando el radio a la esquina. Restarlo mezclaba dos
-                unidades distintas: el tamaño va en % del ANCHO (con
-                aspect-square, para que sea un círculo y no un óvalo), pero
-                `top` iba en % del ALTO. En una foto cuadrada coincidía; en
-                una vertical como sal.jpg (960×1280) la marca salía ~13
-                puntos más arriba de lo debido, y el error crecía con el
-                radio — por eso "campo del microscopio" era el peor caso.
-                Con translate el desplazamiento lo calcula el navegador
-                sobre la caja real del elemento, así que no depende de la
-                proporción de la imagen. */}
-            <span
-              className="absolute rounded-full border-[3px] border-cyan-300 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)] aspect-square pointer-events-none"
-              style={{
-                left: `${round.zona.marca.cx}%`,
-                top: `${round.zona.marca.cy}%`,
-                width: `${round.zona.marca.r * 2}%`,
-                transform: 'translate(-50%, -50%)',
-              }}
-            />
-          </div>
+          <FotoPreparacion preparacion={round.preparacion} zona={round.zona} />
 
           <div className="w-full max-w-[420px] grid grid-cols-2 gap-2 mb-3">
             {round.opciones.map(op => {

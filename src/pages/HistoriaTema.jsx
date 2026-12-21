@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
+import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
 import { EVENTOS_HISTORIA, calcularMargen } from '../data/historiaEvents'
 import { PORTADAS } from '../data/portadas'
 import { topicFormats, formatLevels, defaultLevel, resolveFormat, TOPIC_CATALOG } from '../lib/topicCatalog'
@@ -92,9 +92,7 @@ const TEMAS_META = {
 // (src/lib/topicCatalog.js), el mismo que usa el profesor al asignar tareas:
 // aquí solo se decide CÓMO se ve cada tarjeta, no CUÁL está disponible.
 
-export default function HistoriaTema() {
-  const navigate       = useNavigate()
-  const location       = useLocation()
+export default function HistoriaTema() {  const location       = useLocation()
   const { lang, localPath } = useLang()
   const { categoria }  = useParams()
   const temasMeta      = TEMAS_META[lang] || TEMAS_META.es
@@ -105,7 +103,7 @@ export default function HistoriaTema() {
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  if (!meta) { navigate(localPath('/estudiar/historia')); return null }
+  if (!meta) return <Navigate to={localPath('/estudiar/historia')} replace />
 
   const cMeta = contenidoMeta(categoria, lang)
   const metaDesc = cMeta?.desc || meta.descripcion

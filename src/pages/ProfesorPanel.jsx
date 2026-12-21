@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getTeacherProfile, getTeacherClasses, createClass, hasTeacherAccess } from '../lib/classes'
+import { fichasDe } from '../lib/roster'
 import RecursosImprimibles from '../components/RecursosImprimibles'
 import RecursosInteractivos from '../components/RecursosInteractivos'
 import { Pizarra, Bombilla } from '../components/Iconos'
@@ -207,7 +208,7 @@ export default function ProfesorPanel() {
       <form onSubmit={handleCreate} className="flex gap-2 mb-8">
         <input type="text" required value={newName} onChange={e => setNewName(e.target.value)}
           placeholder={tr({ es: 'Nombre de la clase (ej. 3º ESO A)', en: 'Class name (e.g. Grade 9A)', ca: 'Nom de la classe (ex. 3r ESO A)' })}
-          className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-teal-500 transition-colors" />
+          className="flex-1 min-w-0 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-teal-500 transition-colors" />
         <button type="submit" disabled={creating}
           className="px-5 py-3 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition-colors shrink-0">
           {creating ? tr({ es: 'Creando…', en: 'Creating…', ca: 'Creant…' }) : tr({ es: '+ Crear clase', en: '+ Create class', ca: '+ Crear classe' })}
@@ -223,7 +224,8 @@ export default function ProfesorPanel() {
         // tarjeta plana que materias y temas.
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {classes.map(c => {
-            const n = c.studentIds?.length || 0
+            // También los apuntados solo con el nombre, sin cuenta
+            const n = (c.studentIds?.length || 0) + fichasDe(c).length
             return (
               <div key={c.id} className="rounded-2xl bg-[#141b2e] border border-white/[0.08] hover:border-white/20 overflow-hidden transition-colors">
                 <Link to={localPath(`/profesor/clase/${c.id}`)} title={c.name}

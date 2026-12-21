@@ -58,8 +58,8 @@ function StatTile({ label, value, sub, Icono, fondo }) {
       )}
       <div className="min-w-0">
         <p className="text-white font-black text-xl leading-none tabular-nums">{value}</p>
-        <p className="text-white/45 text-[11.5px] mt-1 truncate">{label}</p>
-        {sub && <p className="text-white/30 text-[10.5px] mt-0.5 truncate">{sub}</p>}
+        <p className="text-white/45 text-[11.5px] mt-1 leading-tight">{label}</p>
+        {sub && <p className="text-white/30 text-[10.5px] mt-0.5 leading-tight">{sub}</p>}
       </div>
     </div>
   )
@@ -233,18 +233,17 @@ const MAS_MODULOS = { es: 'Más módulos', en: 'More modules', ca: 'Més mòduls
 
 function BarraModulos({ ids, tab, onTab, lang }) {
   return (
-    <div className="flex flex-wrap items-start gap-2 mb-6">
-      {/* flex-wrap y no overflow-x-auto a propósito: con muchos módulos
-          encendidos a la vez, una fila que se desplaza escondía las últimas
-          pestañas hasta que alguien pensaba en deslizar. Envolviendo en la
-          fila que haga falta, todas quedan a la vista siempre. */}
-      <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+    <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-start gap-1.5 sm:gap-2 mb-6">
+      {/* Todas a la vista, sin fila que se desplace (escondía las últimas).
+          En el móvil, cuadrícula de tres: en fila salía una por línea y la
+          clase empezaba dos pantallas más abajo. */}
+      <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-1.5 sm:flex-1 sm:min-w-0">
         {ids.map(id => {
           const m = TEACHER_MODULES[id]
           const activo = tab === id
           return (
             <button key={id} type="button" onClick={() => onTab(id)}
-              className={`shrink-0 flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-xl border text-[13px] font-bold transition-colors ${
+              className={`sm:shrink-0 min-w-0 flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-1 sm:pl-2 sm:pr-3.5 py-1.5 rounded-xl border text-[11.5px] sm:text-[13px] font-bold transition-colors ${
                 activo
                   ? 'bg-teal-500/15 border-teal-400/50 text-white'
                   : 'bg-white/[0.03] border-white/[0.07] text-white/55 hover:text-white hover:border-white/20'
@@ -258,7 +257,7 @@ function BarraModulos({ ids, tab, onTab, lang }) {
         })}
       </div>
       <button type="button" onClick={() => onTab('ajustes')}
-        className={`shrink-0 flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-[12.5px] font-bold transition-colors ${
+        className={`sm:shrink-0 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-1.5 px-1 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11.5px] sm:text-[12.5px] font-bold transition-colors ${
           tab === 'ajustes'
             ? 'bg-[#EDAE49] text-black'
             : 'bg-[#EDAE49]/15 text-[#EDAE49] border border-[#EDAE49]/40 hover:bg-[#EDAE49]/25'

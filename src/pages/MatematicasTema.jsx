@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
+import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
 import { MODOS, GRADOS } from '../lib/mathEngine'
 import { topicFormats, formatLevels, defaultLevel, hasTopics } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
 
-export default function MatematicasTema() {
-  const navigate = useNavigate()
-  const location = useLocation()
+export default function MatematicasTema() {  const location = useLocation()
   const { lang, localPath } = useLang()
   const { modo: modoId } = useParams()
   const modo = MODOS[modoId]
@@ -16,7 +14,7 @@ export default function MatematicasTema() {
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  if (!modo) { navigate(localPath('/estudiar/matematicas')); return null }
+  if (!modo) return <Navigate to={localPath('/estudiar/matematicas')} replace />
 
   const grado = GRADOS[nivel]
 
