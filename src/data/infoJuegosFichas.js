@@ -62,7 +62,7 @@ export const FICHAS_ES = {
     titulo: "La Máquina Loca",
     subtitulo: "Juego de instrucciones en inglés: imperativo, preposiciones de lugar y condiciones",
     emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
-    intro: "Un juego de inglés para entender instrucciones. Sale una máquina con botones de colores y formas, dos luces, una palanca, una rueda y una pantalla, y arriba una orden en inglés: «Press the button under the screen, then turn the wheel twice». El alumno la cumple tocando la máquina. Si toca lo que no es, la máquina se queja y al corregir ve qué había que hacer. Se juega solo, en pareja (uno ve la máquina y el otro el manual, y lo tienen que hablar en inglés) o con toda la clase en directo.",
+    intro: "Un juego de inglés para entender instrucciones. Sale una máquina con botones de colores y formas, dos luces, una palanca, una rueda y una pantalla, y arriba una orden en inglés: «Press the button under the screen, then turn the wheel twice». El alumno la cumple tocando la máquina. Si toca lo que no es, la máquina se queja y al corregir ve qué había que hacer. Además de la máquina salen una calle y una mesa con libros, donde lo que se practica es describir: «The bank is the building opposite the yellow building with three windows» o «Pass me the thickest red book». Se juega solo, en pareja (uno ve la máquina y el otro el manual, y lo tienen que hablar en inglés) o con toda la clase en directo.",
     beneficios: [
       { titulo: "Leer para hacer algo", texto: "No hay cuatro opciones entre las que adivinar: o has entendido la orden o la máquina no funciona. Es comprensión lectora con una consecuencia inmediata, que es como se usa un idioma de verdad." },
       { titulo: "Un nivel por cada paso", texto: "Fácil: colores, formas y números (press the red button three times). Medio: preposiciones de lugar y pasos seguidos (the button under the green light, then pull the lever). Difícil: condiciones con if, negativas y contar lo que se ve (press it as many times as there are lights on)." },
@@ -1130,7 +1130,7 @@ export const FICHAS_ES = {
     alternativas: [
       { nombre: 'Juego de clasificación de palabras', desc: 'Escribe palabras en tarjetas y pide que las agrupen por categoría: sustantivos/verbos/adjetivos, masculino/femenino, singular/plural.' },
       { nombre: 'Bingo gramatical', desc: 'Crea un bingo donde las casillas son clases de palabras. El presentador dice una palabra y el jugador la coloca en su categoría correcta.' },
-      { nombre: 'Kahoot de vocabulario', desc: 'Herramienta digital similar para trabajar vocabulario en grupo en clase. Ideal como calentamiento de 10 minutos.' },
+      { nombre: 'Concurso de vocabulario', desc: 'El profe dice una palabra y los equipos tienen 10 segundos para decir su clase y otra del mismo grupo. Ideal como calentamiento de 10 minutos.' },
     ],
     asignatura: 'Lengua e Idiomas', niveles: 'Primaria, ESO, Bachillerato',
   },
@@ -3384,7 +3384,7 @@ export const FICHAS_EN = {
     titulo: "The Crazy Machine",
     subtitulo: "English instructions game: imperatives, prepositions of place and conditions",
     emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
-    intro: "An English game for understanding instructions. A machine appears with coloured buttons of different shapes, two lights, a lever, a wheel and a screen, and above it an order in English: «Press the button under the screen, then turn the wheel twice». Students carry it out by touching the machine. If they touch the wrong thing, the machine complains, and on checking they see what they should have done. It can be played solo, in pairs (one sees the machine and the other has the manual, and they have to talk in English) or live with the whole class.",
+    intro: "An English game for understanding instructions. A machine appears with coloured buttons of different shapes, two lights, a lever, a wheel and a screen, and above it an order in English: «Press the button under the screen, then turn the wheel twice». Students carry it out by touching the machine. If they touch the wrong thing, the machine complains, and on checking they see what they should have done. Besides the machine there is a street and a table with books, where the skill is describing: «The bank is the building opposite the yellow building with three windows» or «Pass me the thickest red book». It can be played solo, in pairs (one sees the machine and the other has the manual, and they have to talk in English) or live with the whole class.",
     beneficios: [
       { titulo: "Reading in order to do something", texto: "There are no four options to guess from: either you understood the order or the machine does not work. It is reading comprehension with an immediate consequence, which is how a language is really used." },
       { titulo: "One level for each step", texto: "Easy: colours, shapes and numbers (press the red button three times). Medium: prepositions of place and steps in order (the button under the green light, then pull the lever). Hard: if conditions, negatives and counting what you see (press it as many times as there are lights on)." },
@@ -4298,7 +4298,7 @@ export const FICHAS_EN = {
     alternativas: [
       { nombre: 'Word sorting game', desc: 'Write words on cards and ask players to group them by category: nouns/verbs/adjectives, masculine/feminine, singular/plural.' },
       { nombre: 'Grammar bingo', desc: 'Create a bingo where squares are word classes. The host says a word and the player places it in the correct category.' },
-      { nombre: 'Vocabulary Kahoot', desc: 'Similar digital tool for group vocabulary practice in class. Great as a 10-minute warm-up.' },
+      { nombre: 'Vocabulary contest', desc: 'The teacher says a word and teams have 10 seconds to name its word class and another word from the same group. Great as a 10-minute warm-up.' },
     ],
     asignatura: 'Languages', niveles: 'Primary, Secondary, Sixth Form',
   },
@@ -6173,7 +6173,7 @@ export const FICHAS_CA = {
     titulo: "La Màquina Boja",
     subtitulo: "Joc d’instruccions en anglès: imperatiu, preposicions de lloc i condicions",
     emoji: '🤖', gradient: 'from-pink-500 to-indigo-700', path: '/juegos/maquina-loca',
-    intro: "Un joc d’anglès per entendre instruccions. Surt una màquina amb botons de colors i formes, dues llums, una palanca, una roda i una pantalla, i a dalt una ordre en anglès: «Press the button under the screen, then turn the wheel twice». L’alumne la compleix tocant la màquina. Si toca el que no és, la màquina es queixa i en corregir veu què calia fer. Es juga sol, en parella (un veu la màquina i l’altre el manual, i ho han de parlar en anglès) o amb tota la classe en directe.",
+    intro: "Un joc d’anglès per entendre instruccions. Surt una màquina amb botons de colors i formes, dues llums, una palanca, una roda i una pantalla, i a dalt una ordre en anglès: «Press the button under the screen, then turn the wheel twice». L’alumne la compleix tocant la màquina. Si toca el que no és, la màquina es queixa i en corregir veu què calia fer. A més de la màquina surten un carrer i una taula amb llibres, on el que es practica és descriure: «The bank is the building opposite the yellow building with three windows» o «Pass me the thickest red book». Es juga sol, en parella (un veu la màquina i l’altre el manual, i ho han de parlar en anglès) o amb tota la classe en directe.",
     beneficios: [
       { titulo: "Llegir per fer alguna cosa", texto: "No hi ha quatre opcions entre les quals endevinar: o has entès l’ordre o la màquina no funciona. És comprensió lectora amb una conseqüència immediata, que és com es fa servir un idioma de debò." },
       { titulo: "Un nivell per cada pas", texto: "Fàcil: colors, formes i números (press the red button three times). Mitjà: preposicions de lloc i passos seguits (the button under the green light, then pull the lever). Difícil: condicions amb if, negatives i comptar el que es veu (press it as many times as there are lights on)." },
@@ -7165,7 +7165,7 @@ export const FICHAS_CA = {
     alternativas: [
       { nombre: 'Joc de classificació de paraules', desc: 'Escriu paraules en targetes i demana que les agrupin per categoria: substantius/verbs/adjectius, masculí/femení, singular/plural.' },
       { nombre: 'Bingo gramatical', desc: 'Crea un bingo on les caselles són classes de paraules. El presentador diu una paraula i el jugador la col·loca en la categoria correcta.' },
-      { nombre: 'Kahoot de vocabulari', desc: 'Eina digital similar per treballar vocabulari en grup a classe. Ideal com a escalfament de 10 minuts.' },
+      { nombre: 'Concurs de vocabulari', desc: 'El profe diu una paraula i els equips tenen 10 segons per dir-ne la classe i una altra del mateix grup. Ideal com a escalfament de 10 minuts.' },
     ],
     asignatura: 'Llengua i Idiomes', niveles: 'Primària, ESO, Batxillerat',
   },
