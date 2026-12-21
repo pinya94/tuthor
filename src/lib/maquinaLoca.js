@@ -31,6 +31,9 @@ export const TEMAS = {
   },
 }
 
+import { genEscena, NOMBRES_ESCENA, FRASES_ESCENA } from './maquinaLocaEscenas'
+export { FRASES_ESCENA }
+
 // ── Azar con semilla (la pareja necesita que los dos móviles saquen lo mismo)
 export function semilla(texto) {
   let h = 1779033703 ^ texto.length
@@ -102,8 +105,8 @@ const RELACIONES = [
   ['under', (b, r) => b.col === r.col && b.fila === r.fila + 1],
   ['above', (b, r) => b.col === r.col && b.fila === r.fila - 1],
   ['next to', (b, r) => b.fila === r.fila && Math.abs(b.col - r.col) === 1],
-  ['on the left of', (b, r) => b.fila === r.fila && b.col === r.col - 1],
-  ['on the right of', (b, r) => b.fila === r.fila && b.col === r.col + 1],
+  ['to the left of', (b, r) => b.fila === r.fila && b.col === r.col - 1],
+  ['to the right of', (b, r) => b.fila === r.fila && b.col === r.col + 1],
 ]
 // Por su sitio: «the button under the screen».
 function nombresPorSitio(m, p) {
@@ -233,7 +236,12 @@ export function genOrden(m, nivel, rand = Math.random) {
   return { ...a, texto: mayus(a.texto) + '.' }
 }
 
-export function genRonda(nivel = 'facil', { rand = Math.random } = {}) {
+// Cada ronda sale en un escenario al azar: la máquina, la calle o los libros
+// (lib/maquinaLocaEscenas). `escena` fuerza uno (pruebas y ?escena= en DEV).
+export const ESCENAS = ['maquina', ...NOMBRES_ESCENA]
+export function genRonda(nivel = 'facil', { rand = Math.random, escena } = {}) {
+  const e = escena ?? elige(ESCENAS, rand)
+  if (e !== 'maquina') return { nivel, ...genEscena(e, rand, nivel) }
   const maquina = genMaquina(rand, { nivel })
   return { nivel, maquina, orden: genOrden(maquina, nivel, rand) }
 }
@@ -252,9 +260,15 @@ export const esCorrecta = (r, hechas) => Array.isArray(hechas) && estado(r.orden
 // Para los datos estructurados del examen (Google): la orden y qué pieza es.
 export function schemaQuestion(r, l) {
   const p = r.maquina.piezas.find(x => x.id === r.orden.pasos[0]?.id)
+  const q = { es: `Sigue la instrucción: ${r.orden.texto}`, en: `Follow the instruction: ${r.orden.texto}`, ca: `Segueix la instrucció: ${r.orden.texto}` }
+  if (r.maquina.escena) {
+    // En la calle y los libros: «el segundo edificio de abajo», etc.
+    const sitio = x => x.tipo === 'edificio' ? `${x.color} building, ${['first', 'second', 'third', 'fourth'][x.col]} from the left, ${x.fila ? 'this' : 'the other'} side of the street` : `${x.color} book, ${['left', 'middle', 'right'][x.pila]} pile, ${['bottom', 'second', 'third'][x.alt]} from the bottom`
+    const malas = r.maquina.piezas.filter(x => x.id !== p.id).map(sitio)
+    return { question: q[l] ?? q.es, correctAnswer: sitio(p), wrongAnswers: [...new Set(malas)].slice(0, 3) }
+  }
   const nombre = p ? (p.tipo === 'boton' ? `${p.color} ${p.forma} button` : p.tipo === 'palanca' ? 'lever' : 'wheel') : ''
   const malas = r.maquina.piezas.filter(x => x.tipo === 'boton' && x.id !== p?.id).map(x => `${x.color} ${x.forma} button`)
-  const q = { es: `Sigue la instrucción: ${r.orden.texto}`, en: `Follow the instruction: ${r.orden.texto}`, ca: `Segueix la instrucció: ${r.orden.texto}` }
   return { question: q[l] ?? q.es, correctAnswer: nombre, wrongAnswers: [...new Set(malas)].filter(x => x !== nombre).slice(0, 3) }
 }
 
@@ -304,8 +318,16 @@ function regla(m, rand, pregunta, ramas, { sinPalanca = false, sitio = false } =
 
 // Página k del manual para el código dado. Fácil: la pantalla. Medio: qué
 // luz está encendida. Difícil: dos reglas seguidas (luz y palanca).
+// En la calle y los libros el manual es la orden misma: quien la tiene no ve
+// el dibujo y quien ve el dibujo no tiene la orden (en difícil, además, la
+// condición depende de algo que solo ve el otro).
 export function genPareja(codigo, k, nivel = nivelDeCodigo(codigo)) {
   const rand = semilla(`${codigo}:${k}:${nivel}`)
+  const escena = elige(ESCENAS, rand)
+  if (escena !== 'maquina') {
+    const { maquina, orden } = genEscena(escena, rand, nivel)
+    return { maquina, orden, pasos: orden.pasos, clave: String(10 + Math.floor(rand() * 90)) }
+  }
   const maquina = genMaquina(rand, { nivel, unaLuz: true })
   const reglas = nivel === 'facil' ? [reglaPantalla(maquina, rand)]
     : nivel === 'medio' ? [reglaLuz(maquina, rand)]

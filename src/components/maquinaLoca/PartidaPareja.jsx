@@ -1,11 +1,13 @@
-// La Máquina Loca en pareja: uno ve la máquina, el otro el manual. Los dos
+// La Máquina Loca en pareja: uno ve el dibujo, el otro el manual. Los dos
 // móviles sacan lo mismo del código (lib/maquinaLoca genPareja), sin
 // servidor. Al acertar, la máquina enseña un número; quien tiene el manual
 // lo teclea y pasa de página. Así se tienen que hablar también para avanzar.
 import { useState, useEffect, useRef } from 'react'
 import { useLang } from '../../context/LangContext'
 import Maquina from './Maquina'
-import { genPareja, estado, MAQUINAS_PAREJA, FRASES, nivelDeCodigo } from '../../lib/maquinaLoca'
+import { genPareja, estado, MAQUINAS_PAREJA, FRASES, FRASES_ESCENA, nivelDeCodigo } from '../../lib/maquinaLoca'
+
+const frasesDe = (pagina, rol) => (FRASES_ESCENA[pagina.maquina.escena] ?? FRASES)[rol]
 
 const NIVEL_TXT = { facil: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' }, medio: { es: 'Medio', en: 'Medium', ca: 'Mitjà' }, dificil: { es: 'Difícil', en: 'Hard', ca: 'Difícil' } }
 
@@ -60,8 +62,8 @@ export default function PartidaPareja({ codigo, rol, onFin, onSalir }) {
           <p className="text-white font-black leading-tight" lang="en">{rol === 'maquina' ? 'I see the machine' : 'I have the manual'}</p>
           <p className="text-white/60 text-xs leading-snug">
             {rol === 'maquina'
-              ? tr({ es: 'Tu compañero tiene el manual y no ve la máquina. Cuéntale en inglés lo que ves y haz lo que te diga.', en: 'Your partner has the manual and can’t see the machine. Tell them what you see and do what they say.', ca: 'El teu company té el manual i no veu la màquina. Explica-li en anglès el que veus i fes el que et digui.' })
-              : tr({ es: 'Tu compañero ve una máquina que tú no ves. Pregúntale en inglés y dile qué tiene que hacer.', en: 'Your partner sees a machine you can’t see. Ask them questions and tell them what to do.', ca: 'El teu company veu una màquina que tu no veus. Pregunta-li en anglès i digues-li què ha de fer.' })}
+              ? tr({ es: 'Tu compañero tiene el manual y no ve la máquina. Cuéntale en inglés lo que ves y haz lo que te diga.', en: 'Your partner has the manual and can’t see the picture. Tell them what you see and do what they say.', ca: 'El teu company té el manual i no veu el dibuix. Explica-li en anglès el que veus i fes el que et digui.' })
+              : tr({ es: 'Tu compañero ve un dibujo que tú no ves. Pregúntale en inglés y dile qué tiene que hacer.', en: 'Your partner sees a picture you can’t see. Ask them questions and tell them what to do.', ca: 'El teu company veu un dibuix que tu no veus. Pregunta-li en anglès i digues-li què ha de fer.' })}
           </p>
         </div>
       </div>
@@ -75,7 +77,7 @@ export default function PartidaPareja({ codigo, rol, onFin, onSalir }) {
 
 function LadoMaquina({ pagina, onFallo, onSigue }) {
   const { tr } = useLang()
-  const palanca0 = pagina.maquina.piezas.find(p => p.tipo === 'palanca').pos
+  const palanca0 = pagina.maquina.piezas.find(p => p.tipo === 'palanca')?.pos
   const [hechas, setHechas] = useState([])
   const [palanca, setPalanca] = useState(palanca0)
   const [giros, setGiros] = useState(0)
@@ -108,7 +110,7 @@ function LadoMaquina({ pagina, onFallo, onSigue }) {
           {aviso === 'mal' ? tr({ es: '¡BZZZ! Eso no era. La máquina vuelve a empezar.', en: 'BZZZ! That was wrong. The machine starts again.', ca: 'BZZZ! Això no era. La màquina torna a començar.' }) : tr({ es: 'Toca solo lo que te diga tu compañero', en: 'Only touch what your partner tells you', ca: 'Toca només el que et digui el teu company' })}
         </p>
       )}
-      <Frases lista={FRASES.maquina} />
+      <Frases lista={frasesDe(pagina, 'maquina')} />
     </>
   )
 }
@@ -125,8 +127,15 @@ function LadoManual({ pagina, onSigue }) {
   return (
     <>
       <div className="rounded-2xl bg-[#f5efe0] text-[#2b2116] p-4 shadow-xl" lang="en">
-        <p className="text-[11px] font-black uppercase tracking-widest text-[#8a6d3b] mb-2">Repair manual</p>
-        {pagina.reglas.map((r, i) => (
+        <p className="text-[11px] font-black uppercase tracking-widest text-[#8a6d3b] mb-2">{pagina.orden ? 'Instructions' : 'Repair manual'}</p>
+        {pagina.orden && (
+          // Calle y libros: la orden entera, para leérsela al compañero
+          <>
+            <p className="font-black text-[15px] mb-1.5">Read this to your partner:</p>
+            <p className="text-[16px] leading-snug pl-3 border-l-4 border-[#d9cbaa]">{pagina.orden.texto}</p>
+          </>
+        )}
+        {pagina.reglas?.map((r, i) => (
           <div key={i} className={i ? 'mt-3 pt-3 border-t border-[#d9cbaa]' : ''}>
             <p className="font-black text-[15px] mb-1.5">{pagina.reglas.length > 1 ? `Step ${i + 1}. ` : ''}Ask: “{r.pregunta}”</p>
             <ul className="space-y-1.5">
@@ -141,7 +150,7 @@ function LadoManual({ pagina, onSigue }) {
           className={`w-full text-center text-3xl font-black tracking-[0.5em] rounded-xl bg-black/30 border py-2 text-white outline-none ${mal ? 'border-red-400' : 'border-white/15 focus:border-amber-300'}`} />
         {mal && <p className="text-red-400 text-sm text-center mt-1">{tr({ es: 'Ese número no es. Pregúntale otra vez.', en: 'That’s not the number. Ask again.', ca: 'Aquest número no és. Torna-li a preguntar.' })}</p>}
       </div>
-      <Frases lista={FRASES.manual} />
+      <Frases lista={frasesDe(pagina, 'manual')} />
     </>
   )
 }

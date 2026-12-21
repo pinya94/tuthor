@@ -3,6 +3,7 @@
 // cuenta es quien la usa (PreguntaMaquina o la partida en pareja).
 import { useState, useRef, useEffect } from 'react'
 import { TEMAS } from '../../lib/maquinaLoca'
+import Escena from './Escenas'
 
 export const HEX = { red: '#EF4444', blue: '#3B82F6', green: '#22C55E', yellow: '#FACC15', orange: '#F97316', purple: '#A855F7' }
 const PIEL = {
@@ -85,7 +86,12 @@ function Pantalla({ p, x, y }) {
 const ETIQUETA = p => p.tipo === 'boton' ? `${p.color} ${p.forma} button` : p.tipo === 'palanca' ? 'lever' : p.tipo === 'rueda' ? `${p.color} wheel` : p.tipo === 'luz' ? `${p.color} light ${p.on ? 'on' : 'off'}` : `screen ${p.texto}`
 
 // estado = { palanca: 'up'|'down', giros: n }; resaltar = { id: 'ok'|'mira'|número }
-export default function Maquina({ maquina, estado, onAccion, resaltar = {}, guia = null, disabled = false }) {
+// La calle y los libros tienen su propio dibujo (Escenas.jsx)
+export default function Maquina(props) {
+  return props.maquina.escena ? <Escena {...props} /> : <PanelMaquina {...props} />
+}
+
+function PanelMaquina({ maquina, estado, onAccion, resaltar = {}, guia = null, disabled = false }) {
   const piel = PIEL[maquina.tema] ?? PIEL.cocina
   const [pulsado, setPulsado] = useState(null)
   const t = useRef(null)
