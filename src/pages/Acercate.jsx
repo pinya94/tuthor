@@ -385,7 +385,7 @@ export default function Acercate() {
           :            'border-white/10 bg-white/3'
       }`}>
         {!sel1 ? (
-          <p className="text-white/20 text-sm">{tr({ es: 'Selecciona un número para empezar', en: 'Pick a number to start', ca: 'Selecciona un número per començar' })}</p>
+          <p className="text-white/55 text-sm">{tr({ es: 'Selecciona un número para empezar', en: 'Pick a number to start', ca: 'Selecciona un número per començar' })}</p>
         ) : (
           <>
             <span className="text-white font-black text-3xl">{sel1.valor}</span>
@@ -400,7 +400,7 @@ export default function Acercate() {
 
       {/* Números disponibles */}
       <div className="mb-5">
-        <p className="text-white/25 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{tr({ es: 'Números disponibles', en: 'Available numbers', ca: 'Números disponibles' })}</p>
+        <p className="text-white/55 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{tr({ es: 'Números disponibles', en: 'Available numbers', ca: 'Números disponibles' })}</p>
         <div className="flex flex-wrap gap-3 justify-center">
           {numeros.map(n => {
             const isSelected = sel1?.id === n.id
@@ -416,7 +416,7 @@ export default function Acercate() {
               </button>
             )
           })}
-          {numeros.length === 0 && <p className="text-white/20 text-sm py-4">{tr({ es: 'Sin números — reinicia o termina', en: 'No numbers left — restart or finish', ca: 'Sense números — reinicia o acaba' })}</p>}
+          {numeros.length === 0 && <p className="text-white/55 text-sm py-4">{tr({ es: 'Sin números — reinicia o termina', en: 'No numbers left — restart or finish', ca: 'Sense números — reinicia o acaba' })}</p>}
         </div>
         {numeros.length === 1 && numeros[0].valor !== objetivo && (
           <p className="text-amber-400/70 text-xs font-semibold text-center mt-2">{tr({ es: '↩ No has llegado al objetivo — deshaz, reinicia o termina', en: '↩ You haven’t reached the target — undo, restart or finish', ca: '↩ No has arribat a l’objectiu — desfés, reinicia o acaba' })}</p>
@@ -425,7 +425,7 @@ export default function Acercate() {
 
       {/* Operadores */}
       <div className="mb-5">
-        <p className="text-white/25 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{tr({ es: 'Operación', en: 'Operation', ca: 'Operació' })}</p>
+        <p className="text-white/55 text-[10px] uppercase tracking-widest mb-2 font-semibold text-center">{tr({ es: 'Operación', en: 'Operation', ca: 'Operació' })}</p>
         <div className="grid grid-cols-4 gap-2">
           {OPS.map(op => {
             const active   = opSel === op.id
@@ -434,7 +434,7 @@ export default function Acercate() {
               <button key={op.id} onClick={() => clickOp(op.id)} disabled={disabled}
                 className={`h-14 rounded-2xl font-black text-2xl border-2 transition-all duration-150 ${
                   active   ? `${op.activeClass} scale-105 shadow-lg`
-                  : disabled ? 'bg-white/3 border-white/8 text-white/15 cursor-not-allowed'
+                  : disabled ? 'bg-white/[0.05] border-white/15 text-white/45 cursor-not-allowed'
                   :             'bg-white/10 border-white/20 text-white hover:bg-white/20 hover:scale-105 active:scale-95'
                 }`}>
                 {op.label}
@@ -447,11 +447,11 @@ export default function Acercate() {
       {/* Controles */}
       <div className="grid grid-cols-3 gap-2 mt-auto pt-2">
         <button onClick={undo} disabled={!historial.length && !sel1}
-          className="py-3 bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white font-bold rounded-2xl transition-all text-sm">
+          className="py-3 bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white font-bold rounded-2xl transition-all text-sm">
           {tr({ es: '↩ Deshacer', en: '↩ Undo', ca: '↩ Desfés' })}
         </button>
         <button onClick={resetear} disabled={historial.length === 0}
-          className="py-3 bg-white/5 hover:bg-white/10 disabled:opacity-20 text-white/60 hover:text-white font-bold rounded-2xl transition-all text-sm">
+          className="py-3 bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white font-bold rounded-2xl transition-all text-sm">
           {tr({ es: '🔄 Reiniciar', en: '🔄 Restart', ca: '🔄 Reinicia' })}
         </button>
         <button onClick={() => acabar()}

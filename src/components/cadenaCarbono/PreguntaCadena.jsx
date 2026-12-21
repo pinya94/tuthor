@@ -100,7 +100,20 @@ export function Molecula({ m, espejo, numerar, hs, onCarbon, onEnlace, diana }) 
 
 const caja = 'rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 py-3 mb-3'
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
-const ROTULO = { doble: 'C=C', triple: 'C≡C', OH: '–OH', O: 'C=O', NH2: '–NH₂', CHO: '–CHO', COOH: '–COOH', rama: '–CH₃' }
+// Los enlaces, dibujados: en el móvil los signos «=» y «≡» se veían iguales.
+function Enlace({ n }) {
+  const ys = n === 2 ? [6, 12] : [4, 9, 14]
+  return (
+    <span className="inline-flex items-center gap-[3px]">
+      C
+      <svg viewBox="0 0 14 18" className="w-3.5 h-[18px]" aria-label={n === 2 ? '=' : '≡'}>
+        {ys.map(y => <path key={y} d={`M0 ${y}H14`} stroke="currentColor" strokeWidth="2" />)}
+      </svg>
+      C
+    </span>
+  )
+}
+const ROTULO = { doble: <Enlace n={2} />, triple: <Enlace n={3} />, OH: '–OH', O: 'C=O', NH2: '–NH₂', CHO: '–CHO', COOH: '–COOH', rama: '–CH₃' }
 
 function Constructor({ r, revelado, elegida, onResponder, l, tr }) {
   const m = molecula(r)

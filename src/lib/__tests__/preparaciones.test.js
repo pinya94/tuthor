@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest'
 import { PREPARACIONES, GRUPOS } from '../../data/preparaciones'
 import {
   OPCIONES_POR_RONDA, preparacionesDe, gruposDisponibles,
-  opcionesPara, nuevaRonda, barajar,
+  opcionesPara, nuevaRonda, barajar, encuadre, OPCIONES_NIVEL, claveRonda,
 } from '../preparaciones'
 
 describe('datos de las preparaciones', () => {
@@ -80,6 +80,29 @@ describe('datos de las preparaciones', () => {
   })
 })
 
+describe('encuadre', () => {
+  it('la marca cabe entera en el trozo de foto que se enseña', () => {
+    for (const p of PREPARACIONES) {
+      for (const z of p.zonas) {
+        const { cx, cy, r, razon, c } = encuadre(p, z)
+        expect(c.x + c.w, p.id).toBeLessThanOrEqual(100)
+        expect(c.y + c.h, p.id).toBeLessThanOrEqual(100)
+        const ry = r * razon // r va en % del ancho
+        for (const v of [cx - r, cy - ry]) expect(v, `${p.id}/${z.id}`).toBeGreaterThanOrEqual(0)
+        for (const v of [cx + r, cy + ry]) expect(v, `${p.id}/${z.id}`).toBeLessThanOrEqual(100)
+      }
+    }
+  })
+
+  it('las medidas declaradas son las del fichero', async () => {
+    const { default: sharp } = await import('sharp')
+    for (const p of PREPARACIONES) {
+      const m = await sharp('public' + p.foto).metadata()
+      expect([m.width, m.height], p.id).toEqual(p.medidas)
+    }
+  })
+})
+
 describe('gruposDisponibles', () => {
   it('solo devuelve grupos que tienen preparaciones detrás', () => {
     for (const g of gruposDisponibles()) {
@@ -100,26 +123,26 @@ describe('opcionesPara', () => {
     }
   })
 
-  it('agota las zonas de la MISMA preparación antes de salir fuera', () => {
-    // Preguntar por la pata de un piojo ofreciendo "cristal cúbico" se
-    // acertaría sin saber nada: las otras partes del mismo bicho son los
-    // distractores que obligan a mirar la foto. Solo cuando no llegan a
-    // cuatro se completa con otras preparaciones.
+  it('las falsas son siempre de la propia foto, nunca de otra', () => {
+    // «Pata del piojo» como respuesta para el núcleo de una célula se
+    // descarta sin saber nada.
     for (const p of PREPARACIONES) {
-      const op = opcionesPara(p, p.zonas[0])
-      const propios = p.zonas.map(z => z.nombre.es)
-      const usados = propios.filter(n => op.includes(n)).length
-      expect(usados, `${p.id}: no usó todas sus propias zonas`)
-        .toBe(Math.min(propios.length, OPCIONES_POR_RONDA))
+      const suyas = [...p.zonas.map(z => z.nombre.es), ...p.otras.map(o => o.es)]
+      expect(new Set(suyas).size, `${p.id}: respuestas repetidas`).toBe(suyas.length)
+      for (const z of p.zonas) for (const o of opcionesPara(p, z)) expect(suyas).toContain(o)
     }
   })
 
-  it('completa con otras preparaciones cuando la propia no llega', () => {
-    // La hoja solo tiene dos zonas: las otras dos opciones vienen de fuera.
-    const hoja = PREPARACIONES.find(p => p.id === 'hoja')
-    const op = opcionesPara(hoja, hoja.zonas[0])
-    expect(op).toHaveLength(OPCIONES_POR_RONDA)
-    expect(new Set(op).size).toBe(OPCIONES_POR_RONDA)
+  it('cada foto tiene respuestas para el nivel difícil, en los tres idiomas', () => {
+    for (const p of PREPARACIONES) {
+      for (const lang of ['es', 'en', 'ca']) {
+        for (const n of Object.values(OPCIONES_NIVEL)) {
+          const op = opcionesPara(p, p.zonas[0], lang, Math.random, n)
+          expect(new Set(op).size, `${p.id} ${lang}`).toBe(n)
+          expect(op.every(Boolean)).toBe(true)
+        }
+      }
+    }
   })
 
   it('los acompañantes de fuera cambian entre partidas', () => {
@@ -167,6 +190,16 @@ describe('nuevaRonda', () => {
       for (let i = 0; i < 10; i++) {
         expect(nuevaRonda(g).preparacion.grupo).toBe(g)
       }
+    }
+  })
+
+  it('no repite las zonas que se acaban de ver', () => {
+    let vistas = []
+    for (let i = 0; i < 100; i++) {
+      const r = nuevaRonda('todas', 'es', Math.random, { evitar: vistas })
+      const k = claveRonda(r.preparacion, r.zona)
+      expect(vistas).not.toContain(k)
+      vistas = [k, ...vistas].slice(0, 5)
     }
   })
 

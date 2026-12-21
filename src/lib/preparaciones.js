@@ -13,6 +13,24 @@ import { PREPARACIONES, GRUPOS } from '../data/preparaciones'
 // Todo aquí es puro (sin React): entra una semilla, sale la ronda.
 
 export const OPCIONES_POR_RONDA = 4
+// Cuantas más respuestas, más difícil
+export const OPCIONES_NIVEL = { facil: 3, medio: 4, dificil: 6 }
+
+export const claveRonda = (p, z) => `${p.id}:${z.id}`
+
+// Encaja la marca (en % de la foto entera) en el trozo que se enseña.
+// `razon` es ancho/alto del trozo; `r` queda en % de su ancho.
+export function encuadre(preparacion, zona) {
+  const c = zona.recorte ?? preparacion.recorte
+  const [W, H] = preparacion.medidas
+  return {
+    c,
+    razon: (c.w * W) / (c.h * H),
+    cx: ((zona.marca.cx - c.x) / c.w) * 100,
+    cy: ((zona.marca.cy - c.y) / c.h) * 100,
+    r: (zona.marca.r / c.w) * 100,
+  }
+}
 
 export function preparacionesDe(grupoId) {
   if (!grupoId || grupoId === 'todas') return PREPARACIONES
@@ -28,51 +46,30 @@ export function gruposDisponibles() {
 
 const nombreEn = (zona, lang) => zona.nombre[lang] ?? zona.nombre.es
 
-// Los distractores salen PRIMERO de la misma preparación (las otras partes
-// del mismo bicho), y solo si no llegan a cuatro se completan con zonas de
-// otras. Preguntar por la antena de un piojo ofreciendo "cristal cúbico" no
-// es una pregunta: la respuesta se adivina sin saber nada.
-//
-// Los de fuera van BARAJADOS, no en el orden del fichero. Antes se cogían los
-// tres primeros que aparecían, así que una zona salía siempre con los mismos
-// tres acompañantes: bastaba jugarla una vez para recordar cuál de esos
-// cuatro nombres era, sin volver a mirar la foto. Con doce preparaciones el
-// problema iba a peor, porque el pozo de nombres crecía y aun así se usaban
-// siempre los mismos. Se barajan los dos escalones por separado para no
-// perder la preferencia por la misma preparación.
-export function opcionesPara(preparacion, zona, lang = 'es', aleatorio = Math.random) {
-  const correcta = nombreEn(zona, lang)
-  const vistos = new Set([correcta])
-  const propias = []
-  const ajenas = []
-
-  for (const z of preparacion.zonas) {
-    const n = nombreEn(z, lang)
-    if (!vistos.has(n)) { vistos.add(n); propias.push(n) }
-  }
-  for (const p of PREPARACIONES) {
-    if (p.id === preparacion.id) continue
-    for (const z of p.zonas) {
-      const n = nombreEn(z, lang)
-      if (!vistos.has(n)) { vistos.add(n); ajenas.push(n) }
-    }
-  }
-
-  const otras = [...barajar(propias, aleatorio), ...barajar(ajenas, aleatorio)]
-  return [correcta, ...otras.slice(0, OPCIONES_POR_RONDA - 1)]
+// Las falsas salen de la propia foto: sus otras zonas y las que lleva escritas
+// a mano (`otras`), que son del mismo tipo de cosa. Antes se completaba con
+// zonas de otras fotos, y para el núcleo de una célula salía «Pata del piojo»:
+// se acertaba sin saber nada.
+export function opcionesPara(preparacion, zona, lang = 'es', aleatorio = Math.random, n = OPCIONES_POR_RONDA) {
+  const falsas = [...preparacion.zonas.filter(z => z.id !== zona.id).map(z => z.nombre), ...preparacion.otras]
+    .map(nombre => nombre[lang] ?? nombre.es)
+  return [nombreEn(zona, lang), ...barajar(falsas, aleatorio).slice(0, n - 1)]
 }
 
 // Una ronda: qué foto, qué zona se señala y con qué opciones. `aleatorio`
 // se inyecta (por defecto Math.random) para poder fijarlo en los tests y
 // que la ronda sea reproducible.
-export function nuevaRonda(grupoId = 'todas', lang = 'es', aleatorio = Math.random) {
+export function nuevaRonda(grupoId = 'todas', lang = 'es', aleatorio = Math.random, { n = OPCIONES_POR_RONDA, evitar = [] } = {}) {
   const pool = preparacionesDe(grupoId)
   if (pool.length === 0) return null
 
-  const preparacion = pool[Math.floor(aleatorio() * pool.length)]
-  const zona = preparacion.zonas[Math.floor(aleatorio() * preparacion.zonas.length)]
+  // Sin repetir las últimas zonas vistas, mientras quede de dónde elegir
+  const todas = pool.flatMap(p => p.zonas.map(z => [p, z]))
+  const nuevas = todas.filter(([p, z]) => !evitar.includes(claveRonda(p, z)))
+  const lista = nuevas.length ? nuevas : todas
+  const [preparacion, zona] = lista[Math.floor(aleatorio() * lista.length)]
 
-  return { preparacion, zona, opciones: barajar(opcionesPara(preparacion, zona, lang, aleatorio), aleatorio) }
+  return { preparacion, zona, opciones: barajar(opcionesPara(preparacion, zona, lang, aleatorio, n), aleatorio) }
 }
 
 // Fisher-Yates. Sin esto la respuesta correcta sería siempre la primera

@@ -14,14 +14,14 @@ const VERDE = '#86EFAC', ROJO = '#FCA5A5', AMBAR = '#FBBF24'
 const caja = 'rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 py-4 mb-3 flex justify-center'
 
 function Empareja({ r, revelado, onResponder, l }) {
-  const [sel, setSel] = useState(null)
+  const [sel, setSel] = useState(r.items[0]) // la primera ya marcada: así los nombres se pueden tocar desde el principio
   const [pares, setPares] = useState({}) // figura → nombre elegido
   const usados = new Set(Object.values(pares))
   const elige = k => {
     if (revelado || sel == null || usados.has(k)) return
     const n = { ...pares, [sel]: k }
     setPares(n)
-    setSel(null)
+    setSel(r.items.find(it => n[it] == null) ?? null)
     if (r.items.every(it => n[it] != null)) onResponder(`empareja:${r.items.filter(it => n[it] !== it).length}`)
   }
   const tono = it => (revelado ? (pares[it] === it ? 'border-green-400 bg-green-500/15' : 'border-red-400 bg-red-500/15') : sel === it ? 'border-amber-300 bg-amber-300/15' : pares[it] ? 'border-white/30 bg-white/[0.08]' : 'border-white/15 bg-white/[0.04]')
@@ -43,7 +43,7 @@ function Empareja({ r, revelado, onResponder, l }) {
         <div className="grid grid-cols-1 gap-1.5">
           {r.nombres.map(k => (
             <button key={k} disabled={usados.has(k) || sel == null} onClick={() => elige(k)}
-              className="py-2.5 rounded-xl border border-white/15 bg-white/[0.06] text-white font-bold disabled:opacity-30">
+              className={`py-2.5 rounded-xl border border-white/15 bg-white/[0.06] text-white font-bold ${usados.has(k) ? 'opacity-30' : ''}`}>
               {nombreFigura(deClave(k), l)}
             </button>
           ))}

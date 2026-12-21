@@ -1,4 +1,4 @@
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { Navigate, useParams, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { ciclosPorTema } from '../data/ciclosCientificos'
 import { diagnosticosPorTema } from '../data/diagnostico'
@@ -675,9 +675,7 @@ const MODOS_POR_TEMA = {
   ],
 }
 
-export default function QuimicaTema() {
-  const navigate = useNavigate()
-  const { lang, localPath } = useLang()
+export default function QuimicaTema() {  const { lang, localPath } = useLang()
   const en = lang === 'en', ca = lang === 'ca'
   const { tema } = useParams()
 
@@ -687,7 +685,7 @@ export default function QuimicaTema() {
   const disc = getDisciplina(disciplinaDeTema(tema))
   const discPath = `/estudiar/${disc.id}`
 
-  if (!meta) { navigate(localPath('/estudiar')); return null }
+  if (!meta) return <Navigate to={localPath('/estudiar')} replace />
 
   const modos = [
     ...(MODOS_POR_TEMA[tema] || []),

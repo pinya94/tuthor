@@ -71,10 +71,10 @@ function Celda({ periodo, grupo, guess, onPick, revelado, objetivo }) {
       onClick={onPick ? () => onPick(elemento) : undefined}
       disabled={!onPick}
       style={{ gridColumn: grupo, gridRow: periodo }}
-      className={`relative m-[0.5px] sm:m-[1px] aspect-[4/5] rounded-[3px] border bg-gradient-to-br ${tipo.color} ${ring} flex flex-col items-center justify-center text-white overflow-hidden transition-transform ${onPick ? 'cursor-pointer hover:scale-[1.08] hover:z-20' : ''}`}
+      className={`relative m-[0.5px] sm:m-[1px] aspect-[3/5] sm:aspect-[4/5] rounded-[3px] border bg-gradient-to-br ${tipo.color} ${ring} flex flex-col items-center justify-center text-white overflow-hidden transition-transform ${onPick ? 'cursor-pointer hover:scale-[1.08] hover:z-20' : ''}`}
     >
       <span className="hidden sm:block absolute top-0.5 left-[3px] text-[6px] leading-none opacity-70 select-none">{elemento.z}</span>
-      <span className="text-[9px] sm:text-[11px] font-black leading-none select-none">{elemento.symbol}</span>
+      <span className="text-[11px] sm:text-[12px] font-black leading-none tracking-tighter sm:tracking-normal select-none">{elemento.symbol}</span>
     </button>
   )
 }
