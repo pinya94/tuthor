@@ -173,7 +173,7 @@ function Intro({ onStart, l }) {
           ))}
         </div>
         <button onClick={onStart}
-          className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-4 rounded-xl transition-colors text-lg mb-3">
+          className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 rounded-xl transition-colors text-lg mb-3">
           {T('Empezar examen →', 'Start exam →', 'Començar examen →')}
         </button>
         <Link to={localPath('/juegos/portero')}

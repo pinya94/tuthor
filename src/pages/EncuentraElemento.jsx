@@ -98,7 +98,7 @@ function DifficultyScreen({ onSelect, t, l }) {
 
 
         <button onClick={() => onSelect(dif)}
-          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
+          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
           {t.empezar}
         </button>
         <ComoSeJuega>
@@ -316,7 +316,7 @@ export default function EncuentraElemento() {
             )}
           </div>
           <button onClick={marcar} disabled={!guess}
-            className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100">
+            className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100">
             {t.marcar}
           </button>
         </div>
@@ -324,7 +324,7 @@ export default function EncuentraElemento() {
       {isResult && (
         <div className="w-full max-w-2xl px-1 mt-4">
           <button onClick={() => next(dificultad)}
-            className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02]">
+            className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">
             {t.siguiente}
           </button>
         </div>

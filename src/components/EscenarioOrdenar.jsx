@@ -112,7 +112,7 @@ export default function EscenarioOrdenar({ pasos, onConfirm }) {
       <button
         onClick={() => onConfirm(slots.map(s => s.id))}
         disabled={!completo}
-        className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 disabled:bg-white/10 disabled:text-white/30 text-black font-black text-lg rounded-xl transition-all"
+        className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 disabled:bg-white/10 disabled:text-white/30 text-black font-black text-lg rounded-xl transition-all"
       >
         {tr({ es: 'Confirmar orden', en: 'Confirm order', ca: 'Confirma l\'ordre' })}
       </button>

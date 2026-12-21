@@ -28,7 +28,7 @@ export default function EresProfesor({ className = '' }) {
   return (
     <section className={`rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] ${className}`}>
       <div className="relative bg-teal-500/[0.06] border-b sm:border-b-0 sm:border-r border-white/[0.06] flex items-center justify-center p-3">
-        <ArteAula alumnos={14} className="w-full max-w-[300px] aspect-video" />
+        <ArteAula alumnos={14} className="w-full max-w-[300px] aspect-video rounded-xl" />
       </div>
       <div className="p-5">
         <p className="text-teal-300 text-[11px] font-bold uppercase tracking-widest mb-1">

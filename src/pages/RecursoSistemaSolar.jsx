@@ -185,7 +185,7 @@ export default function RecursoSistemaSolar() {
       {/* Tiempo */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <button type="button" onClick={() => setJugando(j => !j)}
-          className="text-sm font-black px-4 py-2 rounded-xl bg-[#EDAE49] text-black hover:bg-amber-400 transition-colors">
+          className="text-sm font-black px-4 py-2 rounded-xl bg-[#EDAE49] text-black hover:bg-amber-300 transition-colors">
           {tr(jugando ? TX.pausa : TX.play)}
         </button>
         {VELOCIDADES.map(v => (

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NivelBarras } from '../components/IntroJuego'
 import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
 import { EVENTOS_HISTORIA, calcularMargen } from '../data/historiaEvents'
 import { PORTADAS } from '../data/portadas'
@@ -216,8 +217,8 @@ export default function HistoriaTema() {  const location       = useLocation()
                   : 'text-white/40 hover:text-white/70'
               }`}
             >
-              <span className="text-base">{n.emoji}</span>
-              <span className="hidden sm:inline">{n.label}</span>
+              <NivelBarras clave={n.id} />
+              <span>{n.label}</span>
             </button>
           ))}
         </div>

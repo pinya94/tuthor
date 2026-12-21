@@ -295,7 +295,7 @@ export default function TocaOrquesta() {
             </div>
           )}
           <button onClick={() => setScreen('tocar')} disabled={!libre && !nivelAbierto(progreso, obraId, nivel)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors disabled:opacity-40">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors disabled:opacity-40">
             {tr({ es: '▶ Ver mi partitura', en: '▶ See my part', ca: '▶ Veure la meva partitura' })}
           </button>
           <Link to={localPath(`/recursos/ensayo-orquesta?obra=${obraId}`)}
@@ -380,7 +380,7 @@ export default function TocaOrquesta() {
       <div className="w-full max-w-3xl">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="min-w-0">
-            <p className="text-white/40 text-xs uppercase tracking-widest truncate">{DIFS[nivel].emoji} {tr(DIFS[nivel].label)} · {tr(obra.voces[vozId].nombre)}</p>
+            <p className="text-white/40 text-xs uppercase tracking-widest truncate">{tr(DIFS[nivel].label)} · {tr(obra.voces[vozId].nombre)}</p>
             <p className="text-white font-bold truncate">{tr(obra.titulo)} · {nombreInst(instId)}</p>
           </div>
           <button type="button" disabled={ocupado} onClick={() => setScreen('intro')} className="shrink-0 text-white/60 text-xs underline disabled:opacity-30">

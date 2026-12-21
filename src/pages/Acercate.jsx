@@ -317,7 +317,7 @@ export default function Acercate() {
         </div>
 
         <button onClick={iniciar}
-          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
           {tr({ es: '¡Empezar!', en: 'Start!', ca: 'Començar!' })}
         </button>
 
@@ -366,7 +366,7 @@ export default function Acercate() {
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="flex flex-col items-center bg-white/5 border border-white/10 rounded-xl py-2 px-1">
           <span className="text-white/30 text-[9px] uppercase tracking-wider font-semibold">{tr({ es: 'Nivel', en: 'Level', ca: 'Nivell' })}</span>
-          <span className="text-white font-bold text-sm mt-0.5">{cfg.emoji} {tr(cfg.label)}</span>
+          <span className="text-white font-bold text-sm mt-0.5">{tr(cfg.label)}</span>
         </div>
         <div className="flex flex-col items-center bg-amber-500/15 border-2 border-amber-500/50 rounded-2xl py-2 px-1">
           <span className="text-amber-400/70 text-[9px] uppercase tracking-widest font-semibold">{tr({ es: 'Objetivo', en: 'Target', ca: 'Objectiu' })}</span>

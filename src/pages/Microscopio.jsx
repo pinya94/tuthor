@@ -102,7 +102,7 @@ function IntroScreen({ onStart, l }) {
         <p className="text-white/40 text-xs text-center mb-5">⏱️ {GAME_TIME}s · {T('ptsVal', l)}</p>
 
         <button onClick={() => onStart(fuente, nivel)}
-          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {T('start', l)}
         </button>
         <ComoSeJuega>

@@ -20,7 +20,7 @@ function Question({ round, phase, answer, onAnswer, l }) {
       {reveal && <p className="text-white/60 text-sm mb-1 text-center">💡 {round.explica[l] ?? round.explica.es}</p>}
       {!reveal && (
         <button onClick={() => onAnswer(sel)} disabled={sel.length === 0}
-          className="w-full py-3 rounded-xl text-base font-black bg-[#EDAE49] text-black hover:bg-amber-400 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          className="w-full py-3 rounded-xl text-base font-black bg-[#EDAE49] text-black hover:bg-amber-300 transition disabled:opacity-40 disabled:cursor-not-allowed">
           {l === 'en' ? '✓ Check' : l === 'ca' ? '✓ Comprovar' : '✓ Comprobar'}
         </button>
       )}

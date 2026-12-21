@@ -328,7 +328,7 @@ function DevTools({ uid }) {
       <div className="flex items-center gap-4 flex-wrap">
         <button
           onClick={giveAllCosmetics}
-          className="bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm px-4 py-2 rounded-xl transition-colors"
+          className="bg-amber-500 hover:bg-amber-300 text-black font-bold text-sm px-4 py-2 rounded-xl transition-colors"
         >
           🎁 Darme todos los cosméticos
         </button>

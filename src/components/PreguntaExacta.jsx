@@ -68,7 +68,7 @@ export default function PreguntaExacta({ round, phase, onAnswer, l }) {
       {!corregida ? (
         <>
           <button type="button" onClick={() => onAnswer(respuesta)} disabled={vacia}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition disabled:opacity-30 disabled:cursor-not-allowed">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition disabled:opacity-30 disabled:cursor-not-allowed">
             {tr(TX.confirmar)}
           </button>
           <p className="text-white/30 text-xs text-center mt-2">

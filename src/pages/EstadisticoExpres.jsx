@@ -6,10 +6,9 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { RANGOS, generarRonda, explicacion } from '../lib/estadisticoEngine'
 import GameEndScreen from '../components/GameEndScreen'
-import { ComoSeJuega } from '../components/IntroJuego'
+import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
-import { ArteJuego } from '../components/arte'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -182,11 +181,7 @@ export default function EstadisticoExpres() {
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
             {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
           </Link>
-          <div className="text-center mb-7">
-            <ArteJuego slug="estadistico-expres" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{tr({ es: 'Estadístico Exprés', en: 'Quick Statistician', ca: 'Estadístic Exprés' })}</h1>
-            <p className="text-white/40">{tr({ es: 'Calcula media, mediana, moda y rango a partir de datos reales', en: 'Calculate mean, median, mode and range from real data', ca: 'Calcula mitjana, mediana, moda i rang a partir de dades reals' })}</p>
-          </div>
+          <CabeceraJuego slug="estadistico-expres" titulo={tr({ es: 'Estadístico Exprés', en: 'Quick Statistician', ca: 'Estadístic Exprés' })} sub={tr({ es: 'Calcula media, mediana, moda y rango a partir de datos reales', en: 'Calculate mean, median, mode and range from real data', ca: 'Calcula mitjana, mediana, moda i rang a partir de dades reals' })} />
 
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">
@@ -195,6 +190,7 @@ export default function EstadisticoExpres() {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                   difId === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'
                 }`}>
+                <NivelBarras clave={id} />
                 {tr(DIF_LABEL[id])}
               </button>
             ))}
@@ -203,7 +199,7 @@ export default function EstadisticoExpres() {
 
 
           <button onClick={() => startGame(difId)}
-            className="w-full py-4 bg-sky-500 hover:bg-sky-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sky-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Comença! →' })}
           </button>
           <ComoSeJuega>
@@ -315,7 +311,7 @@ export default function EstadisticoExpres() {
             className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-center font-black text-xl tabular-nums focus:outline-none focus:border-sky-400"
           />
           <button onClick={resolver} disabled={bloqueado || inputVal === ''}
-            className="px-5 py-3 bg-sky-500 hover:bg-sky-400 disabled:opacity-30 text-black font-black rounded-xl transition-all">
+            className="px-5 py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
             ✓
           </button>
         </div>

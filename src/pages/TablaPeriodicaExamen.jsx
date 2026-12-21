@@ -464,7 +464,7 @@ export default function TablaPeriodicaExamen() {
             </div>
           </div>
           <button onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFase('jugando'); setNivelSel(null); resetQ() }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2">
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
@@ -574,7 +574,7 @@ export default function TablaPeriodicaExamen() {
         {!resuelto && !isChoice && (
           <button onClick={() => handleTextSubmit(inputVal)}
             disabled={!inputVal.trim() || !!feedback}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 disabled:opacity-30 text-black font-black rounded-xl transition-all">
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
             {en ? 'Confirm' : ca ? 'Confirmar' : 'Confirmar'}
           </button>
         )}

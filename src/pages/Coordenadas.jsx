@@ -200,7 +200,7 @@ export default function Coordenadas() {
 
 
           <button onClick={iniciar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {t.empezar}
           </button>
           <ComoSeJuega>
@@ -278,7 +278,7 @@ export default function Coordenadas() {
         </div>
 
         <button onClick={confirmar}
-          className="w-full mt-5 py-5 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20">
+          className="w-full mt-5 py-5 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20">
           {t.confirmar}
         </button>
       </div>
@@ -318,7 +318,7 @@ export default function Coordenadas() {
         {p.famoso && <span> · {p.famoso}</span>}
         </div>
         <button onClick={siguiente}
-          className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg transition-all hover:scale-[1.02]">
+          className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">
           {vidasRestantes <= 0 || rondas >= MAX_RONDAS || cola.length === 0 ? t.verResultado : t.siguiente}
         </button>
       </div>

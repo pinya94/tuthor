@@ -26,7 +26,7 @@ function Intro({ onStart, lang }) {
           <h1 className="text-3xl font-black text-white mb-2">{lang === 'ca' ? 'Línia Temporal' : lang === 'en' ? 'Timeline' : 'Línea Temporal'}</h1>
           <p className="text-white/50 text-sm">{lang === 'ca' ? 'Ordena la història del món' : lang === 'en' ? 'Sort the history of the world' : 'Ordena la historia del mundo'}</p>
         </div>
-        <button onClick={onStart} className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20">
+        <button onClick={onStart} className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20">
           {lang === 'ca' ? 'Començar →' : en ? 'Start →' : 'Empezar →'}
         </button>
         <ComoSeJuega>

@@ -70,7 +70,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
             {denoms.map(d => <Ficha key={d.v} d={d} onClick={() => setBandeja(b => [...b, d.v])} />)}
           </div>
           <button onClick={() => onAnswer(total)} disabled={total === 0}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:opacity-40 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
             {l === 'en' ? 'Confirm →' : 'Confirmar →'}
           </button>
         </>

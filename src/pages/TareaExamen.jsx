@@ -129,7 +129,7 @@ export default function TareaExamen() {
           ))}
 
           <button type="submit" disabled={enviando || respuestas.some(r => r === null)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 disabled:opacity-40 text-black font-black text-base transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-40 text-black font-black text-base transition-colors">
             {enviando ? tr({ es: 'Enviando…', en: 'Submitting…', ca: 'Enviant…' }) : tr({ es: 'Enviar respuestas', en: 'Submit answers', ca: 'Enviar respostes' })}
           </button>
         </form>

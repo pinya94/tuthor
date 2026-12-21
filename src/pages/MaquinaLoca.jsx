@@ -10,7 +10,7 @@ import PreguntaMaquina from '../components/maquinaLoca/PreguntaMaquina'
 import PartidaPareja from '../components/maquinaLoca/PartidaPareja'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
-import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
+import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useRitmoPartida } from '../lib/useRitmoPartida'
@@ -168,7 +168,7 @@ export default function MaquinaLoca() {
           titulo={tr({ es: '🤖 La Máquina Loca', en: '🤖 The Crazy Machine', ca: '🤖 La Màquina Boja' })}
           sub={tr({ es: `Lee la orden en ${idiomaTxt} y arregla la máquina`, en: `Read the order in ${idiomaTxt} and fix the machine`, ca: `Llegeix l’ordre en ${idiomaTxt} i arregla la màquina` })} />
         <div className="mb-3"><SelectorAprender aprender={aprender} onCambia={cambiaAprender} /></div>
-        <button onClick={() => startGame('facil')} className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+        <button onClick={() => startGame('facil')} className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {tr({ es: '▶ Jugar', en: '▶ Play', ca: '▶ Jugar' })}
         </button>
         <button onClick={() => setScreen('pareja')} className="w-full mt-2 py-3 rounded-2xl bg-white/5 border border-white/15 text-white font-bold">
@@ -301,7 +301,7 @@ function MenuPareja({ codigo: inicial, nivel, aprender, onEmpieza, onVolver }) {
             <p className="text-white font-bold mb-2">{tr({ es: 'Crear partida', en: 'Create a game', ca: 'Crear partida' })}</p>
             <div className="flex gap-1.5 mb-3">
               {Object.entries(DIFS).map(([id, d]) => (
-                <button key={id} onClick={() => setNivelNuevo(id)} className={`flex-1 py-2 rounded-lg text-xs font-bold ${nivelNuevo === id ? 'bg-white/15 text-white' : 'text-white/45 bg-white/[0.03]'}`}>{d.emoji} {tr(d.label)}</button>
+                <button key={id} onClick={() => setNivelNuevo(id)} className={`flex-1 py-2 rounded-lg text-xs font-bold ${nivelNuevo === id ? 'bg-white/15 text-white' : 'text-white/45 bg-white/[0.03]'}`}><NivelBarras clave={id} className="w-4 h-4 inline -mt-0.5 mr-1" />{tr(d.label)}</button>
               ))}
             </div>
             <button onClick={() => setCodigo(nuevoCodigo(nivelNuevo, Math.random, aprender))} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black">{tr({ es: 'Crear código', en: 'Create code', ca: 'Crear codi' })}</button>

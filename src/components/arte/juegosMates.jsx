@@ -1,6 +1,6 @@
 // Arte de los juegos de matemáticas. Familia violeta con acentos ámbar/rosa.
 // Cada dibujo enseña la mecánica real del juego, no un símbolo genérico.
-import { Lienzo, T, Flecha, FlechaCurva, Balon } from './base'
+import { Lienzo, T, Flecha, FlechaCurva, Balon, destello } from './base'
 
 function Acercate(p) {
   return (
@@ -425,18 +425,20 @@ function CruceRectas(p) {
 }
 
 function LaFiesta(p) {
-  // La receta es para 4 y vienen 6: el bol se llena con bolsitas de 100 g
+  // La tarta era para 4 y vienen 6.
   return (
     <Lienzo {...p}>
-      <rect x="24" y="20" width="84" height="96" rx="10" fill="#FDF4FF" stroke="#D946EF" strokeWidth="2.5" />
-      <T x={66} y={42} s={13} c="#86198F">× 4</T>
-      <path d="M38 56H94M38 72H86M38 88H90" stroke="#E879F9" strokeWidth="5" strokeLinecap="round" />
-      <Flecha x1={114} y1={68} x2={136} y2={68} c="#FBBF24" />
-      <path d="M144 70H220Q216 112 182 112Q148 112 144 70Z" fill="#F59E0B" stroke="#2A1410" strokeWidth="3" strokeLinejoin="round" />
-      <rect x="152" y="40" width="24" height="24" rx="5" fill="#FDE68A" stroke="#2A1410" strokeWidth="2.5" />
-      <rect x="186" y="30" width="24" height="24" rx="5" fill="#FDE68A" stroke="#2A1410" strokeWidth="2.5" />
-      <T x={182} y={96} s={14} c="#2A1410">× 6</T>
-      <circle cx="226" cy="22" r="7" fill="#F472B6" /><path d="M226 29V44" stroke="#F472B6" strokeWidth="2" />
+      <path d="M34 62Q40 86 58 96M58 50Q60 74 66 92" stroke="#94A3B8" strokeWidth="1.8" fill="none" />
+      <ellipse cx="32" cy="42" rx="17" ry="21" fill="#38BDF8" /><ellipse cx="26" cy="34" rx="4" ry="7" fill="#BAE6FD" /><path d="M28 66H37L32.5 61Z" fill="#38BDF8" />
+      <ellipse cx="58" cy="28" rx="16" ry="20" fill="#A855F7" /><ellipse cx="52" cy="21" rx="4" ry="6" fill="#E9D5FF" /><path d="M54 51H62L58 46Z" fill="#A855F7" />
+      <ellipse cx="121" cy="116" rx="74" ry="9" fill="#CBD5E1" />
+      <path d="M66 80H176V108Q176 115 169 115H73Q66 115 66 108Z" fill="#FDE68A" /><rect x="66" y="94" width="110" height="7" fill="#F472B6" />
+      <path d="M66 82Q66 70 78 70H164Q176 70 176 82V85Q170 93 163 85Q156 97 149 85Q142 93 135 85Q128 99 121 85Q114 93 107 85Q100 97 93 85Q86 93 79 85Q72 93 66 85Z" fill="#EC4899" />
+      {[88, 110, 132, 154].map((x, i) => <g key={x}><rect x={x - 3} y="48" width="6" height="23" rx="2" fill={['#38BDF8', '#4ADE80', '#FBBF24', '#C084FC'][i]} /><path d={`M${x} 30c5 6 6 9 5 12a5 5 0 0 1-10 0c-1-3 1-6 5-12Z`} fill="#FB923C" /><circle cx={x} cy="42" r="2.5" fill="#FEF08A" /></g>)}
+      <circle cx="207" cy="32" r="17" fill="#334155" /><T x={207} y={38} s={16} c="#CBD5E1">4</T>
+      <Flecha x1={207} y1={54} x2={207} y2={68} c="#FBBF24" w={4} />
+      <circle cx="207" cy="92" r="20" fill="#FBBF24" /><T x={207} y={101} s={24} c="#422006">6</T>
+      <path d={destello(182, 20, 4) + destello(98, 14, 4) + destello(14, 84, 4)} fill="#FDE68A" />
     </Lienzo>
   )
 }
@@ -457,42 +459,40 @@ function Rebajas(p) {
 }
 
 function SigueSerie(p) {
-  // Tres figuras de puntos que crecen: 3 fijos (gris) y 2 más por figura (rosa).
-  const fig = (x0, k) => {
-    const out = []
-    for (let i = 0; i < 3; i++) out.push(<circle key={`f${i}`} cx={x0} cy={64 + i * 14} r="5" fill="#64748B" />)
-    for (let c = 1; c <= k; c++) for (let i = 0; i < 2; i++) out.push(<circle key={`${c}${i}`} cx={x0 + c * 14} cy={71 + i * 14} r="5" fill="#F472B6" />)
-    return out
-  }
+  // Escaleras de 1, 3 y 6 cuadrados; la siguiente está por construir.
+  const L = 15, B = 104
+  const escalera = (x0, n, vacia) => Array.from({ length: n }, (_, c) => Array.from({ length: c + 1 }, (_, f) => (
+    <rect key={c + '-' + f} x={x0 + c * (L + 1)} y={B - (f + 1) * (L + 1)} width={L} height={L} rx="3"
+      fill={vacia ? '#FBBF24' : c === n - 1 ? '#F472B6' : '#BE185D'} fillOpacity={vacia ? 0.12 : 1}
+      stroke={vacia ? '#FBBF24' : 'none'} strokeWidth="1.8" strokeDasharray="4 3" />
+  )))
   return (
     <Lienzo {...p}>
-      {fig(26, 1)}
-      {fig(84, 2)}
-      {fig(156, 3)}
-      <T x={40} y={118} s={12} c="#CBD5E1">5</T>
-      <T x={105} y={118} s={12} c="#CBD5E1">7</T>
-      <T x={184} y={118} s={12} c="#CBD5E1">9</T>
-      <T x={120} y={30} s={14} c="#FDE68A">2n + 3</T>
+      <path d="M12 107H228" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+      {escalera(20, 1)}{escalera(52, 2)}{escalera(100, 3)}{escalera(164, 4, true)}
+      <T x={27} y={126} s={14} c="#CBD5E1">1</T><T x={67} y={126} s={14} c="#CBD5E1">3</T><T x={123} y={126} s={14} c="#CBD5E1">6</T><T x={195} y={126} s={16} c="#FBBF24">?</T>
+      <FlechaCurva x1={27} y1={76} cx={40} cy={50} x2={62} y2={60} c="#94A3B8" w={2.5} /><FlechaCurva x1={70} y1={56} cx={86} cy={28} x2={116} y2={44} c="#94A3B8" w={2.5} /><FlechaCurva x1={126} y1={40} cx={144} cy={12} x2={184} y2={28} c="#FBBF24" w={3} />
     </Lienzo>
   )
 }
 
 function EscalaUniverso(p) {
-  // La regla de potencias de 10 con tres objetos: átomo, persona y galaxia.
-  const X = e => 24 + ((e + 10) / 31) * 192
+  // De lo más pequeño a lo más grande: átomo, persona, planeta y galaxia.
   return (
     <Lienzo {...p}>
-      <line x1="24" y1="92" x2="216" y2="92" stroke="#94A3B8" strokeWidth="3" />
-      {[-10, -5, 0, 5, 10, 15, 20].map(e => <line key={e} x1={X(e)} x2={X(e)} y1="84" y2="100" stroke={e === 0 ? '#FBBF24' : '#94A3B8'} strokeWidth="2.5" />)}
-      <circle cx={X(-10)} cy="58" r="10" fill="none" stroke="#38BDF8" strokeWidth="2.5" />
-      <circle cx={X(-10)} cy="58" r="3" fill="#38BDF8" />
-      <circle cx={X(0)} cy="50" r="7" fill="#FBBF24" />
-      <path d={`M${X(0) - 8} 76Q${X(0)} 54 ${X(0) + 8} 76Z`} fill="#FBBF24" />
-      <ellipse cx={X(20)} cy="58" rx="20" ry="8" fill="#A78BFA" opacity=".8" />
-      <circle cx={X(20)} cy="58" r="4" fill="#F5F3FF" />
-      <T x={X(0)} y={120} s={12} c="#FDE68A">10⁰</T>
-      <T x={X(-10)} y={120} s={12} c="#CBD5E1">10⁻¹⁰</T>
-      <T x={X(20)} y={120} s={12} c="#CBD5E1">10²⁰</T>
+      <path d="M10 104H224" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+      <path d="M218 97L228 104L218 111" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {[26, 72, 122, 188].map(x => <circle key={x} cx={x} cy="104" r="4.5" fill="#FBBF24" />)}
+      <g stroke="#38BDF8" strokeWidth="2"><ellipse cx="26" cy="78" rx="15" ry="6" transform="rotate(30 26 78)" /><ellipse cx="26" cy="78" rx="15" ry="6" transform="rotate(-30 26 78)" /></g><circle cx="26" cy="78" r="3.5" fill="#F87171" />
+      <circle cx="72" cy="54" r="8" fill="#FBBF24" /><path d="M59 92V78Q59 65 72 65T85 78V92Z" fill="#F59E0B" />
+      <circle cx="122" cy="62" r="25" fill="#0EA5E9" /><path d="M104 50q8-8 18-6t4 11t-12 6t-10-11ZM126 68q10-4 16 2q-4 12-14 14q-8-8-2-16Z" fill="#4ADE80" /><path d="M122 37a25 25 0 0 1 0 50a31 31 0 0 0 0-50Z" fill="#0C4A6E" fillOpacity=".4" />
+      <g transform="translate(194 50) rotate(-22)">
+        <ellipse rx="42" ry="19" fill="#7C3AED" fillOpacity=".45" />
+        <path d="M-38 3C-28 18 16 17 24 2C28-9 2-12-8-4M38-3C28-18-16-17-24-2C-28 9-2 12 8 4" stroke="#DDD6FE" strokeWidth="4" strokeLinecap="round" fill="none" />
+        <ellipse rx="10" ry="6.5" fill="#FEF3C7" />
+      </g>
+      <path d={destello(154, 18, 4) + destello(228, 84, 4) + destello(98, 22, 3)} fill="#FFFFFF" />
+      <T x={26} y={126} s={12} c="#BAE6FD">10⁻¹⁰</T><T x={72} y={126} s={12} c="#FDE68A">10⁰</T><T x={122} y={126} s={12} c="#BAE6FD">10⁷</T><T x={188} y={126} s={12} c="#DDD6FE">10²¹</T>
     </Lienzo>
   )
 }
@@ -516,30 +516,23 @@ function AnguloRecto(p) {
 }
 
 function BloquesPrimos(p) {
-  // 12 = 2·2·3 y 18 = 2·3·3, alineados por color; el mcd (2·3) va marcado.
-  const B = { 2: '#3B82F6', 3: '#22C55E' }
-  const filas = [[[2, 2], [3, 0]], [[2, 0], [3, 3]]]
-  const xs = [76, 106, 146, 176]
+  // 12 = 2·2·3 y 18 = 2·3·3: lo que comparten (2 y 3) está encendido y da 6.
+  const C = { 2: ['#2563EB', '#60A5FA'], 3: ['#16A34A', '#4ADE80'] }
+  const bloque = (x, y, v, on) => (
+    <g key={x + '-' + y} opacity={on ? 1 : 0.38}>
+      <rect x={x} y={y} width="32" height="32" rx="7" fill={C[v][0]} /><rect x={x} y={y} width="32" height="8" rx="4" fill={C[v][1]} />
+      <T x={x + 16} y={y + 25} s={17} c="#FFFFFF">{v}</T>
+      {on && <rect x={x} y={y} width="32" height="32" rx="7" stroke="#FFFFFF" strokeWidth="2.5" />}
+    </g>
+  )
   return (
     <Lienzo {...p}>
-      {filas.map((fila, r) => {
-        const y = 26 + r * 46
-        const huecos = fila.flat()
-        return (
-          <g key={r}>
-            <T x={40} y={y + 19} s={17} c="#F8FAFC">{r ? '18' : '12'}</T>
-            {huecos.map((v, i) => (v
-              ? <g key={i}>
-                  <rect x={xs[i]} y={y} width="26" height="26" rx="6" fill={B[v]} stroke={i === 0 || i === 2 ? '#FFFFFF' : 'none'} strokeWidth="2.5" />
-                  <T x={xs[i] + 13} y={y + 18} s={13} c="#FFFFFF">{v}</T>
-                </g>
-              : <rect key={i} x={xs[i]} y={y} width="26" height="26" rx="6" fill="none" stroke="#475569" strokeWidth="1.5" strokeDasharray="4 3" />))}
-          </g>
-        )
-      })}
-      <rect x="208" y="44" width="26" height="40" rx="8" fill="#FBBF24" />
-      <T x={221} y={60} s={9} c="#422006">mcd</T>
-      <T x={221} y={77} s={15} c="#422006">6</T>
+      <T x={26} y={49} s={20}>12</T><T x={26} y={105} s={20}>18</T>
+      {bloque(48, 26, 2, true)}{bloque(84, 26, 2, false)}{bloque(120, 26, 3, true)}
+      {bloque(48, 82, 2, true)}{bloque(84, 82, 3, false)}{bloque(120, 82, 3, true)}
+      <path d="M64 61V79M136 61V79" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="3 4" strokeLinecap="round" />
+      <Flecha x1={160} y1={70} x2={176} y2={70} c="#FBBF24" w={4} />
+      <circle cx="207" cy="70" r="24" fill="#FBBF24" stroke="#FDE68A" strokeWidth="3" /><T x={207} y={80} s={28} c="#422006">6</T>
     </Lienzo>
   )
 }

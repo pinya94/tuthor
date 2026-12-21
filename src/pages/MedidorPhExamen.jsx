@@ -63,7 +63,7 @@ function PreguntaPh({ round, phase, onAnswer, l }) {
         </div>
       ) : (
         <button onClick={() => valor != null && onAnswer(valor)} disabled={valor == null}
-          className="w-full py-3.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:bg-white/[0.06] disabled:text-white/40 transition">
+          className="w-full py-3.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:bg-white/[0.06] disabled:text-white/40 transition">
           {valor == null ? t('toca') : `${t('confirmar')} · ${cfg.porCategoria ? zonas[categoria(valor)] : `pH ${fmt(valor)}`}`}
         </button>
       )}

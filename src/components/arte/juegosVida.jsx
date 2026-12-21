@@ -23,21 +23,25 @@ function Spicy(p) {
 }
 
 function LaOrquesta(p) {
-  // Un violín, una trompeta y un tambor: tres familias de un vistazo.
+  // Cuerda, viento y percusión: violín, trompeta y tambor.
   return (
     <Lienzo {...p}>
-      <ellipse cx="46" cy="58" rx="13" ry="12" fill="#A0522D" />
-      <ellipse cx="46" cy="82" rx="17" ry="15" fill="#A0522D" />
-      <rect x="35" y="64" width="22" height="10" fill="#A0522D" />
-      <rect x="43" y="18" width="6" height="40" fill="#1F2937" />
-      <circle cx="46" cy="16" r="4" fill="#6B3410" />
-      <line x1="66" y1="104" x2="90" y2="22" stroke="#6B3410" strokeWidth="2.5" />
-      <path d="M100 62 L176 62" stroke="#EAB308" strokeWidth="5" />
-      <path d="M112 62 Q108 76 124 76 L156 76 Q166 76 162 62" stroke="#EAB308" strokeWidth="4" fill="none" />
-      {[128, 138, 148].map(x => <rect key={x} x={x - 3} y="50" width="6" height="28" rx="2" fill="#A16207" />)}
-      <path d="M176 59 L200 48 L200 76 L176 65 Z" fill="#EAB308" />
-      <rect x="150" y="92" width="64" height="24" fill="#DC2626" />
-      <ellipse cx="182" cy="92" rx="32" ry="7" fill="#F5F5F4" />
+      <g transform="rotate(-16 50 74)">
+        <path d="M50 46C66 46 70 58 65 68C61 74 64 78 69 84C78 100 68 118 50 118C32 118 22 100 31 84C36 78 39 74 35 68C30 58 34 46 50 46Z" fill="#B45309" />
+        <path d="M50 51C61 51 64 59 60 67C56 74 59 80 63 86C70 99 63 113 50 113C37 113 30 99 37 86C41 80 44 74 40 67C36 59 39 51 50 51Z" fill="#D97706" />
+        <rect x="46" y="14" width="8" height="68" rx="2" fill="#292524" /><path d="M50 14c-7 0-7-9 0-9s7 9 0 9Z" fill="#92400E" /><path d="M42 18H58M42 25H58" stroke="#92400E" strokeWidth="4" strokeLinecap="round" />
+        <path d="M44 104H56L53 88H47Z" fill="#292524" /><path d="M41 86H59" stroke="#FDE68A" strokeWidth="3" strokeLinecap="round" />
+        <path d="M37 82q-4 6 0 12M63 82q4 6 0 12" stroke="#451A03" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M48 20V96M52 20V96" stroke="#FEF3C7" strokeWidth=".9" />
+      </g>
+      <path d="M92 116L108 18" stroke="#A16207" strokeWidth="4" strokeLinecap="round" /><path d="M97 114L112 22" stroke="#FEF3C7" strokeWidth="1.5" />
+      <path d="M118 34H200" stroke="#FACC15" strokeWidth="7" strokeLinecap="round" /><rect x="114" y="28" width="7" height="12" rx="2" fill="#FDE68A" />
+      <path d="M140 36Q130 36 130 45T140 54H180Q190 54 190 45T180 36" stroke="#EAB308" strokeWidth="6" fill="none" />
+      {[148, 160, 172].map(x => <g key={x}><rect x={x - 4} y="24" width="8" height="34" rx="2.5" fill="#CA8A04" /><rect x={x - 3} y="17" width="6" height="5" rx="2" fill="#FEF3C7" /></g>)}
+      <path d="M194 30Q216 28 226 12V56Q216 40 194 38Z" fill="#FACC15" /><ellipse cx="226" cy="34" rx="5" ry="22" fill="#A16207" />
+      <path d="M126 88V114Q126 128 170 128T214 114V88Z" fill="#DC2626" /><path d="M126 94L148 122L170 98L192 122L214 94" stroke="#FEF3C7" strokeWidth="2.5" strokeLinejoin="round" fill="none" />
+      <ellipse cx="170" cy="88" rx="44" ry="11" fill="#F8FAFC" stroke="#FACC15" strokeWidth="3.5" />
+      <path d="M150 85L128 66M186 84L214 68" stroke="#D6A860" strokeWidth="4" strokeLinecap="round" /><circle cx="152" cy="86" r="4" fill="#FEF3C7" /><circle cx="184" cy="85" r="4" fill="#FEF3C7" />
     </Lienzo>
   )
 }
@@ -86,20 +90,15 @@ function PentagramaPath(p) {
 }
 
 function OjoAlMensaje(p) {
-  // Un móvil con un mensaje y un enlace marcado con la bandera roja.
+  // Un anzuelo saliendo de un mensaje con enlace: pesca de contraseñas.
   return (
     <Lienzo {...p}>
-      <rect x="78" y="10" width="84" height="104" rx="12" fill="#1E293B" />
-      <rect x="84" y="20" width="72" height="84" rx="4" fill="#F8FAFC" />
-      <rect x="90" y="28" width="52" height="22" rx="8" fill="#E2E8F0" />
-      <rect x="95" y="34" width="38" height="4" rx="2" fill="#94A3B8" /><rect x="95" y="42" width="26" height="4" rx="2" fill="#94A3B8" />
-      <rect x="90" y="56" width="58" height="24" rx="8" fill="#E2E8F0" />
-      <rect x="94" y="62" width="48" height="12" rx="3" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-      <rect x="98" y="66" width="36" height="4" rx="2" fill="#2563EB" />
-      <path d="M170 30 L170 78" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
-      <path d="M172 32 L204 40 L172 50 Z" fill="#DC2626" />
-      <path d="M40 86 Q52 60 70 70" stroke="#0EA5E9" strokeWidth="3" fill="none" />
-      <path d="M40 86 L40 98 M36 94 L40 98 L44 94" stroke="#0EA5E9" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <rect x="26" y="6" width="92" height="150" rx="16" fill="#334155" /><rect x="32" y="14" width="80" height="142" rx="10" fill="#0B1226" /><rect x="58" y="9" width="28" height="4" rx="2" fill="#0B1226" />
+      <rect x="40" y="26" width="50" height="24" rx="9" fill="#475569" /><path d="M48 35H80M48 42H70" stroke="#CBD5E1" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M50 60H166Q176 60 176 70V100Q176 110 166 110H64L46 122V70Q46 60 50 60Z" fill="#F8FAFC" />
+      <path d="M62 74H142" stroke="#94A3B8" strokeWidth="5" strokeLinecap="round" /><path d="M62 90H128" stroke="#2563EB" strokeWidth="6" strokeLinecap="round" /><path d="M62 98H128" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" />
+      <path d="M200 0V74" stroke="#CBD5E1" strokeWidth="2.5" /><circle cx="200" cy="34" r="8" fill="#EF4444" /><path d="M192 34a8 8 0 0 0 16 0Z" fill="#F8FAFC" />
+      <path d="M200 70V94A20 20 0 0 1 160 94V86" stroke="#94A3B8" strokeWidth="6" strokeLinecap="round" fill="none" /><path d="M152 94L160 80L169 93Z" fill="#94A3B8" /><circle cx="200" cy="69" r="4.5" stroke="#94A3B8" strokeWidth="3" />
     </Lienzo>
   )
 }
@@ -221,13 +220,17 @@ function TocaOrquesta(p) {
 }
 
 function QuienDesafina(p) {
+  // Un afinador con la aguja fuera del verde y una nota que tiembla.
+  const pol = (r, g) => `${(94 + r * Math.cos((g - 90) * Math.PI / 180)).toFixed(1)} ${(104 + r * Math.sin((g - 90) * Math.PI / 180)).toFixed(1)}`
+  const arco = (a, b, c) => <path d={`M${pol(70, a)}A70 70 0 0 1 ${pol(70, b)}`} stroke={c} strokeWidth="13" fill="none" />
   return (
     <Lienzo {...p}>
-      <path d="M24 32L24 32.0L28 36.9L32 40.2L36 40.9L40 38.8L44 34.5L48 29.5L52 25.2L56 23.1L60 23.8L64 27.2L68 32.0L72 36.9L76 40.2L80 40.9L84 38.8L88 34.5L92 29.4L96 25.2L100 23.1L104 23.8L108 27.2L112 32.0L116 36.9L120 40.2L124 40.9L128 38.8L132 34.5L136 29.4L140 25.2L144 23.1L148 23.8L152 27.2L156 32.1L160 36.9L164 40.2L168 40.9L172 38.8L176 34.5L180 29.4L184 25.1L188 23.1L192 23.8L196 27.2L200 32.1L204 36.9L208 40.2L212 40.9L216 38.7" stroke="#FBBF24" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M24 68L24 68.0L28 73.9L32 76.9L36 75.6L40 70.5L44 64.2L48 59.8L52 59.4L56 63.2L60 69.3L64 74.8L68 77.0L72 74.8L76 69.2L80 63.1L84 59.4L88 59.8L92 64.3L96 70.6L100 75.6L104 76.9L108 73.9L112 67.9L116 62.1L120 59.1L124 60.5L128 65.5L132 71.8L136 76.2L140 76.6L144 72.8L148 66.6L152 61.1L156 59.0L160 61.3L164 66.8L168 72.9L172 76.7L176 76.1L180 71.6L184 65.4L188 60.4L192 59.1L196 62.2L200 68.1L204 74.0L208 76.9L212 75.5L216 70.4" stroke="#F87171" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M24 104L24 104.0L28 108.9L32 112.2L36 112.9L40 110.8L44 106.5L48 101.5L52 97.2L56 95.1L60 95.8L64 99.2L68 104.0L72 108.9L76 112.2L80 112.9L84 110.8L88 106.5L92 101.4L96 97.2L100 95.1L104 95.8L108 99.2L112 104.0L116 108.9L120 112.2L124 112.9L128 110.8L132 106.5L136 101.4L140 97.2L144 95.1L148 95.8L152 99.2L156 104.1L160 108.9L164 112.2L168 112.9L172 110.8L176 106.5L180 101.4L184 97.1L188 95.1L192 95.8L196 99.2L200 104.1L204 108.9L208 112.2L212 112.9L216 110.7" stroke="#FBBF24" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="222" cy="68" r="10" fill="#7F1D1D" />
-      <text x="222" y="73" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FECACA">!</text>
+      <path d="M10 120V104A84 84 0 0 1 178 104V120Q178 124 174 124H14Q10 124 10 120Z" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+      {arco(-78, -42, '#EF4444')}{arco(-39, -15, '#F59E0B')}{arco(-12, 12, '#22C55E')}{arco(15, 39, '#F59E0B')}{arco(42, 78, '#EF4444')}
+      <path d={`M94 104L${pol(58, 54)}`} stroke="#F8FAFC" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="94" cy="104" r="9" fill="#F8FAFC" /><circle cx="94" cy="104" r="4" fill="#EF4444" />
+      <g transform="rotate(12 208 60)"><ellipse cx="200" cy="80" rx="12" ry="9" transform="rotate(-20 200 80)" fill="#FB7185" /><path d="M211 77V32Q224 38 224 54" stroke="#FB7185" strokeWidth="5" strokeLinecap="round" fill="none" /></g>
+      <path d="M180 44q-6 6 0 12t0 12M234 84q6 6 0 12t0 12" stroke="#FDA4AF" strokeWidth="3" strokeLinecap="round" fill="none" />
     </Lienzo>
   )
 }

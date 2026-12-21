@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { NivelBarras } from '../components/IntroJuego'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -123,7 +124,7 @@ export default function MenorAMayorExamen() {
                 className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                   difId === d.id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'
                 }`}>
-                {d.emoji} {tr(d.label)}
+                <NivelBarras clave={d.id} />{tr(d.label)}
               </button>
             ))}
           </div>
@@ -146,7 +147,7 @@ export default function MenorAMayorExamen() {
           </div>
 
           <button onClick={() => empezar(difId)}
-            className="w-full py-4 bg-sky-500 hover:bg-sky-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sky-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: 'Empezar el examen →', en: 'Start the exam →', ca: 'Començar l\'examen →' })}
           </button>
         </div>
@@ -190,7 +191,7 @@ export default function MenorAMayorExamen() {
             ))}
           </div>
           <div className="flex flex-col gap-3">
-            <button onClick={() => empezar(difId)} className="w-full bg-sky-500 hover:bg-sky-400 text-black font-black py-3 rounded-xl transition-colors">
+            <button onClick={() => empezar(difId)} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-3 rounded-xl transition-colors">
               {tr({ es: 'Repetir ↺', en: 'Retry ↺', ca: 'Repetir ↺' })}
             </button>
             <Link to={localPath('/juegos/menor-a-mayor')} className="block text-center w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-medium py-3 rounded-xl transition-colors">

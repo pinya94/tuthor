@@ -432,7 +432,7 @@ export default function PentagramaPath() {
 
 
           <button onClick={startSurvivor}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
             🔥 {tr({ es: '¡Empezar!', en: 'Start!', ca: 'Comença!' })}
           </button>
 
@@ -511,7 +511,7 @@ export default function PentagramaPath() {
               {tr({ es: 'La partida está congelada — tómate el tiempo que necesites', en: 'The run is frozen — take all the time you need', ca: 'La partida està congelada — pren-te el temps que necessitis' })}
             </p>
             <button onClick={reanudar}
-              className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
+              className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
               ▶ {tr({ es: 'Reanudar', en: 'Resume', ca: 'Reprendre' })}
             </button>
             <ComoSeJuega>

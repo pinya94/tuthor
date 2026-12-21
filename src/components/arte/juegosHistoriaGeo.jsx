@@ -1,6 +1,7 @@
 // Arte de los juegos de historia (pergamino/ámbar) y geografía (verde
 // azulado). Cada dibujo enseña la mecánica real del juego.
-import { Lienzo, T, Punta } from './base'
+import { Lienzo, T, Punta, estrella, destello } from './base'
+import { MUNDO, AFRICA, EUROPA, UE } from './mapas'
 
 // ── HISTORIA ───────────────────────────────────────────────────────────────
 
@@ -250,37 +251,37 @@ function QuienLoPenso(p) {
 }
 
 function QuienDecide(p) {
-  // El organigrama del Estado en pequeño: la Corona arriba y tres poderes debajo.
-  const cols = [[44, '#3B82F6'], [120, '#F59E0B'], [196, '#22C55E']]
+  // Un parlamento: frontón, columnas y escalinata, con la pregunta en el centro.
   return (
     <Lienzo {...p}>
-      <rect x="92" y="12" width="56" height="22" rx="6" fill="#FACC15" />
-      <path d="M120 34 V46 M44 46 H196 M44 46 V56 M120 46 V56 M196 46 V56" stroke="#94A3B8" strokeWidth="2.5" fill="none" />
-      {cols.map(([x, c]) => (
-        <g key={x}>
-          <rect x={x - 30} y="56" width="60" height="18" rx="5" fill={c} />
-          <rect x={x - 30} y="80" width="60" height="16" rx="5" fill="#1E293B" stroke={c} strokeWidth="2" />
-          <rect x={x - 30} y="100" width="60" height="16" rx="5" fill="#1E293B" stroke={c} strokeWidth="2" />
-        </g>
+      <rect x="117.5" y="4" width="3" height="28" fill="#CBD5E1" />
+      <path d="M120.5 5H146V19H120.500Z" fill="#DC2626" /><path d="M120.5 9H146V15H120.500Z" fill="#FACC15" />
+      <path d="M36 62L120 26L204 62Z" fill="#F1E3C6" /><path d="M58 58L120 32L182 58Z" fill="#D9C39A" />
+      <rect x="32" y="62" width="176" height="9" rx="2" fill="#FFF6E3" />
+      <rect x="44" y="71" width="152" height="40" fill="#8C7550" />
+      {[46, 72, 98, 128, 154, 180].map(x => (
+        <g key={x}><rect x={x} y="74" width="14" height="34" fill="#F1E3C6" /><rect x={x + 9} y="74" width="5" height="34" fill="#D9C39A" /><rect x={x - 2} y="71" width="18" height="4" rx="1" fill="#FFF6E3" /><rect x={x - 2} y="107" width="18" height="4" rx="1" fill="#FFF6E3" /></g>
       ))}
+      <rect x="30" y="111" width="180" height="7" rx="1.5" fill="#F1E3C6" /><rect x="20" y="118" width="200" height="8" rx="1.5" fill="#D9C39A" />
+      <circle cx="120" cy="50" r="13" fill="#2563EB" stroke="#FFF6E3" strokeWidth="2.5" /><T x={120} y={56} s={17} c="#FFFFFF">?</T>
     </Lienzo>
   )
 }
 
 function Europa27(p) {
-  // El círculo de doce estrellas de la bandera europea sobre azul.
-  const estrella = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r
-    return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`
-  }).join(' ')
+  // El mapa de verdad, con los 27 en azul y las doce estrellas encima.
   return (
     <Lienzo {...p}>
-      <rect x="62" y="14" width="116" height="80" rx="8" fill="#1D4ED8" />
+      <clipPath id="marco-eu"><rect width="240" height="135" rx="14" /></clipPath>
+      <g clipPath="url(#marco-eu)">
+      <rect width="240" height="135" fill="#0B1E3D" />
+      <path d={EUROPA} fill="#28406B" />
+      {UE.map((d, i) => <path key={i} d={d} fill="#2563EB" stroke="#93C5FD" strokeWidth=".8" strokeLinejoin="round" />)}
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2
-        return <polygon key={i} points={estrella(120 + 28 * Math.cos(a), 54 + 28 * Math.sin(a), 6)} fill="#FACC15" />
+        return <path key={i} d={estrella(122 + 46 * Math.cos(a), 72 + 46 * Math.sin(a), 8)} fill="#FACC15" stroke="#0B1E3D" strokeWidth="1.2" />
       })}
-      <T x={120} y={118} s={13} c="#CBD5E1">27</T>
+      </g>
     </Lienzo>
   )
 }
@@ -302,64 +303,64 @@ function PuzleMapa(p) {
       {/* el hueco */}
       <path d="M60 56L84 46L104 50L118 84L96 92L70 84Z" fill="#0b1226" stroke="#FBBF24" strokeWidth="2" strokeDasharray="4 3" />
       {/* la pieza arrastrada */}
-      <g transform="translate(118 -4) rotate(-8 82 70)">
+      <g transform="translate(104 -4) rotate(-8 82 70)">
         <path d="M60 56L84 46L104 50L118 84L96 92L70 84Z" fill="#FBBF24" stroke="#fff" strokeWidth="2" />
       </g>
-      <path d="M182 96Q150 110 112 78" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="2 5" strokeLinecap="round" />
+      <path d="M172 96Q146 108 112 78" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="2 5" strokeLinecap="round" />
       <Punta x={112} y={78} ang={215} c="#FBBF24" />
-      <circle cx="196" cy="84" r="6" fill="#F8FAFC" stroke="#0E2A47" strokeWidth="2" />
+      <circle cx="184" cy="84" r="6" fill="#F8FAFC" stroke="#0E2A47" strokeWidth="2" />
     </Lienzo>
   )
 }
 
 function ContinentesOceanos(p) {
-  // Mapamundi sencillo: un continente ya tocado (verde), puntos de océano y
-  // la etiqueta del que se acaba de acertar.
+  // Mapamundi real con un continente ya tocado y un océano por tocar.
   return (
     <Lienzo {...p}>
-      <rect x="14" y="10" width="212" height="112" rx="12" fill="#0E2A47" />
-      {/* América */}
-      <path d="M40 30q14-8 30-2q4 10-6 18q-6 6-2 12q6 4 10 14q2 14-6 28q-4 6-8 0q-4-14-10-22q-6-8-4-16q-12-6-12-16q0-10 8-16z" fill="#2B4A7A" />
-      {/* Europa y África (África, la tocada) */}
-      <path d="M108 28q10-6 22-2q2 8-6 12q-8 2-14-2q-4-4-2-8z" fill="#2B4A7A" />
-      <path d="M106 48q14-6 28 0q6 10 2 22q-4 12-12 22q-6 6-10-2q-4-12-8-20q-6-10 0-22z" fill="#22C55E" />
-      {/* Asia y Oceanía */}
-      <path d="M134 26q24-8 52-2q12 6 8 18q-8 10-24 10q-8 8-18 4q-10-6-14-16q-6-6-4-14z" fill="#2B4A7A" />
-      <path d="M176 82q12-6 24 0q4 8-4 14q-10 4-18 0q-6-6-2-14z" fill="#2B4A7A" />
-      {/* Puntos de océano */}
-      <circle cx="84" cy="66" r="6" fill="#F8FAFC" stroke="#0E2A47" strokeWidth="2" />
-      <circle cx="160" cy="84" r="6" fill="#38BDF8" stroke="#0E2A47" strokeWidth="2" />
-      <circle cx="30" cy="94" r="6" fill="#F8FAFC" stroke="#0E2A47" strokeWidth="2" />
-      <rect x="128" y="96" width="64" height="18" rx="9" fill="#38BDF8" />
-      <T x={160} y={109} s={11} c="#0E2A47">ÍNDICO</T>
-      <T x={120} y={72} s={11} c="#0E2A47">ÁFRICA</T>
+      <clipPath id="marco-co"><rect width="240" height="135" rx="14" /></clipPath>
+      <g clipPath="url(#marco-co)">
+      <rect width="240" height="135" fill="#0C3B66" />
+      <path d="M0 40H240M0 74H240M0 108H240M60 0V135M120 0V135M180 0V135" stroke="#FFFFFF" strokeOpacity=".07" strokeWidth="1.2" />
+      <path d={MUNDO} fill="#7FA8C9" />
+      <path d={AFRICA} fill="#22C55E" stroke="#DCFCE7" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M124 72l5 5 10-11" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="42" cy="92" r="15" fill="#FBBF24" fillOpacity=".2" />
+      <circle cx="42" cy="92" r="10" fill="#FBBF24" stroke="#FFFFFF" strokeWidth="2.5" />
+      <T x={42} y={97} s={14} c="#422006">?</T>
+      </g>
     </Lienzo>
   )
 }
 
 function QueHoraEs(p) {
-  // Franjas de husos sobre el planeta y dos relojes con horas distintas.
+  // El mismo mapa, medio de noche y medio de día, con dos relojes.
   const reloj = (cx, h, c) => {
-    const a = (h % 12) / 12 * Math.PI * 2 - Math.PI / 2
+    const a = (h / 12) * Math.PI * 2 - Math.PI / 2
     return (
       <g>
-        <circle cx={cx} cy="96" r="22" fill="#F8FAFC" stroke={c} strokeWidth="4" />
-        <path d={`M${cx} 96L${(cx + 12 * Math.cos(a)).toFixed(1)} ${(96 + 12 * Math.sin(a)).toFixed(1)}`} stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
-        <path d={`M${cx} 96V80`} stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx={cx} cy="96" r="2.5" fill="#0F172A" />
+        <circle cx={cx} cy="78" r="33" fill="#0B1226" fillOpacity=".55" />
+        <circle cx={cx} cy="78" r="29" fill="#F8FAFC" stroke={c} strokeWidth="5" />
+        {[0, 1, 2, 3].map(i => <path key={i} d="M0 -22V-18" transform={`translate(${cx} 78) rotate(${i * 90})`} stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />)}
+        <path d={`M${cx} 78L${(cx + 13 * Math.cos(a)).toFixed(1)} ${(78 + 13 * Math.sin(a)).toFixed(1)}`} stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" />
+        <path d={`M${cx} 78V58`} stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+        <circle cx={cx} cy="78" r="3.2" fill="#EF4444" />
       </g>
     )
   }
   return (
     <Lienzo {...p}>
-      <rect x="24" y="12" width="192" height="58" rx="10" fill="#0E2A47" />
-      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <rect key={i} x={24 + i * 24} y="12" width="24" height="58" fill={i % 2 ? '#1E40AF' : '#1D4ED8'} opacity={i === 3 ? 1 : 0.55} />)}
-      <path d="M46 38q14-10 30-2t26 6q10-4 22 2M150 30q16 8 34 0" stroke="#34D399" strokeWidth="6" strokeLinecap="round" />
-      <path d="M108 12V70" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="4 3" />
-      {reloj(70, 10, '#FBBF24')}
-      <path d="M100 96h32" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
-      <path d="M126 90l7 6-7 6" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      {reloj(162, 6, '#38BDF8')}
+      <clipPath id="marco-qh"><rect width="240" height="135" rx="14" /></clipPath>
+      <g clipPath="url(#marco-qh)">
+      <rect width="240" height="135" fill="#111C44" />
+      <path d="M120 0H226Q240 0 240 14V121Q240 135 226 135H120Q138 68 120 0Z" fill="#38BDF8" />
+      <path d={MUNDO} fill="#FFFFFF" fillOpacity=".3" />
+      <path d="M40 12a11 11 0 1 0 12 15a9 9 0 0 1-12-15Z" fill="#FDE68A" />
+      <path d={destello(76, 18, 4) + destello(18, 44, 3) + destello(100, 34, 3)} fill="#FDE68A" />
+      <circle cx="205" cy="24" r="10" fill="#FACC15" />
+      <path d="M205 8V4M205 44V40M189 24H185M225 24H221M194 13L191 10M219 38L216 35M216 13L219 10M191 38L194 35" stroke="#FACC15" strokeWidth="2.6" strokeLinecap="round" />
+      {reloj(66, 3, '#A78BFA')}
+      {reloj(174, 9, '#FBBF24')}
+      </g>
     </Lienzo>
   )
 }
@@ -481,47 +482,65 @@ function TablaVerdad(p) {
 }
 
 function PorQuePaso(p) {
-  // Causas → hecho → consecuencias: dos fichas a cada lado de un sello central
+  // Fichas de dominó cayendo: una cosa (ámbar) provoca el hecho (rojo, «?»)
+  // y el hecho provoca las siguientes (azul).
+  const fichas = [[72, 52, '#F59E0B', '#FCD34D'], [104, 40, '#F59E0B', '#FCD34D'], [136, 25, '#BE123C', '#FB7185'], [164, 10, '#0284C7', '#7DD3FC'], [193, 0, '#0284C7', '#7DD3FC'], [224, 0, '#0284C7', '#7DD3FC']]
   return (
     <Lienzo {...p}>
-      <rect x="14" y="26" width="58" height="22" rx="6" fill="#FBBF24" /><rect x="14" y="62" width="58" height="22" rx="6" fill="#FBBF24" />
-      <rect x="168" y="26" width="58" height="22" rx="6" fill="#38BDF8" /><rect x="168" y="62" width="58" height="22" rx="6" fill="#38BDF8" />
-      <circle cx="120" cy="56" r="28" fill="#BE123C" stroke="#FDE68A" strokeWidth="3" />
-      <T x={120} y={63} s={20} c="#FDE68A">?</T>
-      <path d="M74 40L92 50M74 72L92 62M148 50L166 38M148 62L166 74" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" />
-      <T x={43} y={108} s={11} c="#FBBF24">CAUSAS</T>
-      <T x={197} y={108} s={11} c="#38BDF8">CONSECUENCIAS</T>
+      <rect x="0" y="112" width="240" height="23" fill="#1E293B" />
+      <path d="M12 112H228" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
+      <path d="M34 66Q44 38 76 30" stroke="#FCD34D" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <Punta x={78} y={29.5} ang={-14} c="#FCD34D" w={4} l={11} />
+      {fichas.map(([x, a, c, luz], i) => (
+        <g key={x} transform={`rotate(${a} ${x} 111)`}>
+          <rect x={x - 18} y="37" width="18" height="74" rx="4" fill={c} />
+          <rect x={x - 18} y="37" width="5" height="74" rx="2.5" fill={luz} />
+          {i === 2
+            ? <T x={x - 6.5} y={81} s={18} c="#FFFFFF">?</T>
+            : <><circle cx={x - 6.5} cy="56" r="2.8" fill="#FFFFFF" /><path d={`M${x - 11} 74H${x - 2}`} stroke="#FFFFFF" strokeOpacity=".6" strokeWidth="1.6" /><circle cx={x - 6.5} cy="92" r="2.8" fill="#FFFFFF" /></>}
+        </g>
+      ))}
     </Lienzo>
   )
 }
 
 function MasOMenos(p) {
-  // Dos barras (una gris, otra ámbar) con sus flechas de más y menos
+  // Una ciudad con su cifra y otra por adivinar: ¿más o menos?
+  const ventanas = (x, y, f, c) => Array.from({ length: f * c }, (_, i) => `M${x + (i % c) * 7} ${y + Math.floor(i / c) * 9}h3v4h-3z`).join('')
   return (
     <Lienzo {...p}>
-      <rect x="40" y="20" width="62" height="90" rx="8" fill="#94A3B8" />
-      <rect x="138" y="52" width="62" height="58" rx="8" fill="#FBBF24" />
-      <path d="M30 112H210" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" />
-      <T x={120} y={46} s={22} c="#FFFFFF">?</T>
-      <path d="M169 22L159 36H179Z" fill="#34D399" />
-      <path d="M216 52L206 38H226Z" fill="#38BDF8" />
-      <T x={120} y={128} s={12} c="#E2E8F0">+ / −</T>
+      <rect x="8" y="10" width="106" height="115" rx="14" fill="#1D4ED8" />
+      <rect x="126" y="10" width="106" height="115" rx="14" fill="#9D174D" />
+      <path d="M20 125V84H38V66H58V52H80V74H102V125Z" fill="#93C5FD" />
+      <path d={ventanas(62, 60, 6, 2) + ventanas(42, 74, 5, 2) + ventanas(84, 82, 4, 2)} fill="#1D4ED8" />
+      <T x={61} y={40} s={20} c="#FFFFFF">3 M</T>
+      <path d="M138 125V96H154V80H172V88H190V102H222V125Z" fill="#F9A8D4" />
+      <path d={ventanas(158, 87, 3, 2) + ventanas(176, 95, 2, 2) + ventanas(142, 103, 2, 1)} fill="#9D174D" />
+      <circle cx="162" cy="42" r="19" fill="#22C55E" /><path d="M162 50V34M155 41l7-7 7 7" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="205" cy="42" r="19" fill="#F59E0B" /><path d="M205 34V50M198 43l7 7 7-7" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </Lienzo>
   )
 }
 
 function MasLejos(p) {
-  // Dos trayectos sobre un mapa: uno gris discontinuo y otro ámbar con avión
+  // Dos trayectos que salen del mismo sitio sobre el mapa real: ¿cuál es más largo?
   return (
     <Lienzo {...p}>
-      <rect x="14" y="12" width="212" height="112" rx="10" fill="#0A1733" />
-      <path d="M30 70Q50 40 84 46T130 40Q150 56 176 50T214 66V112H30Z" fill="#2B3A6B" />
-      <path d="M44 92Q90 62 136 88" fill="none" stroke="#94A3B8" strokeWidth="3" strokeDasharray="6 4" />
-      <circle cx="44" cy="92" r="4.5" fill="#94A3B8" /><circle cx="136" cy="88" r="4.5" fill="#94A3B8" />
-      <path d="M70 52Q138 6 206 46" fill="none" stroke="#FBBF24" strokeWidth="3.5" />
-      <circle cx="70" cy="52" r="5" fill="#FBBF24" /><circle cx="206" cy="46" r="5" fill="#FBBF24" />
-      <T x={138} y={34} s={20} c="#FFFFFF">✈</T>
-      <T x={186} y={108} s={13} c="#FBBF24">¿+ / −?</T>
+      <clipPath id="marco-ml"><rect width="240" height="135" rx="14" /></clipPath>
+      <g clipPath="url(#marco-ml)">
+      <rect width="240" height="135" fill="#0B2A3F" />
+      <path d={EUROPA} fill="#2F6B62" stroke="#0B2A3F" strokeWidth=".8" />
+      <path d="M50 106Q66 40 158 52" fill="none" stroke="#FBBF24" strokeWidth="4" strokeDasharray="9 6" strokeLinecap="round" />
+      <path d="M50 106Q84 80 119 106" fill="none" stroke="#38BDF8" strokeWidth="4" strokeDasharray="9 6" strokeLinecap="round" />
+      <circle cx="50" cy="106" r="7" fill="#FFFFFF" stroke="#0B2A3F" strokeWidth="2.5" />
+      {[[158, 52, '#FBBF24'], [119, 106, '#38BDF8']].map(([x, y, c]) => (
+        <g key={x}>
+          <path d={`M${x} ${y}c-5-8-12-13-12-21a12 12 0 0 1 24 0c0 8-7 13-12 21Z`} fill={c} stroke="#0B2A3F" strokeWidth="1.5" />
+          <circle cx={x} cy={y - 21} r="4.5" fill="#FFFFFF" />
+        </g>
+      ))}
+      <path d="M18 7L-2 1L-8 -9L-12 -9L-9 1L-16 0L-20 -5L-23 -5L-20 5L-23 15L-20 15L-16 10L-9 9L-12 19L-8 19L-2 9Z" transform="translate(98 58) rotate(-24)" fill="#FFFFFF" stroke="#0B2A3F" strokeWidth="1.2" strokeLinejoin="round" />
+      </g>
     </Lienzo>
   )
 }

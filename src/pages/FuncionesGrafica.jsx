@@ -72,7 +72,7 @@ function DifficultyScreen({ onSelect, l }) {
 
 
         <button onClick={() => onSelect(dif)}
-          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
+          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
         </button>
         <Link to={localPath('/examen/funciones-grafica-test')}
@@ -274,7 +274,7 @@ export default function FuncionesGrafica() {
             </p>
           </div>
           <button onClick={() => next(difficulty)}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
             {T('next', l)}
           </button>
         </div>
@@ -283,7 +283,7 @@ export default function FuncionesGrafica() {
       {!isResult && (
         <div className="w-full max-w-[520px] px-1">
           <button onClick={check}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
             {T('check', l)}
           </button>
         </div>

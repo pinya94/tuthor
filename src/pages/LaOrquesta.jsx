@@ -141,7 +141,7 @@ export default function LaOrquesta() {
           <p className="text-white/40 text-xs text-center mb-5">{tr(DIFS[nivel].desc)}</p>
 
           <button onClick={() => startGame(nivel)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
           </button>
           <ComoSeJuega>
@@ -176,7 +176,7 @@ export default function LaOrquesta() {
       <GameEndScreen game="la-orquesta" emoji="🎻" title={tr({ es: 'Fin de la partida', en: 'Game over', ca: 'Fi de la partida' })} score={pts} message={msg}
         stats={[
           { label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: aciertos, emoji: '✅' },
-          { label: tr({ es: 'nivel', en: 'level', ca: 'nivell' }), value: tr(DIFS[nivel].label), emoji: DIFS[nivel].emoji },
+          { label: tr({ es: 'nivel', en: 'level', ca: 'nivell' }), value: tr(DIFS[nivel].label) },
           { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' },
         ]}
         shareText={shareText} user={user} lang={l}

@@ -145,7 +145,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
         </div>
         {single ? (
           <button onClick={() => onSelect(single.difficulty)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] mb-4">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] mb-4">
             {tr(L.start, l)}
           </button>
         ) : (
@@ -210,7 +210,7 @@ function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLab
         </div>
 
         <div className="flex flex-col gap-3">
-          <button onClick={onRetry} className="w-full py-4 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          <button onClick={onRetry} className="w-full py-4 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr(L.retry, l)}
           </button>
           <Link to={backGamePath} state={backGameState} className="w-full py-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/80 font-bold hover:bg-white/[0.12] hover:text-white transition-colors text-center">
@@ -384,7 +384,7 @@ export default function MechanicExam({
       {phase === 'result' && (
         <div className="w-full max-w-[520px] px-1 mt-3">
           <button onClick={next}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
             {isLast ? tr(L.finish, l) : tr(L.next, l)}
           </button>
         </div>

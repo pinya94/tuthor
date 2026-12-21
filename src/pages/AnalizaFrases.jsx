@@ -124,7 +124,7 @@ function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma })
 
 
         <button onClick={() => onSelect(dif)}
-          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
+          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
         </button>
         <ComoSeJuega>
@@ -174,7 +174,7 @@ function TopicsScreen({ onPlay, onBack, l, localPath }) {
               <p className="text-white/40 text-xs mb-3">{topic.desc[l] ?? topic.desc.es}</p>
               <div className="flex gap-2">
                 <button onClick={() => onPlay(topic)}
-                  className="flex-1 py-2.5 bg-[#EDAE49] hover:bg-amber-400 text-black font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                  className="flex-1 py-2.5 bg-[#EDAE49] hover:bg-amber-300 text-black font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
                   {T('playFocus', l)}
                 </button>
                 <Link to={localPath(topic.studyPath)}
@@ -422,12 +422,12 @@ export default function AnalizaFrases() {
       <div className="w-full max-w-[560px] px-1">
         {!isResult ? (
           <button onClick={check} disabled={selected.length === 0}
-            className="w-full py-3 rounded-xl text-base font-black bg-[#EDAE49] text-black hover:bg-amber-400 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            className="w-full py-3 rounded-xl text-base font-black bg-[#EDAE49] text-black hover:bg-amber-300 transition disabled:opacity-40 disabled:cursor-not-allowed">
             {T('check', l)}
           </button>
         ) : (
           <button onClick={() => next(difficulty)}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
             {T('next', l)}
           </button>
         )}

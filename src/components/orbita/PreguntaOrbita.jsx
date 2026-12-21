@@ -27,7 +27,7 @@ function Cuerpo({ id, l, className = 'w-16 h-16' }) {
 
 const Boton = ({ children, onClick, disabled }) => (
   <button type="button" disabled={disabled} onClick={onClick}
-    className="w-full mt-3 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg disabled:opacity-40">{children}</button>
+    className="w-full mt-3 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg disabled:opacity-40">{children}</button>
 )
 
 // Barra con escala real: marcas rotuladas, la sonda donde la pone el alumno

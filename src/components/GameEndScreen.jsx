@@ -131,7 +131,7 @@ export default function GameEndScreen({
           {shareText && <ShareButton text={shareText} lang={lang} />}
           {onPlayAgain && (
             <button onClick={onPlayAgain}
-              className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-4 text-lg rounded-xl transition">
+              className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-lg rounded-xl transition">
               {playAgainLabel ?? L.playAgain[lang] ?? L.playAgain.es}
             </button>
           )}

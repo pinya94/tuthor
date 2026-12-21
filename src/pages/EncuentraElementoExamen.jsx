@@ -51,7 +51,7 @@ function Question({ round, phase, onAnswer, l }) {
         </div>
       ) : (
         <button onClick={() => onAnswer(guess)} disabled={!guess}
-          className="mt-3 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition disabled:opacity-30 disabled:cursor-not-allowed">
+          className="mt-3 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition disabled:opacity-30 disabled:cursor-not-allowed">
           {T.confirmar[l] ?? T.confirmar.es}
         </button>
       )}

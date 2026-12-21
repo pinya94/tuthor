@@ -51,7 +51,7 @@ function PreguntaLuz({ round, phase, onAnswer, l }) {
         </p>
       ) : (
         <button onClick={() => elegida && onAnswer(elegida)} disabled={!elegida}
-          className="w-full py-3.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:bg-white/[0.06] disabled:text-white/40 transition">
+          className="w-full py-3.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:bg-white/[0.06] disabled:text-white/40 transition">
           {elegida ? `${t('confirmar')} · ${elegida}` : t('elige')}
         </button>
       )}

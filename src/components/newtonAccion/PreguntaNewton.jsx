@@ -204,7 +204,7 @@ export default function PreguntaNewton({ ronda, revelado, elegida, onResponder }
     : r.tipo === 'reaccion' ? null
     : <Suelo r={r} revelado={revelado} l={l} tr={tr} empuje={valor} />
 
-  const boton = 'px-5 py-3 rounded-xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black disabled:opacity-40'
+  const boton = 'px-5 py-3 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black disabled:opacity-40'
   return (
     <div className="w-full">
       {dibujo ? (

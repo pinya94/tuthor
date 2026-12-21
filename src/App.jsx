@@ -563,7 +563,7 @@ function NotFound() {
       <p className="text-white/40 mb-6 text-sm">
         {tr({ es: 'Esta página no existe o fue eliminada.', en: 'This page does not exist or was removed.', ca: 'Aquesta pàgina no existeix o ha estat eliminada.' })}
       </p>
-      <a href={localPath('/')} className="bg-[#EDAE49] text-black font-black px-6 py-3 rounded-2xl hover:bg-amber-400 transition-colors">
+      <a href={localPath('/')} className="bg-[#EDAE49] text-black font-black px-6 py-3 rounded-2xl hover:bg-amber-300 transition-colors">
         {tr({ es: '← Volver al inicio', en: '← Back to home', ca: "← Tornar a l'inici" })}
       </a>
     </div>

@@ -6,8 +6,7 @@ import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
-import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -351,11 +350,7 @@ export default function NumPath() {
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
             {u.volver}
           </Link>
-          <div className="text-center mb-7">
-            <ArteJuego slug="numpath" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{u.titulo}</h1>
-            <p className="text-white/40">{u.desc}</p>
-          </div>
+          <CabeceraJuego slug="numpath" titulo={u.titulo} sub={u.desc} />
 
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">
@@ -372,7 +367,7 @@ export default function NumPath() {
 
 
           <button onClick={() => startGame(difId)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {u.empezar}
           </button>
           <ComoSeJuega>
@@ -434,7 +429,7 @@ export default function NumPath() {
               {won && <p className="text-amber-400 font-bold text-lg">💰 +1000 {ca ? 'monedes' : en ? 'coins' : 'monedas'}</p>}
             </div>
             <Link to={localPath('/diaria')}
-              className="block text-center w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-3 rounded-xl transition-all mb-2">
+              className="block text-center w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-3 rounded-xl transition-all mb-2">
               {ca ? '← Tornar al Repte Diari' : en ? '← Back to Daily Challenge' : '← Volver al Reto Diario'}
             </Link>
             <Link to={localPath('/juegos')}
@@ -473,7 +468,7 @@ export default function NumPath() {
           </div>
 
           <button onClick={() => { setExRonda(1); setExAciertos(0); setExHistorial([]); startGame(difId) }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2">
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {ca ? 'Repetir examen' : en ? 'Retake exam' : 'Repetir examen'}
           </button>
           <Link to={examBackPath ? localPath(examBackPath) : localPath('/estudiar/matematicas')}

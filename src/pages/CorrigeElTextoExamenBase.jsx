@@ -290,7 +290,7 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title,
 
       {!revisando && (
         <button onClick={comprobar}
-          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {tr(TX.comprobar)}
         </button>
       )}
@@ -303,7 +303,7 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title,
           </p>
           <RepasoFallos ronda={ronda} marcadas={marcadas} />
           <button onClick={siguiente}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {idx + 1 < rondas.length ? tr(TX.siguiente) : tr(TX.verNota)}
           </button>
         </div>

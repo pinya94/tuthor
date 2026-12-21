@@ -45,7 +45,7 @@ function RelojPregunta({ round, phase, onAnswer, l }) {
       )}
       {!revelado && (
         <button onClick={() => onAnswer(puesta)}
-          className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+          className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
           {l === 'en' ? 'Confirm →' : 'Confirmar →'}
         </button>
       )}

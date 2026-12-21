@@ -46,7 +46,7 @@ function IntroScreen({ onStart, l }) {
 
 
         <button onClick={onStart}
-          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {T('start', l)}
         </button>
         <ComoSeJuega>

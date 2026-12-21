@@ -61,7 +61,7 @@ function Question({ round, phase, onAnswer, l }) {
               última pieza: en un examen conviene poder rectificar antes de
               cerrar la respuesta. */}
           <button onClick={() => onAnswer(placed.map(i => round.chips[i]))} disabled={!completa}
-            className="flex-1 py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition disabled:opacity-30 disabled:cursor-not-allowed">
+            className="flex-1 py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition disabled:opacity-30 disabled:cursor-not-allowed">
             {t('confirmar', l)}
           </button>
         </div>

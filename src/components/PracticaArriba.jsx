@@ -46,7 +46,7 @@ export default function PracticaArriba() {
         <p className="text-white font-bold leading-snug truncate">{p.titulo}</p>
       </div>
       <Link to={p.href} onClick={() => trackEvent('cta_practica_arriba', { item_id: p.href })}
-        className="shrink-0 rounded-xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black px-4 py-2 text-sm">
+        className="shrink-0 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black px-4 py-2 text-sm">
         {p.juego ? tr({ es: '▶ Jugar', en: '▶ Play', ca: '▶ Jugar' }) : tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
       </Link>
       <button type="button" onClick={bajar} className="basis-full text-left text-amber-200/70 hover:text-amber-100 text-xs font-semibold">

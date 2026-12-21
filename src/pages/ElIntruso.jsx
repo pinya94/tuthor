@@ -5,11 +5,10 @@ import { useLang } from '../context/LangContext'
 import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import { ComoSeJuega, NivelBarras } from '../components/IntroJuego'
+import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { getQuestionsForPool } from '../data/palabrasIntrusas'
 import SelectorIdioma from '../components/SelectorIdioma'
 import SEOHead from '../components/SEOHead'
-import { ArteJuego } from '../components/arte'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -265,11 +264,7 @@ export default function ElIntruso() {
             {u.volver}
           </Link>
 
-          <div className="text-center mb-7">
-            <ArteJuego slug="intruso" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{u.titulo}</h1>
-            <p className="text-white/40">{u.desc}</p>
-          </div>
+          <CabeceraJuego slug="intruso" titulo={u.titulo} sub={u.desc} />
 
           <SelectorIdioma valor={idioma} onCambio={setIdioma} l={lang}
             etiqueta={{ es: 'Idioma de las palabras', en: 'Language of the words', ca: 'Idioma de les paraules' }} />
@@ -287,7 +282,7 @@ export default function ElIntruso() {
           </div>
 
           <button onClick={() => startGame(selectedNivel)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {u.empezar}
           </button>
           <ComoSeJuega>

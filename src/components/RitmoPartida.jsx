@@ -90,7 +90,7 @@ export function PanelRespuesta({ fase, delta, puntos = 10, racha = 0, onSeguir, 
         <span className="text-red-400 font-bold">{delta < 0 ? `${delta} s` : ''}</span>{delta < 0 ? ' · ' : ''}⏸ {tr(TXT.relojParado)}
       </p>
       <button ref={btn} type="button" onClick={seguir}
-        className="w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black text-base hover:bg-amber-400 transition-colors">
+        className="w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black text-base hover:bg-amber-300 transition-colors">
         {tr(TXT.seguir)} →
       </button>
     </div>

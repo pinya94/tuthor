@@ -9,8 +9,7 @@ import { genMisionOrbita, nuevaBolsaOrbita, MISIONES_POR_PARTIDA } from '../lib/
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import PreguntaOrbita from '../components/orbita/PreguntaOrbita'
-import { IconoIntro, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, IconoIntro, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { Corazon } from '../components/Iconos'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
@@ -110,11 +109,7 @@ export default function Orbita() {
         {head}
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')} className="text-center text-white/30 hover:text-white/60 text-sm mb-6">{tr(T('← Volver', '← Back', '← Enrere'))}</Link>
-          <div className="text-center mb-6">
-            <ArteJuego slug="orbita" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{tr(T('Órbita', 'Orbit', 'Òrbita'))}</h1>
-            <p className="text-white/50">{tr(T(`${MISIONES_POR_PARTIDA} misiones por el sistema solar y más allá. Sin reloj: piensa, lanza y aprende.`, `${MISIONES_POR_PARTIDA} missions across the solar system and beyond. No clock: think, launch and learn.`, `${MISIONES_POR_PARTIDA} missions pel sistema solar i més enllà. Sense rellotge: pensa, llança i aprèn.`))}</p>
-          </div>
+          <CabeceraJuego slug="orbita" titulo={tr(T('Órbita', 'Orbit', 'Òrbita'))} sub={tr(T(`${MISIONES_POR_PARTIDA} misiones por el sistema solar y más allá. Sin reloj: piensa, lanza y aprende.`, `${MISIONES_POR_PARTIDA} missions across the solar system and beyond. No clock: think, launch and learn.`, `${MISIONES_POR_PARTIDA} missions pel sistema solar i més enllà. Sense rellotge: pensa, llança i aprèn.`))} />
           <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(T('Elige nivel', 'Choose a level', 'Tria nivell'))}</p>
           <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2">
             {Object.entries(NIVELES).map(([id, d], i) => (
@@ -126,7 +121,7 @@ export default function Orbita() {
           </div>
           <p className="text-white/40 text-xs text-center mb-5">{tr(NIVELES[nivel].desc)}</p>
           <button type="button" onClick={() => iniciar(nivel)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl shadow-lg shadow-amber-500/30 mb-3">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl shadow-lg shadow-amber-500/30 mb-3">
             {tr(T('¡Empezar misión! →', 'Start mission! →', 'Comença la missió! →'))}
           </button>
           <ComoSeJuega>
@@ -186,7 +181,7 @@ export default function Orbita() {
       {revelado && <p className={`text-center text-xl font-black mb-2 ${color}`}>{tr(titulo[feedback.resultado])}{feedback.pts > 0 && ` · +${feedback.pts}`}</p>}
       <PreguntaOrbita key={mision.uid} ronda={mision} revelado={revelado} elegida={feedback?.elegida} resultado={feedback?.resultado} onResponder={responder} />
       {revelado && (
-        <button type="button" onClick={siguiente} className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg">
+        <button type="button" onClick={siguiente} className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg">
           {feedback.vidasRestantes <= 0 || num >= MISIONES_POR_PARTIDA ? tr(T('Ver resultado →', 'See result →', 'Veure resultat →')) : tr(T('Siguiente misión →', 'Next mission →', 'Missió següent →'))}
         </button>
       )}

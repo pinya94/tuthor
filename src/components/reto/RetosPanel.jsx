@@ -6,6 +6,7 @@
 //   🏠 deberes     un examen con nota del profe; cada uno lo hace en casa
 //   🏆 ranking     sus récords de cualquier juego, toda la semana
 import { useEffect, useMemo, useState } from 'react'
+import { NivelBarras } from '../IntroJuego'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { EXAMS, examLabel } from '../../lib/exams'
@@ -158,7 +159,7 @@ export function CrearReto({ uid, classId: claseFija, nombreClase: nombreFijo = '
           <div className="flex flex-wrap gap-4">
             <div>
               <span className="block text-white/50 text-xs font-bold mb-1">{tr({ es: 'Nivel', en: 'Level', ca: 'Nivell' })}</span>
-              <div className="flex gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}>{n.emoji} {tr(n.label)}</button>)}</div>
+              <div className="flex gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}><NivelBarras i={i} className="w-4 h-4 inline -mt-0.5 mr-1" />{tr(n.label)}</button>)}</div>
             </div>
             <div>
               <span className="block text-white/50 text-xs font-bold mb-1">{tr({ es: 'Preguntas', en: 'Questions', ca: 'Preguntes' })}</span>

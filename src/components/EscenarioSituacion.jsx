@@ -20,7 +20,7 @@ export default function EscenarioSituacion({ escenario, onEmpezar }) {
 
       <button
         onClick={onEmpezar}
-        className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30"
+        className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30"
       >
         {tr({ es: 'Empezar', en: 'Start', ca: 'Comença' })}
       </button>
