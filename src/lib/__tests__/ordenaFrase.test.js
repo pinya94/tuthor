@@ -95,3 +95,43 @@ describe('sentenceText', () => {
     expect(sentenceText([])).toBe('')
   })
 })
+
+// Para quien aprende castellano o catalán (21-dic): frases escritas a mano.
+import { BANCOS, POOLS_IDIOMA } from '../ordenaFraseIdiomas.js'
+describe('Ordena la Frase en castellano y catalán', () => {
+  const orden = a => [...a].sort().join('|')
+  it('cada alternativa usa exactamente las mismas fichas y no se repiten frases', () => {
+    for (const [idioma, banco] of Object.entries(BANCOS)) {
+      const vistas = new Set()
+      for (const [id, items] of Object.entries(banco)) {
+        expect(items.length, `${idioma}/${id}`).toBeGreaterThanOrEqual(5)
+        for (const it of items) {
+          const alts = (Array.isArray(it) ? it : [it]).map(s => s.split('|'))
+          for (const a of alts) expect(orden(a), `${idioma}: ${a.join(' ')}`).toBe(orden(alts[0]))
+          expect(alts[0].length, alts[0].join(' ')).toBeGreaterThanOrEqual(3)
+          expect(new Set(alts.map(a => a.join(' '))).size).toBe(alts.length)
+          expect(vistas.has(alts[0].join(' ')), alts[0].join(' ')).toBe(false)
+          vistas.add(alts[0].join(' '))
+          for (const f of alts[0]) expect(f, f).toBe(f.toLowerCase())
+        }
+      }
+      for (const pool of Object.values(POOLS_IDIOMA)) for (const id of pool) expect(banco[id], `${idioma}/${id}`).toBeTruthy()
+    }
+  })
+  it('las rondas salen desordenadas, con regla en los tres idiomas y se corrigen bien', () => {
+    for (const idioma of ['es', 'ca']) for (const lv of ['facil', 'medio', 'dificil']) {
+      for (let i = 0; i < 200; i++) {
+        const r = genRound(lv, Math.random, idioma)
+        expect(r.idioma).toBe(idioma)
+        expect(isCorrectOrder(r, r.chips)).toBe(false)
+        for (const a of r.answers) expect(isCorrectOrder(r, a)).toBe(true)
+        for (const k of ['es', 'en', 'ca']) expect(r.rule[k]).toBeTruthy()
+      }
+    }
+  })
+  it('la pregunta en castellano se abre con ¿ y en catalán no', () => {
+    expect(sentenceText(['dónde', 'está', 'la estación'], { idioma: 'es', pregunta: true })).toBe('¿Dónde está la estación?')
+    expect(sentenceText(['on', 'és', 'l’estació'], { idioma: 'ca', pregunta: true })).toBe('On és l’estació?')
+    expect(sentenceText(['no', 'lo', 'sé'], { idioma: 'es', pregunta: false })).toBe('No lo sé.')
+  })
+})

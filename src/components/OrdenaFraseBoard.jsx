@@ -16,7 +16,7 @@ const L = {
   wrong: { es: 'El orden correcto era', en: 'The correct order was', ca: "L'ordre correcte era" },
 }
 
-export default function OrdenaFraseBoard({ chips, placed, reveal, correct, solution = [], onPlace, onRemove, l = 'es' }) {
+export default function OrdenaFraseBoard({ chips, placed, reveal, correct, solution = [], onPlace, onRemove, l = 'es', idioma = 'en', pregunta }) {
   const used = new Set(placed)
   const t = k => L[k][l] ?? L[k].es
 
@@ -67,7 +67,7 @@ export default function OrdenaFraseBoard({ chips, placed, reveal, correct, solut
             ? <p className="text-green-400 font-black">{t('right')}</p>
             : (
               <p className="text-white/60 text-sm">
-                {t('wrong')}: <span className="text-green-400 font-bold">{sentenceText(solution)}</span>
+                {t('wrong')}: <span className="text-green-400 font-bold">{sentenceText(solution, { idioma, pregunta })}</span>
               </p>
             )}
         </div>

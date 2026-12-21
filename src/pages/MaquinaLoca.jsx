@@ -5,7 +5,9 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { NIVELES, genRonda, esCorrecta, nuevoCodigo, codigoValido, limpiaCodigo, puntosPareja, MAQUINAS_PAREJA, idiomaDeCodigo } from '../lib/maquinaLoca'
-import { aprenderGuardado, guardaAprender, aprenderOpciones, NOMBRE_IDIOMA, NOMBRE_PROPIO, IDIOMA_UI } from '../lib/maquinaLocaIdiomas'
+import { aprenderGuardado, guardaAprender, NOMBRE_IDIOMA } from '../lib/aprenderIdioma'
+import { IDIOMA_UI } from '../lib/maquinaLocaIdiomas'
+import SelectorAprender from '../components/SelectorAprender'
 import PreguntaMaquina from '../components/maquinaLoca/PreguntaMaquina'
 import PartidaPareja from '../components/maquinaLoca/PartidaPareja'
 import GameEndScreen from '../components/GameEndScreen'
@@ -32,23 +34,6 @@ const DIFS = {
 if (import.meta.env.DEV && Object.keys(DIFS).join() !== Object.keys(NIVELES).join()) {
   console.warn('[maquina-loca] los niveles de la pantalla no coinciden con NIVELES')
 }
-// «Aprender: English · Català»: las órdenes salen en el idioma que se aprende;
-// el resto de la pantalla, en el de la web. Se recuerda por idioma de la web.
-function SelectorAprender({ aprender, onCambia }) {
-  const { lang, tr } = useLang()
-  return (
-    <div className="flex items-center justify-center gap-1.5 text-xs">
-      <span className="text-white/45">{tr({ es: 'Aprender:', en: 'Learn:', ca: 'Aprendre:' })}</span>
-      {aprenderOpciones(lang).map(id => (
-        <button key={id} onClick={() => onCambia(id)} aria-pressed={aprender === id}
-          className={`px-2.5 py-1 rounded-full font-bold transition-colors ${aprender === id ? 'bg-[#EDAE49] text-black' : 'bg-white/5 border border-white/15 text-white/60 hover:text-white'}`}>
-          {NOMBRE_PROPIO[id]}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 const guiaHecha = () => { try { return localStorage.getItem(GUIA) === '1' } catch { return true } }
 
 export default function MaquinaLoca() {

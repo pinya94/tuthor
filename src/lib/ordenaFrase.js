@@ -14,6 +14,8 @@
 //            distinguir mayúsculas, así "yesterday we…" también vale.
 //   rule     la regla que enseña, en los tres idiomas
 
+import { genRondaIdioma } from './ordenaFraseIdiomas'
+
 const pick = (arr, rand) => arr[Math.floor(rand() * arr.length)]
 
 // ── Vocabulario (nivel escolar, sin ambigüedades) ─────────────────────────────
@@ -204,7 +206,13 @@ function scramble(sol, answers, rand) {
   return [...sol].reverse()
 }
 
-export function genRound(level = 'facil', rand = Math.random) {
+// `idioma`: el que se aprende (lib/aprenderIdioma). Inglés por plantillas;
+// castellano y catalán con frases escritas a mano (ordenaFraseIdiomas).
+export function genRound(level = 'facil', rand = Math.random, idioma = 'en') {
+  if (idioma === 'es' || idioma === 'ca') {
+    const r = genRondaIdioma(idioma, level, rand)
+    return { ...r, level, chips: scramble(r.chips, r.answers, rand), solution: r.answers[0] }
+  }
   const pool = POOLS[level] ?? POOLS.facil
   const id = pick(pool, rand)
   const { chips, answers, rule } = PATRONES[id](rand)
@@ -218,11 +226,13 @@ export function isCorrectOrder(round, placed) {
   return round.answers.some(ans => norm(ans) === norm(placed))
 }
 
-// Frase final legible: mayúscula inicial y el signo que toque.
-export function sentenceText(tokens) {
+// Frase final legible: mayúscula inicial y el signo que toque. En castellano
+// la pregunta se abre con ¿ (la ronda dice si es pregunta).
+export function sentenceText(tokens, { idioma = 'en', pregunta } = {}) {
   if (!tokens.length) return ''
   const s = tokens.join(' ')
   const cap = s.charAt(0).toUpperCase() + s.slice(1)
-  const esPregunta = /^(do|does|where|when|why|what|who|how)\b/i.test(tokens[0])
-  return cap + (esPregunta ? '?' : '.')
+  const esPregunta = pregunta ?? /^(do|does|where|when|why|what|who|how)\b/i.test(tokens[0])
+  if (!esPregunta) return cap + '.'
+  return (idioma === 'es' ? '¿' : '') + cap + '?'
 }
