@@ -11,8 +11,12 @@
 // en esa escena. Por eso todo se construye filtrando: una descripción solo
 // se usa si, aplicada a la escena, deja exactamente la pieza buscada.
 
+// Las frases salen en el idioma que se aprende (lib/maquinaLocaIdiomas): aquí
+// solo se decide QUÉ pieza es; C() y B() dan las frases de la calle y los libros.
+import { L, pule } from './maquinaLocaIdiomas'
+const C = () => L().calle
+const B = () => L().libros
 const COLORES = ['red', 'blue', 'green', 'yellow', 'orange', 'purple']
-const NUM = ['zero', 'one', 'two', 'three', 'four']
 const elige = (arr, rand) => arr[Math.floor(rand() * arr.length)]
 const baraja = (arr, rand) => {
   const a = [...arr]
@@ -43,7 +47,6 @@ function describe(piezas, p, rasgos, frase, rand, { max = 3 } = {}) {
 // ════════════════════════════════ LA CALLE ════════════════════════════════
 // Dos filas de 4 edificios con la calle en medio. Fila 1 = «this side of the
 // street» (abajo, la de quien mira); fila 0 = «the other side».
-export const SITIOS = ['bank', 'café', 'bakery', 'library', 'school', 'chemist’s', 'post office', 'cinema', 'museum', 'hotel', 'toy shop', 'supermarket']
 
 export function genCalle(rand, { nivel = 'facil' } = {}) {
   const colores = nivel === 'facil' ? baraja([...COLORES, ...COLORES], rand).slice(0, 8) : Array.from({ length: 8 }, () => elige(COLORES, rand))
@@ -55,7 +58,7 @@ export function genCalle(rand, { nivel = 'facil' } = {}) {
       ventanas: 1 + Math.floor(rand() * (pisos === 1 ? 3 : 4)),
     }
   })
-  return { escena: 'calle', piezas }
+  return { escena: 'calle', letrero: C().letrero, piezas }
 }
 
 const R_EDIF = [
@@ -64,48 +67,38 @@ const R_EDIF = [
   { k: 'pisos', vale: () => true, igual: (a, b) => a.pisos === b.pisos },
   { k: 'ventanas', vale: () => true, igual: (a, b) => a.ventanas === b.ventanas },
 ]
-function fraseEdificio(p, rs) {
-  const ks = rs.map(r => r.k)
-  const con = []
-  if (ks.includes('tejado')) con.push(`a ${p.tejado} roof`)
-  if (ks.includes('pisos')) con.push(p.pisos === 1 ? 'one floor' : 'two floors')
-  if (ks.includes('ventanas')) con.push(`${NUM[p.ventanas]} window${p.ventanas > 1 ? 's' : ''}`)
-  return `the ${ks.includes('color') ? p.color + ' ' : ''}building${con.length ? ' with ' + con.join(' and ') : ''}`
-}
+// Solo los rasgos elegidos pasan a la frase.
+const soloRasgos = (p, rs) => Object.fromEntries(rs.map(r => [r.k, p[r.k]]))
+const fraseEdificio = (p, rs) => C().edificio(soloRasgos(p, rs))
 const descEdif = (m, p, rand, max) => describe(m.piezas, p, R_EDIF, fraseEdificio, rand, { max })
 const en = (m, fila, col) => m.piezas.find(p => p.fila === fila && p.col === col)
-const LADO = ['on the other side of the street', 'on this side of the street']
-const ORD = ['first', 'second', 'third', 'fourth']
-const VERBO_CALLE = ['Go into', 'Knock on the door of', 'Go into']
 
 // Formas de señalar un edificio por su sitio: devuelve { donde, ref: [ids] }
 function sitiosDe(m, p, rand) {
   const out = []
   const opuesto = en(m, 1 - p.fila, p.col)
   const d = descEdif(m, opuesto, rand, 2)
-  if (d) out.push({ donde: `the building opposite ${d}`, mira: [opuesto.id] })
+  if (d) out.push({ donde: C().enfrente(d), mira: [opuesto.id] })
   const izq = en(m, p.fila, p.col - 1), der = en(m, p.fila, p.col + 1)
-  if (der) { const d2 = descEdif(m, der, rand, 2); if (d2) out.push({ donde: `the building to the left of ${d2}`, mira: [der.id] }) }
-  if (izq) { const d2 = descEdif(m, izq, rand, 2); if (d2) out.push({ donde: `the building to the right of ${d2}`, mira: [izq.id] }) }
+  if (der) { const d2 = descEdif(m, der, rand, 2); if (d2) out.push({ donde: C().izquierda(d2), mira: [der.id] }) }
+  if (izq) { const d2 = descEdif(m, izq, rand, 2); if (d2) out.push({ donde: C().derecha(d2), mira: [izq.id] }) }
   // «next to» solo si el de referencia está en una punta (un solo vecino)
   for (const v of [izq, der]) {
-    if (v && (v.col === 0 || v.col === 3)) { const d2 = descEdif(m, v, rand, 2); if (d2) out.push({ donde: `the building next to ${d2}`, mira: [v.id] }) }
+    if (v && (v.col === 0 || v.col === 3)) { const d2 = descEdif(m, v, rand, 2); if (d2) out.push({ donde: C().alLado(d2), mira: [v.id] }) }
   }
   if (izq && der) {
     const a = descEdif(m, izq, rand, 1), b = descEdif(m, der, rand, 1)
-    if (a && b) out.push({ donde: `the building between ${a} and ${b}`, mira: [izq.id, der.id] })
+    if (a && b) out.push({ donde: C().entre(a, b), mira: [izq.id, der.id] })
   }
-  out.push({ donde: `the ${ORD[p.col]} building from the left ${LADO[p.fila]}`, mira: [] })
+  out.push({ donde: C().enPos(p.col, p.fila), mira: [] })
   return out
 }
 
+// Un sitio (banco, cafetería…) con su artículo, distinto de los ya usados.
 function nombreYOrden(rand, usados = []) {
-  return { n: elige(SITIOS.filter(s => !usados.includes(s)), rand) }
+  return { n: elige(L().sitios.filter(s => !usados.includes(s.n)), rand) }
 }
-function ordenCalle(rand, nombre) {
-  const verbo = elige(VERBO_CALLE, rand)
-  return `${verbo} the ${nombre}.`
-}
+const ordenCalle = (rand, sitio) => elige(C().verbos, rand)(sitio)
 
 const PLANT_CALLE = {
   facil: [
@@ -114,7 +107,7 @@ const PLANT_CALLE = {
       const d = descEdif(m, p, r, 1)
       if (!d) return null
       const { n } = nombreYOrden(r)
-      return { texto: `The ${n} is ${d}. ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id] }
+      return { texto: `${C().es(n, d)} ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id] }
     }],
   ],
   medio: [
@@ -123,12 +116,12 @@ const PLANT_CALLE = {
       const s = elige(sitiosDe(m, p, r).filter(x => x.mira.length), r)
       if (!s) return null
       const { n } = nombreYOrden(r)
-      return { texto: `The ${n} is ${s.donde}. ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id], mira: s.mira }
+      return { texto: `${C().es(n, s.donde)} ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id], mira: s.mira }
     }],
     [1, (m, r) => {
       const p = elige(m.piezas, r)
       const { n } = nombreYOrden(r)
-      return { texto: `The ${n} is the ${ORD[p.col]} building from the left ${LADO[p.fila]}. ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id] }
+      return { texto: `${C().es(n, C().enPos(p.col, p.fila))} ${ordenCalle(r, n)}`, pasos: [toque(p)], ids: [p.id] }
     }],
   ],
   dificil: [
@@ -139,12 +132,12 @@ const PLANT_CALLE = {
       const opuesto = en(m, 1 - p.fila, p.col)
       const rasgo = elige(['tejado', 'pisos', 'ventanas'], r)
       let cond, si
-      if (rasgo === 'tejado') { const t = elige(['flat', 'pointed'], r); cond = `has a ${t} roof`; si = p.tejado === t }
-      else if (rasgo === 'pisos') { const f = elige([1, 2], r); cond = `has ${f === 1 ? 'one floor' : 'two floors'}`; si = p.pisos === f }
-      else { const v = 1 + Math.floor(r() * 3); cond = `has more than ${NUM[v]} window${v > 1 ? 's' : ''}`; si = p.ventanas > v }
+      if (rasgo === 'tejado') { const t = elige(['flat', 'pointed'], r); cond = C().condTejado(t); si = p.tejado === t }
+      else if (rasgo === 'pisos') { const f = elige([1, 2], r); cond = C().condPisos(f); si = p.pisos === f }
+      else { const v = 1 + Math.floor(r() * 3); cond = C().condVentanas(v); si = p.ventanas > v }
       const { n } = nombreYOrden(r)
       const ok = si ? p : opuesto
-      return { texto: `The ${n} is ${s.donde}. If it ${cond}, go into it. If not, go into the building opposite it.`, pasos: [toque(ok)], ids: [ok.id], mira: [...s.mira, p.id] }
+      return { texto: C().siEntra(n, s.donde, cond), pasos: [toque(ok)], ids: [ok.id], mira: [...s.mira, p.id] }
     }],
     // El que más ventanas tiene de un lado de la calle
     [1, (m, r) => {
@@ -154,7 +147,7 @@ const PLANT_CALLE = {
       const top = lado.filter(p => p.ventanas === max)
       if (top.length !== 1) return null
       const { n } = nombreYOrden(r)
-      return { texto: `The ${n} is the building with the most windows ${LADO[fila]}. ${ordenCalle(r, n)}`, pasos: [toque(top[0])], ids: [top[0].id], mira: lado.map(p => p.id) }
+      return { texto: `${C().masVentanas(n, fila)} ${ordenCalle(r, n)}`, pasos: [toque(top[0])], ids: [top[0].id], mira: lado.map(p => p.id) }
     }],
     // Negativa: no es ese, es el de enfrente
     [1, (m, r) => {
@@ -163,15 +156,15 @@ const PLANT_CALLE = {
       if (!d) return null
       const opuesto = en(m, 1 - p.fila, p.col)
       const { n } = nombreYOrden(r)
-      return { texto: `The ${n} isn’t ${d}: it’s the building opposite it. ${ordenCalle(r, n)}`, pasos: [toque(opuesto)], ids: [opuesto.id], mira: [p.id] }
+      return { texto: `${C().noEs(n, d)} ${ordenCalle(r, n)}`, pasos: [toque(opuesto)], ids: [opuesto.id], mira: [p.id] }
     }],
     // Dos sitios seguidos
     [1, (m, r) => {
       const [p, q] = baraja(m.piezas, r)
       const a = descEdif(m, p, r, 2), b = elige(sitiosDe(m, q, r).filter(x => x.mira.length), r)
       if (!a || !b) return null
-      const n1 = nombreYOrden(r), n2 = nombreYOrden(r, [n1.n])
-      return { texto: `The ${n1.n} is ${a} and the ${n2.n} is ${b.donde}. Go into the ${n1.n}, then into the ${n2.n}.`, pasos: [toque(p), toque(q)], ids: [p.id, q.id], mira: b.mira }
+      const n1 = nombreYOrden(r), n2 = nombreYOrden(r, [n1.n.n])
+      return { texto: C().dos(n1.n, a, n2.n, b.donde), pasos: [toque(p), toque(q)], ids: [p.id, q.id], mira: b.mira }
     }],
   ],
 }
@@ -179,7 +172,7 @@ const PLANT_CALLE = {
 // ════════════════════════════════ LOS LIBROS ═══════════════════════════════
 // Tres pilas de libros tumbados sobre la mesa. `pila` 0-2 (izquierda,
 // centro, derecha), `alt` 0 = abajo. Grosor 0 fino, 1 normal, 2 gordo.
-const PILAS = ['the pile on the left', 'the pile in the middle', 'the pile on the right']
+const PILAS = () => B().pilas
 const ALTURAS = [[3, 2, 2], [3, 3, 1], [2, 3, 2], [3, 1, 3], [2, 2, 3]]
 
 export function genLibros(rand, { nivel = 'facil' } = {}) {
@@ -203,30 +196,25 @@ const R_LIBRO = [
   { k: 'grosor', vale: p => p.grosor !== 1, igual: (a, b) => a.grosor === b.grosor },
   { k: 'marca', vale: () => true, igual: (a, b) => a.marca === b.marca },
 ]
-function fraseLibro(p, rs) {
-  const ks = rs.map(r => r.k)
-  const adj = [ks.includes('grosor') ? (p.grosor === 0 ? 'thin' : 'thick') : null, ks.includes('color') ? p.color : null].filter(Boolean)
-  const con = ks.includes('marca') ? (p.marca ? ' with a bookmark' : ' without a bookmark') : ''
-  return `the ${adj.length ? adj.join(' ') + ' ' : ''}book${con}`
-}
+const fraseLibro = (p, rs) => B().libro(soloRasgos(p, rs))
 const descLibro = (m, p, rand, max) => describe(m.piezas, p, R_LIBRO, fraseLibro, rand, { max })
 const libroEn = (m, pila, alt) => m.piezas.find(p => p.pila === pila && p.alt === alt)
 const altura = (m, pila) => m.piezas.filter(p => p.pila === pila).length
-const PIDE = ['Pass me', 'Give me', 'Take']
+const PIDE = () => B().pide
 
 function sitiosLibro(m, p, rand) {
   const out = []
   const encima = libroEn(m, p.pila, p.alt + 1), debajo = libroEn(m, p.pila, p.alt - 1)
-  if (encima) { const d = descLibro(m, encima, rand, 2); if (d) out.push({ donde: `the book under ${d}`, mira: [encima.id] }) }
-  if (debajo) { const d = descLibro(m, debajo, rand, 2); if (d) out.push({ donde: `the book on top of ${d}`, mira: [debajo.id] }) }
+  if (encima) { const d = descLibro(m, encima, rand, 2); if (d) out.push({ donde: B().debajo(d), mira: [encima.id] }) }
+  if (debajo) { const d = descLibro(m, debajo, rand, 2); if (d) out.push({ donde: B().encima(d), mira: [debajo.id] }) }
   if (encima && debajo) {
     const a = descLibro(m, encima, rand, 1), b = descLibro(m, debajo, rand, 1)
-    if (a && b) out.push({ donde: `the book between ${a} and ${b}`, mira: [encima.id, debajo.id] })
+    if (a && b) out.push({ donde: B().entre(a, b), mira: [encima.id, debajo.id] })
   }
   const h = altura(m, p.pila)
-  if (h > 1 && p.alt === h - 1) out.push({ donde: `the book on top of ${PILAS[p.pila]}`, mira: [] })
-  if (h > 1 && p.alt === 0) out.push({ donde: `the book at the bottom of ${PILAS[p.pila]}`, mira: [] })
-  if (h === 3 && p.alt === 1) out.push({ donde: `the book in the middle of ${PILAS[p.pila]}`, mira: [] })
+  if (h > 1 && p.alt === h - 1) out.push({ donde: B().arriba(PILAS()[p.pila]), mira: [] })
+  if (h > 1 && p.alt === 0) out.push({ donde: B().abajo(PILAS()[p.pila]), mira: [] })
+  if (h === 3 && p.alt === 1) out.push({ donde: B().medio(PILAS()[p.pila]), mira: [] })
   return out
 }
 
@@ -235,24 +223,24 @@ const PLANT_LIBROS = {
     [1, (m, r) => {
       const p = elige(m.piezas, r)
       const d = descLibro(m, p, r, 1)
-      return d ? { texto: `${elige(PIDE, r)} ${d}.`, pasos: [toque(p)], ids: [p.id] } : null
+      return d ? { texto: `${elige(PIDE(), r)} ${d}.`, pasos: [toque(p)], ids: [p.id] } : null
     }],
     [1, (m, r) => {
       const p = elige(m.piezas, r)
       const d = descLibro(m, p, r, 2)
-      return d ? { texto: `${elige(PIDE, r)} ${d}.`, pasos: [toque(p)], ids: [p.id] } : null
+      return d ? { texto: `${elige(PIDE(), r)} ${d}.`, pasos: [toque(p)], ids: [p.id] } : null
     }],
   ],
   medio: [
     [3, (m, r) => {
       const p = elige(m.piezas, r)
       const s = elige(sitiosLibro(m, p, r), r)
-      return s ? { texto: `${elige(PIDE, r)} ${s.donde}.`, pasos: [toque(p)], ids: [p.id], mira: s.mira } : null
+      return s ? { texto: `${elige(PIDE(), r)} ${s.donde}.`, pasos: [toque(p)], ids: [p.id], mira: s.mira } : null
     }],
     [1, (m, r) => {
       const [p, q] = baraja(m.piezas, r)
       const a = descLibro(m, p, r, 2), b = descLibro(m, q, r, 2)
-      return a && b ? { texto: `${elige(PIDE, r)} ${a}, then ${b}.`, pasos: [toque(p), toque(q)], ids: [p.id, q.id] } : null
+      return a && b ? { texto: B().luego(elige(PIDE(), r), a, b), pasos: [toque(p), toque(q)], ids: [p.id, q.id] } : null
     }],
   ],
   dificil: [
@@ -266,8 +254,7 @@ const PLANT_LIBROS = {
       const ext = gordo ? Math.max(...grupo.map(p => p.grosor)) : Math.min(...grupo.map(p => p.grosor))
       const top = grupo.filter(p => p.grosor === ext)
       if (top.length !== 1) return null
-      const sup = gordo ? 'thickest' : 'thinnest'
-      const texto = porColor ? `${elige(PIDE, r)} the ${sup} ${grupoDe} book.` : `${elige(PIDE, r)} the ${sup} book in ${PILAS[grupoDe]}.`
+      const texto = porColor ? B().supColor(elige(PIDE(), r), gordo, grupoDe) : B().supPila(elige(PIDE(), r), gordo, PILAS()[grupoDe])
       return { texto, pasos: [toque(top[0])], ids: [top[0].id], mira: grupo.map(p => p.id) }
     }],
     // Condición sobre el libro de arriba de una pila
@@ -278,11 +265,11 @@ const PLANT_LIBROS = {
       const arriba = libroEn(m, pila, h - 1), abajo = libroEn(m, pila, h - 2)
       const rasgo = elige(['marca', 'color', 'grosor'], r)
       let cond, si
-      if (rasgo === 'marca') { cond = 'has a bookmark'; si = arriba.marca }
-      else if (rasgo === 'color') { const c = r() < 0.5 ? arriba.color : elige(COLORES, r); cond = `is ${c}`; si = arriba.color === c }
-      else { const g = r() < 0.5 ? 0 : 2; cond = `is ${g === 0 ? 'thin' : 'thick'}`; si = arriba.grosor === g }
+      if (rasgo === 'marca') { cond = B().condMarca; si = arriba.marca }
+      else if (rasgo === 'color') { const c = r() < 0.5 ? arriba.color : elige(COLORES, r); cond = B().condColor(c); si = arriba.color === c }
+      else { const g = r() < 0.5 ? 0 : 2; cond = B().condGrosor(g); si = arriba.grosor === g }
       const ok = si ? arriba : abajo
-      return { texto: `If the book on top of ${PILAS[pila]} ${cond}, pass it to me. If not, pass me the book under it.`, pasos: [toque(ok)], ids: [ok.id], mira: [arriba.id] }
+      return { texto: B().siArriba(PILAS()[pila], cond), pasos: [toque(ok)], ids: [ok.id], mira: [arriba.id] }
     }],
     // Negativa: ese no, el de debajo
     [1, (m, r) => {
@@ -290,7 +277,7 @@ const PLANT_LIBROS = {
       const d = p && descLibro(m, p, r, 2)
       if (!d) return null
       const ok = libroEn(m, p.pila, p.alt - 1)
-      return { texto: `Don’t take ${d}: take the book under it.`, pasos: [toque(ok)], ids: [ok.id], mira: [p.id] }
+      return { texto: B().noCojas(d), pasos: [toque(ok)], ids: [ok.id], mira: [p.id] }
     }],
   ],
 }
@@ -312,20 +299,8 @@ export function genEscena(escena, rand, nivel) {
     const m = gen(rand, { nivel })
     for (let i = 0; i < 40; i++) {
       const o = eligePeso(plant[nivel] ?? plant.facil, rand)(m, rand)
-      if (o) return { maquina: m, orden: { ...o, texto: mayus(o.texto) } }
+      if (o) return { maquina: m, orden: { ...o, texto: pule(mayus(o.texto), L().id) } }
     }
   }
   throw new Error(`[maquina-loca] sin orden para ${escena}/${nivel}`)
-}
-
-// Frases de ayuda en pareja para cada escenario
-export const FRASES_ESCENA = {
-  calle: {
-    maquina: ['There is a red building.', 'It has got a flat roof.', 'It has got three windows.', 'It has got two floors.', 'Opposite it there is…', 'Done! What now?'],
-    manual: ['Is there a … building?', 'How many windows has it got?', 'Has it got a flat roof?', 'How many floors has it got?', 'What is opposite it?', 'Can you read me the code?'],
-  },
-  libros: {
-    maquina: ['There are three piles.', 'The book on top is red.', 'It is thick.', 'It has got a bookmark.', 'Under it there is…', 'Done! What now?'],
-    manual: ['What colour is the book on top?', 'Is it thick or thin?', 'Has it got a bookmark?', 'What is under it?', 'Pass me the … book.', 'Can you read me the code?'],
-  },
 }

@@ -1,4 +1,4 @@
-// Una ronda de La Máquina Loca: la orden en inglés y la máquina. Lleva la
+// Una ronda de La Máquina Loca: la orden (en el idioma que se aprende) y la máquina. Lleva la
 // cuenta de lo que se toca y responde en cuanto se acierta todo o se toca
 // algo que no era. La usan el juego, el examen y el directo de clase.
 import { useState } from 'react'
@@ -41,7 +41,7 @@ export default function PreguntaMaquina({ ronda, revelado, onResponder, guia = f
   return (
     <div className="w-full">
       <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 py-3 mb-2">
-        <p className="text-white text-[17px] sm:text-lg font-bold leading-snug text-center" lang="en">{orden.texto}</p>
+        <p className="text-white text-[17px] sm:text-lg font-bold leading-snug text-center" lang={ronda.idioma ?? 'en'}>{orden.texto}</p>
       </div>
       <p className={`text-center text-xs mb-2 min-h-4 ${guiaId != null ? 'text-amber-300 font-semibold' : 'text-white/40'}`}>
         {guiaId != null
