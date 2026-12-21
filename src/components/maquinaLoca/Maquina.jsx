@@ -29,7 +29,10 @@ function Boton({ p, x, y, pulsado }) {
   )
 }
 
-function Luz({ p, x, y }) {
+// Rótulos de la máquina: en inglés salvo que la ronda traiga otros (idioma que se aprende)
+const ROT_EN = { on: 'ON', off: 'OFF', up: 'UP', down: 'DOWN' }
+
+function Luz({ p, x, y, rot = ROT_EN }) {
   const col = HEX[p.color]
   return (
     <g>
@@ -41,20 +44,20 @@ function Luz({ p, x, y }) {
       <rect x={x - 8} y={y + 14} width="16" height="10" rx="2" fill="#475569" />
       <circle cx={x} cy={y} r="19" fill={col} opacity={p.on ? 1 : 0.3} stroke={p.on ? '#fff' : '#475569'} strokeWidth="2.5" />
       {p.on && <circle cx={x - 6} cy={y - 6} r="5" fill="#fff" opacity="0.7" />}
-      <text x={x} y={y + 40} textAnchor="middle" fontSize="11" fontWeight="800" fill="#334155">{p.on ? 'ON' : 'OFF'}</text>
+      <text x={x} y={y + 40} textAnchor="middle" fontSize="11" fontWeight="800" fill="#334155">{p.on ? rot.on : rot.off}</text>
     </g>
   )
 }
 
-function Palanca({ x, y, pos }) {
+function Palanca({ x, y, pos, rot = ROT_EN }) {
   const ky = pos === 'up' ? y - 26 : y + 26
   return (
     <g>
       <rect x={x - 9} y={y - 36} width="18" height="72" rx="9" fill="#334155" />
       <line x1={x} y1={y} x2={x} y2={ky} stroke="#94A3B8" strokeWidth="7" strokeLinecap="round" style={{ transition: 'all 200ms' }} />
       <circle cx={x} cy={ky} r="13" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2" style={{ transition: 'all 200ms' }} />
-      <text x={x + 14} y={y - 24} fontSize="10" fontWeight="800" fill="#334155">UP</text>
-      <text x={x + 14} y={y + 34} fontSize="10" fontWeight="800" fill="#334155">DOWN</text>
+      <text x={x + 14} y={y - 24} fontSize="10" fontWeight="800" fill="#334155">{rot.up}</text>
+      <text x={x + 14} y={y + 34} fontSize="10" fontWeight="800" fill="#334155">{rot.down}</text>
     </g>
   )
 }
@@ -104,9 +107,9 @@ function PanelMaquina({ maquina, estado, onAccion, resaltar = {}, guia = null, d
     onAccion({ id: p.id, act })
   }
   return (
-    <svg viewBox={`0 0 300 ${Y0 + 3 * C + 6}`} className="w-full h-auto select-none touch-manipulation" role="group" aria-label={TEMAS[maquina.tema]?.nombre}>
+    <svg viewBox={`0 0 300 ${Y0 + 3 * C + 6}`} className="w-full h-auto select-none touch-manipulation" role="group" aria-label={maquina.titulo ?? TEMAS[maquina.tema]?.nombre}>
       <rect x="2" y="2" width="296" height={Y0 + 3 * C + 2} rx="18" fill={piel.fondo} stroke={piel.borde} strokeWidth="4" />
-      <text x="150" y="24" textAnchor="middle" fontSize="14" fontWeight="900" letterSpacing="2" fill={piel.titulo}>{TEMAS[maquina.tema]?.nombre}</text>
+      <text x="150" y="24" textAnchor="middle" fontSize="14" fontWeight="900" letterSpacing="2" fill={piel.titulo}>{maquina.titulo ?? TEMAS[maquina.tema]?.nombre}</text>
       {maquina.tema === 'helados'
         ? <g><path d="M262 12 L270 30 L278 12 Z" fill="#D97706" /><circle cx="270" cy="11" r="7" fill="#F9A8D4" /></g>
         : <g><rect x="258" y="9" width="24" height="16" rx="4" fill="#475569" /><circle cx="265" cy="17" r="3" fill="#A3E635" /><circle cx="275" cy="17" r="3" fill="#A3E635" /></g>}
@@ -119,8 +122,8 @@ function PanelMaquina({ maquina, estado, onAccion, resaltar = {}, guia = null, d
             className={activa && !disabled ? 'cursor-pointer' : ''}>
             <rect x={p.col * C + 6} y={Y0 + p.fila * C + 4} width={C - 12} height={C - 8} rx="12" fill={piel.casilla} />
             {p.tipo === 'boton' && <Boton p={p} x={x} y={y} pulsado={pulsado === p.id} />}
-            {p.tipo === 'luz' && <Luz p={p} x={x} y={y} />}
-            {p.tipo === 'palanca' && <Palanca x={x} y={y} pos={estado?.palanca ?? p.pos} />}
+            {p.tipo === 'luz' && <Luz p={p} x={x} y={y} rot={maquina.rotulos} />}
+            {p.tipo === 'palanca' && <Palanca x={x} y={y} pos={estado?.palanca ?? p.pos} rot={maquina.rotulos} />}
             {p.tipo === 'rueda' && <Rueda p={p} x={x} y={y} giros={estado?.giros ?? 0} />}
             {p.tipo === 'pantalla' && <Pantalla p={p} x={x} y={y} />}
             {(r || guia === p.id) && (

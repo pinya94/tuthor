@@ -5,9 +5,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLang } from '../../context/LangContext'
 import Maquina from './Maquina'
-import { genPareja, estado, MAQUINAS_PAREJA, FRASES, FRASES_ESCENA, nivelDeCodigo } from '../../lib/maquinaLoca'
+import { genPareja, estado, MAQUINAS_PAREJA, nivelDeCodigo, idiomaDeCodigo } from '../../lib/maquinaLoca'
+import { frasesPareja, IDIOMA_UI, NOMBRE_IDIOMA } from '../../lib/maquinaLocaIdiomas'
 
-const frasesDe = (pagina, rol) => (FRASES_ESCENA[pagina.maquina.escena] ?? FRASES)[rol]
+// Lo que se dicen sale en el idioma que se aprende (va en el código).
+const frasesDe = (pagina, rol, idioma) => frasesPareja(idioma, pagina.maquina.escena ?? 'maquina')[rol]
 
 const NIVEL_TXT = { facil: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' }, medio: { es: 'Medio', en: 'Medium', ca: 'Mitjà' }, dificil: { es: 'Difícil', en: 'Hard', ca: 'Difícil' } }
 
@@ -21,12 +23,12 @@ function useCronometro(parado) {
   return seg
 }
 
-function Frases({ lista }) {
+function Frases({ lista, idioma }) {
   const { tr } = useLang()
   return (
     <div className="mt-3">
       <p className="text-white/35 text-[11px] uppercase tracking-widest mb-1.5">{tr({ es: 'Podéis decir…', en: 'You can say…', ca: 'Podeu dir…' })}</p>
-      <div className="flex flex-wrap gap-1.5" lang="en">
+      <div className="flex flex-wrap gap-1.5" lang={idioma}>
         {lista.map(f => <span key={f} className="text-xs text-white/70 bg-white/[0.06] border border-white/10 rounded-full px-2.5 py-1">{f}</span>)}
       </div>
     </div>
@@ -36,6 +38,9 @@ function Frases({ lista }) {
 export default function PartidaPareja({ codigo, rol, onFin, onSalir }) {
   const { tr } = useLang()
   const nivel = nivelDeCodigo(codigo)
+  const idioma = idiomaDeCodigo(codigo)
+  const ui = IDIOMA_UI(idioma)
+  const nombre = tr(NOMBRE_IDIOMA[idioma])
   const [k, setK] = useState(1)
   const [fallos, setFallos] = useState(0)
   const [acabada, setAcabada] = useState(false)
@@ -59,24 +64,25 @@ export default function PartidaPareja({ codigo, rol, onFin, onSalir }) {
       <div className={`rounded-2xl px-4 py-2.5 mb-3 flex items-center gap-3 ${rol === 'maquina' ? 'bg-sky-500/15 border border-sky-400/40' : 'bg-amber-500/15 border border-amber-400/40'}`}>
         <span className="text-3xl">{rol === 'maquina' ? '👁️' : '📖'}</span>
         <div className="min-w-0">
-          <p className="text-white font-black leading-tight" lang="en">{rol === 'maquina' ? 'I see the machine' : 'I have the manual'}</p>
+          <p className="text-white font-black leading-tight" lang={idioma}>{rol === 'maquina' ? ui.veoMaquina : ui.tengoManual}</p>
           <p className="text-white/60 text-xs leading-snug">
             {rol === 'maquina'
-              ? tr({ es: 'Tu compañero tiene el manual y no ve la máquina. Cuéntale en inglés lo que ves y haz lo que te diga.', en: 'Your partner has the manual and can’t see the picture. Tell them what you see and do what they say.', ca: 'El teu company té el manual i no veu el dibuix. Explica-li en anglès el que veus i fes el que et digui.' })
-              : tr({ es: 'Tu compañero ve un dibujo que tú no ves. Pregúntale en inglés y dile qué tiene que hacer.', en: 'Your partner sees a picture you can’t see. Ask them questions and tell them what to do.', ca: 'El teu company veu un dibuix que tu no veus. Pregunta-li en anglès i digues-li què ha de fer.' })}
+              ? tr({ es: `Tu compañero tiene el manual y no ve la máquina. Cuéntale en ${nombre} lo que ves y haz lo que te diga.`, en: `Your partner has the manual and can’t see the picture. Tell them in ${nombre} what you see and do what they say.`, ca: `El teu company té el manual i no veu el dibuix. Explica-li en ${nombre} el que veus i fes el que et digui.` })
+              : tr({ es: `Tu compañero ve un dibujo que tú no ves. Pregúntale en ${nombre} y dile qué tiene que hacer.`, en: `Your partner sees a picture you can’t see. Ask them questions in ${nombre} and tell them what to do.`, ca: `El teu company veu un dibuix que tu no veus. Pregunta-li en ${nombre} i digues-li què ha de fer.` })}
           </p>
         </div>
       </div>
       <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr({ es: 'Máquina', en: 'Machine', ca: 'Màquina' })} {k}/{MAQUINAS_PAREJA}</p>
       {rol === 'maquina'
-        ? <LadoMaquina key={k} pagina={pagina} onFallo={() => setFallos(f => f + 1)} onSigue={avanza} />
-        : <LadoManual key={k} pagina={pagina} onSigue={avanza} />}
+        ? <LadoMaquina key={k} pagina={pagina} idioma={idioma} onFallo={() => setFallos(f => f + 1)} onSigue={avanza} />
+        : <LadoManual key={k} pagina={pagina} idioma={idioma} onSigue={avanza} />}
     </div>
   )
 }
 
-function LadoMaquina({ pagina, onFallo, onSigue }) {
+function LadoMaquina({ pagina, idioma, onFallo, onSigue }) {
   const { tr } = useLang()
+  const ui = IDIOMA_UI(idioma)
   const palanca0 = pagina.maquina.piezas.find(p => p.tipo === 'palanca')?.pos
   const [hechas, setHechas] = useState([])
   const [palanca, setPalanca] = useState(palanca0)
@@ -101,7 +107,7 @@ function LadoMaquina({ pagina, onFallo, onSigue }) {
       </div>
       {hecha ? (
         <div className="mt-3 rounded-2xl bg-green-500/15 border border-green-400/40 p-4 text-center">
-          <p className="text-green-300 font-black" lang="en">Fixed! Read this number to your partner:</p>
+          <p className="text-green-300 font-black" lang={idioma}>{ui.arreglada}</p>
           <p className="text-white font-black text-5xl tracking-widest my-1" lang="en">{pagina.clave}</p>
           <button onClick={onSigue} className="mt-2 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black">{tr({ es: 'Siguiente máquina →', en: 'Next machine →', ca: 'Següent màquina →' })}</button>
         </div>
@@ -110,13 +116,14 @@ function LadoMaquina({ pagina, onFallo, onSigue }) {
           {aviso === 'mal' ? tr({ es: '¡BZZZ! Eso no era. La máquina vuelve a empezar.', en: 'BZZZ! That was wrong. The machine starts again.', ca: 'BZZZ! Això no era. La màquina torna a començar.' }) : tr({ es: 'Toca solo lo que te diga tu compañero', en: 'Only touch what your partner tells you', ca: 'Toca només el que et digui el teu company' })}
         </p>
       )}
-      <Frases lista={frasesDe(pagina, 'maquina')} />
+      <Frases lista={frasesDe(pagina, 'maquina', idioma)} idioma={idioma} />
     </>
   )
 }
 
-function LadoManual({ pagina, onSigue }) {
+function LadoManual({ pagina, idioma, onSigue }) {
   const { tr } = useLang()
+  const ui = IDIOMA_UI(idioma)
   const [clave, setClave] = useState('')
   const [mal, setMal] = useState(false)
   const prueba = v => {
@@ -126,18 +133,18 @@ function LadoManual({ pagina, onSigue }) {
   }
   return (
     <>
-      <div className="rounded-2xl bg-[#f5efe0] text-[#2b2116] p-4 shadow-xl" lang="en">
-        <p className="text-[11px] font-black uppercase tracking-widest text-[#8a6d3b] mb-2">{pagina.orden ? 'Instructions' : 'Repair manual'}</p>
+      <div className="rounded-2xl bg-[#f5efe0] text-[#2b2116] p-4 shadow-xl" lang={idioma}>
+        <p className="text-[11px] font-black uppercase tracking-widest text-[#8a6d3b] mb-2">{pagina.orden ? ui.instrucciones : ui.manual}</p>
         {pagina.orden && (
           // Calle y libros: la orden entera, para leérsela al compañero
           <>
-            <p className="font-black text-[15px] mb-1.5">Read this to your partner:</p>
+            <p className="font-black text-[15px] mb-1.5">{ui.leeLe}</p>
             <p className="text-[16px] leading-snug pl-3 border-l-4 border-[#d9cbaa]">{pagina.orden.texto}</p>
           </>
         )}
         {pagina.reglas?.map((r, i) => (
           <div key={i} className={i ? 'mt-3 pt-3 border-t border-[#d9cbaa]' : ''}>
-            <p className="font-black text-[15px] mb-1.5">{pagina.reglas.length > 1 ? `Step ${i + 1}. ` : ''}Ask: “{r.pregunta}”</p>
+            <p className="font-black text-[15px] mb-1.5">{pagina.reglas.length > 1 ? `${ui.paso} ${i + 1}. ` : ''}{ui.pregunta}: “{r.pregunta}”</p>
             <ul className="space-y-1.5">
               {r.ramas.map(x => <li key={x.texto} className="text-[15px] leading-snug pl-3 border-l-4 border-[#d9cbaa]">{x.texto}</li>)}
             </ul>
@@ -150,7 +157,7 @@ function LadoManual({ pagina, onSigue }) {
           className={`w-full text-center text-3xl font-black tracking-[0.5em] rounded-xl bg-black/30 border py-2 text-white outline-none ${mal ? 'border-red-400' : 'border-white/15 focus:border-amber-300'}`} />
         {mal && <p className="text-red-400 text-sm text-center mt-1">{tr({ es: 'Ese número no es. Pregúntale otra vez.', en: 'That’s not the number. Ask again.', ca: 'Aquest número no és. Torna-li a preguntar.' })}</p>}
       </div>
-      <Frases lista={frasesDe(pagina, 'manual')} />
+      <Frases lista={frasesDe(pagina, 'manual', idioma)} idioma={idioma} />
     </>
   )
 }

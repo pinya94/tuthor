@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { genRonda, genPareja, estado, esCorrecta, semilla, NIVELES, MAQUINAS_PAREJA, puntosPareja, nuevoCodigo, codigoValido, nivelDeCodigo, schemaQuestion } from '../maquinaLoca'
+import { genRonda, genPareja, estado, esCorrecta, semilla, NIVELES, MAQUINAS_PAREJA, puntosPareja, nuevoCodigo, codigoValido, nivelDeCodigo, idiomaDeCodigo, schemaQuestion, ESCENAS } from '../maquinaLoca'
 
 const ACTO = { boton: 'press', palanca: 'pull', rueda: 'turn' }
 
@@ -73,7 +73,7 @@ describe('La Máquina Loca', () => {
       }
     }
     expect(codigoValido('AB1D2')).toBe(false)
-    expect(codigoValido('ABCD4')).toBe(false)
+    expect(codigoValido('ABCD0')).toBe(false)
   })
 
   it('puntos de pareja con tope', () => {
@@ -153,5 +153,46 @@ describe('La Máquina Loca · calle y libros', () => {
       if (p.maquina.escena) { expect(p.orden.texto).toBeTruthy(); expect(p.pasos).toEqual(p.orden.pasos) }
     }
     expect([...vistos].sort()).toEqual(['calle', 'libros', 'maquina'])
+  })
+})
+
+// Órdenes en el idioma que se aprende (21-dic): las mismas piezas, otra lengua.
+describe('La Máquina Loca en castellano y catalán', () => {
+  const INGLES = /\b(the|press|button|building|book|if|then|light|lever|wheel|screen|street|pass|take)\b/i
+  it('sin palabras inglesas ni contracciones sin hacer', () => {
+    for (const idioma of ['es', 'ca']) for (const escena of ESCENAS) for (const nivel of Object.keys(NIVELES)) {
+      const rand = semilla(`${idioma}-${escena}-${nivel}`)
+      for (let i = 0; i < 150; i++) {
+        const r = genRonda(nivel, { rand, escena, idioma })
+        const t = r.orden.texto
+        expect(r.idioma).toBe(idioma)
+        expect(t, t).not.toMatch(INGLES)
+        expect(t, t).not.toMatch(/\b(de|a) el\b|undefined|null|\s{2}/)
+        if (idioma === 'ca') expect(t, t).not.toMatch(/\b[Ee]l [aeiouh]|\b[Ll]a [aeo]|\bde [aeiou]/)
+        expect(t[0]).toBe(t[0].toUpperCase())
+      }
+    }
+  })
+  it('las mismas piezas en los tres idiomas con la misma semilla', () => {
+    for (const escena of ESCENAS) for (const nivel of Object.keys(NIVELES)) {
+      const [en, es, ca] = ['en', 'es', 'ca'].map(idioma => genRonda(nivel, { rand: semilla(escena + nivel), escena, idioma }))
+      expect(es.orden.pasos).toEqual(en.orden.pasos)
+      expect(ca.orden.pasos).toEqual(en.orden.pasos)
+      expect(en.idioma).toBeUndefined()
+    }
+  })
+  it('el código de pareja lleva el idioma y los de antes siguen en inglés', () => {
+    for (const idioma of ['en', 'es', 'ca']) for (const nivel of Object.keys(NIVELES)) {
+      const c = nuevoCodigo(nivel, semilla(idioma + nivel), idioma)
+      expect(codigoValido(c)).toBe(true)
+      expect(nivelDeCodigo(c)).toBe(nivel)
+      expect(idiomaDeCodigo(c)).toBe(idioma)
+      for (let k = 1; k <= MAQUINAS_PAREJA; k++) {
+        const p = genPareja(c, k)
+        const textos = p.orden ? [p.orden.texto] : p.reglas.flatMap(r => [r.pregunta, ...r.ramas.map(x => x.texto)])
+        if (idioma !== 'en') for (const t of textos) expect(t, t).not.toMatch(INGLES)
+      }
+    }
+    expect(idiomaDeCodigo('ABCD2')).toBe('en')
   })
 })

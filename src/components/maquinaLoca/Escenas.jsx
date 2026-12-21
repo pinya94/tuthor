@@ -60,7 +60,7 @@ function Edificio({ p }) {
 
 function Calle({ maquina, onAccion, resaltar, guia, disabled }) {
   return (
-    <svg viewBox="0 0 300 358" className="w-full h-auto select-none touch-manipulation" role="group" aria-label="Main Street">
+    <svg viewBox="0 0 300 358" className="w-full h-auto select-none touch-manipulation" role="group" aria-label={maquina.letrero ?? 'Main Street'}>
       <rect x="0" y="0" width="300" height="358" rx="16" fill="#BAE6FD" />
       <rect x="0" y="146" width="300" height="8" fill="#9CA3AF" />
       <rect x="0" y="154" width="300" height="50" fill="#4B5563" />
@@ -68,7 +68,7 @@ function Calle({ maquina, onAccion, resaltar, guia, disabled }) {
       <rect x="0" y="340" width="300" height="18" fill="#9CA3AF" />
       <g>
         <rect x="104" y="183" width="92" height="17" rx="3" fill="#065F46" />
-        <text x="150" y="195.5" textAnchor="middle" fontSize="10" fontWeight="900" letterSpacing="1.5" fill="#fff">MAIN STREET</text>
+        <text x="150" y="195.5" textAnchor="middle" fontSize="10" fontWeight="900" letterSpacing="1.5" fill="#fff">{maquina.letrero ?? 'MAIN STREET'}</text>
       </g>
       {maquina.piezas.map(p => {
         const x = bx(p.col), suelo = SUELO[p.fila], alto = p.pisos === 1 ? 54 : 96

@@ -17,22 +17,14 @@ export const NIVELES = { facil: {}, medio: {}, dificil: {} }
 export const COLORES = ['red', 'blue', 'green', 'yellow', 'orange', 'purple']
 export const FORMAS = ['round', 'square', 'triangle']
 export const FILAS = ['top', 'middle', 'bottom']
-const ORDINAL = ['first', 'second', 'third']
-const VECES = ['once', 'twice', 'three times']
 
-export const TEMAS = {
-  helados: {
-    nombre: 'ICE-CREAM MACHINE',
-    palabras: ['VANILLA', 'CHOCOLATE', 'LEMON', 'MINT', 'STRAWBERRY'],
-  },
-  cocina: {
-    nombre: 'ROBOT KITCHEN',
-    palabras: ['PIZZA', 'SOUP', 'SALAD', 'PASTA', 'RICE'],
-  },
-}
-
-import { genEscena, NOMBRES_ESCENA, FRASES_ESCENA } from './maquinaLocaEscenas'
-export { FRASES_ESCENA }
+// Los textos (órdenes, nombres de la pantalla) salen en el idioma que se
+// aprende: ver lib/maquinaLocaIdiomas. Aquí solo se decide QUÉ pieza es.
+import { genEscena, NOMBRES_ESCENA } from './maquinaLocaEscenas'
+import { L, usaIdioma, pule, frasesPareja } from './maquinaLocaIdiomas'
+const T = () => L().maq
+// Las temáticas en inglés (las de las rondas antiguas guardadas en retos).
+export const TEMAS = { helados: { nombre: 'ICE-CREAM MACHINE' }, cocina: { nombre: 'ROBOT KITCHEN' } }
 
 // ── Azar con semilla (la pareja necesita que los dos móviles saquen lo mismo)
 export function semilla(texto) {
@@ -60,6 +52,7 @@ const baraja = (arr, rand) => {
 // 3 × 3 casillas: 4 botones, 2 luces, palanca, rueda y pantalla.
 export function genMaquina(rand = Math.random, { nivel = 'facil', tema, unaLuz = false } = {}) {
   const t = tema ?? elige(Object.keys(TEMAS), rand)
+  const tx = T().temas[t]
   const sitios = baraja([0, 1, 2, 3, 4, 5, 6, 7, 8], rand)
   const tipos = ['boton', 'boton', 'boton', 'boton', 'luz', 'luz', 'palanca', 'rueda', 'pantalla']
   // En fácil los botones son de colores distintos; luego pueden repetirse
@@ -75,10 +68,10 @@ export function genMaquina(rand = Math.random, { nivel = 'facil', tema, unaLuz =
     if (tipo === 'luz') { p.color = coloresLuz[l]; p.on = unaLuz ? l === luzEncendida : rand() < 0.5; l++ }
     if (tipo === 'palanca') p.pos = rand() < 0.5 ? 'up' : 'down'
     if (tipo === 'rueda') p.color = elige(COLORES, rand)
-    if (tipo === 'pantalla') p.texto = rand() < 0.5 ? String(1 + Math.floor(rand() * 20)) : elige(TEMAS[t].palabras, rand)
+    if (tipo === 'pantalla') p.texto = rand() < 0.5 ? String(1 + Math.floor(rand() * 20)) : elige(tx.palabras, rand)
     return p
   })
-  return { tema: t, piezas }
+  return { tema: t, titulo: tx.nombre, ...(T().rotulos ? { rotulos: T().rotulos } : {}), piezas }
 }
 
 const botones = m => m.piezas.filter(p => p.tipo === 'boton')
@@ -89,24 +82,24 @@ const una = (m, tipo) => m.piezas.find(p => p.tipo === tipo)
 // Formas sencillas: color, forma o las dos.
 function nombreSimple(m, p) {
   const bs = botones(m)
-  if (bs.filter(x => x.color === p.color).length === 1) return `the ${p.color} button`
-  if (bs.filter(x => x.forma === p.forma).length === 1) return `the ${p.forma} button`
-  if (bs.filter(x => x.color === p.color && x.forma === p.forma).length === 1) return `the ${p.color} ${p.forma} button`
+  if (bs.filter(x => x.color === p.color).length === 1) return T().boton(p.color)
+  if (bs.filter(x => x.forma === p.forma).length === 1) return T().boton(null, p.forma)
+  if (bs.filter(x => x.color === p.color && x.forma === p.forma).length === 1) return T().boton(p.color, p.forma)
   return null
 }
 // Puntos de referencia: lo que solo hay uno (o luces de color distinto).
 function referencias(m) {
   return m.piezas.filter(p => p.tipo !== 'boton').map(p => ({
     p,
-    texto: p.tipo === 'luz' ? `the ${p.color} light` : p.tipo === 'palanca' ? 'the lever' : p.tipo === 'rueda' ? 'the wheel' : 'the screen',
+    texto: p.tipo === 'luz' ? T().luz(p.color) : p.tipo === 'palanca' ? T().palanca : p.tipo === 'rueda' ? T().rueda : T().pantalla,
   }))
 }
 const RELACIONES = [
   ['under', (b, r) => b.col === r.col && b.fila === r.fila + 1],
   ['above', (b, r) => b.col === r.col && b.fila === r.fila - 1],
-  ['next to', (b, r) => b.fila === r.fila && Math.abs(b.col - r.col) === 1],
-  ['to the left of', (b, r) => b.fila === r.fila && b.col === r.col - 1],
-  ['to the right of', (b, r) => b.fila === r.fila && b.col === r.col + 1],
+  ['next', (b, r) => b.fila === r.fila && Math.abs(b.col - r.col) === 1],
+  ['left', (b, r) => b.fila === r.fila && b.col === r.col - 1],
+  ['right', (b, r) => b.fila === r.fila && b.col === r.col + 1],
 ]
 // Por su sitio: «the button under the screen».
 function nombresPorSitio(m, p) {
@@ -114,7 +107,7 @@ function nombresPorSitio(m, p) {
   for (const r of referencias(m)) {
     for (const [prep, f] of RELACIONES) {
       const cumplen = botones(m).filter(b => f(b, r.p))
-      if (cumplen.length === 1 && cumplen[0].id === p.id) out.push(`the button ${prep} ${r.texto}`)
+      if (cumplen.length === 1 && cumplen[0].id === p.id) out.push(T().botonRel(T().rel[prep], r.texto))
     }
   }
   return out
@@ -123,7 +116,7 @@ function nombresPorSitio(m, p) {
 function nombrePorFila(m, p) {
   const fila = botones(m).filter(b => b.fila === p.fila).sort((a, b) => a.col - b.col)
   if (fila.length < 2) return null
-  return `the ${ORDINAL[fila.findIndex(b => b.id === p.id)]} button in the ${FILAS[p.fila]} row`
+  return T().botonFila(fila.findIndex(b => b.id === p.id), p.fila)
 }
 
 // Una acción con su texto: pulsar un botón (n veces), tirar de la palanca,
@@ -134,17 +127,17 @@ function accionBoton(m, rand, { sitio = false, veces = 1 } = {}) {
     const opciones = sitio ? [...nombresPorSitio(m, p), nombrePorFila(m, p)].filter(Boolean) : [nombreSimple(m, p)].filter(Boolean)
     if (!opciones.length) continue
     const nombre = elige(opciones, rand)
-    return { texto: `press ${nombre}${veces > 1 ? ` ${VECES[veces - 1]}` : ''}`, pasos: Array(veces).fill({ id: p.id, act: 'press' }), ids: [p.id] }
+    return { texto: T().pulsa(nombre, veces), pasos: Array(veces).fill({ id: p.id, act: 'press' }), ids: [p.id] }
   }
   return null
 }
 function accionPalanca(m) {
   const p = una(m, 'palanca')
-  return { texto: `pull the lever ${p.pos === 'up' ? 'down' : 'up'}`, pasos: [{ id: p.id, act: 'pull' }], ids: [p.id] }
+  return { texto: T().mueve(p.pos), pasos: [{ id: p.id, act: 'pull' }], ids: [p.id] }
 }
 function accionRueda(m, rand, veces = 1 + Math.floor(rand() * 3)) {
   const p = una(m, 'rueda')
-  return { texto: `turn the wheel ${VECES[veces - 1]}`, pasos: Array(veces).fill({ id: p.id, act: 'turn' }), ids: [p.id] }
+  return { texto: T().gira(veces), pasos: Array(veces).fill({ id: p.id, act: 'turn' }), ids: [p.id] }
 }
 const mayus = s => s[0].toUpperCase() + s.slice(1)
 const distintas = (a, b) => a && b && JSON.stringify(a.pasos) !== JSON.stringify(b.pasos)
@@ -164,7 +157,7 @@ const PLANTILLAS = {
     [2, (m, r) => {
       const a = accionBoton(m, r), b = elige([accionPalanca(m), accionRueda(m, r, 1 + Math.floor(r() * 2)), accionBoton(m, r)], r)
       if (!distintas(a, b)) return null
-      return { texto: `${a.texto}, then ${b.texto}`, pasos: [...a.pasos, ...b.pasos], ids: [...a.ids, ...b.ids] }
+      return { texto: T().luego(a.texto, b.texto), pasos: [...a.pasos, ...b.pasos], ids: [...a.ids, ...b.ids] }
     }],
     [1, (m, r) => accionBoton(m, r, { sitio: true, veces: 2 })],
   ],
@@ -175,7 +168,7 @@ const PLANTILLAS = {
       const a = accionBoton(m, r, { sitio: r() < 0.5 }), b = elige([accionBoton(m, r), accionRueda(m, r), accionPalanca(m)], r)
       if (!distintas(a, b)) return null
       const ok = luz.on ? a : b
-      return { texto: `If the ${luz.color} light is on, ${a.texto}. If it is off, ${b.texto}`, pasos: ok.pasos, ids: ok.ids, mira: [luz.id] }
+      return { texto: T().siLuz(luz.color, a.texto, b.texto), pasos: ok.pasos, ids: ok.ids, mira: [luz.id] }
     }],
     // Condición con la pantalla
     [2, (m, r) => {
@@ -183,14 +176,14 @@ const PLANTILLAS = {
       const a = accionBoton(m, r), b = elige([accionRueda(m, r), accionPalanca(m), accionBoton(m, r, { sitio: true })], r)
       if (!distintas(a, b)) return null
       const num = /^\d+$/.test(pant.texto)
-      let cond, si
-      if (num) { const par = r() < 0.5; cond = `If the number on the screen is ${par ? 'even' : 'odd'}`; si = (+pant.texto % 2 === 0) === par }
+      let texto, si
+      if (num) { const par = r() < 0.5; texto = T().siPar(par, a.texto, b.texto); si = (+pant.texto % 2 === 0) === par }
       else {
-        const otra = r() < 0.5 ? pant.texto : elige(TEMAS[m.tema].palabras.filter(w => w !== pant.texto), r)
-        cond = `If the screen says ${otra}`; si = otra === pant.texto
+        const otra = r() < 0.5 ? pant.texto : elige(T().temas[m.tema].palabras.filter(w => w !== pant.texto), r)
+        texto = T().siDice(otra, a.texto, b.texto); si = otra === pant.texto
       }
       const ok = si ? a : b
-      return { texto: `${cond}, ${a.texto}. If not, ${b.texto}`, pasos: ok.pasos, ids: ok.ids, mira: [pant.id] }
+      return { texto, pasos: ok.pasos, ids: ok.ids, mira: [pant.id] }
     }],
     // Contar luces encendidas
     [1, (m, r) => {
@@ -198,7 +191,7 @@ const PLANTILLAS = {
       if (n === 0) return null
       const a = accionBoton(m, r)
       if (!a) return null
-      return { texto: `${a.texto} as many times as there are lights on`, pasos: Array(n).fill(a.pasos[0]), ids: a.ids, mira: luces(m).map(x => x.id) }
+      return { texto: T().tantas(a.texto), pasos: Array(n).fill(a.pasos[0]), ids: a.ids, mira: luces(m).map(x => x.id) }
     }],
     // Del mismo color que la luz encendida
     [1, m => {
@@ -206,14 +199,14 @@ const PLANTILLAS = {
       if (on.length !== 1) return null
       const bs = botones(m).filter(b => b.color === on[0].color)
       if (bs.length !== 1) return null
-      return { texto: 'press the button that is the same colour as the light that is on', pasos: [{ id: bs[0].id, act: 'press' }], ids: [bs[0].id], mira: [on[0].id] }
+      return { texto: T().mismoColor, pasos: [{ id: bs[0].id, act: 'press' }], ids: [bs[0].id], mira: [on[0].id] }
     }],
     // No toques ese: el de al lado
     [1, (m, r) => {
       for (const p of baraja(botones(m), r)) {
         const n = nombreSimple(m, p)
         const lado = botones(m).filter(b => b.fila === p.fila && Math.abs(b.col - p.col) === 1)
-        if (n && lado.length === 1) return { texto: `Don't press ${n}: press the button next to it`, pasos: [{ id: lado[0].id, act: 'press' }], ids: [lado[0].id], mira: [p.id] }
+        if (n && lado.length === 1) return { texto: T().noPulses(n), pasos: [{ id: lado[0].id, act: 'press' }], ids: [lado[0].id], mira: [p.id] }
       }
       return null
     }],
@@ -230,20 +223,24 @@ function eligePeso(lista, rand) {
 export function genOrden(m, nivel, rand = Math.random) {
   for (let i = 0; i < 60; i++) {
     const o = eligePeso(PLANTILLAS[nivel] ?? PLANTILLAS.facil, rand)(m, rand)
-    if (o) return { ...o, texto: mayus(o.texto) + '.' }
+    if (o) return { ...o, texto: pule(mayus(o.texto) + '.', L().id) }
   }
   const a = accionPalanca(m)
-  return { ...a, texto: mayus(a.texto) + '.' }
+  return { ...a, texto: pule(mayus(a.texto) + '.', L().id) }
 }
 
 // Cada ronda sale en un escenario al azar: la máquina, la calle o los libros
 // (lib/maquinaLocaEscenas). `escena` fuerza uno (pruebas y ?escena= en DEV).
 export const ESCENAS = ['maquina', ...NOMBRES_ESCENA]
-export function genRonda(nivel = 'facil', { rand = Math.random, escena } = {}) {
+// `idioma`: el que se aprende (en, es, ca). Las rondas en inglés no llevan
+// campo idioma (así son también las guardadas antes del 21-dic).
+export function genRonda(nivel = 'facil', { rand = Math.random, escena, idioma = 'en' } = {}) {
+  usaIdioma(idioma)
   const e = escena ?? elige(ESCENAS, rand)
-  if (e !== 'maquina') return { nivel, ...genEscena(e, rand, nivel) }
+  const extra = idioma === 'en' ? {} : { idioma }
+  if (e !== 'maquina') return { nivel, ...extra, ...genEscena(e, rand, nivel) }
   const maquina = genMaquina(rand, { nivel })
-  return { nivel, maquina, orden: genOrden(maquina, nivel, rand) }
+  return { nivel, ...extra, maquina, orden: genOrden(maquina, nivel, rand) }
 }
 export const genRound = (difficulty = 'facil') => genRonda(difficulty)
 
@@ -275,31 +272,36 @@ export function schemaQuestion(r, l) {
 // ── En pareja ─────────────────────────────────────────────────────────────
 export const MAQUINAS_PAREJA = 5
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ'
-// El código lleva el nivel al final (1 fácil, 2 medio, 3 difícil): así quien
-// se une no tiene que elegirlo y los dos juegan lo mismo.
+// El código lleva al final el nivel y el idioma que se aprende en una cifra
+// (1-3 inglés, 4-6 castellano, 7-9 catalán; dentro, fácil/medio/difícil):
+// así quien se une no elige nada y los dos juegan lo mismo. Los códigos de
+// antes (1-3) siguen siendo inglés.
 const NUM_NIVEL = { facil: 1, medio: 2, dificil: 3 }
-export const nuevoCodigo = (nivel = 'facil', rand = Math.random) => Array.from({ length: 4 }, () => elige([...LETRAS], rand)).join('') + NUM_NIVEL[nivel]
-export const codigoValido = c => new RegExp(`^[${LETRAS}]{4}[123]$`).test(c)
-export const nivelDeCodigo = c => Object.keys(NUM_NIVEL).find(k => String(NUM_NIVEL[k]) === c.slice(-1)) ?? 'facil'
+const IDIOMAS_COD = ['en', 'es', 'ca']
+export const nuevoCodigo = (nivel = 'facil', rand = Math.random, idioma = 'en') => Array.from({ length: 4 }, () => elige([...LETRAS], rand)).join('') + (NUM_NIVEL[nivel] + 3 * Math.max(0, IDIOMAS_COD.indexOf(idioma)))
+export const codigoValido = c => new RegExp(`^[${LETRAS}]{4}[1-9]$`).test(c)
+const cifra = c => Number(c.slice(-1)) || 1
+export const nivelDeCodigo = c => Object.keys(NUM_NIVEL).find(k => NUM_NIVEL[k] === ((cifra(c) - 1) % 3) + 1) ?? 'facil'
+export const idiomaDeCodigo = c => IDIOMAS_COD[Math.floor((cifra(c) - 1) / 3)] ?? 'en'
 export const limpiaCodigo = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
 
 // Una página del manual: reglas «si ves X, haz Y» sobre algo que solo ve el
 // otro. Solo una rama aplica a la máquina real.
 function reglaPantalla(m, rand) {
   const pant = una(m, 'pantalla')
-  const otras = baraja(TEMAS[m.tema].palabras.filter(w => w !== pant.texto), rand).slice(0, 2)
+  const otras = baraja(T().temas[m.tema].palabras.filter(w => w !== pant.texto), rand).slice(0, 2)
   const valores = baraja([pant.texto, ...otras], rand)
-  return regla(m, rand, 'What does the screen say?', valores.map(v => [`If the screen says ${v}`, v === pant.texto]))
+  return regla(m, rand, T().pregPantalla, valores.map(v => [T().condPantalla(v), v === pant.texto]))
 }
 function reglaLuz(m, rand, { sinPalanca = false } = {}) {
   const on = luces(m).find(x => x.on)
   const otros = baraja(COLORES.filter(c => c !== on.color), rand).slice(0, 2)
   const valores = baraja([on.color, ...otros], rand)
-  return regla(m, rand, 'Which light is on?', valores.map(c => [`If the ${c} light is on`, c === on.color]), { sitio: true, sinPalanca })
+  return regla(m, rand, T().pregLuz, valores.map(c => [T().condLuz(c), c === on.color]), { sitio: true, sinPalanca })
 }
 function reglaPalanca(m, rand) {
   const p = una(m, 'palanca')
-  return regla(m, rand, 'Is the lever up or down?', baraja(['up', 'down'], rand).map(v => [`If the lever is ${v}`, v === p.pos]), { sinPalanca: true })
+  return regla(m, rand, T().pregPalanca, baraja(['up', 'down'], rand).map(v => [T().condPalanca(v), v === p.pos]), { sinPalanca: true })
 }
 function regla(m, rand, pregunta, ramas, { sinPalanca = false, sitio = false } = {}) {
   const usadas = new Set()
@@ -311,7 +313,7 @@ function regla(m, rand, pregunta, ramas, { sinPalanca = false, sitio = false } =
       if (c && !usadas.has(JSON.stringify(c.pasos))) a = c
     }
     usadas.add(JSON.stringify(a.pasos))
-    out.push({ texto: `${cond}, ${a.texto}.`, vale, pasos: a.pasos, ids: a.ids })
+    out.push({ texto: pule(`${cond}, ${a.texto}.`, L().id), vale, pasos: a.pasos, ids: a.ids })
   }
   return { pregunta, ramas: out }
 }
@@ -323,6 +325,7 @@ function regla(m, rand, pregunta, ramas, { sinPalanca = false, sitio = false } =
 // condición depende de algo que solo ve el otro).
 export function genPareja(codigo, k, nivel = nivelDeCodigo(codigo)) {
   const rand = semilla(`${codigo}:${k}:${nivel}`)
+  usaIdioma(idiomaDeCodigo(codigo))
   const escena = elige(ESCENAS, rand)
   if (escena !== 'maquina') {
     const { maquina, orden } = genEscena(escena, rand, nivel)
@@ -338,11 +341,8 @@ export function genPareja(codigo, k, nivel = nivelDeCodigo(codigo)) {
   return { maquina, reglas, pasos, clave }
 }
 
-// Frases de ayuda para quien no sabe por dónde empezar.
-export const FRASES = {
-  maquina: ['I can see…', 'There is a … button.', 'The light is red.', 'The lever is up.', 'The screen says…', 'Done! What now?'],
-  manual: ['What does the screen say?', 'Which light is on?', 'Is the lever up or down?', 'Press the … button.', 'Turn the wheel twice.', 'Can you read me the code?'],
-}
+// Frases de ayuda para quien no sabe por dónde empezar (por idioma y escena).
+export { frasesPareja }
 
 // Puntos de una partida en pareja: 20 por máquina y hasta 100 por rapidez.
 export function puntosPareja(maquinas, segundos, fallos = 0) {
