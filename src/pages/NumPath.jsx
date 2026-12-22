@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { bonusConTope } from '../lib/ritmoPartida'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -148,6 +149,8 @@ function calificacion(aciertos, lang) {
   return { label: lang === 'ca' ? 'Insuficient' : lang === 'en' ? 'Fail' : 'Insuficiente', color: 'text-red-400' }
 }
 
+const EXTRA_MAX = 60
+
 export default function NumPath() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -185,6 +188,7 @@ export default function NumPath() {
 
   const timerRef = useRef(null)
   const timeRef = useRef(60)
+  const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
   const autoStarted = useRef(false)
   const dailySavedRef = useRef(false)
   const boardsRef = useRef(0)
@@ -221,6 +225,7 @@ export default function NumPath() {
       setTimeLeft(30)
     } else if (!modoExamen) {
       timeRef.current = d.time
+      extraRef.current = 0
       setTimeLeft(d.time)
     }
     setBoards(0)
@@ -311,7 +316,9 @@ export default function NumPath() {
           setBoards(1); boardsRef.current = 1
           espera(() => setFase('resultado'), 800)
         } else {
-          timeRef.current += dif.bonus
+          const extra = bonusConTope(dif.bonus, extraRef.current, EXTRA_MAX)
+          extraRef.current += extra
+          timeRef.current += extra
           setTimeLeft(timeRef.current)
           setBoards(b => { boardsRef.current = b + 1; return b + 1 })
           espera(() => { initBoard(); setFlash(null) }, 800)
@@ -375,7 +382,7 @@ export default function NumPath() {
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{u.reglas}</p>
             {[
               ['⏱️', u.tiempoInicial, `${d.time}s`],
-              ['🎁', u.bonusPorTablero, `+${d.bonus}s`],
+              ['🎁', u.bonusPorTablero, `+${d.bonus}s (máx. ${EXTRA_MAX}s)`],
               ['🎯', u.metasDisponibles, d.goalsNeeded === 1 ? `3 — ${u.soloUna}` : `3 — ${lang === 'ca' ? `arriba a ${d.goalsNeeded}` : lang === 'en' ? `reach ${d.goalsNeeded}` : `alcanza ${d.goalsNeeded}`}`],
               ['🔢', u.operaciones, d.ops.join(' ')],
               ['📐', 'Grid', `${d.size}×${d.size}`],

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,16 +9,17 @@ import PreguntaMensaje from '../components/ojoAlMensaje/PreguntaMensaje'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
 // Cada mensaje se lee y se toca: más tiempo que un juego de opciones. Tras
 // corregir no se pasa solo: hay trampas que se escaparon y una explicación
 // que leer, así que el reloj se para hasta pulsar «Siguiente».
-const GAME_TIME = 90
-const WRONG_TIME = 5
-const CORRECT_TIME = 8
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 8000 }
 const TAP_TIME = 2 // tocar algo normal: si no costara, bastaría con tocarlo todo
 
 const DIFS = {
@@ -43,73 +44,57 @@ export default function OjoAlMensaje() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda(genRonda(niv))
     setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivel),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'ojo-al-mensaje', category: 'internet-seguro',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('ojo-al-mensaje', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((niv = 'facil') => {
-    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setAciertos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    aciertosRef.current = 0
+    empezar()
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'ojo-al-mensaje', category: 'internet-seguro',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('ojo-al-mensaje', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
-    if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
+    if (ritmo.fase !== 'jugando') return
+    setElegida(r);    if (esCorrecta(ronda, r)) {
+      aciertosRef.current += 1
+      setAciertos(aciertosRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
   }
   function tocado(esTrampa) {
-    if (!esTrampa) setTimeLeft(t => Math.max(1, t - TAP_TIME))
+    if (!esTrampa) ritmo.quitar(TAP_TIME)
   }
 
   const seo = {
@@ -155,7 +140,7 @@ export default function OjoAlMensaje() {
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Llega un mensaje: un SMS, un correo, un chat o una ventana que salta en una web. Toca dentro del mensaje lo que sea sospechoso: el remitente raro, el enlace que no es de la empresa, la prisa, que te pidan un código, un premio imposible, que alguien te pida guardar un secreto…', en: 'A message arrives: a text, an email, a chat or a pop-up on a website. Tap whatever is suspicious inside the message: the odd sender, the link that isn’t the company’s, the rush, being asked for a code, an impossible prize, someone asking you to keep a secret…', ca: 'Arriba un missatge: un SMS, un correu, un xat o una finestra que salta en una web. Toca dins del missatge el que sigui sospitós: el remitent estrany, l’enllaç que no és de l’empresa, la pressa, que et demanin un codi, un premi impossible, que algú et demani guardar un secret…' })}</p>
               <p>{tr({ es: 'Después decide: ✅ de fiar, 🎣 timo o 🙋 peligro (y entonces, pide ayuda). Cuenta como acierto si el veredicto es bueno y has encontrado todas las trampas. Ojo: tocar algo normal resta tiempo, y con dos la ronda no vale.', en: 'Then decide: ✅ safe, 🎣 scam or 🙋 danger (and then, get help). It counts if your verdict is right and you found every trap. Careful: tapping something normal costs time, and two of them spoil the round.', ca: 'Després decideix: ✅ de fiar, 🎣 estafa o 🙋 perill (i llavors, demana ajuda). Compta com a encert si el veredicte és bo i has trobat totes les trampes. Compte: tocar una cosa normal resta temps, i amb dues la ronda no val.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: `Acierto +10 y +${CORRECT_TIME}s · Fallo −${WRONG_TIME}s · Tocar algo normal −${TAP_TIME}s`, en: `Correct +10 and +${CORRECT_TIME}s · Wrong −${WRONG_TIME}s · Tapping something normal −${TAP_TIME}s`, ca: `Encert +10 i +${CORRECT_TIME}s · Error −${WRONG_TIME}s · Tocar una cosa normal −${TAP_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {tr(textoTiempo(PERFIL))} {tr({ es: `Tocar algo normal, −${TAP_TIME} s. 10 puntos por acierto.`, en: `Tapping something normal, −${TAP_TIME}s. 10 points per right answer.`, ca: `Tocar una cosa normal, −${TAP_TIME} s. 10 punts per encert.` })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -188,48 +173,18 @@ export default function OjoAlMensaje() {
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaMensaje key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} onTocar={tocado} />
         {isResult && (
-          <>
-            <p className="text-center text-xs font-bold mt-2">
-              {acierto
-                ? <span className="text-green-400">+10 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-                : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-            </p>
-            <button onClick={() => next(nivel)}
-              className="w-full mt-3 py-3 rounded-2xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition-colors">
-              {tr({ es: 'Siguiente ▶', en: 'Next ▶', ca: 'Següent ▶' })}
-            </button>
-          </>
+          <PanelRespuesta conBoton fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
     </div>

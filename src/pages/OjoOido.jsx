@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,13 +9,16 @@ import PreguntaOjoOido from '../components/ojoOido/PreguntaOjoOido'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
 // Tocar una parte es rápido; el recorrido, algo más: 120 s y +10 s por acierto.
-const WRONG_TIME = 5
-const REVEAL_MS = 5000 // da tiempo a leer la comprobación
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = Object.fromEntries(['facil', 'medio', 'dificil'].map(n =>
+  [n, { ...PERFILES.rapido, base: tiempoPartida(n), porAcierto: SEG_POR_ACIERTO, revelarOkMs: 2400 }]))
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -39,71 +42,52 @@ export default function OjoOido() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(() => tiempoPartida('facil'))
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
-  const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda({ ...genRonda(niv), uid: Math.random() })
-    setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL.facil, {
+    onSiguiente: () => next(nivel),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'ojo-y-oido', category: 'los-sentidos',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('ojo-y-oido', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((niv = 'facil') => {
-    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setAciertos(0); setStreak(0)
-    setTimeLeft(tiempoPartida(niv))
+    aciertosRef.current = 0
+    empezar(PERFIL[niv])
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'ojo-y-oido', category: 'los-sentidos',
-        score: pts, timeSpent: tiempoPartida(nivel),
-        coinsEarned: computeCoins('ojo-y-oido', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
+    if (ritmo.fase !== 'jugando') return
     if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
+      aciertosRef.current += 1
+      setAciertos(aciertosRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + SEG_POR_ACIERTO)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
   }
 
   const seo = {
@@ -149,7 +133,7 @@ export default function OjoOido() {
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Sale el ojo o el oído dibujado en corte, sin nombres. En fácil te decimos qué parte tocar; en medio, solo lo que hace (enfocar la imagen, captar la luz, el equilibrio…); en difícil, tienes que seguir el camino de la luz o del sonido tocando las partes en orden.', en: 'The eye or the ear appears in cross-section, without labels. On Easy we tell you which part to tap; on Medium, only what it does (focusing the image, detecting light, balance…); on Hard, you follow the path of light or sound by tapping the parts in order.', ca: 'Surt l’ull o l’orella dibuixat en secció, sense noms. En fàcil et diem quina part tocar; en mitjà, només el que fa (enfocar la imatge, captar la llum, l’equilibri…); en difícil, has de seguir el camí de la llum o del so tocant les parts en ordre.' })}</p>
               <p>{tr({ es: 'La luz entra por la córnea, pasa por la pupila y el cristalino y llega a la retina, que la convierte en señales nerviosas; el nervio óptico las lleva al cerebro. El sonido entra por el pabellón y el conducto, hace vibrar el tímpano y los huesecillos, y la cóclea convierte la vibración en señales nerviosas que el nervio auditivo lleva al cerebro.', en: 'Light enters through the cornea, passes through the pupil and the lens and reaches the retina, which turns it into nerve signals; the optic nerve carries them to the brain. Sound enters through the pinna and the ear canal, makes the eardrum and ossicles vibrate, and the cochlea turns the vibration into nerve signals that the auditory nerve carries to the brain.', ca: 'La llum entra per la còrnia, passa per la pupil·la i el cristal·lí i arriba a la retina, que la converteix en senyals nerviosos; el nervi òptic els porta al cervell. El so entra pel pavelló i el conducte, fa vibrar el timpà i els ossets, i la còclea converteix la vibració en senyals nerviosos que el nervi auditiu porta al cervell.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {tiempoPartida(nivel)}s · {tr({ es: `Acierto +10 y +${SEG_POR_ACIERTO}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${SEG_POR_ACIERTO}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${SEG_POR_ACIERTO}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {tr(textoTiempo(PERFIL[nivel]))} {tr({ es: '10 puntos por acierto.', en: '10 points per right answer.', ca: '10 punts per encert.' })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -182,43 +166,18 @@ export default function OjoOido() {
   }
 
   if (!ronda) return null
-  const total = tiempoPartida(nivel)
-  const timerColor = timeLeft > total * 0.66 ? '#22c55e' : timeLeft > total * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / total)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaOjoOido key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
         {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{SEG_POR_ACIERTO}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
     </div>

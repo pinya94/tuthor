@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,10 +10,13 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
-const GAME_TIME = 50
-const STEP = 3
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = PERFILES.pasos
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },     desc: { es: 'Longitud, bajando (× 10)', en: 'Length, going down (× 10)', ca: 'Longitud, baixant (× 10)' } },
@@ -31,75 +34,62 @@ export default function EscaleraUnidades() {
 
   const [screen, setScreen] = useState('difficulty')
   const [dif, setDif] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [conv, setConv] = useState(null)
   const [entrada, setEntrada] = useState('')
-  const [phase, setPhase] = useState('choose')
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   function siguiente(d) {
     setConv(nuevaConversion(d))
     setEntrada('')
-    setPhase('choose')
-    setDelta(null)
   }
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => siguiente(dif),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'escalera-unidades', category: 'matematicas',
+        score: pts, passed: scoreRef.current > 0,
+        coinsEarned: computeCoins('escalera-unidades', { score: pts }),
+        timeSpent: jugadoSeg,
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
+
   function empezar(d) {
     setDif(d); setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME); timeRef.current = GAME_TIME
+    scoreRef.current = 0
+    ritmo.empezar()
     siguiente(d)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 } return t - 1 })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'escalera-unidades', category: 'matematicas',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('escalera-unidades', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
-  function anadir(d) { if (phase === 'choose') setEntrada(e => (e.length < 12 ? e + d : e)) }
-  function coma() { if (phase === 'choose') setEntrada(e => (e.includes('.') ? e : (e || '0') + '.')) }
-  function borrar() { if (phase === 'choose') setEntrada(e => e.slice(0, -1)) }
+  function anadir(d) { if (ritmo.fase === 'jugando') setEntrada(e => (e.length < 12 ? e + d : e)) }
+  function coma() { if (ritmo.fase === 'jugando') setEntrada(e => (e.includes('.') ? e : (e || '0') + '.')) }
+  function borrar() { if (ritmo.fase === 'jugando') setEntrada(e => e.slice(0, -1)) }
 
   function confirmar() {
-    if (phase !== 'choose' || !conv || !entrada) return
-    setPhase('result')
+    if (ritmo.fase !== 'jugando' || !conv || !entrada) return
     const won = esCorrecta(conv, entrada)
     if (won) {
       const ns = streak + 1
       setStreak(ns); setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(t => t + STEP)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setScore(scoreRef.current); setGanado(gain * 10)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(t => Math.max(0, t - STEP))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
+      setScore(scoreRef.current)
+      ritmo.responder(false)
     }
   }
 
@@ -131,7 +121,6 @@ export default function EscaleraUnidades() {
             </div>
             <p className="text-white/40 text-sm text-center mb-6">{tr(DIFS[dif].desc, l)}</p>
 
-
             <button onClick={() => empezar(dif)}
               className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
               {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' }, l)}
@@ -144,7 +133,7 @@ export default function EscaleraUnidades() {
               {[
                 ['🔟', tr({ es: 'Cada escalón hacia abajo multiplica por 10; hacia arriba divide por 10.', en: 'Each step down multiplies by 10; each step up divides by 10.', ca: 'Cada esglaó cap avall multiplica per 10; cap amunt divideix per 10.' }, l)],
                 ['🔢', tr({ es: 'Escribe el resultado con el teclado. La coma es para los decimales.', en: 'Type the result with the keypad. The dot is for decimals.', ca: 'Escriu el resultat amb el teclat. La coma és per als decimals.' }, l)],
-                ['⏱️', tr({ es: '50 segundos. Acierto +3s, fallo −3s.', en: '50 seconds. Correct +3s, wrong −3s.', ca: '50 segons. Encert +3s, errada −3s.' }, l)],
+                ['⏱️', tr(textoTiempo(PERFIL), l)],
               ].map(([e, t]) => (
                 <div key={t} className="flex items-start gap-3 text-sm text-white/50"><IconoIntro emoji={e} /><span>{t}</span></div>
               ))}
@@ -180,9 +169,7 @@ export default function EscaleraUnidades() {
 
   if (!conv) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const won = isResult && esCorrecta(conv, entrada)
   const deU = conv.unidades[conv.deIdx]
   const aU = conv.unidades[conv.aIdx]
@@ -192,24 +179,8 @@ export default function EscaleraUnidades() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-3 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[420px] flex items-center justify-between mb-2 px-1">
-        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center"><span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span></div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={dif} onCambiarNivel={empezar} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* Objetivo */}
       <div className="text-center mb-1">
@@ -241,11 +212,6 @@ export default function EscaleraUnidades() {
           <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
             {won ? `✅ ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }, l)}` : `❌ ${formatNum(conv.valor, l)} ${deU} = ${formatNum(conv.objetivo, l)} ${aU}`}
           </p>
-          {delta && <p className="text-xs font-bold mt-0.5">
-            {delta.won
-              ? <span className="text-green-400">+{delta.gain} · +{STEP}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-              : <span className="text-red-400">−1 · −{STEP}s ⏱️</span>}
-          </p>}
         </div>
       )}
 
@@ -261,7 +227,7 @@ export default function EscaleraUnidades() {
       )}
       {isResult && (
         <div className="w-full max-w-[420px]">
-          <button onClick={() => siguiente(dif)} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }, l)}</button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

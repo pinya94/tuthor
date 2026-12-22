@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,16 +9,18 @@ import GameEndScreen from '../components/GameEndScreen'
 import CircuitoDiagrama, { siguienteEstado, Leyenda } from '../components/CircuitoDiagrama'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Mismo esqueleto que Balanza.jsx (40s + racha), la otra mecánica de física
 // sin reloj de reflejos por ronda: el jugador mira el circuito el tiempo que
 // quiera, marca qué bombillas cree que van a encender y confirma. El reloj
 // del juego es de partida entera, no de ronda — acertar suma tiempo.
-const GAME_TIME = 40
-const WRONG_TIME = 3
-const CORRECT_TIME = 3
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 2000 }
 
 const C = {
   badge:  { es: 'Física · Electricidad', en: 'Physics · Electricity', ca: 'Física · Electricitat' },
@@ -29,9 +31,8 @@ const C = {
   p2:     { es: 'Un interruptor abierto (🔓) corta la corriente; cerrado (🔒), la deja pasar. Sigue el camino desde la pila.', en: 'An open switch (🔓) cuts the current; closed (🔒), it flows. Follow the path from the battery.', ca: 'Un interruptor obert (🔓) talla el corrent; tancat (🔒), el deixa passar. Segueix el camí des de la pila.' },
   p3:     { es: 'En serie, un interruptor controla todas; en paralelo, cada rama va por su cuenta. Ojo: un atajo cerrado puede esquivar una bombilla.', en: 'In series one switch controls all; in parallel each branch is independent. Watch out: a closed shortcut can bypass a bulb.', ca: 'En sèrie, un interruptor les controla totes; en paral·lel cada branca va pel seu compte. Ull: una drecera tancada pot esquivar una bombeta.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '40 segundos', en: '40 seconds', ca: '40 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Acierto +1 y +3s · Fallo −1 y −3s', en: 'Correct +1 and +3s · Wrong −1 and −3s', ca: 'Encert +1 i +3s · Errada −1 i −3s' },
+  ptsVal: { es: 'Acierto +10 (más con racha) · Fallo −10', en: 'Right +10 (more on a streak) · Wrong −10', ca: 'Encert +10 (més amb ratxa) · Error −10' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   prompt: { es: '¿Qué bombillas se encienden?', en: 'Which bulbs light up?', ca: 'Quines bombetes s\'encenen?' },
   tocaBombilla: { es: 'Toca una bombilla para encenderla o apagarla', en: 'Tap a bulb to switch it on or off', ca: 'Toca una bombeta per encendre-la o apagar-la' },
@@ -75,8 +76,6 @@ function DifficultyScreen({ onSelect, l }) {
         </div>
         <p className="text-white/40 text-xs text-center mb-5">{DIFS[dif].desc[l] ?? DIFS[dif].desc.es}</p>
 
-
-
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
@@ -97,7 +96,7 @@ function DifficultyScreen({ onSelect, l }) {
           </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -117,64 +116,47 @@ export default function CircuitoCerrado() {
 
   const [screen, setScreen] = useState('difficulty')
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
-  const [phase, setPhase] = useState('choose') // choose | result
   const [prediccion, setPrediccion] = useState(() => new Map())
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  const startedAtRef = useRef(0)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   const next = useCallback((diff) => {
     setRound(genRound(diff))
-    setPhase('choose')
     setPrediccion(new Map())
   }, [])
+
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'circuito-cerrado', category: 'fisica',
+        score: pts, passed: scoreRef.current > 0,
+        coinsEarned: computeCoins('circuito-cerrado', { score: pts }),
+        timeSpent: jugadoSeg,
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
 
   function startGame(diff) {
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
-    startedAtRef.current = Date.now()
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(tl => {
-        if (tl <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 }
-        return tl - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'circuito-cerrado', category: 'fisica',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('circuito-cerrado', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
   function toggle(id) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setPrediccion(prev => {
       const next = new Map(prev)
       next.set(id, siguienteEstado(prev.get(id) ?? 'apagada'))
@@ -183,22 +165,21 @@ export default function CircuitoCerrado() {
   }
 
   function confirmar() {
-    if (phase !== 'choose' || !round) return
-    setPhase('result')
+    if (ritmo.fase !== 'jugando' || !round) return
     const won = isCorrect(round, prediccion)
     if (won) {
       const ns = streak + 1
       setStreak(ns)
       setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(t => t + CORRECT_TIME)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setScore(scoreRef.current); setGanado(gain * 10)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
+      setScore(scoreRef.current)
+      ritmo.responder(false)
     }
   }
 
@@ -233,35 +214,15 @@ export default function CircuitoCerrado() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const won = isResult && isCorrect(round, prediccion)
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white font-bold text-base text-center px-2">{T('prompt', l)}</p>
       <p className="text-white/45 text-xs mb-2 text-center px-2">{T('tocaBombilla', l)}</p>
@@ -285,13 +246,6 @@ export default function CircuitoCerrado() {
             <ul className="text-white/70 text-xs mt-1.5 leading-snug space-y-0.5">
               {explicacion(round, l).map(linea => <li key={linea}>💡 {linea}</li>)}
             </ul>
-            {delta && (
-              <p className="text-xs font-bold mt-1">
-                {delta.won
-                  ? <span className="text-green-400">+{delta.gain} · +{CORRECT_TIME}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-                  : <span className="text-red-400">−1 · −{WRONG_TIME}s ⏱️</span>}
-              </p>
-            )}
           </div>
         )}
 
@@ -305,10 +259,7 @@ export default function CircuitoCerrado() {
       )}
       {isResult && (
         <div className="w-full max-w-[520px] px-1">
-          <button onClick={() => next(difficulty)}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-            {T('next', l)}
-          </button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

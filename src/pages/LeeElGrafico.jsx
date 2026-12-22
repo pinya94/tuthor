@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -72,6 +73,8 @@ const DIF_DESC = {
   },
 }
 
+const EXTRA_MAX = 30
+
 export default function LeeElGrafico() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
@@ -91,6 +94,7 @@ export default function LeeElGrafico() {
   const { espera, olvida } = useEsperas()
   const scoreRef = useRef(0)
   const timeRef = useRef(70)
+  const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
   const finRef = useRef(false)
 
   function nuevaRonda(d = dif) {
@@ -105,6 +109,7 @@ export default function LeeElGrafico() {
     setScore(0); scoreRef.current = 0
     setAciertos(0); setJugadas(0); setRacha(0); setMejorRacha(0)
     setTimeLeft(d.time); timeRef.current = d.time
+    extraRef.current = 0
     finRef.current = false
     setFase('jugando')
     nuevaRonda(d)
@@ -148,7 +153,9 @@ export default function LeeElGrafico() {
       setScore(scoreRef.current)
       setAciertos(a => a + 1)
       setRacha(r => { const n = r + 1; setMejorRacha(m => Math.max(m, n)); return n })
-      timeRef.current += dif.bonus
+      const extra = bonusConTope(dif.bonus, extraRef.current, EXTRA_MAX)
+      extraRef.current += extra
+      timeRef.current += extra
       setTimeLeft(timeRef.current)
     } else {
       setRacha(0)

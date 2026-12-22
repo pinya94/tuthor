@@ -2,6 +2,8 @@
 //
 //   const ritmo = useRitmoPartida('construccion', { onSiguiente, onFin })
 //   ritmo.empezar()                 al empezar (o reempezar) la partida
+//   ritmo.empezar(otroPerfil)       si el perfil depende del nivel elegido
+//   ritmo.quitar(seg)               resta segundos sin cerrar la ronda
 //   ritmo.responder(bien, acciones) al cerrar una ronda
 //   ritmo.seguir()                  botón «Seguir» tras un fallo
 //   ritmo.terminar()                botón «Terminar partida»
@@ -25,6 +27,7 @@ export function useRitmoPartida(perfilId, { onSiguiente, onFin } = {}) {
   const [fase, setFase] = useState('jugando')
   const [restante, setRestante] = useState(pf.base)
   const [delta, setDelta] = useState(0)
+  const [total, setTotal] = useState(pf.base)
   const pasoRef = useRef(null)
   // Los callbacks cambian en cada render de la página: se leen por ref.
   const cb = useRef({ onSiguiente, onFin })
@@ -43,10 +46,11 @@ export function useRitmoPartida(perfilId, { onSiguiente, onFin } = {}) {
     cb.current.onFin?.({ jugadoSeg: Math.round(r.jugado(ahora())) })
   }, [])
 
-  const empezar = useCallback(() => {
+  const empezar = useCallback(otro => {
     limpiar()
-    reloj.current = new RelojPartida(perfilId).empezar(ahora())
+    reloj.current = new RelojPartida(otro?.base ? otro : perfilId).empezar(ahora())
     setRestante(reloj.current.p.base)
+    setTotal(reloj.current.p.base)
     setDelta(0)
     setFase('jugando')
   }, [perfilId])
@@ -91,6 +95,12 @@ export function useRitmoPartida(perfilId, { onSiguiente, onFin } = {}) {
     setRestante(Math.ceil(r.restante(ahora())))
   }, [continuar])
 
+  const quitar = useCallback(seg => {
+    const r = reloj.current
+    if (!r) return
+    setRestante(Math.ceil(r.quitar(ahora(), seg).restante(ahora())))
+  }, [])
+
   useEffect(() => () => clearTimeout(pasoRef.current), [])
 
   // El botón «Terminar partida»: la corta el jugador, no el reloj
@@ -101,8 +111,8 @@ export function useRitmoPartida(perfilId, { onSiguiente, onFin } = {}) {
   }, [acabar])
 
   return {
-    fase, restante, delta, total: pf.base, perfil: pf,
-    empezar, responder, seguir: continuar, terminar,
+    fase, restante, delta, total, perfil: pf,
+    empezar, responder, quitar, seguir: continuar, terminar,
     jugadoSeg: () => (reloj.current ? Math.round(reloj.current.jugado(ahora())) : 0),
   }
 }

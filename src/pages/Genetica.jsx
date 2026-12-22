@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,13 +9,14 @@ import GameEndScreen from '../components/GameEndScreen'
 import PunnettBoard from '../components/PunnettBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 90
-const WRONG_TIME = 5
-const CORRECT_TIME = 5
-const REVEAL_MS = 2800
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 2400 }
 
 const C = {
   badge:  { es: 'Biología · Herencia', en: 'Biology · Inheritance', ca: 'Biologia · Herència' },
@@ -26,9 +27,8 @@ const C = {
   p2:     { es: 'Primero razonas y respondes. El cuadro de Punnett aparece después, resuelto, para enseñarte por qué.', en: 'First you reason and answer. The Punnett square appears afterwards, solved, to show you why.', ca: 'Primer raones i respons. El quadre de Punnett apareix després, resolt, per ensenyar-te per què.' },
   p3:     { es: 'Basta un alelo dominante para que se vea: por eso dos padres iguales pueden tener un hijo distinto.', en: 'One dominant allele is enough to show: that is why two similar parents can have a different child.', ca: 'Amb un al·lel dominant ja es veu: per això dos pares iguals poden tenir un fill diferent.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '90 segundos', en: '90 seconds', ca: '90 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Acierto +1 y +5s · Fallo −5s', en: 'Correct +1 and +5s · Wrong −5s', ca: 'Encert +1 i +5s · Error −5s' },
+  ptsVal: { es: '10 por acierto', en: '10 per right answer', ca: '10 per encert' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'cruces', en: 'crosses', ca: 'creuaments' },
@@ -52,7 +52,6 @@ function DifficultyScreen({ onSelect, l }) {
       <div className="max-w-md w-full">
         <CabeceraJuego slug="genetica" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
 
-
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
           {Object.entries(DIFS).map(([id, d], i) => (
             <button key={id} onClick={() => setDif(id)}
@@ -62,8 +61,6 @@ function DifficultyScreen({ onSelect, l }) {
           ))}
         </div>
         <p className="text-white/40 text-xs text-center mb-5">{DIFS[dif].desc[l] ?? DIFS[dif].desc.es}</p>
-
-
 
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
@@ -85,7 +82,7 @@ function DifficultyScreen({ onSelect, l }) {
           </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -105,76 +102,58 @@ export default function Genetica() {
 
   const [screen, setScreen] = useState('difficulty')
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
-  const [phase, setPhase] = useState('choose')
   const [elegida, setElegida] = useState(null)
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const scoreRef = useRef(0)
-  useEffect(() => { scoreRef.current = score }, [score])
 
   const next = useCallback(diff => {
     setRound(genRound(diff))
-    setPhase('choose')
     setElegida(null)
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = scoreRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'genetica-juego', category: 'biologia',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('genetica-juego', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+
   function startGame(diff) {
-    clearTimeout(nextRef.current)
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrectCount(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = scoreRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'genetica-juego', category: 'biologia',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('genetica-juego', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
   function responder(id) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setElegida(id)
-    setPhase('result')
     const ok = id === round.correcta
     if (ok) {
-      setScore(s => s + 1)
+      scoreRef.current += 1
+      setScore(scoreRef.current)
       setCorrectCount(c => c + 1)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(() => next(difficulty), REVEAL_MS)
   }
 
   const seo = {
@@ -208,34 +187,14 @@ export default function Genetica() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 60 ? '#22c55e' : timeLeft > 25 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
-  const acerto = isResult && elegida === round.correcta
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[520px] mb-3">
         <PunnettBoard round={round} reveal={isResult} l={l} />
@@ -269,11 +228,7 @@ export default function Genetica() {
           <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
             <p className="text-white/70 text-sm">💡 {round.explicacion[l] ?? round.explicacion.es}</p>
           </div>
-          <p className="text-center text-xs font-bold">
-            {acerto
-              ? <span className="text-green-400">+1 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

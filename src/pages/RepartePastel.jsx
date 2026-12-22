@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -75,6 +76,8 @@ function opcionesIdentifica(m, n) {
   return shuffle([correcta, ...distractores])
 }
 
+const EXTRA_MAX = 30
+
 export default function RepartePastel() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
@@ -96,6 +99,7 @@ export default function RepartePastel() {
 
   const timerRef = useRef(null)
   const timeRef = useRef(75)
+  const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
   const scoreRef = useRef(0)
   const aciertosRef = useRef(0)
   const rondasRef = useRef(0)
@@ -124,6 +128,7 @@ export default function RepartePastel() {
     const d = DIFS[id]
     setDifId(id)
     timeRef.current = d.time
+    extraRef.current = 0
     setTimeLeft(d.time)
     setScore(0); scoreRef.current = 0
     setAciertos(0); aciertosRef.current = 0
@@ -165,7 +170,9 @@ export default function RepartePastel() {
       setScore(scoreRef.current)
       aciertosRef.current += 1
       setAciertos(aciertosRef.current)
-      timeRef.current += dif.bonus
+      const extra = bonusConTope(dif.bonus, extraRef.current, EXTRA_MAX)
+      extraRef.current += extra
+      timeRef.current += extra
       setTimeLeft(timeRef.current)
     } else {
       setRacha(0)
@@ -245,7 +252,7 @@ export default function RepartePastel() {
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{tr({ es: 'Reglas', en: 'Rules', ca: 'Regles' })}</p>
             {[
               ['⏱️', tr({ es: 'Tiempo inicial', en: 'Starting time', ca: 'Temps inicial' }), `${d.time}s`],
-              ['🎁', tr({ es: 'Por acierto', en: 'Per correct answer', ca: 'Per encert' }), `+${d.bonus}s`],
+              ['🎁', tr({ es: 'Por acierto', en: 'Per correct answer', ca: 'Per encert' }), `+${d.bonus}s (${tr({ es: 'hasta', en: 'up to', ca: 'fins a' })} ${EXTRA_MAX}s)`],
               ['🔥', tr({ es: 'Racha', en: 'Streak', ca: 'Ratxa' }), tr({ es: 'más puntos por acierto seguido', en: 'more points for consecutive hits', ca: 'més punts per encert seguit' })],
             ].map(([e, k, v]) => (
               <div key={k} className="flex items-start justify-between gap-2">
