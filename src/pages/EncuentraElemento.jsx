@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,19 +10,14 @@ import TablaPeriodicaGrid from '../components/TablaPeriodicaGrid'
 import { TIPOS } from '../data/tablaperiodica'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-// Mismo esqueleto que Balanza.jsx/CircuitoCerrado.jsx (40s + racha, sin
-// vidas): contrarreloj de partida entera, no de ronda — fallar resta
-// segundos en vez de una vida, y la partida termina cuando el reloj llega a
-// 0, no cuando se agotan intentos. Con reloj, las rondas van CON REPOSICIÓN
-// (genRound, igual que el examen) en vez del mazo sin repetir de antes: en
-// fácil (12 elementos) un jugador rápido lo agotaría mucho antes de que se
-// acabase el tiempo.
-const GAME_TIME = 40
-const WRONG_TIME = 3
-const CORRECT_TIME = 3
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = 'rapido'
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' }, desc: { es: '12 elementos, pista: el nombre', en: '12 elements, clue: the name', ca: '12 elements, pista: el nom' } },
@@ -36,7 +31,7 @@ const UI = {
     sub: 'Toca la celda del elemento que te piden', how: 'Cómo funciona',
     p1: 'Cada celda ya enseña su número atómico y su símbolo, como una tabla periódica real.',
     p2: 'La pista puede ser el nombre, el número atómico, o su categoría + grupo + periodo.',
-    time: 'Tiempo', timeVal: '40 segundos', pts: 'Puntos', ptsVal: 'Acierto +1 y +3s · Fallo −1 y −3s',
+    time: 'Tiempo', pts: 'Puntos', ptsVal: 'Acierto +10 (más con racha) · Fallo −10',
     volver: '← Volver', empezar: '🔬 ¡Empezar!', salir: '← Salir', marcar: '¡Marcar aquí!',
     objetivo: 'Busca:', correcto: '¡Elemento correcto!', fallo: 'No era ese',
     siguiente: 'Siguiente →',
@@ -49,7 +44,7 @@ const UI = {
     sub: 'Tap the cell of the requested element', how: 'How it works',
     p1: 'Every cell already shows its atomic number and symbol, like a real periodic table.',
     p2: 'The clue can be the name, the atomic number, or its category + group + period.',
-    time: 'Time', timeVal: '40 seconds', pts: 'Points', ptsVal: 'Correct +1 and +3s · Wrong −1 and −3s',
+    time: 'Time', pts: 'Points', ptsVal: 'Right +10 (more on a streak) · Wrong −10',
     volver: '← Back', empezar: '🔬 Start!', salir: '← Exit', marcar: 'Mark here!',
     objetivo: 'Find:', correcto: 'Right element!', fallo: 'Not that one',
     siguiente: 'Next →',
@@ -62,7 +57,7 @@ const UI = {
     sub: 'Toca la cel·la de l\'element que et demanen', how: 'Com funciona',
     p1: 'Cada cel·la ja ensenya el seu número atòmic i el seu símbol, com una taula periòdica real.',
     p2: 'La pista pot ser el nom, el número atòmic, o la seva categoria + grup + període.',
-    time: 'Temps', timeVal: '40 segons', pts: 'Punts', ptsVal: 'Encert +1 i +3s · Errada −1 i −3s',
+    time: 'Temps', pts: 'Punts', ptsVal: 'Encert +10 (més amb ratxa) · Error −10',
     volver: '← Enrere', empezar: '🔬 Comença!', salir: '← Sortir', marcar: 'Marca aquí!',
     objetivo: 'Busca:', correcto: 'Element correcte!', fallo: 'No era aquest',
     siguiente: 'Següent →',
@@ -113,7 +108,7 @@ function DifficultyScreen({ onSelect, t, l }) {
         </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 w-full space-y-2.5 text-sm">
-        {[['⏱️', t.time, t.timeVal], ['⭐', t.pts, t.ptsVal]].map(([e, k, v]) => (
+        {[['⏱️', t.time, textoTiempo(PERFIL)[l]], ['⭐', t.pts, t.ptsVal]].map(([e, k, v]) => (
           <div key={k} className="flex items-start justify-between gap-4">
             <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
             <span className="text-white font-semibold text-right">{v}</span>
@@ -138,80 +133,58 @@ export default function EncuentraElemento() {
 
   const [screen, setScreen] = useState('difficulty') // difficulty | playing | end
   const [dificultad, setDificultad] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [pista, setPista] = useState(null)
-  const [phase, setPhase] = useState('choose') // choose | result
   const [guess, setGuess] = useState(null)
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  const startedAtRef = useRef(0)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   const next = useCallback((dif) => {
     setPista(genRound(dif))
-    setPhase('choose')
     setGuess(null)
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(dificultad),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'encuentra-elemento', category: 'quimica',
+        score: pts, passed: scoreRef.current > 0, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('encuentra-elemento', { score: pts }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
   function startGame(dif) {
     setDificultad(dif)
     setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
-    startedAtRef.current = Date.now()
+    scoreRef.current = 0
+    ritmo.empezar()
     next(dif)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(tl => {
-        if (tl <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 }
-        return tl - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'encuentra-elemento', category: 'quimica',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('encuentra-elemento', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
   function marcar() {
-    if (phase !== 'choose' || !pista || !guess) return
-    setPhase('result')
+    if (ritmo.fase !== 'jugando' || !pista || !guess) return
     const acierto = isCorrectGuess(pista, guess)
     if (acierto) {
       const ns = streak + 1
-      setStreak(ns)
-      setCorrect(c => c + 1)
+      setStreak(ns); setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(tl => tl + CORRECT_TIME)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setGanado(gain * 10)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(tl => Math.max(0, tl - WRONG_TIME))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
     }
+    setScore(scoreRef.current)
+    ritmo.responder(acierto)
   }
 
   const seo = {
@@ -245,35 +218,15 @@ export default function EncuentraElemento() {
 
   if (!pista) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const acierto = isResult && isCorrectGuess(pista, guess)
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-2xl flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={dificultad} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {t.pts.toLowerCase()}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={dificultad} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-1">{t.objetivo}</p>
       <p className="text-center text-2xl font-black text-white mb-3">{pistaTexto(pista, l)}</p>
@@ -285,13 +238,6 @@ export default function EncuentraElemento() {
           <p className={`font-black text-lg ${acierto ? 'text-green-400' : 'text-red-400'}`}>
             {acierto ? t.correcto : t.fallo}
           </p>
-          {delta && (
-            <p className="text-xs font-bold mt-0.5">
-              {delta.won
-                ? <span className="text-green-400">+{delta.gain} · +{CORRECT_TIME}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-                : <span className="text-red-400">−1 · −{WRONG_TIME}s ⏱️</span>}
-            </p>
-          )}
           <p className="text-white/60 text-xs mt-2">
             {pista.elemento[l === 'en' ? 'nombreEn' : l === 'ca' ? 'nombreCa' : 'nombre']} ({pista.elemento.symbol}) — Z={pista.elemento.z}
           </p>
@@ -323,10 +269,7 @@ export default function EncuentraElemento() {
       )}
       {isResult && (
         <div className="w-full max-w-2xl px-1 mt-4">
-          <button onClick={() => next(dificultad)}
-            className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">
-            {t.siguiente}
-          </button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

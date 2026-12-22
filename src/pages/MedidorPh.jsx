@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,14 +9,15 @@ import TiraPh, { TuboPh } from '../components/TiraPh'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
-const GAME_TIME = 60
-const WRONG_TIME = 5
-const CORRECT_TIME = 3
-const REVEAL_MS = 3400
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre. Al acertar se deja algo más de un segundo (con el
+// reloj parado) porque aquí el dato que sale es lo que enseña.
+const PERFIL = { ...PERFILES.rapido, revelarOkMs: 2400 }
 const MEMORIA = 8
 const PUNTOS = { exacto: 15, bien: 10, fallo: 0 }
 
@@ -44,21 +45,16 @@ export default function MedidorPh() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [puntos, setPuntos] = useState(0)
   const [aciertos, setAciertos] = useState(0)
   const [exactos, setExactos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [valor, setValor] = useState(null)
-  const [phase, setPhase] = useState('choose')
   const [resultado, setResultado] = useState(null)
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const vistosRef = useRef([])
   const puntosRef = useRef(0)
-  useEffect(() => { puntosRef.current = puntos }, [puntos])
 
   const zonaTxt = {
     acido: tr({ es: 'Ácido', en: 'Acidic', ca: 'Àcid' }),
@@ -70,60 +66,47 @@ export default function MedidorPh() {
   const next = useCallback(niv => {
     const r = genRonda(niv, { evitar: vistosRef.current })
     vistosRef.current = [r.sustancia.id, ...vistosRef.current].slice(0, MEMORIA)
-    setRonda(r); setValor(null); setResultado(null); setPhase('choose')
+    setRonda(r); setValor(null); setResultado(null);
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivel),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = puntosRef.current
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'medidor-ph', category: 'acidos-bases',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('medidor-ph', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((niv = 'facil') => {
-    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setPuntos(0); setAciertos(0); setExactos(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    puntosRef.current = 0
     vistosRef.current = []
+    empezar()
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = puntosRef.current
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'medidor-ph', category: 'acidos-bases',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('medidor-ph', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function confirmar() {
-    if (phase !== 'choose' || valor == null) return
+    if (ritmo.fase !== 'jugando' || valor == null) return
     const res = evaluar(ronda.sustancia, valor, nivel)
-    setResultado(res); setPhase('result')
+    setResultado(res)
     if (res !== 'fallo') {
-      setPuntos(p => p + PUNTOS[res])
+      puntosRef.current += PUNTOS[res]
+      setPuntos(puntosRef.current)
       setAciertos(a => a + 1)
       if (res === 'exacto') setExactos(e => e + 1)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
+    } else setStreak(0)
+    ritmo.responder(res !== 'fallo')
   }
 
   const seo = {
@@ -170,7 +153,7 @@ export default function MedidorPh() {
               <p>{tr({ es: 'Sale algo que tienes en casa —zumo de limón, lejía, leche, agua de mar— y tienes que tocar o arrastrar la marca hasta su sitio en la escala de pH, del 0 al 14.', en: 'Something from home appears — lemon juice, bleach, milk, seawater — and you tap or drag the marker to its place on the pH scale, from 0 to 14.', ca: 'Surt una cosa que tens a casa —suc de llimona, lleixiu, llet, aigua de mar— i has de tocar o arrossegar la marca fins al seu lloc a l’escala de pH, del 0 al 14.' })}</p>
               <p>{tr({ es: 'Por debajo de 7 es ácido, el 7 es neutro y por encima es básico. Cuanto más lejos del 7, más fuerte. Los colores son los del indicador universal: rojo los ácidos fuertes, verde lo neutro, morado las bases fuertes.', en: 'Below 7 is acidic, 7 is neutral and above it is basic. The further from 7, the stronger. The colours are those of universal indicator: red for strong acids, green for neutral, purple for strong bases.', ca: 'Per sota de 7 és àcid, el 7 és neutre i per sobre és bàsic. Com més lluny del 7, més fort. Els colors són els de l’indicador universal: vermell els àcids forts, verd el neutre, morat les bases fortes.' })}</p>
               <p>{tr({ es: 'En fácil basta con acertar la zona. En medio hay que quedarse a 1,5 de su pH, y en difícil a 1 y con la tira gris: el color solo sale al corregir. Clavarlo (a medio punto) da más puntos.', en: 'On easy getting the zone is enough. On medium you must land within 1.5 of its pH, and on hard within 1 with a grey strip: the colour only shows when corrected. Nailing it (within half a point) scores more.', ca: 'En fàcil n’hi ha prou amb encertar la zona. En mitjà t’has de quedar a 1,5 del seu pH, i en difícil a 1 i amb la tira grisa: el color només surt en corregir. Clavar-ho (a mig punt) dona més punts.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {tr({ es: 'Exacto +15 · Cerca +10 · +3s por acierto · Fallo −5s', en: 'Exact +15 · Close +10 · +3s per hit · Miss −5s', ca: 'Exacte +15 · A prop +10 · +3s per encert · Error −5s' })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {tr(textoTiempo(PERFIL))} {tr({ es: 'Exacto +15, cerca +10.', en: 'Exact +15, close +10.', ca: 'Exacte +15, a prop +10.' })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -205,10 +188,8 @@ export default function MedidorPh() {
   if (!ronda) return null
 
   const cfg = NIVELES[nivel]
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const s = ronda.sustancia
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
   // El tubo toma el color de la marca solo si la tira tiene colores: en
   // difícil el color es justo la ayuda que el nivel quita.
   const phTubo = isResult ? s.ph : (cfg.colores ? valor : null)
@@ -216,25 +197,8 @@ export default function MedidorPh() {
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={puntos} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[460px] rounded-2xl bg-[#141b2e] border border-white/[0.08] p-4 mb-4 flex items-center gap-4">
         <TuboPh ph={phTubo} className="w-12 h-24 shrink-0" />
@@ -277,11 +241,7 @@ export default function MedidorPh() {
           <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
             <p className="text-white/70 text-sm">💡 {tr(s.dato)}</p>
           </div>
-          <p className="text-center text-xs font-bold">
-            {resultado !== 'fallo'
-              ? <span className="text-green-400">+{PUNTOS[resultado]} · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={PUNTOS[resultado]} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

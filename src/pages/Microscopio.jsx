@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -12,15 +12,16 @@ import CelulaSVG, { OrganuloIcono, aspectoCelula } from '../components/CelulaSVG
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
-const GAME_TIME = 20
-const WRONG_TIME = 5
-const CORRECT_TIME = 3
-const REVEAL_MS = 3000
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre. Al acertar se deja algo más de un segundo (con el
+// reloj parado) porque aquí el dato que sale es lo que enseña.
+const PERFIL = { ...PERFILES.rapido, revelarOkMs: 2400 }
 const MEMORIA = 5
 
 const C = {
@@ -33,7 +34,6 @@ const C = {
   q3:      { es: 'Fíjate en qué célula te ha tocado: los cloroplastos y la pared solo están en la vegetal, y los centriolos solo en la animal.', en: 'Watch which cell you got: chloroplasts and the wall are only in the plant one, centrioles only in the animal one.', ca: 'Fixa\'t en quina cèl·lula t\'ha tocat: els cloroplasts i la paret només són a la vegetal.' },
   q4:      { es: 'O cambia a preparaciones reales: fotos de verdad al microscopio —un piojo, polen, diatomeas, el ojo de una mosca, un pelo tuyo, un copo de nieve— con una zona señalada que tienes que identificar.', en: 'Or switch to real slides: actual microscope photos —a louse, pollen, diatoms, a fly\'s eye, one of your hairs, a snowflake— with one area circled for you to identify.', ca: 'O canvia a preparacions reals: fotos de veritat al microscopi —un poll, pol·len, diatomees, l\'ull d\'una mosca, un pèl teu, un floc de neu— amb una zona marcada que has d\'identificar.' },
   how:     { es: 'Cómo funciona', en: 'How it works', ca: 'Com funciona' },
-  ptsVal:  { es: 'Acierto +1 y +3s · Fallo −5s', en: 'Correct +1 and +3s · Wrong −5s', ca: 'Encert +1 i +3s · Error −5s' },
   start:   { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   fuente:  { es: '¿Qué quieres mirar?', en: 'What do you want to look at?', ca: 'Què vols mirar?' },
   fCelula: { es: '🧫 Célula dibujada', en: '🧫 Drawn cell', ca: '🧫 Cèl·lula dibuixada' },
@@ -99,7 +99,7 @@ function IntroScreen({ onStart, l }) {
           ))}
         </div>
         <p className="text-white/45 text-xs text-center mb-2">{fuente === 'celula' ? (NIVELES[nivel].desc[l] ?? NIVELES[nivel].desc.es) : T('nRespuestas', l).replace('N', OPCIONES_NIVEL[nivel])}</p>
-        <p className="text-white/40 text-xs text-center mb-5">⏱️ {GAME_TIME}s · {T('ptsVal', l)}</p>
+        <p className="text-white/40 text-xs text-center mb-5">⏱️ {textoTiempo(PERFIL)[l]}</p>
 
         <button onClick={() => onStart(fuente, nivel)}
           className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
@@ -132,18 +132,13 @@ export default function Microscopio() {
   // inicio; sobraba.
   const [nivel, setNivel] = useState('facil')
   const [fuente, setFuente] = useState('celula')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [correctCount, setCorrectCount] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
   const [elegido, setElegido] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const vistosRef = useRef([])
   const correctRef = useRef(0)
-  useEffect(() => { correctRef.current = correctCount }, [correctCount])
 
   const next = useCallback((niv, f) => {
     // Dos generadores, una sola pantalla: la ronda de preparación se
@@ -155,54 +150,39 @@ export default function Microscopio() {
     vistosRef.current = [r.preparacion ? claveRonda(r.preparacion, r.zona) : r.organulo.id, ...vistosRef.current].slice(0, MEMORIA)
     setRound(r)
     setElegido(null)
-    setPhase('choose')
   }, [l])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(nivel, fuente),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = correctRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'microscopio',
+          // Sin categoría en las preparaciones: si guardaran 'celula', un
+          // alumno completaría una tarea de la célula nombrando patas de
+          // pulga (ver taskMatchesPlay en topicCatalog.js).
+          category: fuente === 'celula' ? 'celula' : null,
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('microscopio', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((f = 'celula', niv = 'facil') => {
-    clearTimeout(nextRef.current)
     setFuente(f)
     setNivel(niv)
     setScreen('playing')
     setCorrectCount(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    correctRef.current = 0
     vistosRef.current = []
+    empezar()
     next(niv, f)
-  }, [next])
-
-  // Declarada antes del reloj que la llama, para que el intervalo no se quede
-  // atado a una versión vieja.
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = correctRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'microscopio',
-        // Sin categoría en las preparaciones: si guardaran 'celula', un
-        // alumno completaría una tarea de la célula nombrando patas de
-        // pulga (ver taskMatchesPlay en topicCatalog.js).
-        category: fuente === 'celula' ? 'celula' : null,
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('microscopio', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    // Parado mientras se lee la explicación: el tiempo de leer por qué era esa
-    // la respuesta no debe costar la partida.
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   // En la célula `id` es el id del orgánulo pulsado; en una preparación es
   // el texto de la opción elegida, que se compara con el nombre de la zona.
@@ -211,18 +191,15 @@ export default function Microscopio() {
     : esCorrecta(r, id))
 
   function pick(id) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setElegido(id)
-    setPhase('result')
-    if (acierta(round, id)) {
-      setCorrectCount(c => c + 1)
+    const bien = acierta(round, id)
+    if (bien) {
+      correctRef.current += 1
+      setCorrectCount(correctRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => next(nivel, fuente), REVEAL_MS)
+    } else setStreak(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -262,17 +239,9 @@ export default function Microscopio() {
 
   if (!round) return null
 
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = timeLeft / GAME_TIME
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const acerto = isResult && acierta(round, elegido)
   const esPrep = Boolean(round.preparacion)
-  const aciertos = (
-    <p className="text-white font-bold text-lg flex items-center gap-2">
-      {correctCount} {T(correctCount === 1 ? 'hit' : 'hits', l)}
-      {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-    </p>
-  )
   const celula = esPrep ? null : CELULAS[round.tipo]
   const nombreZona = esPrep ? (round.zona.nombre[l] ?? round.zona.nombre.es) : null
 
@@ -280,28 +249,12 @@ export default function Microscopio() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={niv => startGame(fuente, niv)} racha={streak}>
-          {/* La foto no se nombra hasta responder: sería una pista */}
-          <p className="text-white/40 text-xs uppercase tracking-widest">{esPrep ? T('realLbl', l) : (celula.label[l] ?? celula.label.es)}</p>
-          {aciertos}
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={niv => startGame(fuente, niv)} puntos={correctCount * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {!esPrep && (
         <p className="text-white/50 text-xs uppercase tracking-widest mb-1">
-          {round.preguntaPor === 'nombre' ? T('buscar', l) : T('elQue', l)}
+          {celula.label[l] ?? celula.label.es} · {round.preguntaPor === 'nombre' ? T('buscar', l) : T('elQue', l)}
         </p>
       )}
       <div className="flex items-center justify-center gap-3 mb-3 px-2">
@@ -367,11 +320,7 @@ export default function Microscopio() {
               {round.preparacion.titulo[l] ?? round.preparacion.titulo.es} · {round.preparacion.credito}
             </p>
           )}
-          <p className="text-center text-xs font-bold">
-            {acerto
-              ? <span className="text-green-400">+1 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
 

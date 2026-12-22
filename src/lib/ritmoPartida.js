@@ -80,6 +80,16 @@ export function perfil(p) {
 // Tiempo máximo de JUEGO (sin pausas de lectura) que puede durar una partida.
 export const duracionMaxima = p => perfil(p).base + perfil(p).bonusMax
 
+// «60 segundos. Acierto +1 s (hasta 30 s extra), fallo −5 s.» para «Cómo se juega».
+export function textoTiempo(p) {
+  const { base, porAcierto, bonusMax, porFallo } = perfil(p)
+  return {
+    es: `${base} segundos. Acierto +${porAcierto} s (hasta ${bonusMax} s extra), fallo −${porFallo} s.`,
+    en: `${base} seconds. Right +${porAcierto}s (up to ${bonusMax}s extra), wrong −${porFallo}s.`,
+    ca: `${base} segons. Encert +${porAcierto} s (fins a ${bonusMax} s extra), error −${porFallo} s.`,
+  }
+}
+
 // Segundos que da un acierto, sin pasar del tope de la partida.
 export function bonusAcierto(p, acciones = 1, yaGanado = 0) {
   const pf = perfil(p)

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -8,11 +8,14 @@ import { nuevaPregunta, esCorrecta } from '../lib/tablas'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 50
-const STEP = 2
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = 'rapido'
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },     desc: { es: 'Tablas del 2, el 5 y el 10', en: '2, 5 and 10 times tables', ca: 'Taules del 2, el 5 i el 10' } },
@@ -29,73 +32,57 @@ export default function TablasMultiplicar() {
 
   const [screen, setScreen] = useState('difficulty')
   const [dif, setDif] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [preg, setPreg] = useState(null)
   const [eleccion, setEleccion] = useState(null)
-  const [phase, setPhase] = useState('choose')
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   function siguiente(d) {
     setPreg(nuevaPregunta(d))
     setEleccion(null)
-    setPhase('choose')
-    setDelta(null)
   }
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => siguiente(dif),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'tablas-multiplicar', category: 'matematicas',
+        score: pts, passed: scoreRef.current > 0, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('tablas-multiplicar', { score: pts }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
   function empezar(d) {
     setDif(d); setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME); timeRef.current = GAME_TIME
+    scoreRef.current = 0
+    ritmo.empezar()
     siguiente(d)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 } return t - 1 })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'tablas-multiplicar', category: 'matematicas',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('tablas-multiplicar', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
   function elegir(valor) {
-    if (phase !== 'choose' || !preg) return
+    if (ritmo.fase !== 'jugando' || !preg) return
     setEleccion(valor)
-    setPhase('result')
     const won = esCorrecta(preg, valor)
     if (won) {
       const ns = streak + 1
       setStreak(ns); setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(t => t + STEP)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setGanado(gain * 10)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(t => Math.max(0, t - STEP))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
     }
+    setScore(scoreRef.current)
+    ritmo.responder(won)
   }
 
   const seo = {
@@ -138,7 +125,7 @@ export default function TablasMultiplicar() {
               {[
                 ['👆', tr({ es: 'Aparece una multiplicación y tocas el resultado correcto entre cuatro.', en: 'A multiplication appears and you tap the correct answer among four.', ca: 'Apareix una multiplicació i toques el resultat correcte entre quatre.' }, l)],
                 ['🔥', tr({ es: 'Encadena aciertos: la racha te da más puntos por respuesta.', en: 'Chain correct answers: a streak gives you more points each time.', ca: 'Encadena encerts: la ratxa et dona més punts per resposta.' }, l)],
-                ['⏱️', tr({ es: '50 segundos. Acierto +2s, fallo −2s.', en: '50 seconds. Correct +2s, wrong −2s.', ca: '50 segons. Encert +2s, errada −2s.' }, l)],
+                ['⏱️', tr(textoTiempo(PERFIL), l)],
               ].map(([e, t]) => (
                 <div key={t} className="flex items-start gap-3 text-sm text-white/50"><IconoIntro emoji={e} /><span>{t}</span></div>
               ))}
@@ -174,10 +161,7 @@ export default function TablasMultiplicar() {
 
   if (!preg) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
-  const won = isResult && esCorrecta(preg, eleccion)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   function optClass(v) {
     if (!isResult) return 'bg-white/10 border-white/20 text-white hover:bg-white/20 active:scale-95'
@@ -190,44 +174,14 @@ export default function TablasMultiplicar() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-3 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[420px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center"><span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span></div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={dif} onCambiarNivel={empezar} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* Operación */}
       <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-black/25 py-8 mb-4 text-center">
         <span className="text-white font-black text-5xl sm:text-6xl tabular-nums tracking-tight">{preg.texto}</span>
         <span className="text-white/30 font-black text-5xl sm:text-6xl"> = ?</span>
       </div>
-
-      {/* Feedback */}
-      {isResult && (
-        <div className="w-full max-w-[420px] text-center mb-3">
-          <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
-            {won ? `✅ ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }, l)}` : `❌ ${preg.texto} = ${preg.resultado}`}
-          </p>
-          {delta && <p className="text-xs font-bold mt-0.5">
-            {delta.won
-              ? <span className="text-green-400">+{delta.gain} · +{STEP}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-              : <span className="text-red-400">−1 · −{STEP}s ⏱️</span>}
-          </p>}
-        </div>
-      )}
 
       {/* Opciones */}
       <div className="w-full max-w-[420px] grid grid-cols-2 gap-3 mb-3">
@@ -239,12 +193,10 @@ export default function TablasMultiplicar() {
         ))}
       </div>
 
-      {/* Siguiente */}
-      {isResult && (
-        <div className="w-full max-w-[420px]">
-          <button onClick={() => siguiente(dif)} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }, l)}</button>
-        </div>
-      )}
+      <div className="w-full max-w-[420px]">
+        {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {preg.texto} = {preg.resultado}</p>}
+        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
+      </div>
     </div>
   )
 }
