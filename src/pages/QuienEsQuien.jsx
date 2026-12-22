@@ -94,7 +94,7 @@ function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
       </div>
     )
   } else if (modoAdivinar) {
-    anillo = 'ring-2 ring-violet-400/60 hover:ring-violet-400'
+    anillo = 'ring-2 ring-amber-300/60 hover:ring-amber-300'
     escala = 'hover:scale-105'
   } else {
     escala = 'hover:scale-105'
@@ -514,10 +514,10 @@ export default function QuienEsQuien() {
       </div>
 
       {/* Tablero — ocupa todo el ancho disponible */}
-      <div className={`border rounded-2xl p-3 sm:p-4 transition-all flex-1 flex flex-col gap-3 ${modoAdivinar ? 'border-violet-500/50 bg-violet-900/10' : 'border-white/10 bg-white/5'}`}>
+      <div className={`border rounded-2xl p-3 sm:p-4 transition-all flex-1 flex flex-col gap-3 ${modoAdivinar ? 'border-amber-500/50 bg-amber-900/10' : 'border-white/10 bg-white/5'}`}>
 
         {modoAdivinar && (
-          <p className="text-violet-300 text-xs text-center font-semibold">
+          <p className="text-amber-300 text-xs text-center font-semibold">
             {lang === 'ca' ? '👆 Toca qualsevol personatge per endevinar (fins i tot els ratllats)' : en ? '👆 Tap any figure to guess (even crossed-out ones)' : '👆 Toca cualquier personaje para adivinar (incluso los tachados)'}
           </p>
         )}
@@ -548,9 +548,9 @@ export default function QuienEsQuien() {
           <div className={`flex items-start gap-3 rounded-xl px-4 py-3 border text-white text-sm sm:text-base ${
             pistas[pistaIdx].negativa
               ? 'border-red-500/40 bg-red-900/20'
-              : 'border-violet-500/40 bg-violet-600/20'
+              : 'border-amber-500/40 bg-amber-600/20'
           }`}>
-            <span className={`font-black shrink-0 text-xs mt-0.5 ${pistas[pistaIdx].negativa ? 'text-red-400' : 'text-violet-400'}`}>
+            <span className={`font-black shrink-0 text-xs mt-0.5 ${pistas[pistaIdx].negativa ? 'text-red-400' : 'text-amber-300'}`}>
               {pistas[pistaIdx].negativa ? '✕' : `#${pistaIdx + 1}`}
             </span>
             <span className="leading-relaxed">{pistas[pistaIdx].texto}</span>

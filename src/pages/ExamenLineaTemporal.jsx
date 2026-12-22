@@ -63,7 +63,7 @@ function Resultado({ placed, lives, config, onRepetir, onSalir, en }) {
 
   let nota, notaColor
   if (!aprobado)          { nota = en ? 'FAIL' : 'SUSPENSO';              notaColor = 'text-red-400' }
-  else if (placed >= maxAchievable) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-violet-400' }
+  else if (placed >= maxAchievable) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-amber-300' }
   else if (placed >= target * 1.3) { nota = en ? 'GOOD' : 'NOTABLE';      notaColor = 'text-blue-400' }
   else                    { nota = en ? 'PASS' : 'APROBADO';              notaColor = 'text-green-400' }
 
@@ -292,7 +292,7 @@ export default function ExamenLineaTemporal() {
       <TimelineBoard
         current={current} timeline={timeline} phase={phase} wasCorrect={wasCorrect}
         chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={placeCard}
-        lt={lt} lang={lang} accent="violet"
+        lt={lt} lang={lang} accent="amber"
       />
     </div>
   )

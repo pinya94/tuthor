@@ -106,7 +106,7 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
       {/* Progreso */}
       <div className="flex items-center justify-between mb-4 text-sm text-white/40">
         <span>{en ? 'Question' : 'Pregunta'} {idx + 1} {en ? 'of' : 'de'} {total}</span>
-        <span className="text-white/20">{'█'.repeat(idx + 1)}{'░'.repeat(total - idx - 1)}</span>
+        <span className="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden"><span className="block h-full rounded-full bg-[#EDAE49] transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} /></span>
       </div>
 
       {/* Card evento */}
@@ -125,7 +125,7 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
       </div>
 
       {/* Margen visible */}
-      <p className="text-center text-white/30 text-xs mb-3">{en ? 'Allowed margin' : 'Margen permitido'}: <span className="text-violet-400 font-bold">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
+      <p className="text-center text-white/30 text-xs mb-3">{en ? 'Allowed margin' : 'Margen permitido'}: <span className="text-amber-300 font-bold">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
 
       {/* Input */}
       {!respondido ? (
@@ -137,19 +137,20 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && enviar()}
             placeholder={en ? "What year?" : "¿En qué año?"}
-            className="flex-1 bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-violet-500 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="flex-1 min-w-0 bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-amber-500 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
           <button
             onClick={enviar}
             disabled={!input}
-            className="bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-bold px-6 rounded-xl transition-colors"
+            aria-label={en ? 'Submit' : 'Enviar'}
+            className="shrink-0 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-bold px-6 rounded-xl transition-colors"
           >
             →
           </button>
         </div>
       ) : (
         <div className={`rounded-xl p-4 text-center font-bold ${
-          resultado.exacto ? 'bg-violet-500/20 border border-violet-500/40 text-violet-300'
+          resultado.exacto ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
           : resultado.dentro ? 'bg-green-500/20 border border-green-500/40 text-green-400'
           : 'bg-red-500/20 border border-red-500/40 text-red-400'
         }`}>
@@ -175,7 +176,7 @@ function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRep
   if (!aprobado) { nota = en ? 'FAILED' : 'SUSPENDIDO'; notaColor = 'text-red-400' }
   else {
     const pct = aciertos / eventos.length
-    if (pct >= 0.9) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-violet-400' }
+    if (pct >= 0.9) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-amber-300' }
     else if (pct >= 0.7) { nota = en ? 'GOOD' : 'NOTABLE'; notaColor = 'text-blue-400' }
     else { nota = en ? 'PASSED' : 'APROBADO'; notaColor = 'text-green-400' }
   }
@@ -217,10 +218,10 @@ function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRep
             )
             return (
               <div key={ev.id} className="flex items-center justify-between text-sm py-1 border-b border-white/5 last:border-0">
-                <span className={`truncate mr-2 ${h.exacto ? 'text-violet-300' : h.dentro ? 'text-white' : 'text-red-400'}`}>
+                <span className={`truncate mr-2 ${h.exacto ? 'text-amber-300' : h.dentro ? 'text-white' : 'text-red-400'}`}>
                   {i + 1}. {lt(ev, 'nombre')}
                 </span>
-                <span className={`shrink-0 font-mono text-xs ${h.exacto ? 'text-violet-400' : h.dentro ? 'text-green-400' : 'text-red-400'}`}>
+                <span className={`shrink-0 font-mono text-xs ${h.exacto ? 'text-amber-300' : h.dentro ? 'text-green-400' : 'text-red-400'}`}>
                   {h.respuesta} {h.exacto ? '⭐' : h.dentro ? `✓ ±${h.diff}a` : `✕ ±${h.diff}a`}
                 </span>
               </div>

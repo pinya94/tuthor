@@ -304,7 +304,7 @@ export default function ElIntruso() {
               <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{u.comoFunciona}</p>
               {[u.paso1, u.paso2, u.paso3, u.paso4].map((paso, i) => (
                 <div key={i} className="flex items-start gap-2 text-sm text-white/50">
-                  <span className="w-5 h-5 rounded-full bg-violet-500/30 text-violet-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                  <span className="w-5 h-5 rounded-full bg-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                   <span>{paso}</span>
                 </div>
               ))}
@@ -363,7 +363,7 @@ export default function ElIntruso() {
           {/* Auto single-column for phrases, 2-col grid for words */}
           <div className={`${q.w.some(w => w.length > 20) ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-3'} mb-4`}>
             {q.w.map(word => {
-              let cls = 'bg-white/5 border-white/10 text-white hover:bg-violet-500/15 hover:border-violet-400/40 cursor-pointer'
+              let cls = 'bg-white/5 border-white/10 text-white hover:bg-amber-500/15 hover:border-amber-300/40 cursor-pointer'
               if (picked !== null) {
                 if (word === q.o)                          cls = 'bg-green-500/20 border-green-500 text-green-300'
                 else if (word === picked && word !== q.o)  cls = 'bg-red-500/20 border-red-500 text-red-300'
@@ -392,7 +392,7 @@ export default function ElIntruso() {
                 {isCorrectPick ? u.correcto : u.incorrecto(q.o)}
               </div>
               <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-                <p className="text-violet-400 text-xs font-semibold mb-1">{q.c}</p>
+                <p className="text-amber-300 text-xs font-semibold mb-1">{q.c}</p>
                 <p className="text-white/60 text-sm leading-relaxed">{q.e}</p>
               </div>
               <button
