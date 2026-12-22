@@ -7,6 +7,7 @@ import { ARTE_HISTORIA_GEO } from './juegosHistoriaGeo'
 import { ARTE_LENGUA } from './juegosLengua'
 import { ARTE_CIENCIAS } from './juegosCiencias'
 import { ARTE_VIDA } from './juegosVida'
+import { ARTE_ESCENAS } from './escenas'
 
 export const ARTE_JUEGOS = {
   ...ARTE_MATES,
@@ -14,6 +15,7 @@ export const ARTE_JUEGOS = {
   ...ARTE_LENGUA,
   ...ARTE_CIENCIAS,
   ...ARTE_VIDA,
+  ...ARTE_ESCENAS,
 }
 
 // '/juegos/reloj-horas' (con o sin prefijo de idioma) → 'reloj-horas'

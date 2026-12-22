@@ -34,3 +34,5 @@ Descarga los originales a una caché fuera del repo, comprueba su SHA-1 (los
 SVG y `src/data/celulaZonas.js`. Toda forma del original tiene que estar
 clasificada en el script (orgánulo, «pasa», «otro» o «nada»): si Commons
 cambia el fichero o falta una, el script falla en vez de inventar.
+
+`animal-mini.webp` es `animal.svg` rasterizada a 480 px para la carátula del juego, sin cambios en el dibujo.

@@ -1,6 +1,6 @@
 // Arte de los juegos de historia (pergamino/ámbar) y geografía (verde
 // azulado). Cada dibujo enseña la mecánica real del juego.
-import { Lienzo, T, Punta, estrella, destello } from './base'
+import { Lienzo, Escena, T, Punta, estrella, destello } from './base'
 import { MUNDO, AFRICA, EUROPA, UE } from './mapas'
 
 // ── HISTORIA ───────────────────────────────────────────────────────────────
@@ -234,22 +234,6 @@ function Coordenadas(p) {
   )
 }
 
-function QuienLoPenso(p) {
-  // Un búho (el de Minerva) sobre una línea del tiempo con puntos.
-  return (
-    <Lienzo {...p}>
-      <line x1="24" y1="112" x2="216" y2="112" stroke="#475569" strokeWidth="3" />
-      {[40, 70, 96, 150, 176, 200].map((x, i) => <circle key={x} cx={x} cy="112" r={i === 3 ? 7 : 4} fill={i === 3 ? '#22C55E' : '#64748B'} />)}
-      <ellipse cx="120" cy="66" rx="30" ry="34" fill="#A16207" />
-      <ellipse cx="120" cy="76" rx="18" ry="20" fill="#FDE68A" />
-      <circle cx="108" cy="56" r="10" fill="#F8FAFC" /><circle cx="132" cy="56" r="10" fill="#F8FAFC" />
-      <circle cx="108" cy="56" r="4.5" fill="#0F172A" /><circle cx="132" cy="56" r="4.5" fill="#0F172A" />
-      <path d="M116 66 L120 74 L124 66 Z" fill="#F59E0B" />
-      <path d="M96 38 L102 26 L108 36 M132 36 L138 26 L144 38" fill="#A16207" />
-    </Lienzo>
-  )
-}
-
 function QuienDecide(p) {
   // Un parlamento: frontón, columnas y escalinata, con la pregunta en el centro.
   return (
@@ -271,18 +255,14 @@ function QuienDecide(p) {
 function Europa27(p) {
   // El mapa de verdad, con los 27 en azul y las doce estrellas encima.
   return (
-    <Lienzo {...p}>
-      <clipPath id="marco-eu"><rect width="240" height="135" rx="14" /></clipPath>
-      <g clipPath="url(#marco-eu)">
-      <rect width="240" height="135" fill="#0B1E3D" />
+    <Escena fondo="#0B1E3D" {...p}>
       <path d={EUROPA} fill="#28406B" />
       {UE.map((d, i) => <path key={i} d={d} fill="#2563EB" stroke="#93C5FD" strokeWidth=".8" strokeLinejoin="round" />)}
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2
         return <path key={i} d={estrella(122 + 46 * Math.cos(a), 72 + 46 * Math.sin(a), 8)} fill="#FACC15" stroke="#0B1E3D" strokeWidth="1.2" />
       })}
-      </g>
-    </Lienzo>
+    </Escena>
   )
 }
 
@@ -415,46 +395,6 @@ function Climograma(p) {
   )
 }
 
-function LaGaleria(p) {
-  // Tres cuadros colgados: fondo dorado, pinceladas sueltas y planos cubistas.
-  return (
-    <Lienzo {...p}>
-      <rect x="10" y="102" width="220" height="4" fill="#475569" />
-      <g>
-        <rect x="16" y="30" width="58" height="66" fill="#7C5A1E" />
-        <rect x="21" y="35" width="48" height="56" fill="#C99A2E" />
-        <circle cx="45" cy="50" r="7" fill="#F4D36B" />
-        <path d="M37 60 L53 60 L56 88 L34 88 Z" fill="#1D4ED8" />
-      </g>
-      <g>
-        <rect x="88" y="20" width="66" height="76" fill="#7C5A1E" />
-        <rect x="93" y="25" width="56" height="66" fill="#A5B4FC" />
-        {[[98, 32, '#F59E0B'], [112, 40, '#FB923C'], [126, 34, '#FDE68A'], [100, 60, '#38BDF8'], [118, 70, '#1E40AF'], [132, 58, '#F472B6'], [104, 80, '#34D399'], [130, 82, '#60A5FA']].map(([x, y, c]) => <line key={x + '-' + y} x1={x} y1={y} x2={x + 10} y2={y + 1} stroke={c} strokeWidth="4" strokeLinecap="round" />)}
-        <circle cx="134" cy="44" r="6" fill="#F97316" />
-      </g>
-      <g>
-        <rect x="168" y="34" width="56" height="62" fill="#7C5A1E" />
-        <rect x="173" y="39" width="46" height="52" fill="#A8A29E" />
-        <polygon points="176,44 200,40 196,64" fill="#78716C" stroke="#1C1917" />
-        <polygon points="196,52 216,48 212,86 190,80" fill="#A16207" stroke="#1C1917" />
-        <polygon points="176,70 196,64 188,88" fill="#57534E" stroke="#1C1917" />
-      </g>
-    </Lienzo>
-  )
-}
-
-function QueEstilo(p) {
-  // Tres arcos en fila: medio punto, herradura y apuntado.
-  return (
-    <Lienzo {...p}>
-      <rect x="18" y="26" width="204" height="94" fill="#D6C4A0" />
-      <path d="M34 118V78A22 22 0 0 1 78 78V118Z" fill="#1E293B" stroke="#9C8460" strokeWidth="4" />
-      <path d="M98 118V80A26 26 0 1 1 142 80V118Z" fill="#1E293B" stroke="#B91C1C" strokeWidth="4" />
-      <path d="M162 118V84A44 44 0 0 1 184 46A44 44 0 0 1 206 84V118Z" fill="#1E293B" stroke="#9C8460" strokeWidth="4" />
-    </Lienzo>
-  )
-}
-
 function TablaVerdad(p) {
   const filas = [['V', 'V', 'V'], ['V', 'F', 'F'], ['F', 'V', 'V'], ['F', 'F', null]]
   return (
@@ -566,9 +506,6 @@ export const ARTE_HISTORIA_GEO = {
   'mas-o-menos': MasOMenos,
   'rios-montanas': RiosMontanas,
   'quien-decide': QuienDecide,
-  'quien-lo-penso': QuienLoPenso,
   'tabla-verdad': TablaVerdad,
   climograma: Climograma,
-  'que-estilo': QueEstilo,
-  'la-galeria': LaGaleria,
 }

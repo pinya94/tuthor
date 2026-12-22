@@ -296,26 +296,6 @@ function Trayectoria(p) {
   )
 }
 
-function Portero(p) {
-  const verticales = [64, 78, 92, 106, 120, 134, 148, 162, 176]
-  const horizontales = [46, 60, 74, 88, 102, 116]
-  return (
-    <Lienzo {...p}>
-      <path d={verticales.map(x => `M${x} 36V120`).join('') + horizontales.map(y => `M54 ${y}H186`).join('')} stroke="#475569" strokeOpacity=".7" strokeWidth="1" />
-      <path d="M30 120H210" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-      <path d="M50 120V32H190V120" stroke="#F8FAFC" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      {[100, 109, 118, 127].map(x => <rect key={x} x={x} y="40" width="8" height="26" rx="4" fill="#FBBF24" />)}
-      <rect x="99" y="56" width="37" height="34" rx="11" fill="#FBBF24" />
-      <rect x="85" y="66" width="9" height="22" rx="4.5" fill="#FBBF24" transform="rotate(-35 89 77)" />
-      <rect x="106" y="66" width="22" height="4" rx="2" fill="#F59E0B" />
-      <rect x="102" y="88" width="31" height="13" rx="3" fill="#F59E0B" />
-      <rect x="102" y="93" width="31" height="3" fill="#FDE68A" />
-      <path d="M168 48L184 40M170 58L190 54M166 38L178 30" stroke="#F8FAFC" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round" />
-      <Balon cx={152} cy={60} r={12} />
-    </Lienzo>
-  )
-}
-
 function FuncionesGrafica(p) {
   return (
     <Lienzo {...p}>
@@ -443,21 +423,6 @@ function LaFiesta(p) {
   )
 }
 
-function Rebajas(p) {
-  return (
-    <Lienzo {...p}>
-      <path d="M58 30H150L176 68L150 106H58Q50 106 50 98V38Q50 30 58 30Z" fill="#FDE68A" stroke="#F59E0B" strokeWidth="2.5" strokeLinejoin="round" />
-      <circle cx="160" cy="68" r="5" fill="#0F172A" />
-      <T x={98} y={58} s={15} c="#64748B">40 €</T>
-      <path d="M76 53H120" stroke="#EF4444" strokeWidth="2.5" />
-      <T x={98} y={88} s={20} c="#0F172A">30 €</T>
-      <rect x="168" y="18" width="52" height="26" rx="13" fill="#EF4444" />
-      <T x={194} y={36} s={13} c="#FFFFFF">−25%</T>
-      <T x={204} y={98} s={22} c="#F472B6">?</T>
-    </Lienzo>
-  )
-}
-
 function SigueSerie(p) {
   // Escaleras de 1, 3 y 6 cuadrados; la siguiente está por construir.
   const L = 15, B = 104
@@ -552,13 +517,11 @@ export const ARTE_MATES = {
   redondeo: Redondeo,
   'tablas-multiplicar': TablasMultiplicar,
   'reparte-pastel': RepartePastel,
-  rebajas: Rebajas,
   'la-fiesta': LaFiesta,
   'salta-recta': SaltaRecta,
   'lee-el-grafico': LeeElGrafico,
   'estadistico-expres': EstadisticoExpres,
   trayectoria: Trayectoria,
-  portero: Portero,
   'funciones-grafica': FuncionesGrafica,
   'balanza-algebraica': BalanzaAlgebraica,
   'cruce-rectas': CruceRectas,

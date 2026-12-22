@@ -9,6 +9,7 @@
 // materias, recompensas, invitaciones…), mientras que quien entra a un juego
 // se queda 5-10 min. El texto de abajo sigue ahí para Google/AdSense: toda
 // página necesita contenido propio en el HTML prerenderizado.
+import { IconoMenu } from '../components/IconosMenu'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import JuegoDestacado from '../components/JuegoDestacado'
@@ -60,7 +61,7 @@ export default function Home() {
       <SEOHead title={seo.title} description={seo.desc} path="/" lang={lang} />
       <div className="max-w-6xl mx-auto pt-4 sm:pt-6 pb-16">
         <h1 className="text-white/90 font-black text-lg sm:text-xl mb-3">
-          🎮 {tr({ es: 'Juegos educativos gratis', en: 'Free educational games', ca: 'Jocs educatius gratis' })}
+          <IconoMenu id="juegos" className="w-7 h-7 inline-block align-[-6px] mr-1" /> {tr({ es: 'Juegos educativos gratis', en: 'Free educational games', ca: 'Jocs educatius gratis' })}
           <span className="text-white/45 font-semibold text-sm sm:text-base"> · {tr({ es: 'aprende jugando, sin registrarte', en: 'learn by playing, no sign-up', ca: 'aprèn jugant, sense registrar-te' })}</span>
         </h1>
 

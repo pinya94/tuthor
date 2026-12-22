@@ -2,26 +2,6 @@
 // (Reacción). Cada dibujo enseña la mecánica real del juego.
 import { Lienzo } from './base'
 
-function Spicy(p) {
-  const camino = 'M18 112C70 112 60 72 110 72C156 72 146 36 196 36'
-  return (
-    <Lienzo {...p}>
-      <path d={camino} stroke="#334155" strokeWidth="16" strokeLinecap="round" />
-      <path d={camino} stroke="#FDE68A" strokeWidth="2" strokeDasharray="6 6" />
-      {[[65, 92], [110, 72], [151.5, 54]].map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="7" fill="#FBBF24" stroke="#F59E0B" strokeWidth="2" />
-      ))}
-      {/* el cruce: cada decisión lleva a un sitio */}
-      <rect x="85" y="32" width="3" height="36" fill="#A8A29E" />
-      <path d="M88 34H108L114 39L108 44H88Z" fill="#F97316" />
-      <path d="M85 48H66L60 53L66 58H85Z" fill="#64748B" />
-      {/* la guindilla */}
-      <path d="M204 16Q226 12 230 28Q228 42 210 44Q220 32 204 16Z" fill="#EF4444" />
-      <path d="M204 16Q200 10 194 12" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" />
-    </Lienzo>
-  )
-}
-
 function LaOrquesta(p) {
   // Cuerda, viento y percusión: violín, trompeta y tambor.
   return (
@@ -118,22 +98,6 @@ function SenalASenal(p) {
   )
 }
 
-function Reaccion(p) {
-  return (
-    <Lienzo {...p}>
-      <path d="M88 44V36H112V44" stroke="#B91C1C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="62" y="44" width="76" height="58" rx="10" fill="#EF4444" />
-      <rect x="94" y="58" width="12" height="30" rx="2" fill="#FFFFFF" />
-      <rect x="85" y="67" width="30" height="12" rx="2" fill="#FFFFFF" />
-      <path d="M146 76H162L168 60L176 96L184 68L190 76H222" stroke="#F472B6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="197" y="17" width="6" height="5" rx="1" fill="#FBBF24" />
-      <circle cx="200" cy="36" r="14" fill="#F8FAFC" stroke="#FBBF24" strokeWidth="3" />
-      <path d="M200 36L207 29" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="200" cy="36" r="1.8" fill="#1E293B" />
-    </Lienzo>
-  )
-}
-
 function PuntoMuerto(p) {
   // Las rectas de ingresos y costes totales cruzándose en el punto muerto.
   return (
@@ -145,41 +109,6 @@ function PuntoMuerto(p) {
       <line x1="40" y1="114" x2="206" y2="24" stroke="#38BDF8" strokeWidth="5" strokeLinecap="round" />
       <circle cx="102" cy="68" r="8" fill="#22C55E" stroke="#0F172A" strokeWidth="2.5" />
       <path d="M102 76 V114" stroke="#22C55E" strokeWidth="2" strokeDasharray="4 3" />
-    </Lienzo>
-  )
-}
-
-function OfertaDemanda(p) {
-  // Las dos curvas, el equilibrio y la demanda desplazada a la derecha.
-  return (
-    <Lienzo {...p}>
-      <path d="M40 16V120H210" stroke="#94A3B8" strokeWidth="2.5" fill="none" />
-      <path d="M60 30L180 112" stroke="#60A5FA" strokeWidth="4" strokeLinecap="round" />
-      <path d="M90 30L210 112" stroke="#60A5FA" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" />
-      <path d="M60 112L190 26" stroke="#F472B6" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="117.6" cy="69.4" r="6" fill="#F8FAFC" />
-      <circle cx="137" cy="56.6" r="6" fill="#FBBF24" />
-      <path d="M150 40l18 0" stroke="#FBBF24" strokeWidth="3" />
-      <path d="M168 34l8 6l-8 6Z" fill="#FBBF24" />
-    </Lienzo>
-  )
-}
-
-function CuentasClaras(p) {
-  return (
-    <Lienzo {...p}>
-      <ellipse cx="82" cy="84" rx="46" ry="34" fill="#F472B6" />
-      <circle cx="122" cy="80" r="13" fill="#F472B6" />
-      <ellipse cx="129" cy="82" rx="6" ry="5" fill="#DB2777" />
-      <circle cx="104" cy="70" r="3.5" fill="#1F2937" />
-      <path d="M58 54L66 40L74 54Z" fill="#F472B6" />
-      <rect x="58" y="112" width="10" height="12" rx="3" fill="#DB2777" />
-      <rect x="94" y="112" width="10" height="12" rx="3" fill="#DB2777" />
-      <rect x="70" y="52" width="26" height="5" rx="2.5" fill="#9D174D" />
-      <circle cx="83" cy="30" r="11" fill="#FBBF24" />
-      <text x="83" y="35" textAnchor="middle" fontSize="13" fontWeight="900" fill="#92400E">€</text>
-      {[[160, 18], [176, 30], [192, 46], [208, 68]].map(([x, h]) => <rect key={x} x={x} y={120 - h} width="12" height={h} rx="2" fill="#34D399" />)}
-      <path d="M156 96Q186 90 220 46" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" fill="none" />
     </Lienzo>
   )
 }
@@ -236,17 +165,13 @@ function QuienDesafina(p) {
 }
 
 export const ARTE_VIDA = {
-  spicy: Spicy,
-  'oferta-demanda': OfertaDemanda,
   'punto-muerto': PuntoMuerto,
-  'cuentas-claras': CuentasClaras,
   'escalas-acordes': EscalasAcordes,
   'quien-desafina': QuienDesafina,
   'toca-con-la-orquesta': TocaOrquesta,
   'pentagrama-path': PentagramaPath,
   'compas-completo': CompasCompleto,
   'la-orquesta': LaOrquesta,
-  reaccion: Reaccion,
   'senal-a-senal': SenalASenal,
   'ojo-al-mensaje': OjoAlMensaje,
 }

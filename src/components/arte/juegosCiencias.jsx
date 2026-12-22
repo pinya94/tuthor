@@ -51,76 +51,6 @@ function OjoOido(p) {
   )
 }
 
-function RayosX(p) {
-  return (
-    <Lienzo {...p}>
-      <rect x="56" y="10" width="128" height="116" rx="8" fill="#0C1A33" />
-      <g fill="#1E3A5F" stroke="#38BDF8" strokeOpacity=".6" strokeWidth="1.5">
-        <circle cx="120" cy="28" r="11" />
-        <path d="M100 42Q120 38 140 42L146 96Q120 102 94 96Z" />
-      </g>
-      <path d="M101 46L87 88M139 46L153 88M109 98L107 124M131 98L133 124" stroke="#1E3A5F" strokeWidth="9" strokeLinecap="round" />
-      <path d="M104 54Q120 58 136 54M103 64Q120 68 137 64M104 74Q120 78 136 74" stroke="#7DD3FC" strokeOpacity=".35" strokeWidth="1.5" />
-      <ellipse cx="111" cy="64" rx="8" ry="13" fill="#38BDF8" fillOpacity=".3" />
-      <ellipse cx="129" cy="64" rx="8" ry="13" fill="#38BDF8" fillOpacity=".3" />
-      <path d="M124 76C116 70 116 62 121 62C123 62 124 64 124 65C124 64 125 62 127 62C132 62 132 70 124 76Z" fill="#F472B6" />
-      <circle cx="124" cy="69" r="11" stroke="#FBBF24" strokeWidth="2" />
-      <path d="M124 55V59M124 79V83M110 69H114M134 69H138" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
-      <path d="M58 90H182" stroke="#38BDF8" strokeOpacity=".5" strokeWidth="1.5" />
-    </Lienzo>
-  )
-}
-
-function CadenaAlimentaria(p) {
-  return (
-    <Lienzo {...p}>
-      {[44, 120, 196].map(x => <circle key={x} cx={x} cy="68" r="26" fill="#14532D" />)}
-      {/* productor: la hoja */}
-      <path d="M32 80Q32 54 58 56Q58 82 32 80Z" fill="#84CC16" />
-      <path d="M34 78L55 59" stroke="#365314" strokeWidth="1.8" strokeLinecap="round" />
-      {/* herbívoro: el conejo */}
-      <ellipse cx="114" cy="54" rx="3.8" ry="11" fill="#E7E5E4" />
-      <ellipse cx="126" cy="54" rx="3.8" ry="11" fill="#E7E5E4" />
-      <ellipse cx="114" cy="54" rx="1.6" ry="7" fill="#F9A8D4" />
-      <ellipse cx="126" cy="54" rx="1.6" ry="7" fill="#F9A8D4" />
-      <circle cx="120" cy="74" r="12" fill="#E7E5E4" />
-      <circle cx="115.5" cy="72" r="1.6" fill="#1C1917" />
-      <circle cx="124.5" cy="72" r="1.6" fill="#1C1917" />
-      <circle cx="120" cy="77" r="1.8" fill="#F472B6" />
-      {/* carnívoro: el zorro */}
-      <path d="M183 62L185 48L193 60Z" fill="#EA580C" />
-      <path d="M209 62L207 48L199 60Z" fill="#EA580C" />
-      <path d="M182 62Q196 56 210 62L196 88Z" fill="#F97316" />
-      <path d="M186 68Q192 76 196 88Q200 76 206 68Q196 72 186 68Z" fill="#FFF7ED" />
-      <circle cx="190.5" cy="67" r="1.7" fill="#1C1917" />
-      <circle cx="201.5" cy="67" r="1.7" fill="#1C1917" />
-      <circle cx="196" cy="86" r="2.2" fill="#1C1917" />
-      <Flecha x1={73} y1={68} x2={91} y2={68} c="#A3E635" />
-      <Flecha x1={149} y1={68} x2={167} y2={68} c="#A3E635" />
-    </Lienzo>
-  )
-}
-
-function Microscopio(p) {
-  const puntos = [[96, 82], [132, 56], [104, 92], [146, 66], [92, 58], [124, 96], [150, 88]]
-  return (
-    <Lienzo {...p}>
-      <circle cx="120" cy="67" r="56" fill="#F7FEE7" stroke="#1F2937" strokeWidth="6" />
-      <ellipse cx="120" cy="68" rx="42" ry="34" fill="#D9F99D" stroke="#65A30D" strokeWidth="2" />
-      <path d="M94 76Q102 70 94 64M98 84Q108 80 100 74" stroke="#84CC16" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="110" cy="64" r="13" fill="#A78BFA" />
-      <circle cx="112" cy="62" r="4" fill="#6D28D9" />
-      <g transform="rotate(-20 140 80)">
-        <ellipse cx="140" cy="80" rx="11" ry="6" fill="#FB923C" />
-        <path d="M132 80L135 77L138 83L141 77L144 83L147 80" stroke="#FFF7ED" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-      {puntos.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill="#65A30D" />)}
-      <circle cx="140" cy="80" r="16" stroke="#EF4444" strokeWidth="2" />
-      <path d="M140 60V65M140 95V100M120 80H125M155 80H160" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" />
-    </Lienzo>
-  )
-}
-
 // ── FÍSICA ─────────────────────────────────────────────────────────────────
 
 function FuerzaNeta(p) {
@@ -335,30 +265,6 @@ function RecetaQuimica(p) {
       <T x={151} y={70} s={16} c="#94A3B8">→</T>
       <T x={196} y={106} s={14} c="#FBBF24">?</T>
       <T x={42} y={106} s={11} c="#CBD5E1">4 mol</T>
-    </Lienzo>
-  )
-}
-
-function BajoPresion(p) {
-  // Antes y después: el émbolo baja (V ↓), la aguja del manómetro sube (P ↑)
-  // y las partículas se apiñan. Ley de Boyle en una imagen.
-  const pts = (x0, y0, w, h) => [[0.2, 0.3], [0.7, 0.2], [0.45, 0.6], [0.15, 0.8], [0.8, 0.7], [0.55, 0.15], [0.35, 0.9], [0.85, 0.45]]
-    .map(([a, b], i) => <circle key={i} cx={x0 + a * w} cy={y0 + b * h} r="3.6" fill="#38BDF8" />)
-  const cil = (x, tope, ang) => (
-    <g>
-      <path d={`M${x} 34V118H${x + 62}V34`} fill="#0F1C3A" stroke="#94A3B8" strokeWidth="2.5" />
-      {pts(x + 6, tope + 10, 50, 112 - tope - 16)}
-      <rect x={x + 2} y={tope} width="58" height="7" rx="2" fill="#64748B" />
-      <rect x={x + 28} y="20" width="6" height={tope - 20} fill="#475569" />
-      <circle cx={x + 52} cy="20" r="10" fill="#1E293B" stroke="#CBD5E1" strokeWidth="2" />
-      <line x1={x + 52} y1="20" x2={x + 52 + 7 * Math.cos(ang)} y2={20 + 7 * Math.sin(ang)} stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" />
-    </g>
-  )
-  return (
-    <Lienzo {...p}>
-      {cil(22, 44, Math.PI * 0.9)}
-      <Flecha x1={96} y1={76} x2={142} y2={76} c="#FBBF24" />
-      {cil(156, 82, Math.PI * 1.8)}
     </Lienzo>
   )
 }
@@ -586,24 +492,6 @@ function ElLaboratorio(p) {
   )
 }
 
-function PlacasMovimiento(p) {
-  // Corte de un borde de subducción: la oceánica se hunde bajo la continental
-  // y sale un volcán; las flechas, hacia el choque.
-  return (
-    <Lienzo {...p}>
-      <rect x="10" y="98" width="220" height="30" rx="4" fill="#9A3412" />
-      <path d="M14 40H112L104 64H14Z" fill="#1D4ED8" fillOpacity=".45" />
-      <path d="M14 64H104Q130 70 168 122L152 128Q120 86 96 80H14Z" fill="#475569" stroke="#94A3B8" strokeWidth="1.5" />
-      <path d="M108 50L122 30H226V92H170Q140 74 108 62Z" fill="#A16207" stroke="#FCD34D" strokeWidth="1.5" />
-      <path d="M150 30L168 12H180L198 30Z" fill="#78716C" />
-      <path d="M169 13L174 5L179 13Z" fill="#EF4444" />
-      <path d="M154 112Q166 70 174 32" stroke="#F97316" strokeWidth="4" strokeDasharray="2 5" strokeLinecap="round" fill="none" />
-      <Flecha x1={30} y1={24} x2={74} y2={24} c="#FFFFFF" />
-      <Flecha x1={228} y1={18} x2={204} y2={18} c="#FFFFFF" />
-    </Lienzo>
-  )
-}
-
 function Brote(p) {
   // Un virus en primer plano, otro detrás y el escudo de las defensas.
   const virus = (x, y, r, c, luz, n) => (
@@ -642,25 +530,6 @@ function ArbolVida(p) {
   )
 }
 
-function CicloRocas(p) {
-  // Las tres rocas en círculo con flechas: el ciclo.
-  const nodos = [[120, 26, '#F97316'], [190, 92, '#EAB308'], [50, 92, '#A78BFA']]
-  return (
-    <Lienzo {...p}>
-      <path d="M140 30 Q182 44 188 72" stroke="#94A3B8" strokeWidth="3" fill="none" />
-      <path d="M184 66l5 9l4 -10Z" fill="#94A3B8" />
-      <path d="M170 104 Q120 128 70 104" stroke="#94A3B8" strokeWidth="3" fill="none" />
-      <path d="M76 98l-9 5l9 6Z" fill="#94A3B8" />
-      <path d="M52 72 Q58 42 100 28" stroke="#94A3B8" strokeWidth="3" fill="none" />
-      <path d="M94 23l9 4l-8 6Z" fill="#94A3B8" />
-      {nodos.map(([x, y, c]) => (
-        <path key={x} d={`M${x - 22} ${y + 6}L${x - 14} ${y - 10}L${x + 4} ${y - 14}L${x + 20} ${y - 4}L${x + 22} ${y + 10}L${x - 6} ${y + 14}Z`} fill={c} stroke="#0F172A" strokeOpacity=".5" strokeWidth="2" />
-      ))}
-      <ellipse cx="120" cy="92" rx="18" ry="8" fill="#EF4444" fillOpacity=".7" />
-    </Lienzo>
-  )
-}
-
 function NewtonAccion(p) {
   // La caja sobre un plano inclinado con el peso y la normal.
   return (
@@ -676,26 +545,6 @@ function NewtonAccion(p) {
       <T x={78} y={114} s={11} c="#C4B5FD">α</T>
       <T x={128} y={128} s={11} c="#C4B5FD">P</T>
       <T x={92} y={26} s={11} c="#7DD3FC">N</T>
-    </Lienzo>
-  )
-}
-
-function Termometro(p) {
-  // El termómetro de dos escalas (°C y K) y un vaso frío y otro caliente.
-  return (
-    <Lienzo {...p}>
-      <rect x="104" y="12" width="20" height="96" rx="10" fill="#1E293B" stroke="#64748B" strokeWidth="2" />
-      <rect x="109" y="52" width="10" height="58" fill="#EF4444" />
-      <circle cx="114" cy="114" r="14" fill="#EF4444" stroke="#64748B" strokeWidth="2" />
-      <path d="M86 30H100M86 78H100M128 30H142M128 78H142" stroke="#94A3B8" strokeWidth="2" />
-      <T x={72} y={34} s={11} c="#CBD5E1">100°</T>
-      <T x={72} y={82} s={11} c="#CBD5E1">0°</T>
-      <T x={160} y={34} s={11} c="#CBD5E1">373 K</T>
-      <T x={160} y={82} s={11} c="#CBD5E1">273 K</T>
-      <path d="M20 80V118Q20 122 24 122H52Q56 122 56 118V80" stroke="#CBD5E1" strokeWidth="2.5" fill="none" />
-      <rect x="23" y="96" width="30" height="24" fill="#3B82F6" opacity=".85" />
-      <path d="M184 80V118Q184 122 188 122H216Q220 122 220 118V80" stroke="#CBD5E1" strokeWidth="2.5" fill="none" />
-      <rect x="187" y="92" width="30" height="28" fill="#EF4444" opacity=".85" />
     </Lienzo>
   )
 }
@@ -739,40 +588,17 @@ function NombraCompuesto(p) {
   )
 }
 
-function LeeElMovimiento(p) {
-  // Una gráfica x-t de tres tramos: sube, plano, baja.
-  return (
-    <Lienzo {...p}>
-      <path d="M30 116V16M30 116H214" stroke="#94A3B8" strokeWidth="2.5" fill="none" />
-      <path d="M30 104L86 44" stroke="#60A5FA" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M86 44H142" stroke="#F472B6" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M142 44L206 92" stroke="#FBBF24" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M30 104H86V44" stroke="#4ADE80" strokeWidth="2" strokeDasharray="4 3" fill="none" />
-      <T x={58} y={30} s={13} c="#60A5FA">A</T>
-      <T x={114} y={34} s={13} c="#F472B6">B</T>
-      <T x={182} y={56} s={13} c="#FBBF24">C</T>
-    </Lienzo>
-  )
-}
-
 export const ARTE_CIENCIAS = {
   genetica: Genetica,
-  'rayos-x': RayosX,
   'ojo-y-oido': OjoOido,
-  'cadena-alimentaria': CadenaAlimentaria,
-  microscopio: Microscopio,
   'fuerza-neta': FuerzaNeta,
   balanza: Balanza,
   orbita: Orbita,
   'el-tiempo': ElTiempo,
-  'ciclo-rocas': CicloRocas,
   'arbol-vida': ArbolVida,
   brote: Brote,
-  'placas-movimiento': PlacasMovimiento,
   engranajes: Engranajes,
-  'lee-el-movimiento': LeeElMovimiento,
   'cadena-energia': CadenaEnergia,
-  termometro: Termometro,
   'newton-accion': NewtonAccion,
   'flota-o-se-hunde': FlotaHunde,
   'lee-la-etiqueta': LeeLaEtiqueta,
@@ -784,7 +610,6 @@ export const ARTE_CIENCIAS = {
   'cambio-estado': CambioEstado,
   'medidor-ph': MedidorPh,
   'prepara-disolucion': PreparaDisolucion,
-  'bajo-presion': BajoPresion,
   'construye-atomo': ConstruyeAtomo,
   'que-enlace': QueEnlace,
   'receta-quimica': RecetaQuimica,

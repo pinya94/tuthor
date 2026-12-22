@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { useAvisosClase } from '../context/AvisosClaseContext'
+import { IconoMenu } from './IconosMenu'
 import { CURSOS_LANDING } from '../data/landingsCurso'
 
 const CURSOS = Object.keys(CURSOS_LANDING)
@@ -38,7 +39,7 @@ function Enlace({ it }) {
   return (
     <Link to={localPath(it.to)}
       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${it.activo ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white hover:bg-white/[0.08]'}`}>
-      <span className="text-lg w-6 text-center" aria-hidden="true">{it.icono}</span>
+      <IconoMenu id={it.icono} />
       <span className="flex-1">{tr(it.label)}</span>
       {it.aviso > 0 && <span title={it.avisoTitulo ? `${it.aviso} ${tr(it.avisoTitulo)}` : undefined} className="bg-red-500 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 grid place-items-center">{it.aviso}</span>}
     </Link>
@@ -58,28 +59,28 @@ export default function SideNav() {
   const tab = new URLSearchParams(search).get('tab') || 'clases'
   const enPanel = p === '/profesor' || p.startsWith('/profesor/')
   const principal = [
-    { to: '/', icono: '🎮', label: { es: 'Juegos', en: 'Games', ca: 'Jocs' }, activo: p === '/' || p.startsWith('/juegos') },
-    { to: '/estudiar', icono: '📚', label: { es: 'Estudiar', en: 'Study', ca: 'Estudiar' }, activo: p.startsWith('/estudiar') || p === '/temario' },
-    { to: '/top', icono: '🏆', label: { es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' }, activo: p === '/top' },
-    { to: '/recursos', icono: '🧰', label: { es: 'Recursos', en: 'Resources', ca: 'Recursos' }, activo: p.startsWith('/recursos') },
+    { to: '/', icono: 'juegos', label: { es: 'Juegos', en: 'Games', ca: 'Jocs' }, activo: p === '/' || p.startsWith('/juegos') },
+    { to: '/estudiar', icono: 'estudiar', label: { es: 'Estudiar', en: 'Study', ca: 'Estudiar' }, activo: p.startsWith('/estudiar') || p === '/temario' },
+    { to: '/top', icono: 'ranking', label: { es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' }, activo: p === '/top' },
+    { to: '/recursos', icono: 'recursos', label: { es: 'Recursos', en: 'Resources', ca: 'Recursos' }, activo: p.startsWith('/recursos') },
   ]
   const clase = esProfe
     ? [
-      { to: '/profesor?tab=clases', icono: '🎓', label: { es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' }, activo: enPanel && (tab === 'clases' || p.startsWith('/profesor/clase/')), aviso: entregasNuevas, avisoTitulo: { es: 'entregas nuevas', en: 'new submissions', ca: 'entregues noves' } },
-      { to: '/profesor?tab=retos', icono: '📺', label: { es: 'Jugar con la clase', en: 'Play with the class', ca: 'Jugar amb la classe' }, activo: p === '/profesor' && tab === 'retos' },
-      { to: '/profesor?tab=examenes', icono: '📝', label: { es: 'Mis exámenes', en: 'My exams', ca: 'Els meus exàmens' }, activo: p === '/profesor' && tab === 'examenes' },
+      { to: '/profesor?tab=clases', icono: 'clases', label: { es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' }, activo: enPanel && (tab === 'clases' || p.startsWith('/profesor/clase/')), aviso: entregasNuevas, avisoTitulo: { es: 'entregas nuevas', en: 'new submissions', ca: 'entregues noves' } },
+      { to: '/profesor?tab=retos', icono: 'directo', label: { es: 'Jugar con la clase', en: 'Play with the class', ca: 'Jugar amb la classe' }, activo: p === '/profesor' && tab === 'retos' },
+      { to: '/profesor?tab=examenes', icono: 'examenes', label: { es: 'Mis exámenes', en: 'My exams', ca: 'Els meus exàmens' }, activo: p === '/profesor' && tab === 'examenes' },
     ]
     : [
       // Con cuenta y aún sin clase: «Unirme a una clase» (no «Mi clase», que
       // daba a entender que ya tenía una)
-      !user ? { to: '/reto', icono: '🔑', label: { es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' } }
-        : enClase === false ? { to: '/clase', icono: '🔑', label: { es: 'Unirme a una clase', en: 'Join a class', ca: 'Unir-me a una classe' }, activo: p === '/clase' }
-        : { to: '/clase', icono: '🎒', label: { es: 'Mi clase', en: 'My class', ca: 'La meva classe' }, activo: p === '/clase', aviso: pendientes, avisoTitulo: { es: 'tareas sin hacer', en: 'tasks to do', ca: 'tasques per fer' } },
-      { to: '/profesores', icono: '🍎', label: { es: 'Soy profe', en: 'I’m a teacher', ca: 'Soc profe' }, activo: p === '/profesores' },
+      !user ? { to: '/reto', icono: 'codigo', label: { es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' } }
+        : enClase === false ? { to: '/clase', icono: 'codigo', label: { es: 'Unirme a una clase', en: 'Join a class', ca: 'Unir-me a una classe' }, activo: p === '/clase' }
+        : { to: '/clase', icono: 'mochila', label: { es: 'Mi clase', en: 'My class', ca: 'La meva classe' }, activo: p === '/clase', aviso: pendientes, avisoTitulo: { es: 'tareas sin hacer', en: 'tasks to do', ca: 'tasques per fer' } },
+      { to: '/profesores', icono: 'profe', label: { es: 'Soy profe', en: 'I’m a teacher', ca: 'Soc profe' }, activo: p === '/profesores' },
     ]
   const cuenta = user ? [
-    { to: '/perfil', icono: '👤', label: { es: 'Mi perfil', en: 'My profile', ca: 'El meu perfil' }, activo: p === '/perfil' },
-    { to: '/tienda', icono: '🛍', label: { es: 'Tienda', en: 'Shop', ca: 'Botiga' }, activo: p === '/tienda' },
+    { to: '/perfil', icono: 'perfil', label: { es: 'Mi perfil', en: 'My profile', ca: 'El meu perfil' }, activo: p === '/perfil' },
+    { to: '/tienda', icono: 'tienda', label: { es: 'Tienda', en: 'Shop', ca: 'Botiga' }, activo: p === '/tienda' },
   ] : []
 
   const titulo = t => <p className="px-3 pt-1 pb-1 text-white/35 text-[11px] font-bold uppercase tracking-widest">{tr(t)}</p>
