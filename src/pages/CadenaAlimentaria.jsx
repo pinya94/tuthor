@@ -303,7 +303,7 @@ export default function CadenaAlimentaria() {
 
       {/* Header */}
       <div className="w-full max-w-lg flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={dificultad} onCambiar={startGame} racha={streak}>
+        <SelectorNivel puntos={score} niveles={DIFS} nivel={dificultad} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {score} {t.pts.toLowerCase()}
             {streak >= 3 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}

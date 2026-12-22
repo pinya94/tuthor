@@ -215,7 +215,7 @@ export default function MenorAMayor() {
       </div>
 
       <div className="px-4 sm:px-8 pt-2 shrink-0">
-        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={empezar} racha={vidas === MAX_VIDAS ? colocadas : 0} />
+        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={empezar} racha={vidas === MAX_VIDAS ? colocadas : 0} />
       </div>
 
       <TimelineBoard

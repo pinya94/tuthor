@@ -28,7 +28,7 @@ export function HudPartida({ titulo, niveles, nivel, onCambiarNivel, puntos, rac
     <div className="w-full max-w-[480px] mb-3 px-1">
       <div className="flex items-start justify-between gap-2">
         {niveles
-          ? <SelectorNivel niveles={niveles} nivel={nivel} onCambiar={onCambiarNivel} racha={racha}>{marcador}</SelectorNivel>
+          ? <SelectorNivel puntos={puntos} niveles={niveles} nivel={nivel} onCambiar={onCambiarNivel} racha={racha}>{marcador}</SelectorNivel>
           : <div><p className="text-white/40 text-xs uppercase tracking-widest">{titulo}</p>{marcador}</div>}
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div className="relative w-14 h-14" role="timer" aria-label={tr({ es: `${restante} segundos`, en: `${restante} seconds`, ca: `${restante} segons` })}>

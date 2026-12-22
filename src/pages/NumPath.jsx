@@ -546,7 +546,7 @@ export default function NumPath() {
       )}
 
       {!modoExamen && !modoDaily && (
-        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={boards} />
+        <SelectorNivel puntos={boards} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={boards} />
       )}
 
       {!modoExamen && (

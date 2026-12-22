@@ -225,7 +225,7 @@ export default function RayoDeLuz() {
       <SEOHead title={seo.title} description={seo.desc} path="/juegos/rayo-de-luz" />
 
       <div className="w-full max-w-[460px] flex items-center justify-between mb-2 px-1">
-        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
+        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
           <p className="text-white font-bold text-lg flex items-center gap-2 tabular-nums">
             {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}

@@ -169,7 +169,7 @@ export default function Orbita() {
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
       {head}
       <div className="flex items-center justify-between gap-2 mb-2 text-sm">
-        <SelectorNivel niveles={NIVELES} nivel={nivel} onCambiar={iniciar} racha={racha} />
+        <SelectorNivel puntos={puntos} niveles={NIVELES} nivel={nivel} onCambiar={iniciar} racha={racha} />
         <span className="flex gap-0.5">{Array.from({ length: VIDAS_INICIALES }).map((_, i) => <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />)}</span>
       </div>
       <div className="flex items-center justify-between mb-4 text-sm text-white/50">

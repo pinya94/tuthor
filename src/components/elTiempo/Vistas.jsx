@@ -289,9 +289,9 @@ export function MapaIsobaras({ datos, t, onCiudad, onLetra, simbolos = {}, verde
     <div className="rounded-2xl bg-[#0b1d33] border border-white/[0.08] p-1.5">
       <svg viewBox={VIEWBOX_ISOBARAS} className="w-full h-auto" role="img" aria-label={t.ariaIsobaras}>
         <Peninsula fill="#1E3A2F" />
-        {anillos(B, ANILLOS_B, '#93C5FD')}
-        {anillos(A, ANILLOS_A, '#FCA5A5')}
-        {[['B', B, '#60A5FA'], ['A', A, '#F87171']].map(([L, C, col]) => (
+        {anillos(B, ANILLOS_B, '#FCA5A5')}
+        {anillos(A, ANILLOS_A, '#93C5FD')}
+        {[['B', B, '#F87171'], ['A', A, '#60A5FA']].map(([L, C, col]) => (
           <g key={L}>
             {(verdes.includes(L) || rojas.includes(L)) && <circle cx={C[0]} cy={C[1]} r="24" fill={verdes.includes(L) ? '#22C55E' : '#EF4444'} fillOpacity=".25" stroke={verdes.includes(L) ? '#22C55E' : '#EF4444'} strokeWidth="2.5" />}
             <text x={C[0]} y={C[1] + 10} fontSize={resalta === L ? 36 : 30} fontWeight="900" fill={resalta === L ? '#FDE68A' : col} textAnchor="middle" stroke="#0b1d33" strokeWidth="4" paintOrder="stroke">{L}</text>

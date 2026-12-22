@@ -266,7 +266,7 @@ export default function LeeElGrafico() {
           <span className="text-teal-300 text-[13px] font-black tabular-nums">{score}</span>
         </div>
 
-        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
+        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
         {ronda && (
           <>

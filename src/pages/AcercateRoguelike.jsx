@@ -595,7 +595,7 @@ export default function AcercateRoguelike() {
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 sm:px-6 py-4 max-w-lg mx-auto w-full select-none">
       {victoria && <Confetti />}
 
-      <SelectorNivel niveles={NIVELES_HUD} nivel={rd?.difId || difId} onCambiar={startRun} racha={(rd?.nivel || 1) - 1} />
+      <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={rd?.difId || difId} onCambiar={startRun} racha={(rd?.nivel || 1) - 1} />
 
       {/* Barra de progreso */}
       <div className="mb-3">

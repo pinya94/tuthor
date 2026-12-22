@@ -128,13 +128,13 @@ export default function GameEndScreen({
         </div>
 
         <div className="space-y-3">
-          {shareText && <ShareButton text={shareText} lang={lang} />}
           {onPlayAgain && (
             <button onClick={onPlayAgain}
               className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-lg rounded-xl transition">
               {playAgainLabel ?? L.playAgain[lang] ?? L.playAgain.es}
             </button>
           )}
+          {shareText && <ShareButton text={shareText} lang={lang} />}
           {secondaryActions.map(a => (
             <button key={a.label} onClick={a.onClick}
               className="w-full text-white/40 hover:text-white/70 text-sm py-2 transition">

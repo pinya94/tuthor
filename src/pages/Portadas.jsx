@@ -345,7 +345,7 @@ export default function Portadas() {
           </div>
         </div>
 
-        <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={racha} />
+        <SelectorNivel puntos={puntos} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={racha} />
 
         {/* Timer */}
         <div className="mb-5">

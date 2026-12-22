@@ -45,7 +45,7 @@ export default function PreguntaMaquina({ ronda, revelado, onResponder, guia = f
       </div>
       <p className={`text-center text-xs mb-2 min-h-4 ${guiaId != null ? 'text-amber-300 font-semibold' : 'text-white/40'}`}>
         {guiaId != null
-          ? tr({ es: 'Lee la orden y hazla en la máquina: empieza por lo que brilla', en: 'Read the order and do it on the machine: start with what is glowing', ca: 'Llegeix l’ordre i fes-la a la màquina: comença pel que brilla' })
+          ? tr({ es: 'Lee la orden y haz lo que dice: empieza por lo que brilla', en: 'Read the order and do what it says: start with what is glowing', ca: 'Llegeix l’ordre i fes el que diu: comença pel que brilla' })
           : revelado
             ? (veces ? tr({ es: `Había que tocarlo ${orden.pasos.length} veces`, en: `It had to be done ${orden.pasos.length} times`, ca: `Calia tocar-ho ${orden.pasos.length} vegades` }) : '\u00a0')
             : hechas.length > 0 ? tr({ es: 'Sigue…', en: 'Keep going…', ca: 'Continua…' }) : '\u00a0'}

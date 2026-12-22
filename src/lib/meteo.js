@@ -75,11 +75,14 @@ export function presion(campo, x, y) {
 // el Cantábrico; anticiclones de las Azores o sobre la Península.
 const ZONAS_B = [[150, 40], [110, 200], [300, -10], [140, 380], [620, 0], [560, 330]]
 const ZONAS_A = [[120, 500], [420, 280], [640, 420], [300, 520], [700, 140]]
+// Dentro del encuadre, con sitio para su letra: en el borde se cortaba
+const dentroX = x => Math.max(VISTA.x + 22, Math.min(VISTA.x + VISTA.w - 22, x))
+const dentroY = y => Math.max(VISTA.y + 24, Math.min(VISTA.y + VISTA.h - 24, y))
 export function genCampo(rand, { borrascas = 1, anticiclones = 1 } = {}) {
   for (let intento = 0; intento < 200; intento++) {
     const centros = []
-    for (const z of baraja(rand, ZONAS_B).slice(0, borrascas)) centros.push({ tipo: 'B', x: z[0] + entre(rand, -40, 40), y: z[1] + entre(rand, -40, 40), dp: -entre(rand, 14, 26), sx: entre(rand, 110, 190), sy: entre(rand, 90, 150), ang: rand() * Math.PI })
-    for (const z of baraja(rand, ZONAS_A).slice(0, anticiclones)) centros.push({ tipo: 'A', x: z[0] + entre(rand, -40, 40), y: z[1] + entre(rand, -40, 40), dp: entre(rand, 10, 18), sx: entre(rand, 200, 300), sy: entre(rand, 160, 240), ang: rand() * Math.PI })
+    for (const z of baraja(rand, ZONAS_B).slice(0, borrascas)) centros.push({ tipo: 'B', x: dentroX(z[0] + entre(rand, -40, 40)), y: dentroY(z[1] + entre(rand, -40, 40)), dp: -entre(rand, 14, 26), sx: entre(rand, 110, 190), sy: entre(rand, 90, 150), ang: rand() * Math.PI })
+    for (const z of baraja(rand, ZONAS_A).slice(0, anticiclones)) centros.push({ tipo: 'A', x: dentroX(z[0] + entre(rand, -40, 40)), y: dentroY(z[1] + entre(rand, -40, 40)), dp: entre(rand, 10, 18), sx: entre(rand, 200, 300), sy: entre(rand, 160, 240), ang: rand() * Math.PI })
     // Centros bien separados entre sí
     if (centros.every((a, i) => centros.every((b, j) => i >= j || dist([a.x, a.y], [b.x, b.y]) > 220))) return { centros }
   }

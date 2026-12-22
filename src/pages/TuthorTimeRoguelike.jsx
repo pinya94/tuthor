@@ -572,7 +572,7 @@ export default function TuthorTimeRoguelike() {
 
           {/* Cabecera: nivel, misión y puntos */}
           <div className="flex items-center justify-between gap-2">
-            <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciarPartida} />
+            <SelectorNivel puntos={scoreTotal} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciarPartida} />
             <p className="text-right leading-tight">
               <span className="block text-white font-black tabular-nums">{scoreTotal.toLocaleString()} <span className="text-white/40 text-xs font-bold">pts</span></span>
               <span className="block text-white/60 text-xs font-bold">{tr({ es: `Misión ${nivel}`, en: `Mission ${nivel}`, ca: `Missió ${nivel}` })}</span>
