@@ -66,6 +66,16 @@ const QUI = {
   },
 }
 
+// Fondo del retrato: el color del personaje, rebajado hacia el azul de la web
+// para que destaque la cara y no la tarjeta.
+function fondoRetrato(hex) {
+  const n = parseInt(String(hex).slice(1), 16)
+  if (Number.isNaN(n)) return '#3A4A6B'
+  const base = [70, 88, 124]
+  const mezcla = [n >> 16, (n >> 8) & 255, n & 255].map((c, i) => Math.round(c * 0.35 + base[i] * 0.65))
+  return `rgb(${mezcla.join(',')})`
+}
+
 // ── AVATAR ────────────────────────────────────────────────────────────────────
 function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
   // resultado: null | 'correcto' | 'incorrecto' | 'revelado'
@@ -104,21 +114,21 @@ function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
   return (
     <div
       className={`relative rounded-xl shadow transition-all duration-200 select-none ${cursor} ${opacidad} ${escala} ${anillo}`}
-      style={{ backgroundColor: p.color, width: '100%', paddingBottom: '132%' }}
+      style={{ width: '100%', paddingBottom: '136%' }}
       onClick={onClick}
     >
-      <div style={{ position: "absolute", inset: 0 }} className="flex flex-col items-center justify-start gap-0.5 p-1 pt-1.5 sm:p-2 overflow-hidden">
-        {resultado === 'correcto' && <span className="text-2xl">✓</span>}
-        {resultado === 'revelado' && <span className="text-2xl">★</span>}
+      <div className="absolute inset-0 rounded-xl overflow-hidden flex flex-col border border-white/10 bg-[#141b2e]">
+        {resultado === 'correcto' && <span className="text-2xl text-center">✓</span>}
+        {resultado === 'revelado' && <span className="text-2xl text-center">★</span>}
         {resultado !== 'correcto' && resultado !== 'revelado' && (
           <>
-            {/* Retrato con lo que lo delata: bigote, barba, gafas, sombrero… */}
-            <div className="w-[90%] max-w-[110px] shrink-0 rounded-full bg-white/15 overflow-hidden aspect-square">
-              <Retrato p={p} className="w-full h-full" />
+            {/* El retrato ocupa la tarjeta: la cara es lo que se mira al jugar */}
+            <div className="flex-1 min-h-0" style={{ backgroundColor: fondoRetrato(p.color) }}>
+              <Retrato p={p} className="w-full h-full block" />
             </div>
             {/* Con una palabra larga (Montgomery, Eisenhower) la letra baja un
                 poco para que no se parta por la mitad */}
-            <p className="text-white font-bold text-center leading-tight" style={{ fontSize: Math.max(...p.nombre.split(' ').map(w => w.length)) >= 10 ? 'clamp(9px, 2.45vw, 12px)' : 'clamp(10px, 2.8vw, 13px)', wordBreak: 'break-word', hyphens: 'auto' }}>
+            <p className="shrink-0 min-h-[26px] sm:min-h-[34px] px-0.5 py-0.5 flex items-center justify-center text-white font-bold text-center leading-[1.1]" style={{ fontSize: Math.max(...p.nombre.split(' ').map(w => w.length)) >= 10 ? 'clamp(9px, 2.45vw, 12px)' : 'clamp(10px, 2.7vw, 13px)', wordBreak: 'break-word', hyphens: 'auto' }}>
               {p.nombre}
             </p>
           </>
@@ -426,7 +436,7 @@ export default function QuienEsQuien() {
           <div className="bg-[#0d0d1a] border border-white/10 rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl">
             <span className="text-5xl block mb-3">🤔</span>
             <h3 className="text-white font-black text-xl mb-1">{tr({ es: 'Parece que apuntas a…', en: 'Looks like you’re going for…', ca: 'Sembla que apuntes a…' })}</h3>
-            <div className="w-24 h-24 rounded-full overflow-hidden mx-auto my-3 shadow-lg" style={{ backgroundColor: popupConfirm.color }}>
+            <div className="w-24 h-24 rounded-full overflow-hidden mx-auto my-3 shadow-lg" style={{ backgroundColor: fondoRetrato(popupConfirm.color) }}>
               <Retrato p={popupConfirm} className="w-full h-full" />
             </div>
             <p className="text-white font-bold text-lg mb-1">{popupConfirm.nombre}</p>
@@ -522,7 +532,7 @@ export default function QuienEsQuien() {
           </p>
         )}
 
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-5 justify-items-center flex-1">
+        <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-4 justify-items-center content-start flex-1 w-full sm:max-w-[940px] mx-auto">
           {tablero.map(p => (
             <Avatar
               key={p.id}

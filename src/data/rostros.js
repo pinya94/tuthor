@@ -30,7 +30,7 @@ export const RASGOS = {
   franco: FRANCO,
   'ibárruri': { piel: 1, pelo: 'recogido', cpelo: 'negro', ropa: 'vestido', cropa: NEGRO },
   lorca: { piel: 1, pelo: 'atras', cpelo: 'negro', ropa: 'traje', cropa: '#44403C', sonrisa: true },
-  'azaña': { pelo: 'calvo_lados', cpelo: 'canoso', ropa: 'traje' },
+  'azaña': { pelo: 'calvo_lados', cpelo: 'canoso', gafas: 'redondas', ropa: 'traje' },
   jose_antonio: { pelo: 'atras', cpelo: 'negro', ropa: 'camisa', cropa: '#1E3A8A' },
   mola: { pelo: 'calvo', gafas: 'redondas', ropa: 'uniforme', cropa: KAKI },
   durruti: { piel: 1, pelo: 'atras', cpelo: 'negro', ropa: 'camisa', cropa: '#3F3F46', cejas: true },
@@ -115,7 +115,7 @@ export const RASGOS = {
 
   // Edad Moderna
   colon: { pelo: 'largo_h', cpelo: 'canoso', som: 'gorro', ropa: 'manto', cropa: '#44403C' },
-  isabel_catolica: { pelo: 'recogido', cpelo: 'pelirrojo', som: 'corona', ropa: 'vestido', cropa: '#7F1D1D', ext: ['sin_pendientes'] },
+  isabel_catolica: { pelo: 'largo', cpelo: 'pelirrojo', som: 'corona', ropa: 'vestido', cropa: '#7F1D1D', ext: ['sin_pendientes'] },
   cortes: { pelo: 'corto', cpelo: 'negro', barba: 'corta', ropa: 'armadura' },
   pizarro: { pelo: 'corto', cpelo: 'canoso', barba: 'puntiaguda', som: 'pluma', ropa: 'armadura' },
   lutero: { pelo: 'corto', cpelo: 'castano', som: 'gorro', ropa: 'habito', cropa: NEGRO },
