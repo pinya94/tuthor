@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { NIVELES, TEMAS, ACCIONES, MASCOTAS, GRUPOS, genRonda, genEscena, esCorrecta, fraseCorrecta, fraseCon, explicacion, schemaQuestion } from '../queVes'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Parque from '../../components/queVes/Parque'
+import { NOMBRES } from '../queVes'
 
 const huecos = r => r.partes.filter(p => typeof p !== 'string')
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five']
@@ -63,5 +67,25 @@ describe('¿Qué Ves?', () => {
   it('las frases se escriben bien', () => {
     const r = { partes: ['There ', { ok: ['are'], trampas: ['is'] }, ' ', { ok: ['three'], trampas: ['two'] }, ' birds in the sky.'] }
     expect(fraseCon(r, ['are', 'three'])).toBe('There are three birds in the sky.')
+  })
+})
+
+describe('¿Qué Ves? · el parque dibujado', () => {
+  const pinta = esc => renderToStaticMarkup(createElement(Parque, { esc }))
+  const veces = (svg, tipo) => svg.split(`data-tipo="${tipo}"`).length - 1
+
+  it('cada nombre, acción y mascota tiene su dibujo', () => {
+    for (const p of NOMBRES) for (const accion of Object.keys(ACCIONES)) for (const mascota of Object.keys(MASCOTAS)) {
+      const svg = pinta({ ninos: [{ ...p, accion, mascota }], grupos: {} })
+      expect(veces(svg, 'accion'), `${p.n} ${accion}`).toBe(1)
+      expect(svg).toContain(`>${p.n}</text>`)
+      expect(svg.split('data-tipo="mascota"')[1].length, mascota).toBeGreaterThan(400)
+    }
+  })
+
+  it('se pintan exactamente los que hay que contar', () => {
+    for (const g of Object.keys(GRUPOS)) for (let c = 0; c <= 5; c++) {
+      expect(veces(pinta({ ninos: [], grupos: { [g]: c } }), g), `${g} ${c}`).toBe(c)
+    }
   })
 })
