@@ -397,7 +397,7 @@ export default function ElIntruso() {
               </div>
               <button
                 onClick={handleNext}
-                className="w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-xl transition-colors"
+                className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-colors"
               >
                 {current + 1 >= questions.length ? u.verResultados : u.siguiente}
               </button>

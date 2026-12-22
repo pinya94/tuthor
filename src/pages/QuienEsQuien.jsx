@@ -146,7 +146,7 @@ function Intro({ pool, onStart, lang }) {
 
         <button
           onClick={onStart}
-          className="w-full bg-violet-600 hover:bg-violet-500 text-white font-black text-lg py-4 rounded-2xl transition-all"
+          className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg py-4 rounded-2xl transition-all"
         >
           {lang === 'ca' ? 'Començar partida →' : en ? 'Start game →' : 'Empezar partida →'}
         </button>
@@ -209,7 +209,7 @@ function Resultado({ ganó, secreto, pistaIdx, onRepetir, onSalir, lang }) {
           </div>
         )}
         <div className="flex gap-3">
-          <button onClick={onRepetir} className="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-xl transition-all">
+          <button onClick={onRepetir} className="flex-1 bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-all">
             {lang === 'ca' ? 'Nova partida' : en ? 'New game' : 'Otra partida'}
           </button>
           <button onClick={onSalir} className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold py-3 rounded-xl transition-all">

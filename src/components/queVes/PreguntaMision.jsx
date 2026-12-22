@@ -114,7 +114,7 @@ export default function PreguntaMision({ ronda: r, revelado, elegida, onResponde
               : marcada ? 'border-amber-500 bg-amber-200' : 'border-transparent'
             return (
               <button key={i} type="button" disabled={revelado || !c} onClick={() => toca(i)}
-                className={`aspect-square rounded-xl border-4 p-1 ${c ? 'bg-white/70' : 'bg-transparent'} ${cls}`}>
+                className={`aspect-square rounded-xl border-4 p-1 ${c ? 'bg-white' : 'bg-transparent'} ${cls}`}>
                 {c && <Sprite id={c} className="w-full h-full" />}
               </button>
             )
@@ -153,10 +153,10 @@ export default function PreguntaMision({ ronda: r, revelado, elegida, onResponde
             <span className="text-white/50 text-xs">{tr({ es: 'Toca el sitio donde va', en: 'Tap where it goes', ca: 'Toca el lloc on va' })}</span>
           </div>
         )}
-        <div className="grid grid-cols-3 gap-0.5 rounded-2xl bg-[#f4ead8] p-2 mb-3 max-w-[300px] mx-auto">
+        <div className="grid grid-cols-3 gap-0.5 rounded-2xl bg-white p-2 mb-3 max-w-[300px] mx-auto">
           <span />{casilla('arriba')}<span />
           {casilla('izq')}
-          <div className="aspect-square rounded-xl bg-white/60 p-1"><Sprite id={r.mueble} className="w-full h-full" /></div>
+          <div className="aspect-square p-1"><Sprite id={r.mueble} className="w-full h-full" /></div>
           {casilla('der')}
           <span />{casilla('abajo')}<span />
         </div>

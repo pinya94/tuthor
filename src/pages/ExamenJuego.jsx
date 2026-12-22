@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
+import { ArteJuego } from '../components/arte'
+import { IconoIntro } from '../components/IntroJuego'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { getEventosPorCategoria, calcularMargen, EXAMENES_HISTORIA } from '../data/historiaEvents'
 import { useAuth } from '../context/AuthContext'
@@ -16,7 +18,7 @@ function Intro({ examen, eventos, margen, onStart, en }) {
       <div className="max-w-lg w-full">
         {/* Header */}
         <div className="text-center mb-8">
-          <span className="text-6xl mb-4 block">{examen.emoji}</span>
+          <ArteJuego slug="tuthor-time" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
           <h1 className="text-3xl font-black text-white mb-2">{examen.titulo || examen.nombre}</h1>
           <p className="text-white/50 text-sm">{examen.descripcion}</p>
         </div>
@@ -24,21 +26,21 @@ function Intro({ examen, eventos, margen, onStart, en }) {
         {/* Reglas */}
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-4">
           <div className="flex items-start gap-4">
-            <span className="text-2xl mt-0.5">❤️</span>
+            <IconoIntro emoji="❤️" className="w-6 h-6" />
             <div>
               <p className="font-bold text-white text-sm">{en ? 'One life' : 'Una sola vida'}</p>
               <p className="text-white/50 text-xs mt-0.5">{en ? 'If you miss by more than the margin on any question, the exam ends. You can keep viewing the rest, but without scoring.' : 'Si te equivocas más del margen en una pregunta, el examen acaba. Puedes seguir viendo el resto, pero sin puntuación.'}</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <span className="text-2xl mt-0.5">📏</span>
+            <IconoIntro emoji="🎯" className="w-6 h-6" />
             <div>
-              <p className="font-bold text-white text-sm">{en ? 'Margin for this exam' : 'Margen de este examen'}: <span className="text-violet-400">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
+              <p className="font-bold text-white text-sm">{en ? 'Margin for this exam' : 'Margen de este examen'}: <span className="text-amber-300">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
               <p className="text-white/50 text-xs mt-0.5">{en ? `Calculated from the historical range of the ${eventos.length} events. The more compressed the era, the less margin.` : `Calculado según el rango histórico de los ${eventos.length} eventos. Cuanto más comprimida la época, menos margen.`}</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <span className="text-2xl mt-0.5">🏆</span>
+            <IconoIntro emoji="🏆" className="w-6 h-6" />
             <div>
               <p className="font-bold text-white text-sm">{en ? 'Reach the end = pass' : 'Llegar al final = aprobar'}</p>
               <p className="text-white/50 text-xs mt-0.5">{en ? 'The closer to the exact year, the more points. The exact year gives a bonus.' : 'Cuanto más cerca del año exacto, más puntos. El año exacto da bonus.'}</p>
@@ -48,7 +50,7 @@ function Intro({ examen, eventos, margen, onStart, en }) {
 
         <button
           onClick={onStart}
-          className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-4 rounded-xl transition-colors text-lg"
+          className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-4 rounded-xl transition-colors text-lg"
         >
           {en ? 'Start exam →' : 'Empezar examen →'}
         </button>
@@ -140,7 +142,7 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
           <button
             onClick={enviar}
             disabled={!input}
-            className="bg-violet-600 hover:bg-violet-700 disabled:opacity-30 text-white font-bold px-6 rounded-xl transition-colors"
+            className="bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-bold px-6 rounded-xl transition-colors"
           >
             →
           </button>
@@ -227,7 +229,7 @@ function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRep
         </div>
 
         <div className="flex flex-col gap-3">
-          <button onClick={onRepetir} className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl transition-colors">
+          <button onClick={onRepetir} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-colors">
             {en ? 'Retake exam ↺' : 'Repetir examen ↺'}
           </button>
           <button onClick={onSalir} className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-medium py-3 rounded-xl transition-colors">

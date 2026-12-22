@@ -12,19 +12,19 @@ import { CURSOS_LANDING, landingsDe } from '../data/landingsCurso'
 import { MATERIAS_ESTUDIO } from '../data/materiasEstudio'
 import { ARTE_MATERIAS } from '../components/arte/materias'
 import { ARTE_CURSOS } from '../components/arte/cursos'
-import { Reloj, Mando, Diana, Moneda } from '../components/Iconos'
-import { Candado, Boletin, Ojo } from '../components/IconosProfesor'
+import { Reloj, Mando, Diana, Moneda, Megafono, Familia, Pizarra } from '../components/Iconos'
+import { Candado, Boletin, Ojo, Pupitre } from '../components/IconosProfesor'
 
 // Los emojis de las tarjetas de dolores y del panel, en icono propio.
-const ICONO_LANDING = { '⏱️': Reloj, '😑': Mando, '📉': Diana, '💸': Moneda, '🔑': Candado, '📊': Boletin, '🔒': Ojo }
+const ICONO_LANDING = { '⏱️': Reloj, '😑': Mando, '📉': Diana, '💸': Moneda, '🔑': Candado, '📊': Boletin, '🔒': Ojo, '📣': Megafono, '🏫': Pupitre, '🤝': Familia, '🖥️': Pizarra }
 function IconoLanding({ emoji, className }) {
   const Icono = ICONO_LANDING[emoji]
   return Icono ? <Icono className={className} /> : <span className="text-2xl">{emoji}</span>
 }
 
-// Landing de venta. Estilo deliberadamente distinto al de dentro de la app
-// (clara, editorial) para que se lea como lo que es: la página que explica el
-// producto, no el producto.
+// Landing para familias. Fue blanca y violeta a propósito, para distinguirla de
+// la app; desde dic-2026 lleva la imagen del resto de la web (fondo oscuro y
+// dorado), que es la que quien entra se encuentra después.
 //
 // LA ENTRADA VA PRIMERO. El botón grande del héroe mete a la persona dentro
 // (/app) y no pide nada. Durante un tiempo el principal fue "Juega el reto de
@@ -53,7 +53,7 @@ function IconoLanding({ emoji, className }) {
 function MidPageCTA({ tr, text, dark = false, onClick }) {
   const cls = `mt-14 text-center`
   const btnCls = `inline-block rounded-xl px-7 py-3.5 text-sm font-black transition-all hover:scale-[1.02] ${
-    dark ? 'bg-white text-violet-700 hover:bg-violet-50' : 'bg-violet-600 text-white shadow-md shadow-violet-200 hover:bg-violet-500'
+    dark ? 'bg-[#EDAE49] text-black hover:bg-amber-300' : 'bg-[#EDAE49] text-black hover:bg-amber-300'
   }`
   return (
     <div className={cls}>
@@ -324,7 +324,7 @@ const FAQ = [
 
 // Mismos tres idiomas y banderas que el LangSelector del Navbar de dentro de
 // la app (src/components/Navbar.jsx) — duplicado a propósito, no compartido:
-// la landing tiene su propio header con estilo claro y no depende del resto.
+// la landing tiene su propio header y no depende del resto.
 const LANDING_LANGS = [
   { code: 'es', flag: 'es', label: 'Español' },
   { code: 'en', flag: 'gb', label: 'English' },
@@ -347,7 +347,7 @@ function LandingLangSwitcher({ lang, switchLang }) {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-white/65 transition-colors hover:bg-white/10 hover:text-white"
       >
         <img src={`https://flagcdn.com/w40/${current.flag}.png`} alt={current.label} width={20} height={15} className="rounded-sm" />
         <svg className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,18 +355,18 @@ function LandingLangSwitcher({ lang, switchLang }) {
         </svg>
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-50">
+        <div className="absolute right-0 top-full mt-1.5 w-40 overflow-hidden rounded-xl border border-white/10 bg-[#141b2e] shadow-xl z-50">
           {LANDING_LANGS.map(l => (
             <button
               key={l.code}
               onClick={() => { switchLang(l.code); setOpen(false) }}
               className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors ${
-                l.code === lang ? 'bg-violet-50 text-violet-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                l.code === lang ? 'bg-amber-400/10 text-amber-300' : 'text-white/65 hover:bg-white/5 hover:text-white'
               }`}
             >
               <img src={`https://flagcdn.com/w40/${l.flag}.png`} alt={l.label} width={20} height={15} className="rounded-sm" />
               <span className="font-medium">{l.label}</span>
-              {l.code === lang && <span className="ml-auto text-xs text-violet-500">✓</span>}
+              {l.code === lang && <span className="ml-auto text-xs text-amber-300">✓</span>}
             </button>
           ))}
         </div>
@@ -377,20 +377,20 @@ function LandingLangSwitcher({ lang, switchLang }) {
 
 function Header({ onLogin, user, tr, localPath, lang, switchLang }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070d1c]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3.5">
-        <Link to={localPath('/')} className="flex items-center gap-2 font-black text-lg text-slate-900">
+        <Link to={localPath('/')} className="flex items-center gap-2 font-black text-lg text-white">
           <img src="/favicon.svg" alt="Tuthor" className="h-6 w-6" /> Tuthor
         </Link>
 
         <nav className="ml-auto flex items-center gap-1 sm:gap-3">
-          <a href="#como-funciona" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900 sm:block">
+          <a href="#como-funciona" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-white/65 transition-colors hover:text-white sm:block">
             {tr({ es: 'Cómo funciona', en: 'How it works', ca: 'Com funciona' })}
           </a>
-          <a href="#apoyar" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900 sm:block">
+          <a href="#apoyar" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-white/65 transition-colors hover:text-white sm:block">
             {tr({ es: 'Apoyar', en: 'Support us', ca: 'Donar suport' })}
           </a>
-          <Link to={localPath('/profesores')} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900">
+          <Link to={localPath('/profesores')} className="rounded-lg px-3 py-2 text-sm font-semibold text-white/65 transition-colors hover:text-white">
             {tr({ es: 'Soy profe', en: "I'm a teacher", ca: 'Sóc profe' })}
           </Link>
           <LandingLangSwitcher lang={lang} switchLang={switchLang} />
@@ -400,11 +400,11 @@ function Header({ onLogin, user, tr, localPath, lang, switchLang }) {
               crear cuenta — "Entrar" a secas parece solo para quien ya la
               tiene. */}
           {user ? (
-            <Link to={localPath('/')} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-700">
+            <Link to={localPath('/')} className="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-white/20">
               {tr({ es: 'Entrar', en: 'Open', ca: 'Entrar' })}
             </Link>
           ) : (
-            <button onClick={onLogin} className="rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-700 sm:px-4">
+            <button onClick={onLogin} className="rounded-xl bg-white/10 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-white/20 sm:px-4">
               {tr({ es: 'Registrarse / Entrar', en: 'Sign up / Sign in', ca: 'Registrar-se / Entrar' })}
             </button>
           )}
@@ -455,19 +455,19 @@ const VIAS_DE_APOYO = [
 function ViaDeApoyo({ via, tr, localPath }) {
   const contenido = (
     <>
-      <span className="text-2xl">{via.emoji}</span>
-      <p className="mt-2 font-black text-slate-900">{tr(via.titulo)}</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{tr(via.desc)}</p>
+      <IconoLanding emoji={via.emoji} className="h-8 w-8" />
+      <p className="mt-2 font-black text-white">{tr(via.titulo)}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-white/65">{tr(via.desc)}</p>
     </>
   )
-  const cls = 'flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:border-violet-300 hover:shadow-md'
+  const cls = 'flex flex-col rounded-2xl border border-white/10 bg-[#141b2e] p-5 text-left shadow-sm transition-all hover:border-white/25 hover:shadow-md'
 
   // La de "cuéntaselo" no lleva a ningún sitio: no hay nada que abrir, y un
   // enlace que no navega es peor que un texto que no lo parece.
   if (via.to) {
     return <Link to={localPath(via.to)} className={cls}>{contenido}</Link>
   }
-  return <div className={`${cls} hover:border-slate-200 hover:shadow-sm`}>{contenido}</div>
+  return <div className={`${cls} hover:border-white/10 hover:shadow-sm`}>{contenido}</div>
 }
 
 function ComoAyudar({ tr, localPath }) {
@@ -476,7 +476,7 @@ function ComoAyudar({ tr, localPath }) {
       <h2 className="text-center text-3xl font-black tracking-tight sm:text-4xl">
         {tr({ es: 'Todo el contenido es gratis.', en: 'All the content is free.', ca: 'Tot el contingut és gratis.' })}
       </h2>
-      <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
+      <p className="mx-auto mt-3 max-w-xl text-center text-white/65">
         {tr({
           es: 'Todos los juegos, todos los exámenes y el aula entera del profesor, sin cuenta, sin tarjeta y sin versión recortada esperándote más adelante. No hay plan de pago: no hay nada que comprar. Si aun así quieres echar una mano, esto es lo que ayuda de verdad.',
           en: 'Every game, every exam and the whole teacher classroom, with no account, no card and no cut-down version waiting for you later. There is no paid plan: there is nothing to buy. If you still want to help, this is what actually helps.',
@@ -490,7 +490,7 @@ function ComoAyudar({ tr, localPath }) {
         ))}
       </div>
 
-      <p className="mx-auto mt-8 max-w-lg text-center text-sm text-slate-500">
+      <p className="mx-auto mt-8 max-w-lg text-center text-sm text-white/50">
         {tr({
           es: 'Y si no puedes hacer ninguna de las tres, no pasa nada: úsalo igual. Para eso está.',
           en: 'And if you can do none of the three, that is fine: use it anyway. That is what it is for.',
@@ -539,7 +539,7 @@ export default function Landing() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-white to-white text-slate-900">
+    <div className="min-h-screen bg-[#070d1c] text-white">
       <SEOHead
         path="/para-familias"
         title={tr({
@@ -558,7 +558,7 @@ export default function Landing() {
 
       {/* ── HERO ── */}
       <section className="mx-auto max-w-4xl px-5 pb-16 pt-16 text-center sm:pt-24">
-        <p className="mb-5 inline-block rounded-full border border-violet-200 bg-violet-100/70 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-violet-700">
+        <p className="mb-5 inline-block rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
           {tr({ es: 'Primaria · ESO · Bachillerato', en: 'Primary · Secondary · Sixth form', ca: 'Primària · ESO · Batxillerat' })}
         </p>
 
@@ -575,7 +575,7 @@ export default function Landing() {
             enlace tenía que leerse dos párrafos de prosa antes de poder entrar
             a nada. El argumento largo no se ha perdido — es la sección "Cómo
             funciona" entera, justo debajo, y ahora se lee por elección. */}
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/65">
           {tr({
             es: `${NUM_JUEGOS} juegos y más de ${masDe(NUM_EXAMENES)} exámenes escritos por profesores, todos gratis. Cuando un concepto no entra por un lado, se explica por otro.`,
             en: `${NUM_JUEGOS} games and over ${masDe(NUM_EXAMENES)} quizzes written by teachers, all free. When a concept does not go in one way, it is explained another.`,
@@ -598,25 +598,25 @@ export default function Landing() {
         <div className="mt-6 flex flex-col items-center gap-4">
           <button
             onClick={explore}
-            className="w-full rounded-2xl bg-violet-600 px-8 py-6 font-black text-white shadow-2xl shadow-violet-300/70 transition-all hover:scale-[1.02] hover:bg-violet-500 sm:w-auto sm:px-16 sm:py-8"
+            className="w-full rounded-2xl bg-[#EDAE49] px-8 py-6 font-black text-black shadow-2xl shadow-amber-500/20 transition-all hover:scale-[1.02] hover:bg-amber-300 sm:w-auto sm:px-16 sm:py-8"
           >
             <span className="block text-2xl leading-tight sm:text-4xl">
               {tr({ es: 'Entrar sin registro', en: 'Go in, no sign-up', ca: 'Entrar sense registre' })}
             </span>
-            <span className="mt-1 block text-sm font-bold text-violet-200 sm:text-base">
+            <span className="mt-1 block text-sm font-bold text-black/65 sm:text-base">
               {tr({ es: 'Gratis · Sin cuenta · Sin tarjeta', en: 'Free · No account · No card', ca: 'Gratis · Sense compte · Sense targeta' })}
             </span>
           </button>
 
           <button
             onClick={startFree}
-            className="rounded-xl border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50"
+            className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-white/85 transition-colors hover:border-white/40 hover:bg-white/5"
           >
             {tr({ es: '⚡ O juega el reto de hoy · 1 min', en: '⚡ Or play today’s challenge · 1 min', ca: "⚡ O juga el repte d'avui · 1 min" })}
           </button>
 
-          <p className="text-sm text-slate-500">
-            <a href="#como-funciona" className="font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900">
+          <p className="text-sm text-white/50">
+            <a href="#como-funciona" className="font-semibold text-white/65 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white">
               {tr({ es: 'Ver cómo funciona', en: 'See how it works', ca: 'Veure com funciona' })}
             </a>
           </p>
@@ -624,7 +624,7 @@ export default function Landing() {
       </section>
 
       {/* ── LOS ENFOQUES, EN ABSTRACTO ── */}
-      <section id="como-funciona" className="scroll-mt-20 border-y border-slate-200 bg-white py-20">
+      <section id="como-funciona" className="scroll-mt-20 border-y border-white/10 bg-[#0b1226] py-20">
         <div className="mx-auto max-w-5xl px-5">
           <h2 className="max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
             {tr({
@@ -634,7 +634,7 @@ export default function Landing() {
             })}
           </h2>
 
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/65">
             {tr({
               es: 'Repetir la misma explicación más despacio o más alto no es una explicación nueva. Es volver a tropezar con la misma piedra. En Tuthor cambiamos el enfoque para que el concepto haga clic:',
               en: 'Repeating the same explanation more slowly or more loudly is not a new explanation. It is tripping over the same stone again. Here we change the approach so the concept clicks:',
@@ -644,9 +644,9 @@ export default function Landing() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {APPROACHES.map(a => (
-              <div key={a.key.es} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
-                <p className="text-base font-black text-violet-700">{tr(a.key)}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{tr(a.body)}</p>
+              <div key={a.key.es} className="rounded-2xl border border-white/10 bg-[#141b2e] p-5">
+                <p className="text-base font-black text-amber-300">{tr(a.key)}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/65">{tr(a.body)}</p>
               </div>
             ))}
           </div>
@@ -663,21 +663,21 @@ export default function Landing() {
               ca: 'Així s\'aprèn a Tuthor',
             })}
           </h2>
-          <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-violet-600">
+          <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
             {tr({ es: 'Metodología aplicada', en: 'Methodology in practice', ca: 'Metodologia aplicada' })}
           </p>
 
           <div className="mt-12 space-y-14">
             {ANGLES.map(angle => (
               <div key={angle.concept.es}>
-                <p className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-violet-700">
+                <p className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-amber-300">
                   <span className="text-lg">{angle.emoji}</span> {tr(angle.concept)}
                 </p>
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-3">
                   {angle.games.map(g => (
                     <figure key={typeof g.name === 'string' ? g.name : g.name.es}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                      className="overflow-hidden rounded-2xl border border-white/10 bg-[#141b2e] shadow-sm">
                       {/* Altura fija y recorte por arriba: las capturas vienen
                           con proporciones distintas y sin esto la fila queda
                           como una sierra. loading="lazy" porque están abajo. */}
@@ -685,14 +685,14 @@ export default function Landing() {
                         src={g.img}
                         alt={`${typeof g.name === 'string' ? g.name : tr(g.name)} — ${tr(g.angle)}`}
                         loading="lazy"
-                        className="h-44 w-full bg-slate-900 object-cover object-top"
+                        className="h-44 w-full bg-[#0b1226] object-cover object-top"
                       />
                       <figcaption className="p-5">
-                        <p className="text-base font-black leading-tight text-slate-900">{tr(g.angle)}</p>
-                        <p className="mt-1.5 text-xs font-bold uppercase tracking-wider text-violet-600">
+                        <p className="text-base font-black leading-tight text-white">{tr(g.angle)}</p>
+                        <p className="mt-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
                           {typeof g.name === 'string' ? g.name : tr(g.name)}
                         </p>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-600">{tr(g.body)}</p>
+                        <p className="mt-3 text-sm leading-relaxed text-white/65">{tr(g.body)}</p>
                       </figcaption>
                     </figure>
                   ))}
@@ -707,7 +707,7 @@ export default function Landing() {
       </section>
 
       {/* ── TODAS LAS MATERIAS ── */}
-      <section className="border-y border-slate-200 bg-white py-20">
+      <section className="border-y border-white/10 bg-[#0b1226] py-20">
         <div className="mx-auto max-w-4xl px-5 text-center">
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
             {tr({
@@ -717,7 +717,7 @@ export default function Landing() {
             })}
           </h2>
 
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/65">
             {tr({
               es: 'No hay una sola forma correcta de aprender. Hay mentes que entienden a la primera con un dibujo, otras con un número y otras mediante la deducción. Lo importante no es imponer un método, sino que tu hijo tenga opciones para elegir el suyo.',
               en: 'There is no single correct way to learn. Some minds get it straight away with a drawing, others with a number, others through deduction. What matters is not imposing a method, but giving your child options so they can pick their own.',
@@ -732,7 +732,7 @@ export default function Landing() {
               const ArteCurso = ARTE_CURSOS[curso]
               return (
                 <Link key={curso} to={localPath(`/juegos/${curso}`)}
-                  className="group flex items-center gap-4 rounded-2xl bg-[#141b2e] p-3 pr-5 shadow-lg shadow-slate-900/10 transition-transform hover:-translate-y-0.5">
+                  className="group flex items-center gap-4 rounded-2xl bg-[#141b2e] p-3 pr-5 shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5">
                   {ArteCurso && <ArteCurso className="w-20 shrink-0" />}
                   <span className="min-w-0">
                     <span className="block font-black text-white">{tr(c.titulo)}</span>
@@ -768,7 +768,7 @@ export default function Landing() {
           <div className="mt-6">
             <Link
               to={localPath('/temario')}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition-colors hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white/85 transition-colors hover:border-amber-400/60 hover:bg-white/5 hover:text-white"
             >
               🗺️ {tr({ es: 'Ver el temario completo', en: 'See the full syllabus', ca: 'Veure el temari complet' })}
               <span aria-hidden="true">→</span>
@@ -790,10 +790,10 @@ export default function Landing() {
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {PAINS.map(p => (
-              <div key={p.title.es} className="rounded-2xl border border-slate-200 bg-white p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-50 text-violet-600"><IconoLanding emoji={p.emoji} className="h-6 w-6" /></span>
-                <p className="mt-3 font-black text-slate-900">{tr(p.title)}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{tr(p.body)}</p>
+              <div key={p.title.es} className="rounded-2xl border border-white/10 bg-[#141b2e] p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-400/10 text-amber-300"><IconoLanding emoji={p.emoji} className="h-6 w-6" /></span>
+                <p className="mt-3 font-black text-white">{tr(p.title)}</p>
+                <p className="mt-2 text-sm leading-relaxed text-white/65">{tr(p.body)}</p>
               </div>
             ))}
           </div>
@@ -801,7 +801,7 @@ export default function Landing() {
       </section>
 
       {/* ── PANEL ── */}
-      <section className="border-y border-slate-200 bg-slate-900 py-20 text-white">
+      <section className="border-y border-white/10 bg-[#0b1226] py-20 text-white">
         <div className="mx-auto max-w-5xl px-5">
           <h2 className="max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
             {tr({
@@ -810,7 +810,7 @@ export default function Landing() {
               ca: 'Tu veus les dades. Ell sent que només està jugant.',
             })}
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/70">
             {tr({
               es: 'Diseñado para que la tecnología no sea un dolor de cabeza ni un riesgo en casa:',
               en: 'Built so the technology is neither a headache nor a risk at home:',
@@ -821,9 +821,9 @@ export default function Landing() {
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {PANEL.map(c => (
               <div key={c.title.es} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-violet-200"><IconoLanding emoji={c.emoji} className="h-6 w-6" /></span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-amber-300"><IconoLanding emoji={c.emoji} className="h-6 w-6" /></span>
                 <p className="mt-3 font-black">{tr(c.title)}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{tr(c.body)}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/50">{tr(c.body)}</p>
               </div>
             ))}
           </div>
@@ -838,7 +838,7 @@ export default function Landing() {
           del juego usa colores translúcidos pensados para el tema oscuro de
           la app (bg-white/5, texto blanco); sobre el fondo claro del resto
           de la landing se leería mal. */}
-      <section className="border-y border-slate-200 bg-slate-900 py-20 text-white">
+      <section className="border-y border-white/10 bg-[#0b1226] py-20 text-white">
         <div className="mx-auto max-w-2xl px-5 text-center">
           <h2 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">
             {tr({
@@ -847,7 +847,7 @@ export default function Landing() {
               ca: 'Prova-ho tu mateix, sense registrar-te',
             })}
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-slate-300">
+          <p className="mt-4 text-lg leading-relaxed text-white/70">
             {tr({
               es: 'Este es el reto diario de hoy — el mismo que ve cualquier alumno. Contesta y compruébalo.',
               en: "This is today's actual daily challenge — the same one any student sees. Answer it and see for yourself.",
@@ -869,16 +869,16 @@ export default function Landing() {
               enseñaría "ya lo hiciste hoy". */}
           <button
             onClick={explore}
-            className="w-full rounded-2xl bg-white px-8 py-6 font-black text-violet-700 shadow-2xl shadow-violet-900/40 transition-all hover:scale-[1.02] hover:bg-violet-50 sm:w-auto sm:px-16 sm:py-8"
+            className="w-full rounded-2xl bg-[#EDAE49] px-8 py-6 font-black text-black shadow-2xl shadow-amber-500/20 transition-all hover:scale-[1.02] hover:bg-amber-300 sm:w-auto sm:px-16 sm:py-8"
           >
             <span className="block text-2xl leading-tight sm:text-4xl">
               {tr({ es: 'Ver todos los juegos', en: 'See all the games', ca: 'Veure tots els jocs' })}
             </span>
-            <span className="mt-1 block text-sm font-bold text-violet-500 sm:text-base">
+            <span className="mt-1 block text-sm font-bold text-black/65 sm:text-base">
               {tr({ es: 'Sin registro · Sin tarjeta', en: 'No sign-up · No card', ca: 'Sense registre · Sense targeta' })}
             </span>
           </button>
-          <p className="mt-4 text-sm text-slate-400">
+          <p className="mt-4 text-sm text-white/50">
             {tr({
               es: `${NUM_JUEGOS} juegos y ${NUM_EXAMENES} exámenes, todos gratis.`,
               en: `${NUM_JUEGOS} games and ${NUM_EXAMENES} quizzes, all free.`,
@@ -886,9 +886,9 @@ export default function Landing() {
             })}
           </p>
 
-          <p className="mt-7 text-sm text-slate-400">
+          <p className="mt-7 text-sm text-white/50">
             {tr({ es: '¿Prefieres apoyar el proyecto?', en: 'Rather support the project?', ca: 'Prefereixes donar suport al projecte?' })}{' '}
-            <a href="#apoyar" className="font-bold text-white underline decoration-violet-400 underline-offset-4 transition-colors hover:text-violet-200">
+            <a href="#apoyar" className="font-bold text-white underline decoration-amber-400 underline-offset-4 transition-colors hover:text-amber-300">
               {tr({ es: 'Mira cómo puedes ayudar', en: 'See how you can help', ca: 'Mira com pots ajudar' })}
             </a>
           </p>
@@ -903,19 +903,19 @@ export default function Landing() {
       </section>
 
       {/* ── FAQ ── */}
-      <section className="border-t border-slate-200 bg-white py-20">
+      <section className="border-t border-white/10 bg-[#0b1226] py-20">
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
             {tr({ es: 'Preguntas frecuentes', en: 'Frequently asked questions', ca: 'Preguntes freqüents' })}
           </h2>
-          <div className="mt-8 divide-y divide-slate-200">
+          <div className="mt-8 divide-y divide-white/10">
             {FAQ.map(item => (
               <details key={item.q.es} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-slate-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-white">
                   {tr(item.q)}
-                  <span className="shrink-0 text-xl text-slate-400 transition-transform group-open:rotate-45">+</span>
+                  <span className="shrink-0 text-xl text-white/50 transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">{tr(item.a)}</p>
+                <p className="mt-3 text-sm leading-relaxed text-white/65">{tr(item.a)}</p>
               </details>
             ))}
           </div>
@@ -923,40 +923,40 @@ export default function Landing() {
       </section>
 
       {/* ── CIERRE ── */}
-      <section className="bg-violet-600 py-16 text-center text-white">
+      <section className="border-t border-white/10 bg-[#141b2e] py-16 text-center text-white">
         <div className="mx-auto max-w-2xl px-5">
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
             {tr({ es: '¿Lo probamos?', en: 'Shall we try it?', ca: 'Ho provem?' })}
           </h2>
-          <p className="mt-3 text-violet-100">
+          <p className="mt-3 text-white/70">
             {tr({
               es: 'Se tarda menos de dos minutos en configurarlo y tenerle aprendiendo.',
               en: 'It takes less than two minutes to set up and have them learning.',
               ca: 'Es triga menys de dos minuts a configurar-ho i tenir-lo aprenent.',
             })}
           </p>
-          <button onClick={startFree} className="mt-7 w-full rounded-2xl bg-white px-8 py-6 font-black text-violet-700 shadow-2xl shadow-violet-900/30 transition-all hover:scale-[1.02] hover:bg-violet-50 sm:w-auto sm:px-14">
+          <button onClick={startFree} className="mt-7 w-full rounded-2xl bg-[#EDAE49] px-8 py-6 font-black text-black shadow-2xl shadow-amber-500/20 transition-all hover:scale-[1.02] hover:bg-amber-300 sm:w-auto sm:px-14">
             <span className="block text-2xl leading-tight sm:text-3xl">
               {tr({ es: 'Juega el reto de hoy', en: "Play today's challenge", ca: 'Juga el repte d\'avui' })}
             </span>
-            <span className="mt-1 block text-sm font-bold text-violet-500">
+            <span className="mt-1 block text-sm font-bold text-black/65">
               {tr({ es: 'Gratis · Sin registro · Un minuto', en: 'Free · No sign-up · One minute', ca: 'Gratis · Sense registre · Un minut' })}
             </span>
           </button>
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 text-sm text-slate-500 sm:flex-row">
-          <p className="flex items-center gap-1.5 font-black text-slate-900"><img src="/favicon.svg" alt="Tuthor" className="h-4 w-4" /> Tuthor</p>
+      <footer className="border-t border-white/10 bg-[#0b1226] py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 text-sm text-white/50 sm:flex-row">
+          <p className="flex items-center gap-1.5 font-black text-white"><img src="/favicon.svg" alt="Tuthor" className="h-4 w-4" /> Tuthor</p>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:ml-auto">
-            <Link to={localPath('/profesores')} className="transition-colors hover:text-slate-900">
+            <Link to={localPath('/profesores')} className="transition-colors hover:text-white">
               {tr({ es: 'Para profesores', en: 'For teachers', ca: 'Per a professors' })}
             </Link>
-            <Link to={localPath('/recursos')} className="transition-colors hover:text-slate-900">
+            <Link to={localPath('/recursos')} className="transition-colors hover:text-white">
               {tr({ es: 'Recursos gratis', en: 'Free resources', ca: 'Recursos gratis' })}
             </Link>
-            <Link to={localPath('/info/juegos')} className="transition-colors hover:text-slate-900">
+            <Link to={localPath('/info/juegos')} className="transition-colors hover:text-white">
               {tr({ es: 'Los juegos', en: 'The games', ca: 'Els jocs' })}
             </Link>
           </nav>

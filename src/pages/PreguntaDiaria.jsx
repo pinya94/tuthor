@@ -480,7 +480,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                       {ca ? 'Inicia sessió per guardar la ratxa 🔥' : en ? 'Sign in to save your streak 🔥' : 'Inicia sesión para guardar tu racha 🔥'}
                     </button>
                   )}
-                  <Link to={localPath('/juegos/portadas')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                  <Link to={localPath('/juegos/portadas')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                     {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                   </Link>
                 </>
@@ -523,7 +523,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                       {ca ? 'Inicia sessió per guardar la ratxa 🔥' : en ? 'Sign in to save your streak 🔥' : 'Inicia sesión para guardar tu racha 🔥'}
                     </button>
                   )}
-                  <Link to={localPath('/juegos/numpath')} className="block text-center w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                  <Link to={localPath('/juegos/numpath')} className="block text-center w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                     {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                   </Link>
                 </>
@@ -570,7 +570,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                   <div className={`text-center py-3 rounded-xl font-bold mb-3 ${geoFeedback?.ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                     {geoFeedback?.msg}
                   </div>
-                  <Link to={localPath('/juegos/geomapa')} className="block text-center w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                  <Link to={localPath('/juegos/geomapa')} className="block text-center w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                     {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                   </Link>
                 </>
@@ -630,7 +630,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                       {ca ? 'Inicia sessió per guardar la ratxa 🔥' : en ? 'Sign in to save your streak 🔥' : 'Inicia sesión para guardar tu racha 🔥'}
                     </button>
                   )}
-                  <Link to={localPath('/juegos/georush')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                  <Link to={localPath('/juegos/georush')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                     {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                   </Link>
                 </>
@@ -666,7 +666,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/acercate')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/acercate')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -697,7 +697,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 {fnRound.options.map(opt => {
                   const isCorrect = answered && opt === fnRound.answer
                   const isWrong   = answered && opt === selected && selected !== fnRound.answer
-                  let cls = 'border-white/10 text-white/70 hover:border-violet-400 hover:bg-violet-500/10'
+                  let cls = 'border-white/10 text-white/70 hover:border-amber-400/60 hover:bg-amber-400/10'
                   if (isCorrect)     cls = 'border-green-500 bg-green-500/20 text-green-400'
                   else if (isWrong)  cls = 'border-red-500 bg-red-500/20 text-red-400'
                   else if (answered) cls = 'border-white/10 text-white/30'
@@ -716,7 +716,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/fuerza-neta')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/fuerza-neta')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -757,7 +757,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/balanza')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/balanza')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -791,7 +791,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               )}
               {!answered && (
                 <button onClick={confirmarEcuacion}
-                  className="w-full bg-violet-600 text-white font-bold py-3 rounded-xl hover:bg-violet-700 transition-colors">
+                  className="w-full bg-[#EDAE49] text-black font-bold py-3 rounded-xl hover:bg-amber-300 transition-colors">
                   {ca ? '✓ Comprovar' : en ? '✓ Check' : '✓ Comprobar'}
                 </button>
               )}
@@ -801,7 +801,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/balanza-ecuaciones')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/balanza-ecuaciones')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -835,7 +835,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               )}
               {!answered && (
                 <button onClick={confirmarFuncion}
-                  className="w-full bg-violet-600 text-white font-bold py-3 rounded-xl hover:bg-violet-700 transition-colors">
+                  className="w-full bg-[#EDAE49] text-black font-bold py-3 rounded-xl hover:bg-amber-300 transition-colors">
                   {ca ? '✓ Comprovar' : en ? '✓ Check' : '✓ Comprobar'}
                 </button>
               )}
@@ -845,7 +845,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/funciones-grafica')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/funciones-grafica')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -885,7 +885,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/balanza-algebraica')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/balanza-algebraica')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -922,7 +922,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               )}
               {!answered && (
                 <button onClick={confirmarFrase} disabled={fraseSel.length === 0}
-                  className="w-full bg-violet-600 disabled:opacity-30 text-white font-bold py-3 rounded-xl hover:bg-violet-700 transition-colors disabled:cursor-not-allowed">
+                  className="w-full bg-[#EDAE49] disabled:opacity-30 text-black font-bold py-3 rounded-xl hover:bg-amber-300 transition-colors disabled:cursor-not-allowed">
                   {ca ? '✓ Comprovar' : en ? '✓ Check' : '✓ Comprobar'}
                 </button>
               )}
@@ -932,7 +932,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                 </button>
               )}
               {answered && (
-                <Link to={localPath('/juegos/analiza-frases')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                <Link to={localPath('/juegos/analiza-frases')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                   {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                 </Link>
               )}
@@ -960,8 +960,8 @@ export default function PreguntaDiaria({ embedded = false }) {
                             ? 'border-red-500 bg-red-500/20 text-red-400'
                             : 'border-white/10 text-white/30'
                         : selected === op
-                          ? 'border-violet-500 bg-violet-500/20 text-white'
-                          : 'border-white/10 text-white/70 hover:border-violet-400 hover:bg-violet-500/10'
+                          ? 'border-amber-400 bg-amber-400/20 text-white'
+                          : 'border-white/10 text-white/70 hover:border-amber-400/60 hover:bg-amber-400/10'
                       }`}
                   >
                     {op}
@@ -976,7 +976,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                   <button
                     onClick={confirmar}
                     disabled={!selected}
-                    className="w-full bg-violet-600 disabled:opacity-30 text-white font-bold py-3 rounded-xl hover:bg-violet-700 transition-colors disabled:cursor-not-allowed"
+                    className="w-full bg-[#EDAE49] disabled:opacity-30 text-black font-bold py-3 rounded-xl hover:bg-amber-300 transition-colors disabled:cursor-not-allowed"
                   >
                     {ca ? 'Confirmar resposta →' : en ? 'Confirm answer →' : 'Confirmar respuesta →'}
                   </button>
@@ -1001,7 +1001,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                       {ca ? 'Inicia sessió per guardar la ratxa 🔥' : en ? 'Sign in to save your streak 🔥' : 'Inicia sesión para guardar tu racha 🔥'}
                     </button>
                   )}
-                  <Link to={localPath('/juegos')} className="block text-center mt-3 w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                  <Link to={localPath('/juegos')} className="block text-center mt-3 w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-2.5 rounded-xl text-sm transition-colors">
                     {ca ? 'Seguir jugant →' : en ? 'Keep playing →' : 'Seguir jugando →'}
                   </Link>
                 </>

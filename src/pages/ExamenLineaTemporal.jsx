@@ -1,4 +1,6 @@
 import { useState, useRef } from 'react'
+import { ArteJuego } from '../components/arte'
+import { IconoIntro } from '../components/IntroJuego'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { EVENTOS_HISTORIA, getCorrectPos } from '../data/historiaEvents'
 import { useAuth } from '../context/AuthContext'
@@ -17,12 +19,12 @@ const MAX_LIVES_EXAM     = 3
 
 // ── INTRO ──────────────────────────────────────────────────────────────────────
 function Intro({ config, totalEvents, onStart, en }) {
-  const { lives, winAt, label, emoji, descripcion } = config
+  const { lives, winAt, label, descripcion } = config
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <span className="text-6xl mb-4 block">{emoji}</span>
+          <ArteJuego slug="linea-temporal" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
           <h1 className="text-3xl font-black text-white mb-2">{label}</h1>
           <p className="text-white/50 text-sm">{en ? 'Timeline' : 'Línea del Tiempo'}</p>
         </div>
@@ -30,12 +32,12 @@ function Intro({ config, totalEvents, onStart, en }) {
           <p className="text-white/60 text-sm leading-relaxed">{descripcion}</p>
           <div className="border-t border-white/10 pt-4 space-y-3">
             {[
-              { icon: '🃏', title: en ? 'Place each card in position' : 'Coloca cada carta en su posición', desc: en ? 'The year is hidden. Decide if it goes before or after.' : 'El año está oculto. Decide si va antes o después de los que ya tienes.' },
+              { icon: '📋', title: en ? 'Place each card in position' : 'Coloca cada carta en su posición', desc: en ? 'The year is hidden. Decide if it goes before or after.' : 'El año está oculto. Decide si va antes o después de los que ya tienes.' },
               { icon: '❤️', title: `${lives} ${en ? 'lives' : 'vidas'}`, desc: en ? 'Each mistake costs a life.' : 'Cada error te cuesta una vida.' },
               { icon: '🏆', title: winAt ? (en ? `Place ${winAt} correctly → Pass` : `Coloca ${winAt} bien → Apruebas`) : (en ? 'Place all correctly → Pass' : 'Coloca todos bien → Apruebas'), desc: totalEvents ? (en ? `${totalEvents} events in this exam.` : `Hay ${totalEvents} eventos en este examen.`) : '' },
             ].map(r => (
               <div key={r.title} className="flex items-start gap-3">
-                <span className="text-xl shrink-0">{r.icon}</span>
+                <IconoIntro emoji={r.icon} className="w-5 h-5" />
                 <div>
                   <p className="text-white font-bold text-sm">{r.title}</p>
                   {r.desc && <p className="text-white/40 text-xs mt-0.5">{r.desc}</p>}
@@ -44,7 +46,7 @@ function Intro({ config, totalEvents, onStart, en }) {
             ))}
           </div>
         </div>
-        <button onClick={onStart} className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-4 rounded-xl transition-colors text-lg">
+        <button onClick={onStart} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-4 rounded-xl transition-colors text-lg">
           {en ? 'Start →' : 'Empezar →'}
         </button>
       </div>
@@ -84,14 +86,14 @@ function Resultado({ placed, lives, config, onRepetir, onSalir, en }) {
             { val: lives, label: en ? 'Lives left' : 'Vidas restantes', emoji: '❤️' },
           ].map(s => (
             <div key={s.label} className="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
-              <span className="text-xl block mb-1">{s.emoji}</span>
+              <span className="flex justify-center mb-1"><IconoIntro emoji={s.emoji} className="w-5 h-5" /></span>
               <p className="text-xl font-black text-white">{s.val}</p>
               <p className="text-white/40 text-xs mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
         <div className="flex flex-col gap-3">
-          <button onClick={onRepetir} className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl transition-colors">
+          <button onClick={onRepetir} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-colors">
             {en ? 'Retry ↺' : 'Repetir ↺'}
           </button>
           <button onClick={onSalir} className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-medium py-3 rounded-xl transition-colors">
@@ -282,7 +284,7 @@ export default function ExamenLineaTemporal() {
         <div className="text-right">
           <p className="text-white/50 text-sm font-semibold">{pending.length + 1} {en ? 'remaining' : 'restantes'}</p>
           <div className="w-16 h-1.5 bg-white/10 rounded-full mt-1 ml-auto overflow-hidden">
-            <div className="h-full bg-violet-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>

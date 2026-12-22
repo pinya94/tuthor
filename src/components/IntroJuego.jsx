@@ -60,7 +60,7 @@ export function IconoIntro({ emoji, className = 'w-4 h-4' }) {
   const icono = IconoDeEmoji({ emoji, className })
   return (
     <span className="w-5 h-5 shrink-0 inline-flex items-center justify-center">
-      {icono || <span className="w-1.5 h-1.5 rounded-full bg-violet-300/70" />}
+      {icono || <span className="w-1.5 h-1.5 rounded-full bg-amber-300/70" />}
     </span>
   )
 }

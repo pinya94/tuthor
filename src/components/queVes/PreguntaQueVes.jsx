@@ -17,11 +17,17 @@ export function Escena({ esc, etiqueta = 'Park' }) {
   ))
   return (
     <svg viewBox="0 0 360 240" className="w-full h-auto block select-none" role="img" aria-label={etiqueta}>
-      <rect width="360" height="100" fill="#1d3b63" />
-      <rect y="100" width="360" height="140" fill="#1f5130" />
-      <circle cx="330" cy="26" r="16" fill="#fcd34d" />
+      <rect width="360" height="110" fill="#8FD3F5" />
+      <circle cx="330" cy="26" r="16" fill="#FCD34D" />
+      <path d="M196 34a9 9 0 0 1 9-9 13 13 0 0 1 24-3 10 10 0 0 1 9 12Z" fill="#FFFFFF" />
+      <path d="M0 92Q60 58 130 82T260 74T360 86V120H0Z" fill="#7CC47F" />
+      {[[14, 80, 15], [168, 76, 13], [346, 74, 16]].map(([x, y, r]) => (
+        <g key={x}><rect x={x - 3} y={y + 4} width="6" height="22" fill="#8B5E3C" /><circle cx={x} cy={y - 4} r={r} fill="#2F8F4E" /><circle cx={x - r * 0.35} cy={y - 8} r={r * 0.45} fill="#4CAF66" /></g>
+      ))}
+      <path d="M0 100Q90 88 180 98T360 96V240H0Z" fill="#5DB163" />
+      <path d="M0 172Q90 158 190 170T360 160V180Q270 184 190 190T0 194Z" fill="#EBD3A0" />
       {fila('birds', 34, 34, 30, 26)}
-      <ellipse cx="292" cy="206" rx="64" ry="26" fill="#2563eb" fillOpacity=".75" />
+      <ellipse cx="292" cy="209" rx="66" ry="26" fill="#3E9A50" /><ellipse cx="292" cy="207" rx="62" ry="23" fill="#4DB5E8" />
       {fila('ducks', 248, 22, 206, 20)}
       {fila('flowers', 22, 24, 218, 22)}
       {fila('butterflies', 26, 26, 184, 22)}
@@ -29,7 +35,7 @@ export function Escena({ esc, etiqueta = 'Park' }) {
         const x = xs[i]
         return (
           <g key={p.n}>
-            <rect x={x - 50} y={86} width={92} height={76} rx={12} fill="#ffffff" fillOpacity=".08" stroke="#ffffff" strokeOpacity=".18" />
+            <rect x={x - 50} y={86} width={92} height={76} rx={12} fill="#ffffff" fillOpacity=".92" stroke="#ffffff" />
             <FichaVisual id={`${p.he}-${p.accion}`} tipo="accion" x={x + 3} y={111} lado={46} />
             <FichaVisual id={p.mascota} tipo="mascota" x={x - 33} y={130} lado={25} />
             <text x={x} y={151} textAnchor="middle" fontSize="14" fontWeight="900" fill="#fff" stroke="#0b1530" strokeWidth="4" paintOrder="stroke">{p.n}</text>
