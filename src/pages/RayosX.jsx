@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,20 +10,20 @@ import CuerpoSVG, { ALTO } from '../components/rayosX/CuerpoSVG'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega, IconoIntro } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
 // Rayos X (biología · cuerpo humano). Contra reloj, como el resto de juegos:
 // se pide un órgano o un hueso y se toca en el cuerpo dibujado. Si es un
 // hueso se ve el esqueleto; si no, los órganos (components/rayosX/CuerpoSVG).
-// Acertar suma tiempo, fallar lo resta; el reloj se para mientras se lee la
-// explicación de cada respuesta.
-const GAME_TIME = 40
-const CORRECT_TIME = 3
-const WRONG_TIME = 5
-const REVEAL_MS = 2600
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así
+// que la partida se acaba siempre. (Hasta el 22-dic eran +3 s por acierto sin
+// tope: quien tardaba menos de 3 s en tocar no terminaba nunca.)
+const PERFIL = 'rapido'
+const PF = PERFILES[PERFIL]
 const MEMORIA = 6
 
 const NIVELES = {
@@ -39,81 +39,62 @@ export default function RayosX() {
 
   const [screen, setScreen] = useState('intro') // intro | playing | end
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [aciertos, setAciertos] = useState(0)
   const [racha, setRacha] = useState(0)
   const [mejorRacha, setMejorRacha] = useState(0)
   const [ronda, setRonda] = useState(null)
   const [elegido, setElegido] = useState(null)
-  const [phase, setPhase] = useState('choose') // choose | result
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
+  const nivelRef = useRef('facil')
   const vistosRef = useRef([])
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const siguiente = useCallback(niv => {
     const r = genRonda(niv, { evitar: vistosRef.current })
     vistosRef.current = [r.parte.id, ...vistosRef.current].slice(0, MEMORIA)
     setRonda(r)
     setElegido(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => siguiente(nivelRef.current),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'rayos-x', category: 'cuerpo-humano',
+          score: pts, passed: aciertosRef.current >= 5, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('rayos-x', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+
+  // Empezar o reempezar (también al cambiar de nivel en plena partida)
   function empezar(niv) {
-    clearTimeout(nextRef.current)
-    setNivel(niv)
+    setNivel(niv); nivelRef.current = niv
+    aciertosRef.current = 0
     setAciertos(0); setRacha(0); setMejorRacha(0)
-    setTimeLeft(GAME_TIME)
     vistosRef.current = []
     setScreen('playing')
+    ritmo.empezar()
     siguiente(niv)
   }
 
-  function terminar() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'rayos-x', category: 'cuerpo-humano',
-        score: pts, passed: aciertosRef.current >= 5, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('rayos-x', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  // Reloj: parado mientras se enseña la respuesta
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); terminar(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
-
   function tocar(id) {
-    if (phase !== 'choose' || !ronda) return
+    if (ritmo.fase !== 'jugando' || !ronda) return
+    const bien = esCorrecta(ronda, id)
     setElegido(id)
-    setPhase('result')
-    if (esCorrecta(ronda, id)) {
+    if (bien) {
       const nueva = racha + 1
-      setAciertos(a => a + 1)
+      aciertosRef.current += 1
+      setAciertos(aciertosRef.current)
       setRacha(nueva)
       setMejorRacha(m => Math.max(m, nueva))
-      setTimeLeft(t => t + CORRECT_TIME)
-    } else {
-      setRacha(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    }
-    nextRef.current = setTimeout(() => siguiente(nivel), REVEAL_MS)
+    } else setRacha(0)
+    ritmo.responder(bien)
   }
 
   const seo = {
@@ -157,7 +138,7 @@ export default function RayosX() {
               {[
                 ['👆', tr({ es: 'Te piden un órgano o un hueso: tócalo en el cuerpo.', en: 'You are asked for an organ or a bone: tap it on the body.', ca: "Et demanen un òrgan o un os: toca'l al cos." })],
                 ['🦴', tr({ es: 'Si es un hueso, verás el esqueleto; si es un órgano, verás los órganos.', en: 'If it is a bone you will see the skeleton; if it is an organ, the organs.', ca: "Si és un os, veuràs l'esquelet; si és un òrgan, veuràs els òrgans." })],
-                ['⏱️', tr({ es: `${GAME_TIME} segundos. Acierto +${CORRECT_TIME} s, fallo −${WRONG_TIME} s.`, en: `${GAME_TIME} seconds. Right +${CORRECT_TIME}s, wrong −${WRONG_TIME}s.`, ca: `${GAME_TIME} segons. Encert +${CORRECT_TIME} s, error −${WRONG_TIME} s.` })],
+                ['⏱️', tr({ es: `${PF.base} segundos. Acierto +${PF.porAcierto} s (hasta ${PF.bonusMax} s extra), fallo −${PF.porFallo} s.`, en: `${PF.base} seconds. Right +${PF.porAcierto}s (up to ${PF.bonusMax}s extra), wrong −${PF.porFallo}s.`, ca: `${PF.base} segons. Encert +${PF.porAcierto} s (fins a ${PF.bonusMax} s extra), error −${PF.porFallo} s.` })],
               ].map(([e, t]) => (
                 <div key={e} className="flex items-start gap-3"><IconoIntro emoji={e} /><span>{t}</span></div>
               ))}
@@ -204,12 +185,16 @@ export default function RayosX() {
 
   if (!ronda) return null
 
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const isResult = phase === 'result'
-  const acerto = isResult && esCorrecta(ronda, elegido)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
+  const acerto = ritmo.fase === 'acierto'
   const { parte } = ronda
   const sistema = SISTEMAS[parte.sistema]
+  const capaTxt = tr({
+    huesos: { es: 'Esqueleto', en: 'Skeleton', ca: 'Esquelet' },
+    musculos: { es: 'Músculos de frente', en: 'Muscles, front', ca: 'Músculs de cara' },
+    espalda: { es: 'Músculos de espalda', en: 'Muscles, back', ca: 'Músculs d’esquena' },
+    organos: { es: 'Órganos', en: 'Organs', ca: 'Òrgans' },
+  }[ronda.capa])
 
   // ── JUGANDO ────────────────────────────────────────────────────────────────
   return (
@@ -219,31 +204,8 @@ export default function RayosX() {
       <SEOHead title={seo.title} description={seo.desc} path="/juegos/rayos-x" />
 
       <div className="contents lg:flex lg:flex-col lg:order-2 lg:w-[380px] lg:shrink-0 lg:pt-6">
-      <div className="w-full max-w-[460px] flex items-center justify-between mb-2 px-1">
-        <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
-          <p className="text-white/40 text-xs uppercase tracking-widest">
-            {ronda.capa === 'huesos' ? tr({ es: 'Esqueleto', en: 'Skeleton', ca: 'Esquelet' })
-              : ronda.capa === 'musculos' ? tr({ es: 'Músculos · de frente', en: 'Muscles · front', ca: 'Músculs · de cara' })
-              : ronda.capa === 'espalda' ? tr({ es: 'Músculos · de espalda', en: 'Muscles · back', ca: 'Músculs · d’esquena' })
-              : tr({ es: 'Órganos', en: 'Organs', ca: 'Òrgans' })}
-          </p>
-          <p className="text-white font-bold text-lg flex items-center gap-2 tabular-nums">
-            {aciertos} {aciertos === 1 ? tr({ es: 'acierto', en: 'correct', ca: 'encert' }) : tr({ es: 'aciertos', en: 'correct', ca: 'encerts' })}
-            {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={empezar} puntos={aciertos * 10} racha={racha}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* La pregunta y, al corregir, la respuesta ocupan el MISMO hueco encima
           del cuerpo: así la lámina puede usar casi todo el alto libre. */}
@@ -251,18 +213,21 @@ export default function RayosX() {
         {!isResult ? (
           <>
             <p className="text-white/50 text-xs uppercase tracking-widest">
-              {ronda.preguntaPor === 'funcion' ? tr({ es: 'Toca el que…', en: 'Tap the one that…', ca: 'Toca el que…' }) : tr({ es: 'Toca', en: 'Tap', ca: 'Toca' })}
+              {capaTxt} · {ronda.preguntaPor === 'funcion' ? tr({ es: 'Toca el que…', en: 'Tap the one that…', ca: 'Toca el que…' }) : tr({ es: 'Toca', en: 'Tap', ca: 'Toca' })}
             </p>
             <p className="text-white text-xl font-black text-center px-2 leading-snug">{enunciado(ronda, l)}</p>
           </>
         ) : (
-          <>
+          <div className="w-full flex items-center gap-3">
+            <div className="flex-1 min-w-0">
             <p className={`text-center font-black ${acerto ? 'text-green-400' : 'text-red-400'}`}>
               {acerto ? '✓' : '✗'} {tr({ es: 'Era', en: 'It was', ca: 'Era' })}: {parte.nombre[l] ?? parte.nombre.es}
               {sistema && <span className="text-white/40 font-semibold text-xs"> · {sistema[l] ?? sistema.es}</span>}
             </p>
             <p className="text-white/70 text-sm text-center leading-snug mt-1">{ronda.preguntaPor === 'funcion' ? (parte.dato[l] ?? parte.dato.es) : (parte.funcion[l] ?? parte.funcion.es)}</p>
-          </>
+            </div>
+            <PanelRespuesta compacto fase={ritmo.fase} delta={ritmo.delta} onSeguir={ritmo.seguir} />
+          </div>
         )}
       </div>
       {!isResult && (
@@ -274,7 +239,7 @@ export default function RayosX() {
 
       {/* El ancho sale del alto libre (el cuerpo es alto y estrecho): así cabe
           entero sin tener que bajar. En dos columnas, casi todo el alto es suyo. */}
-      <div className="w-full rounded-2xl overflow-hidden border border-white/[0.08] lg:order-1 max-w-[min(420px,calc((100dvh_-_15.5rem)*var(--rx-prop)))] lg:max-w-[min(640px,calc((100dvh_-_6.5rem)*var(--rx-prop)))]"
+      <div className="w-full rounded-2xl overflow-hidden border border-white/[0.08] lg:order-1 max-w-[min(420px,calc((100dvh_-_16.5rem)*var(--rx-prop)))] lg:max-w-[min(640px,calc((100dvh_-_6.5rem)*var(--rx-prop)))]"
         style={{ '--rx-prop': 200 / ALTO[ronda.capa] }}>
         <CuerpoSVG capa={ronda.capa} onPick={isResult ? null : tocar}
           elegido={elegido} correcto={isResult ? parte.id : null} revelado={isResult} />

@@ -13,6 +13,7 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { trackEvent } from '../lib/analytics'
 import { corrigeVarias, PUNTOS } from '../lib/diloIngles'
+import { Reconocedor, escuchaIngles, hablarIngles, callar } from '../lib/vozIngles'
 import { SITUACIONES } from '../data/diloIngles'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
@@ -20,24 +21,14 @@ import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import OpinionBeta from '../components/OpinionBeta'
 
 const ahora = () => Date.now()
-const Reconocedor = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
-
-function vozInglesa() {
-  const voces = window.speechSynthesis?.getVoices?.() ?? []
-  return voces.find(v => v.lang === 'en-GB') || voces.find(v => v.lang?.startsWith('en-GB')) || voces.find(v => v.lang?.startsWith('en'))
-}
-function hablar(texto, lento = false) {
-  try {
-    const s = window.speechSynthesis
-    if (!s) return
-    s.cancel()
-    const u = new SpeechSynthesisUtterance(texto)
-    u.lang = 'en-GB'
-    const v = vozInglesa()
-    if (v) u.voice = v
-    u.rate = lento ? 0.7 : 0.95
-    s.speak(u)
-  } catch { /* sin voz: queda el texto */ }
+// Lo que se dice cuando el micro falla (códigos de SpeechRecognition)
+const ERRORES = {
+  'not-allowed': 'El navegador no deja usar el micrófono. Dale permiso (icono junto a la dirección de la página) o escribe la respuesta.',
+  'service-not-allowed': 'Este navegador no permite reconocer la voz. Abre la página en Chrome o escribe la respuesta.',
+  'audio-capture': 'No encuentro ningún micrófono. Conecta uno o escribe la respuesta.',
+  network: 'Este navegador no ha podido conectar con su servicio de voz. Prueba en Chrome o escribe la respuesta.',
+  vacio: 'Te oigo, pero este navegador no me da el texto. Prueba otra vez; si se repite, abre la página en Chrome o escribe la respuesta. No cuenta como intento.',
+  'no-speech': 'No te he oído. Pulsa el micro y habla cerca. No cuenta como intento.',
 }
 
 const COLOR = {
@@ -64,23 +55,19 @@ export default function DiloEnIngles() {
   const [escrito, setEscrito] = useState('')
   const [verTexto, setVerTexto] = useState(true)
   const [errorMic, setErrorMic] = useState(null)
+  const [sinVoz, setSinVoz] = useState(false) // el aparato no tiene voz inglesa
   const recRef = useRef(null)
   const inicio = useRef(0)
 
   const situacion = sit ? SITUACIONES.find(s => s.id === sit) : null
   const turno = situacion?.turnos[i]
 
+  const hablar = (texto, lento = false) => hablarIngles(texto, { lento, onSinVoz: () => setSinVoz(true) })
+
   // El personaje dice su frase al llegar a cada turno
-  useEffect(() => { if (screen === 'jugando' && turno) hablar(turno.dice) }, [screen, turno])
-  // Las voces del navegador cargan tarde: al llegar, se vuelve a pedir la lista
-  useEffect(() => {
-    const s = window.speechSynthesis
-    if (!s) return
-    s.getVoices()
-    s.onvoiceschanged = () => s.getVoices()
-    return () => { s.onvoiceschanged = null; s.cancel() }
-  }, [])
-  useEffect(() => () => recRef.current?.abort?.(), [])
+  useEffect(() => { if (screen === 'jugando' && turno) hablarIngles(turno.dice, { onSinVoz: () => setSinVoz(true) }) }, [screen, turno])
+  useEffect(() => () => callar(), [])
+  useEffect(() => () => recRef.current?.cancelar(), [])
 
   const empezar = id => {
     setSit(id); setI(0); setIntentos(0); setResultado(null); setEscrito(''); setParcial('')
@@ -93,6 +80,7 @@ export default function DiloEnIngles() {
   const evalua = (textos, via) => {
     if (!turno || resultado?.final) return
     const r = corrigeVarias(turno, textos)
+    if (r.vacio) { setErrorMic('No he entendido nada. Prueba otra vez: no cuenta como intento.'); return }
     trackEvent('dilo_ingles_respuesta', { item_id: via, nivel: r.nivel })
     const fallido = r.nivel === 'rojo' || r.nivel === 'falta'
     const final = !fallido || intentos >= 1
@@ -112,36 +100,25 @@ export default function DiloEnIngles() {
   const escuchar = () => {
     if (!Reconocedor || escuchando) return
     setErrorMic(null); setParcial(''); setResultado(r => (r?.final ? r : null))
-    window.speechSynthesis?.cancel()
-    const rec = new Reconocedor()
-    rec.lang = 'en-GB'
-    rec.interimResults = true
-    rec.maxAlternatives = 4
-    rec.continuous = false
-    let finales = null
-    rec.onresult = ev => {
-      const res = ev.results[ev.results.length - 1]
-      setParcial(res[0].transcript)
-      if (res.isFinal) finales = Array.from(res).map(a => a.transcript)
-    }
-    rec.onerror = ev => {
-      setErrorMic(ev.error === 'not-allowed' || ev.error === 'service-not-allowed'
-        ? 'El navegador no deja usar el micrófono. Dale permiso o escribe la respuesta.'
-        : ev.error === 'no-speech' ? 'No te he oído. Pulsa el micro y habla cerca.' : 'El reconocimiento de voz ha fallado. Prueba otra vez o escribe la respuesta.')
-    }
-    rec.onend = () => {
-      setEscuchando(false)
-      if (finales?.length) evalua(finales, 'voz')
-    }
-    recRef.current = rec
+    callar()
     setEscuchando(true)
-    try { rec.start() } catch { setEscuchando(false) }
+    recRef.current = escuchaIngles({
+      onParcial: setParcial,
+      onFin: frases => { setEscuchando(false); evalua(frases, 'voz') },
+      onError: codigo => {
+        setEscuchando(false)
+        setErrorMic(ERRORES[codigo] ?? 'El reconocimiento de voz ha fallado. Prueba otra vez o escribe la respuesta.')
+        trackEvent('dilo_ingles_error', { item_id: codigo })
+      },
+    })
   }
-  const parar = () => recRef.current?.stop()
+  const parar = () => recRef.current?.parar()
+  const salir = () => { recRef.current?.cancelar(); setEscuchando(false); callar(); setScreen('intro') }
 
   const enviarEscrito = ev => {
     ev.preventDefault()
     if (!escrito.trim()) return
+    recRef.current?.cancelar(); setEscuchando(false); setErrorMic(null)
     evalua([escrito], 'texto')
     setParcial(escrito)
     setEscrito('')
@@ -249,7 +226,7 @@ export default function DiloEnIngles() {
       {head}
       <div className="w-full max-w-2xl">
         <div className="flex items-center justify-between mb-3">
-          <button type="button" onClick={() => setScreen('intro')} className="text-white/50 hover:text-white text-sm">← Situaciones</button>
+          <button type="button" onClick={salir} className="text-white/50 hover:text-white text-sm">← Situaciones</button>
           <p className="text-white/70 font-bold text-sm">{situacion.emoji} {situacion.titulo}</p>
           <p className="text-white font-bold text-sm">{cuenta.puntos} pts</p>
         </div>
@@ -267,6 +244,7 @@ export default function DiloEnIngles() {
               <button type="button" onClick={() => hablar(turno.dice, true)} className="rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-1.5">🐢 Despacio</button>
               <button type="button" onClick={() => setVerTexto(v => !v)} className="rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-1.5">{verTexto ? '👂 Solo escuchar' : '👀 Ver el texto'}</button>
             </div>
+            {sinVoz && <p className="text-xs text-slate-500 mt-2">Tu navegador no tiene voz en inglés: lee la frase. En Chrome suele venir incluida.</p>}
             <span className="absolute -left-2 bottom-6 w-4 h-4 bg-white rotate-45" aria-hidden="true" />
           </div>
         </div>
@@ -285,7 +263,7 @@ export default function DiloEnIngles() {
                   className={`w-24 h-24 rounded-full text-4xl shadow-xl transition-all ${escuchando ? 'bg-red-500 animate-pulse scale-105' : 'bg-amber-400 hover:bg-amber-300'}`}>
                   {escuchando ? '⏹️' : '🎙️'}
                 </button>
-                <p className="text-white/60 text-sm mt-2 min-h-[1.5rem]">{escuchando ? (parcial ? `«${parcial}»` : 'Te escucho…') : 'Pulsa y habla en inglés'}</p>
+                <p className="text-white/60 text-sm mt-2 min-h-[1.5rem]">{escuchando ? (parcial ? `«${parcial}»` : 'Te escucho… (sin prisa, puedes hacer pausas)') : 'Pulsa y habla en inglés'}</p>
               </div>
             )}
             <form onSubmit={enviarEscrito} className="flex gap-2 mt-3 max-w-md mx-auto">
@@ -299,7 +277,7 @@ export default function DiloEnIngles() {
 
         {resultado && (
           <div className={`mt-4 rounded-2xl border-2 p-4 ${COLOR[resultado.nivel]}`} role="status">
-            <p className="font-black text-lg">{resultado.vacio ? '🤔 No te he oído' : TITULO[resultado.nivel]}</p>
+            <p className="font-black text-lg">{TITULO[resultado.nivel]}</p>
             {resultado.texto && <p className="text-sm opacity-80 mt-0.5">Has dicho: «{resultado.texto}»</p>}
             {resultado.nota && <p className="mt-2">{resultado.nota}</p>}
             {resultado.faltan?.length > 0 && <ul className="mt-2 space-y-1">{resultado.faltan.map((t, k) => <li key={k}>• {t}</li>)}</ul>}
