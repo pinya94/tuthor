@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,12 +10,14 @@ import GameEndScreen from '../components/GameEndScreen'
 import SentenceBoard from '../components/SentenceBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 40
-const WRONG_TIME = 3
-const CORRECT_TIME = 3
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 2000 }
 
 const C = {
   badge:  { es: 'Lengua · Análisis', en: 'Language · Grammar', ca: 'Llengua · Anàlisi' },
@@ -26,9 +28,8 @@ const C = {
   h2:     { es: 'Toca las palabras: pueden ser varias sueltas o un grupo entero (el predicado).', en: 'Tap the words: it can be several separate ones or a whole group (the predicate).', ca: 'Toca les paraules: poden ser diverses soltes o un grup sencer (el predicat).' },
   h3:     { es: 'Pulsa Comprobar. Verde = acierto, rojo = sobra, verde punteado = faltaba.', en: 'Hit Check. Green = right, red = extra, dashed = missing.', ca: 'Prem Comprovar. Verd = encert, vermell = sobra, verd puntejat = faltava.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '40 segundos', en: '40 seconds', ca: '40 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Acierto +1 y +3s · Fallo −1 y −3s', en: 'Correct +1 and +3s · Wrong −1 and −3s', ca: 'Encert +1 i +3s · Errada −1 i −3s' },
+  ptsVal: { es: 'Acierto +10 (más con racha) · Fallo −10', en: 'Right +10 (more on a streak) · Wrong −10', ca: 'Encert +10 (més amb ratxa) · Error −10' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   select: { es: 'Selecciona', en: 'Select', ca: 'Selecciona' },
   check:  { es: '✓ Comprobar', en: '✓ Check', ca: '✓ Comprovar' },
@@ -108,7 +109,6 @@ function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma })
       <div className="max-w-md w-full">
         <CabeceraJuego slug="analiza-frases" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
 
-
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
           {Object.entries(DIFS).map(([id, d], i) => (
             <button key={id} onClick={() => setDif(id)}
@@ -121,8 +121,6 @@ function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma })
 
         <SelectorIdioma valor={idioma} onCambio={onIdioma} l={l} />
 
-
-
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
@@ -134,7 +132,7 @@ function DifficultyScreen({ onSelect, onFocus, l, localPath, idioma, onIdioma })
             </div>
           ))}</div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -211,15 +209,13 @@ export default function AnalizaFrases() {
 
   const [screen, setScreen] = useState(incoming ? 'playing' : 'difficulty')
   const [difficulty, setDifficulty] = useState(incoming?.level ?? 'primaria')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(() => incoming ? genRound({ lang: idiomaInicial, level: incoming.level ?? 'eso', filter: incoming.filter }) : null)
-  const [phase, setPhase] = useState('choose')  // choose | result
   const [selected, setSelected] = useState([])
   const [won, setWon] = useState(false)
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
   const [activeTopic, setActiveTopic] = useState(incomingTopic)
   // El idioma de las FRASES, que no es el de la interfaz aunque empiece
   // siéndolo: un alumno con Tuthor en castellano puede querer analizar
@@ -227,13 +223,8 @@ export default function AnalizaFrases() {
   // que es la que le preguntan en clase.
   const [idioma, setIdioma] = useState(idiomaInicial)
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  const startedAtRef = useRef(incoming ? Date.now() : 0)
   const filterRef = useRef(incoming?.filter ?? null)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   // El idioma se lee de una ref y no del estado: `next` la llama el reloj y
   // el botón de siguiente, y con el estado en las dependencias se quedaba
@@ -241,20 +232,34 @@ export default function AnalizaFrases() {
   const idiomaRef = useRef(idiomaInicial)
   const next = useCallback((diff) => {
     setRound(genRound({ lang: idiomaRef.current, level: diff, filter: filterRef.current }))
-    setPhase('choose')
     setSelected([])
-    setDelta(null)
   }, [])
 
   // topic = entrada de TOPICS cuando se practica algo concreto, null en el juego normal
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'analiza-frases', category: 'lengua',
+        score: pts, passed: scoreRef.current > 0,
+        coinsEarned: computeCoins('analiza-frases', { score: pts }),
+        timeSpent: jugadoSeg,
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
+
   function startGame(diff, topic = null) {
     filterRef.current = topic?.filter ?? null
     setActiveTopic(topic)
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
-    startedAtRef.current = Date.now()
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
   }
 
@@ -262,54 +267,28 @@ export default function AnalizaFrases() {
     startGame('eso', topic)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(tl => {
-        if (tl <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 }
-        return tl - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'analiza-frases', category: 'lengua',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('analiza-frases', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
   function toggle(i) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i])
   }
 
   function check() {
-    if (phase !== 'choose' || selected.length === 0) return
+    if (ritmo.fase !== 'jugando' || selected.length === 0) return
     const ok = sameSet(selected, round.indices)
     setWon(ok)
-    setPhase('result')
     if (ok) {
       const ns = streak + 1
       setStreak(ns)
       setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(t => t + CORRECT_TIME)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setScore(scoreRef.current); setGanado(gain * 10)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
+      setScore(scoreRef.current)
+      ritmo.responder(false)
     }
   }
 
@@ -354,42 +333,15 @@ export default function AnalizaFrases() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
-  const puntos = (
-    <p className="text-white font-bold text-lg flex items-center gap-2">
-      {score} {T('scoreLbl', l)}
-      {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-    </p>
-  )
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        {activeTopic ? (
-          <div>
-            <p className="text-white/40 text-xs uppercase tracking-widest">🎯 {T('practising', l)}: {activeTopic.label[l] ?? activeTopic.label.es}</p>
-            {puntos}
-          </div>
-        ) : (
-          <SelectorNivel niveles={NIVELES_CORTOS} nivel={difficulty} onCambiar={startGame} racha={streak}>{puntos}</SelectorNivel>
-        )}
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida titulo={activeTopic && `${T('practising', l)}: ${activeTopic.label[l] ?? activeTopic.label.es}`}
+        niveles={activeTopic ? null : NIVELES_CORTOS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* Consigna */}
       <p className="text-white/80 text-base mb-3 text-center px-2">
@@ -406,13 +358,6 @@ export default function AnalizaFrases() {
         <div className="w-full max-w-[560px] px-1 mb-2 text-center">
           <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
             {won ? T('correct', l) : T('wrong', l)}
-            {delta && (
-              <span className="text-xs font-bold ml-2">
-                {delta.won
-                  ? <span className="text-green-400">+{delta.gain} · +{CORRECT_TIME}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-                  : <span className="text-red-400">−1 · −{WRONG_TIME}s ⏱️</span>}
-              </span>
-            )}
           </p>
           <p className="text-white/60 text-sm mt-1">💡 {round.explica[l] ?? round.explica.es}</p>
         </div>
@@ -426,10 +371,7 @@ export default function AnalizaFrases() {
             {T('check', l)}
           </button>
         ) : (
-          <button onClick={() => next(difficulty)}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-            {T('next', l)}
-          </button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
 

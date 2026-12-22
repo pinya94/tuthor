@@ -9,15 +9,16 @@ import GameEndScreen from '../components/GameEndScreen'
 import OrdenaFraseBoard from '../components/OrdenaFraseBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { aprenderGuardado, guardaAprender, NOMBRE_IDIOMA } from '../lib/aprenderIdioma'
 import SelectorAprender from '../components/SelectorAprender'
 
-const GAME_TIME = 90
-const WRONG_TIME = 5
-const CORRECT_TIME = 5
-const REVEAL_MS = 2200
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.pasos, revelarOkMs: 2200 }
 
 const C = {
   badge:  { es: 'Inglés · Word order', en: 'English · Word order', ca: 'Anglès · Word order' },
@@ -28,9 +29,8 @@ const C = {
   p2:     { es: 'Toca las palabras en orden para formar la frase. Toca una colocada para quitarla.', en: 'Tap the words in order to build the sentence. Tap a placed word to take it back.', ca: 'Toca les paraules en ordre per formar la frase. Toca’n una de col·locada per treure-la.' },
   p3:     { es: 'Al comprobar verás la regla: adjetivo antes del nombre, adverbio de frecuencia antes del verbo…', en: 'On checking you see the rule: adjective before noun, frequency adverb before the verb…', ca: 'En comprovar veuràs la regla: adjectiu abans del nom, adverbi de freqüència abans del verb…' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '90 segundos', en: '90 seconds', ca: '90 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Acierto +1 y +5s · Fallo −5s', en: 'Correct +1 and +5s · Wrong −5s', ca: 'Encert +1 i +5s · Error −5s' },
+  ptsVal: { es: '10 por acierto', en: '10 per right answer', ca: '10 per encert' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   prompt: { es: 'Ordena la frase', en: 'Put the sentence in order', ca: 'Ordena la frase' },
   check:  { es: 'Comprobar', en: 'Check', ca: 'Comprovar' },
@@ -77,7 +77,6 @@ function DifficultyScreen({ onSelect, l, aprender, onAprender }) {
         <CabeceraJuego slug="ordena-frase" badge={TX('badge')} titulo={T('title', l)} sub={TX('sub')} />
         <div className="mb-3"><SelectorAprender aprender={aprender} onCambia={onAprender} /></div>
 
-
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
           {Object.entries(DIFS).map(([id, d], i) => (
             <button key={id} onClick={() => setDif(id)}
@@ -87,8 +86,6 @@ function DifficultyScreen({ onSelect, l, aprender, onAprender }) {
           ))}
         </div>
         <p className="text-white/40 text-xs text-center mb-5">{otro ? tr(DESC_OTRO[dif]) : (DIFS[dif].desc[l] ?? DIFS[dif].desc.es)}</p>
-
-
 
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
@@ -111,7 +108,7 @@ function DifficultyScreen({ onSelect, l, aprender, onAprender }) {
           </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -131,108 +128,87 @@ export default function OrdenaFrase() {
 
   const [screen, setScreen] = useState('difficulty')
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
   const [placed, setPlaced] = useState([])
-  const [phase, setPhase] = useState('choose') // 'choose' | 'result'
   const [wasCorrect, setWasCorrect] = useState(null)
   const [aprender, setAprender] = useState(() => aprenderGuardado(lang))
   const aprenderRef = useRef(aprender)
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const scoreRef = useRef(0)
-  useEffect(() => { scoreRef.current = score }, [score])
 
   const next = useCallback(diff => {
     setRound(genRound(diff, Math.random, aprenderRef.current))
     setPlaced([])
-    setPhase('choose')
     setWasCorrect(null)
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = scoreRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'ordena-frase', category: 'ingles',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('ordena-frase', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+
   function startGame(diff) {
-    clearTimeout(nextRef.current)
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrectCount(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
-  }
-
-  // Reloj
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = scoreRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'ordena-frase', category: 'ingles',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('ordena-frase', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
   }
 
   // Actualización funcional: dos toques muy seguidos entran en el mismo lote de
   // React y con `placed` del closure el segundo pisaría al primero.
   function place(i) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setPlaced(p => (p.includes(i) ? p : [...p, i]))
   }
 
   function remove(pos) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setPlaced(p => p.filter((_, i) => i !== pos))
   }
 
   // Al colocar la última ficha se comprueba sola: menos toques con el reloj
   // corriendo. Va en un efecto porque `place` ya no conoce el array resultante.
   useEffect(() => {
-    if (phase !== 'choose' || !round) return
+    if (ritmo.fase !== 'jugando' || !round) return
     if (placed.length === round.chips.length) check(placed)
-  }, [placed, phase, round]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [placed, ritmo.fase, round]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function check(np) {
     const ok = isCorrectOrder(round, np.map(i => round.chips[i]))
     setWasCorrect(ok)
-    setPhase('result')
     if (ok) {
-      setScore(s => s + 1)
+      scoreRef.current += 1
+      setScore(scoreRef.current)
       setCorrectCount(c => c + 1)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(() => next(difficulty), REVEAL_MS)
   }
 
   function skip() {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setStreak(0)
-    setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+    ritmo.responder(false)
     setWasCorrect(false)
-    setPhase('result')
-    nextRef.current = setTimeout(() => next(difficulty), REVEAL_MS)
   }
 
   const cambiaAprender = id => {
@@ -271,33 +247,14 @@ export default function OrdenaFrase() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 60 ? '#22c55e' : timeLeft > 25 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="mb-2"><SelectorAprender aprender={aprender} onCambia={cambiaAprender} /></div>
       <p className="text-white/70 text-sm mb-3 text-center px-2">{T('prompt', l)}</p>
@@ -314,11 +271,7 @@ export default function OrdenaFrase() {
           <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
             <p className="text-white/70 text-sm">💡 {round.rule[l] ?? round.rule.es}</p>
           </div>
-          <p className="text-center text-xs font-bold">
-            {wasCorrect
-              ? <span className="text-green-400">+1 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       ) : (
         <div className="w-full max-w-[560px] px-1 flex gap-2">

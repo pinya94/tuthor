@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -23,6 +24,7 @@ import { useArranqueDirecto } from '../lib/arranqueDirecto'
 const GAME_TIME = 40
 const WRONG_TIME = 2
 const CORRECT_TIME = 1
+const EXTRA_MAX = 30 // segundos ganados como mucho: la partida se acaba siempre
 const PAUSA_CADENA_COMPLETA = 700 // ms que se ve la cadena entera antes de la siguiente
 
 const DIFS = {
@@ -37,7 +39,7 @@ const UI = {
     sub: 'Reconstruye quién se come a quién', how: 'Cómo funciona',
     p1: 'Se baraja una cadena alimentaria real: hierba, conejo, zorro, águila...',
     p2: 'Toca las fichas en el orden correcto — del productor al último eslabón (a veces un depredador, a veces un descomponedor).',
-    time: 'Tiempo', timeVal: '40 segundos', pts: 'Puntos', ptsVal: 'Ficha correcta +1 y +1s · Fallo −1 y −2s',
+    time: 'Tiempo', timeVal: '40 segundos', pts: 'Puntos', ptsVal: 'Ficha correcta +1 y +1s (hasta 30 s) · Fallo −1 y −2s',
     volver: '← Volver', empezar: '🌿 ¡Empezar!', salir: '← Salir',
     empiezaPor: 'Empieza por:',
     finPartida: 'Partida terminada', reintentar: '🌿 Nueva partida', cambiarDif: 'Cambiar dificultad',
@@ -50,7 +52,7 @@ const UI = {
     sub: 'Rebuild who eats whom', how: 'How it works',
     p1: 'A real food chain gets shuffled: grass, rabbit, fox, eagle...',
     p2: 'Tap the tiles in the right order — from the producer to the last link (sometimes a predator, sometimes a decomposer).',
-    time: 'Time', timeVal: '40 seconds', pts: 'Points', ptsVal: 'Right tile +1 and +1s · Wrong −1 and −2s',
+    time: 'Time', timeVal: '40 seconds', pts: 'Points', ptsVal: 'Right tile +1 and +1s (up to 30s) · Wrong −1 and −2s',
     volver: '← Back', empezar: '🌿 Start!', salir: '← Exit',
     empiezaPor: 'Start with:',
     finPartida: 'Game over', reintentar: '🌿 New game', cambiarDif: 'Change difficulty',
@@ -63,7 +65,7 @@ const UI = {
     sub: 'Reconstrueix qui es menja qui', how: 'Com funciona',
     p1: 'Es barreja una cadena alimentària real: herba, conill, guineu, àliga...',
     p2: 'Toca les fitxes en l\'ordre correcte — del productor a l\'últim esglaó (a vegades un depredador, a vegades un descomponedor).',
-    time: 'Temps', timeVal: '40 segons', pts: 'Punts', ptsVal: 'Fitxa correcta +1 i +1s · Errada −1 i −2s',
+    time: 'Temps', timeVal: '40 segons', pts: 'Punts', ptsVal: 'Fitxa correcta +1 i +1s (fins a 30 s) · Errada −1 i −2s',
     volver: '← Enrere', empezar: '🌿 Comença!', salir: '← Sortir',
     empiezaPor: 'Comença per:',
     finPartida: 'Partida acabada', reintentar: '🌿 Nova partida', cambiarDif: 'Canvia dificultat',
@@ -174,6 +176,7 @@ export default function CadenaAlimentaria() {
   const nextChainTimeoutRef = useRef(null)
   const scoreRef = useRef(0)
   const timeRef = useRef(GAME_TIME)
+  const extraRef = useRef(0)
   const cadenasRef = useRef(0)
   const startedAtRef = useRef(0)
   useEffect(() => { scoreRef.current = score }, [score])
@@ -192,6 +195,7 @@ export default function CadenaAlimentaria() {
     setScreen('playing')
     setScore(0); setCorrectas(0); setCadenasCompletas(0); setStreak(0)
     setTimeLeft(GAME_TIME)
+    extraRef.current = 0
     startedAtRef.current = Date.now()
     nextCadena(dif)
   }
@@ -237,7 +241,9 @@ export default function CadenaAlimentaria() {
       setStreak(ns)
       const gain = Math.min(3, 1 + Math.floor((ns - 1) / 4))
       setScore(s => s + gain)
-      setTimeLeft(tl => tl + CORRECT_TIME)
+      const extra = bonusConTope(CORRECT_TIME, extraRef.current, EXTRA_MAX)
+      extraRef.current += extra
+      setTimeLeft(tl => tl + extra)
       setFlash({ id: ficha.id, ok: true })
 
       if (newPlaced.length === round.secuencia.length) {

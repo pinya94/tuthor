@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,20 +9,21 @@ import PreguntaRaiz from '../components/cazaRaiz/PreguntaRaiz'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
 // Estas ecuaciones se resuelven en papel: medio minuto una incompleta, uno
 // entero una completa sin ordenar. El reloj da para pensar, no para correr
 // (y se para mientras se lee la corrección).
-const TIEMPOS = {
-  facil: { total: 180, acierto: 15 },
-  medio: { total: 240, acierto: 30 },
-  dificil: { total: 300, acierto: 40 },
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = {
+  facil: { ...PERFILES.largo, base: 180, porAcierto: 15, bonusMax: 60, revelarOkMs: 8000 },
+  medio: { ...PERFILES.largo, base: 240, porAcierto: 30, bonusMax: 60, revelarOkMs: 8000 },
+  dificil: { ...PERFILES.largo, base: 300, porAcierto: 40, bonusMax: 60, revelarOkMs: 8000 },
 }
-const WRONG_TIME = 5
-const REVEAL_MS = 6000 // da tiempo a leer la resolución y ver la parábola
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -46,71 +47,52 @@ export default function CazaRaiz() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(TIEMPOS.facil.total)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
-  const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda({ ...genRonda(niv), uid: Math.random() })
-    setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL.facil, {
+    onSiguiente: () => next(nivel),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'caza-la-raiz', category: 'segundo-grado',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('caza-la-raiz', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((niv = 'facil') => {
-    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setAciertos(0); setStreak(0)
-    setTimeLeft(TIEMPOS[niv].total)
+    aciertosRef.current = 0
+    empezar(PERFIL[niv])
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'caza-la-raiz', category: 'segundo-grado',
-        score: pts, timeSpent: TIEMPOS[nivel].total,
-        coinsEarned: computeCoins('caza-la-raiz', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
+    if (ritmo.fase !== 'jugando') return
     if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
+      aciertosRef.current += 1
+      setAciertos(aciertosRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + TIEMPOS[nivel].acierto)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
   }
 
   const seo = {
@@ -157,7 +139,7 @@ export default function CazaRaiz() {
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Las soluciones (raíces) de ax² + bx + c = 0 son los puntos donde la parábola y = ax² + bx + c corta el eje X. Resuelve la ecuación en tu cabeza o en un papel, toca en el eje las soluciones y comprueba: al corregir aparece la parábola pasando por ellas, con la resolución paso a paso.', en: 'The solutions (roots) of ax² + bx + c = 0 are the points where the parabola y = ax² + bx + c crosses the x-axis. Solve the equation in your head or on paper, tap the solutions on the axis and check: the parabola then appears passing through them, with the step-by-step working.', ca: 'Les solucions (arrels) de ax² + bx + c = 0 són els punts on la paràbola y = ax² + bx + c talla l’eix X. Resol l’equació de cap o en un paper, toca a l’eix les solucions i comprova: en corregir apareix la paràbola passant-hi, amb la resolució pas a pas.' })}</p>
               <p>{tr({ es: 'Si falta la x (ax² + c = 0), despeja x² y no olvides la raíz negativa. Si falta el número (ax² + bx = 0), saca factor común: una solución es siempre x = 0. Si están completas, usa la fórmula x = (−b ± √(b² − 4ac)) / 2a: si el discriminante es 0 hay una sola solución (márcala una vez) y si es negativo, no hay solución real.', en: 'If there is no x term (ax² + c = 0), isolate x² and remember the negative root. If there is no constant (ax² + bx = 0), factorise: one solution is always x = 0. For complete equations use the formula x = (−b ± √(b² − 4ac)) / 2a: if the discriminant is 0 there is one solution (mark it once) and if it is negative there is no real solution.', ca: 'Si falta la x (ax² + c = 0), aïlla x² i no oblidis l’arrel negativa. Si falta el nombre (ax² + bx = 0), treu factor comú: una solució és sempre x = 0. Si són completes, fes servir la fórmula x = (−b ± √(b² − 4ac)) / 2a: si el discriminant és 0 hi ha una sola solució (marca-la un cop) i si és negatiu, no hi ha solució real.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {TIEMPOS[nivel].total / 60} min · {tr({ es: `Acierto +10 y +${TIEMPOS[nivel].acierto}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${TIEMPOS[nivel].acierto}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${TIEMPOS[nivel].acierto}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {tr(textoTiempo(PERFIL[nivel]))} {tr({ es: '10 puntos por acierto.', en: '10 points per right answer.', ca: '10 punts per encert.' })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -190,43 +172,19 @@ export default function CazaRaiz() {
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > TIEMPOS[nivel].total * 0.66 ? '#22c55e' : timeLeft > TIEMPOS[nivel].total * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / TIEMPOS[nivel].total)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaRaiz key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
         {!isResult && <p className="text-center text-white/35 text-xs mt-2">✏️ {tr({ es: 'Resuélvela en papel y marca el resultado', en: 'Solve it on paper, then mark the answer', ca: 'Resol-la en paper i marca el resultat' })}</p>}
         {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{TIEMPOS[nivel].acierto}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta conBoton fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
     </div>

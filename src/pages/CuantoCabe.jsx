@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,20 +9,21 @@ import PreguntaCuantoCabe from '../components/cuantoCabe/PreguntaCuantoCabe'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
 // Estas cuentas se hacen en papel: contar cubitos es rápido; un cono o el
 // área de un cilindro, casi un minuto. El reloj da para pensar, no para correr
 // (y se para mientras se lee la corrección).
-const TIEMPOS = {
-  facil: { total: 150, acierto: 10 },
-  medio: { total: 240, acierto: 30 },
-  dificil: { total: 300, acierto: 40 },
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = {
+  facil: { ...PERFILES.largo, base: 150, porAcierto: 10, bonusMax: 60, revelarOkMs: 8000 },
+  medio: { ...PERFILES.largo, base: 240, porAcierto: 30, bonusMax: 60, revelarOkMs: 8000 },
+  dificil: { ...PERFILES.largo, base: 300, porAcierto: 40, bonusMax: 60, revelarOkMs: 8000 },
 }
-const WRONG_TIME = 5
-const REVEAL_MS = 6000 // da tiempo a leer la resolución
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -46,71 +47,52 @@ export default function CuantoCabe() {
 
   const [screen, setScreen] = useState('intro')
   const [nivel, setNivel] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(TIEMPOS.facil.total)
   const [aciertos, setAciertos] = useState(0)
   const [streak, setStreak] = useState(0)
   const [ronda, setRonda] = useState(null)
-  const [elegida, setElegida] = useState(null)
-  const [phase, setPhase] = useState('choose')
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const aciertosRef = useRef(0)
-  useEffect(() => { aciertosRef.current = aciertos }, [aciertos])
 
   const next = useCallback(niv => {
     setRonda({ ...genRonda(niv), uid: Math.random() })
-    setElegida(null)
-    setPhase('choose')
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL.facil, {
+    onSiguiente: () => next(nivel),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = aciertosRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'cuanto-cabe', category: 'cuerpos-geometricos',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('cuanto-cabe', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback((niv = 'facil') => {
-    clearTimeout(nextRef.current) // al cambiar de nivel jugando, la ronda pendiente era del anterior
     setNivel(niv); setScreen('playing')
     setAciertos(0); setStreak(0)
-    setTimeLeft(TIEMPOS[niv].total)
+    aciertosRef.current = 0
+    empezar(PERFIL[niv])
     next(niv)
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = aciertosRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'cuanto-cabe', category: 'cuerpos-geometricos',
-        score: pts, timeSpent: TIEMPOS[nivel].total,
-        coinsEarned: computeCoins('cuanto-cabe', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function responder(r) {
-    if (phase !== 'choose') return
-    setElegida(r); setPhase('result')
+    if (ritmo.fase !== 'jugando') return
     if (esCorrecta(ronda, r)) {
-      setAciertos(a => a + 1)
+      aciertosRef.current += 1
+      setAciertos(aciertosRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + TIEMPOS[nivel].acierto)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
   }
 
   const seo = {
@@ -157,7 +139,7 @@ export default function CuantoCabe() {
             <div className="space-y-2 text-white/70 text-sm">
               <p>{tr({ es: 'Sale un cuerpo dibujado con sus medidas y tienes que calcular su volumen o su área y escribirlo con el teclado. En fácil son cajas hechas de cubitos: el volumen es cuántos caben (largo × ancho × alto). En medio, prismas, cilindros, pirámides y conos; en difícil, áreas totales y la esfera.', en: 'A solid appears with its measurements and you work out its volume or surface area and type it in. On Easy they are boxes made of cubes: the volume is how many fit (length × width × height). On Medium, prisms, cylinders, pyramids and cones; on Hard, total surface areas and the sphere.', ca: 'Surt un cos dibuixat amb les mesures i n’has de calcular el volum o l’àrea i escriure-ho amb el teclat. En fàcil són caixes fetes de cubets: el volum és quants n’hi caben (llarg × ample × alt). En mitjà, prismes, cilindres, piràmides i cons; en difícil, àrees totals i l’esfera.' })}</p>
               <p>{tr({ es: 'Fórmulas: prisma V = área de la base × h; cilindro V = π·r²·h; pirámide y cono, un tercio del prisma y del cilindro; esfera V = 4/3·π·r³. Con π vale 3,14 o el de la calculadora: redondea a las unidades.', en: 'Formulas: prism V = base area × h; cylinder V = π·r²·h; pyramid and cone, one third of the prism and cylinder; sphere V = 4/3·π·r³. For π, 3.14 or your calculator’s value is fine: round to the nearest whole number.', ca: 'Fórmules: prisma V = àrea de la base × h; cilindre V = π·r²·h; piràmide i con, un terç del prisma i del cilindre; esfera V = 4/3·π·r³. Amb π val 3,14 o el de la calculadora: arrodoneix a les unitats.' })}</p>
-              <p className="text-white/40 text-xs pt-1">⏱️ {TIEMPOS[nivel].total / 60} min · {tr({ es: `Acierto +10 y +${TIEMPOS[nivel].acierto}s · Fallo −${WRONG_TIME}s`, en: `Correct +10 and +${TIEMPOS[nivel].acierto}s · Wrong −${WRONG_TIME}s`, ca: `Encert +10 i +${TIEMPOS[nivel].acierto}s · Error −${WRONG_TIME}s` })}</p>
+              <p className="text-white/40 text-xs pt-1">⏱️ {tr(textoTiempo(PERFIL[nivel]))} {tr({ es: '10 puntos por acierto.', en: '10 points per right answer.', ca: '10 punts per encert.' })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -190,43 +172,19 @@ export default function CuantoCabe() {
   }
 
   if (!ronda) return null
-  const timerColor = timeLeft > TIEMPOS[nivel].total * 0.66 ? '#22c55e' : timeLeft > TIEMPOS[nivel].total * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = Math.min(1, timeLeft / TIEMPOS[nivel].total)
-  const isResult = phase === 'result'
-  const acierto = isResult && esCorrecta(ronda, elegida)
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <div className="w-full max-w-[480px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {aciertos * 10} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={aciertos * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className="w-full max-w-[480px]">
         <PreguntaCuantoCabe key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} />
         {!isResult && <p className="text-center text-white/35 text-xs mt-2">✏️ {tr({ es: 'Haz la cuenta en papel y escribe el resultado', en: 'Work it out on paper, then type the answer', ca: 'Fes el càlcul en paper i escriu el resultat' })}</p>}
         {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+10 · +{TIEMPOS[nivel].acierto}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta conBoton fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
     </div>

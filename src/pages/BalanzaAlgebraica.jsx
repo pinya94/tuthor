@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,12 +9,14 @@ import GameEndScreen from '../components/GameEndScreen'
 import BalanzaAlgebraicaBoard from '../components/BalanzaAlgebraica'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 75
-const WRONG_TIME = 5
-const CORRECT_TIME = 5
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = PERFILES.pasos
 
 const C = {
   badge:  { es: 'Matemáticas · Ecuaciones', en: 'Maths · Equations', ca: 'Matemàtiques · Equacions' },
@@ -25,9 +27,8 @@ const C = {
   p2:     { es: 'Elige qué operación haces a los DOS lados: restar 4, sumar 2x… Solo cancelar términos acerca la x.', en: 'Choose which operation you apply to BOTH sides: subtract 4, add 2x… Only cancelling terms gets you closer to x.', ca: 'Tria quina operació fas als DOS costats: restar 4, sumar 2x… Només cancel·lar termes acosta la x.' },
   p3:     { es: 'Cuando queda m·x = k, divide entre m a los dos lados para dejar la x sola.', en: 'When you reach m·x = k, divide both sides by m to isolate x.', ca: 'Quan queda m·x = k, divideix entre m als dos costats per deixar la x sola.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '75 segundos', en: '75 seconds', ca: '75 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Resuelta +1 y +5s · Rendirse −1 y −5s', en: 'Solved +1 and +5s · Give up −1 and −5s', ca: 'Resolta +1 i +5s · Rendir-se −1 i −5s' },
+  ptsVal: { es: 'Resuelta +10 (más con racha) · Rendirse −10', en: 'Solved +10 (more on a streak) · Give up −10', ca: 'Resolta +10 (més amb ratxa) · Rendir-se −10' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   prompt: { es: 'Despeja la x', en: 'Isolate x', ca: 'Aïlla la x' },
   giveUp: { es: 'Me rindo', en: 'Give up', ca: 'Em rendeixo' },
@@ -57,7 +58,6 @@ function DifficultyScreen({ onSelect, l }) {
       <div className="max-w-md w-full">
         <CabeceraJuego slug="balanza-algebraica" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
 
-
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
           {Object.entries(DIFS).map(([id, d], i) => (
             <button key={id} onClick={() => setDif(id)}
@@ -67,8 +67,6 @@ function DifficultyScreen({ onSelect, l }) {
           ))}
         </div>
         <p className="text-white/40 text-xs text-center mb-5">{DIFS[dif].desc[l] ?? DIFS[dif].desc.es}</p>
-
-
 
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
@@ -90,7 +88,7 @@ function DifficultyScreen({ onSelect, l }) {
           </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -110,73 +108,56 @@ export default function BalanzaAlgebraica() {
 
   const [screen, setScreen] = useState('difficulty')
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
   const [state, setState] = useState(null)
   const [history, setHistory] = useState([])
-  const [phase, setPhase] = useState('choose')
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   const next = useCallback((diff) => {
     const r = genRound(diff)
     setRound(r)
     setState({ L: { ...r.L }, R: { ...r.R } })
     setHistory([])
-    setPhase('choose')
-    setDelta(null)
   }, [])
+
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'balanza-algebraica', category: 'matematicas',
+        score: pts, passed: scoreRef.current > 0,
+        coinsEarned: computeCoins('balanza-algebraica', { score: pts }),
+        timeSpent: jugadoSeg,
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
 
   function startGame(diff) {
     setDifficulty(diff)
     setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
   }
-
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(tl => {
-        if (tl <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 }
-        return tl - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'balanza-algebraica', category: 'matematicas',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('balanza-algebraica', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
 
   function win() {
     const ns = streak + 1
     setStreak(ns)
     setCorrect(c => c + 1)
     const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-    setScore(s => s + gain)
-    setTimeLeft(t => t + CORRECT_TIME)
-    setDelta({ won: true, gain, streak: ns })
-    setPhase('result')
+    scoreRef.current += gain
+    setScore(scoreRef.current); setGanado(gain * 10)
+    ritmo.responder(true)
   }
 
   function applyStep(nextState, label) {
@@ -186,18 +167,17 @@ export default function BalanzaAlgebraica() {
   }
 
   function onOp(op) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     const { state: ns, label } = applyOp(state, op)
     applyStep(ns, label)
   }
 
   function giveUp() {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setStreak(0)
-    setScore(s => Math.max(0, s - 1))
-    setTimeLeft(t => Math.max(0, t - WRONG_TIME))
-    setDelta({ won: false })
-    setPhase('result')
+    scoreRef.current = Math.max(0, scoreRef.current - 1)
+    setScore(scoreRef.current)
+    ritmo.responder(false)
   }
 
   const seo = {
@@ -231,34 +211,15 @@ export default function BalanzaAlgebraica() {
 
   if (!round || !state) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 50 ? '#22c55e' : timeLeft > 20 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
-  const won = delta?.won
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
+  const won = ritmo.fase === 'acierto'
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white/70 text-sm mb-2 text-center px-2">{T('prompt', l)}</p>
 
@@ -273,16 +234,8 @@ export default function BalanzaAlgebraica() {
             <p className={`font-black ${won ? 'text-green-400' : 'text-red-400'}`}>
               {won ? `⚖️ ${T('solved', l)}` : T('failed', l)}
             </p>
-            <p className="text-xs font-bold mt-0.5">
-              {won
-                ? <span className="text-green-400">+{delta.gain} · +{CORRECT_TIME}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-                : <span className="text-red-400">−1 · −{WRONG_TIME}s ⏱️</span>}
-            </p>
           </div>
-          <button onClick={() => next(difficulty)}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-            {T('next', l)}
-          </button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       ) : (
         <div className="w-full max-w-[520px] px-1">

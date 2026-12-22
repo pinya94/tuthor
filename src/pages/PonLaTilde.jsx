@@ -1,4 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,10 +13,9 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 60
-const WRONG_TIME = 5
-const CORRECT_TIME = 3
-const REVEAL_MS = 3200
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.rapido, revelarOkMs: 2200 }
 const MEMORIA = 8
 
 const C = {
@@ -24,7 +26,7 @@ const C = {
   q1:      { es: 'Sale una palabra SIN tilde y partida en sílabas, y tienes que hacer dos cosas.', en: 'A word appears WITHOUT its accent, split into syllables, and you have two things to do.', ca: 'Surt una paraula SENSE accent i partida en síl·labes, i has de fer dues coses.' },
   q2:      { es: 'Primero, tocar la sílaba donde cae el golpe de voz. Después, decir si por eso lleva tilde.', en: 'First, tap the syllable where the stress falls. Then say whether that means it takes an accent.', ca: 'Primer, tocar la síl·laba on cau el cop de veu. Després, dir si per això porta accent.' },
   q3:      { es: 'Ese orden es el juego: la regla de la tilde no se puede aplicar sin saber antes dónde cae el acento, y ese es justo el paso que se salta todo el mundo.', en: 'That order is the game: the accent rule cannot be applied without first knowing where the stress falls — and that is the step everyone skips.', ca: 'Aquest ordre és el joc: la regla de l\'accent no es pot aplicar sense saber abans on cau, i aquest és el pas que tothom es salta.' },
-  ptsVal:  { es: 'Acierto +1 y +3s · Fallo −5s · hay que acertar las dos', en: 'Correct +1 and +3s · Wrong −5s · you must get both right', ca: 'Encert +1 i +3s · Error −5s · cal encertar les dues' },
+  ptsVal:  { es: '10 puntos si aciertas las dos cosas', en: '10 points if you get both right', ca: '10 punts si encertes les dues coses' },
   start:   { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   paso1:   { es: '1 · ¿Dónde cae el golpe de voz?', en: '1 · Where does the stress fall?', ca: '1 · On cau el cop de veu?' },
   paso2:   { es: '2 · ¿Lleva tilde?', en: '2 · Does it take an accent?', ca: '2 · Porta accent?' },
@@ -44,7 +46,6 @@ function IntroScreen({ onStart, l }) {
       <div className="max-w-md w-full">
         <CabeceraJuego slug="pon-la-tilde" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
 
-
         <button onClick={onStart}
           className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {T('start', l)}
@@ -53,7 +54,7 @@ function IntroScreen({ onStart, l }) {
           <div className="space-y-2 text-white/70 text-sm"><p>{T('q1', l)}</p>
           <p>{T('q2', l)}</p>
           <p>{T('q3', l)}</p>
-          <p className="text-white/40 text-xs pt-1">⏱️ {GAME_TIME}s · {T('ptsVal', l)}</p></div>
+          <p className="text-white/40 text-xs pt-1">⏱️ {textoTiempo(PERFIL)[l]} {T('ptsVal', l)}</p></div>
         </ComoSeJuega>
       </div>
     </div>
@@ -69,7 +70,6 @@ export default function PonLaTilde() {
   const backPath = location.state?.backPath
 
   const [screen, setScreen] = useState('intro')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [correctCount, setCorrectCount] = useState(0)
   const [streak, setStreak] = useState(0)
   const [round, setRound] = useState(null)
@@ -78,11 +78,8 @@ export default function PonLaTilde() {
   const [silabaElegida, setSilabaElegida] = useState(null)
   const [tildeElegida, setTildeElegida] = useState(null)
 
-  const timerRef = useRef(null)
-  const nextRef = useRef(null)
   const vistasRef = useRef([])
   const correctRef = useRef(0)
-  useEffect(() => { correctRef.current = correctCount }, [correctCount])
 
   const next = useCallback(() => {
     const r = genRound({ evitar: vistasRef.current })
@@ -93,41 +90,31 @@ export default function PonLaTilde() {
     setTildeElegida(null)
   }, [])
 
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      const pts = correctRef.current * 10
+      if (user) {
+        saveActivity(user.uid, {
+          type: 'juego', game: 'pon-la-tilde', category: 'acentuacion',
+          score: pts, timeSpent: jugadoSeg,
+          coinsEarned: computeCoins('pon-la-tilde', { score: pts }),
+          userName: user.displayName, userPhoto: user.photoURL,
+        }).catch(() => {})
+      }
+    },
+  })
+  const { empezar } = ritmo
+
   const startGame = useCallback(() => {
     setScreen('playing')
     setCorrectCount(0); setStreak(0)
-    setTimeLeft(GAME_TIME)
+    correctRef.current = 0
+    empezar()
     vistasRef.current = []
     next()
-  }, [next])
-
-  function finish() {
-    clearTimeout(nextRef.current)
-    setScreen('end')
-    const pts = correctRef.current * 10
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'juego', game: 'pon-la-tilde', category: 'acentuacion',
-        score: pts, timeSpent: GAME_TIME,
-        coinsEarned: computeCoins('pon-la-tilde', { score: pts }),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
-  }
-
-  useEffect(() => {
-    // Parado mientras se lee la regla: leer por qué no debe costar la partida.
-    if (screen !== 'playing' || phase === 'result') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); finish(); return 0 }
-        return t - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen, phase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(nextRef.current), [])
+  }, [next, empezar])
 
   function elegirSilaba(i) {
     if (phase !== 'silaba') return
@@ -143,14 +130,14 @@ export default function PonLaTilde() {
     // Acertar la tilde por oído habiendo fallado la sílaba no es saber la regla.
     const ok = silabaElegida === round.tonica && v === round.lleva
     if (ok) {
-      setCorrectCount(c => c + 1)
+      correctRef.current += 1
+      setCorrectCount(correctRef.current)
       setStreak(s => s + 1)
-      setTimeLeft(t => t + CORRECT_TIME)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME))
+      ritmo.responder(false)
     }
-    nextRef.current = setTimeout(next, REVEAL_MS)
   }
 
   const seo = {
@@ -189,8 +176,6 @@ export default function PonLaTilde() {
 
   if (!round) return null
 
-  const timerColor = timeLeft > GAME_TIME * 0.66 ? '#22c55e' : timeLeft > GAME_TIME * 0.28 ? '#f59e0b' : '#ef4444'
-  const timerPct = timeLeft / GAME_TIME
   const isResult = phase === 'result'
   const silabaOk = silabaElegida === round.tonica
   const tildeOk = tildeElegida === round.lleva
@@ -213,26 +198,8 @@ export default function PonLaTilde() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[560px] flex items-center justify-between mb-4 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">✏️ {T('badge', l)}</p>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {correctCount} {T('scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </div>
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida titulo={T('badge', l)} puntos={correctCount * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white/50 text-xs uppercase tracking-widest mb-3">
         {phase === 'silaba' ? T('paso1', l) : phase === 'tilde' ? T('paso2', l) : ''}
@@ -276,11 +243,7 @@ export default function PonLaTilde() {
           <div className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
             <p className="text-white/70 text-sm">💡 {explicacion(round, l)}</p>
           </div>
-          <p className="text-center text-xs font-bold">
-            {todoOk
-              ? <span className="text-green-400">+1 · +{CORRECT_TIME}s ⏱️{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">−{WRONG_TIME}s ⏱️</span>}
-          </p>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}
     </div>

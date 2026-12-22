@@ -1,7 +1,8 @@
 // Piezas de pantalla del ritmo de partida (ver lib/ritmoPartida.js y
 // lib/useRitmoPartida.js):
 //   <HudPartida>        nivel (se puede cambiar EN la partida, con confirmación),
-//                       puntos, racha, reloj y «Terminar partida»
+//                       puntos, racha, reloj y «Terminar partida». Sin `niveles`,
+//                       enseña `titulo` en su sitio
 //   <PanelRespuesta>    tras responder: acierto breve, o fallo con el reloj
 //                       parado y «Seguir» (Enter/Espacio)
 //   <LineasCorreccion>  una línea por pieza con ✓/✗ (no solo color) y el
@@ -12,20 +13,23 @@ import { Racha } from './Iconos'
 import SelectorNivel from './SelectorNivel'
 import { TXT } from '../lib/ritmoPartida'
 
-export function HudPartida({ niveles, nivel, onCambiarNivel, puntos, racha = 0, restante, total, onTerminar, fase }) {
+export function HudPartida({ titulo, niveles, nivel, onCambiarNivel, puntos, racha = 0, restante, total, onTerminar, fase }) {
   const { tr } = useLang()
   const color = restante > total * 0.66 ? '#22c55e' : restante > total * 0.28 ? '#f59e0b' : '#ef4444'
   const pct = Math.max(0, Math.min(1, restante / total))
+  const marcador = (
+    <p className="text-white font-bold text-lg flex items-center gap-2">
+      {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
+      {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
+    </p>
+  )
   const pausa = fase === 'fallo' || fase === 'acierto'
   return (
     <div className="w-full max-w-[480px] mb-3 px-1">
       <div className="flex items-start justify-between gap-2">
-        <SelectorNivel niveles={niveles} nivel={nivel} onCambiar={onCambiarNivel} racha={racha}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
-          </p>
-        </SelectorNivel>
+        {niveles
+          ? <SelectorNivel niveles={niveles} nivel={nivel} onCambiar={onCambiarNivel} racha={racha}>{marcador}</SelectorNivel>
+          : <div><p className="text-white/40 text-xs uppercase tracking-widest">{titulo}</p>{marcador}</div>}
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div className="relative w-14 h-14" role="timer" aria-label={tr({ es: `${restante} segundos`, en: `${restante} seconds`, ca: `${restante} segons` })}>
             <svg className="absolute inset-0" viewBox="0 0 56 56" aria-hidden="true">
@@ -52,7 +56,9 @@ const GUARDA_MS = 350
 // fase: 'acierto' | 'fallo'. delta: segundos que cambió el reloj.
 // `compacto`: solo el botón «Seguir», para ponerlo al lado de la corrección en
 // pantallas donde la lámina no puede moverse (Rayos X).
-export function PanelRespuesta({ compacto = false, fase, delta, puntos = 10, racha = 0, onSeguir, textoAcierto }) {
+// `conBoton`: también al acertar sale «Seguir», para juegos con una explicación
+// larga (se ponen con un revelarOkMs alto y quien ya la ha leído sigue antes).
+export function PanelRespuesta({ compacto = false, conBoton = false, fase, delta, puntos = 10, racha = 0, onSeguir, textoAcierto }) {
   const { tr } = useLang()
   const btn = useRef(null)
   // El mismo Enter/Espacio que cierra la ronda (p. ej. sentar el último
@@ -87,10 +93,19 @@ export function PanelRespuesta({ compacto = false, fase, delta, puntos = 10, rac
     )
   }
   if (fase === 'acierto') {
-    return (
+    const linea = (
       <p role="status" className="text-center text-sm font-black mt-2 text-green-400">
         ✓ {textoAcierto ?? tr({ es: '¡Bien!', en: 'Well done!', ca: 'Molt bé!' })} · +{puntos}{delta > 0 ? ` · +${delta} s` : ''}{racha >= 2 ? ` · 🔥 ${racha}` : ''}
       </p>
+    )
+    return !conBoton ? linea : (
+      <>
+        {linea}
+        <button type="button" onClick={onSeguir}
+          className="w-full mt-2 py-3 rounded-2xl bg-white/10 border border-white/15 text-white font-black text-base hover:bg-white/15 transition-colors">
+          {tr(TXT.seguir)} →
+        </button>
+      </>
     )
   }
   if (fase !== 'fallo') return null

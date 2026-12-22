@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -10,7 +10,9 @@ import ForceDiagram from '../components/ForceDiagram'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 
 // ── Copys ────────────────────────────────────────────────────────────────────
 const C = {
@@ -24,9 +26,8 @@ const C = {
   eq:     { es: 'Si todas se cancelan, está en equilibrio y no se mueve.', en: 'If they all cancel out, it is balanced and does not move.', ca: 'Si totes es cancel·len, està en equilibri i no es mou.' },
   diag:   { es: 'Una fuerza diagonal (↗, a 45°) empuja en los dos ejes, pero en cada uno solo con unas 7 décimas de su valor: 50 N en diagonal son unos 35 N a lo ancho y 35 N a lo alto.', en: 'A diagonal force (↗, at 45°) pushes along both axes, but only about 7/10 of its value on each: 50 N on a diagonal is about 35 N sideways and 35 N up or down.', ca: 'Una força diagonal (↗, a 45°) empeny en els dos eixos, però en cadascun només amb unes 7 dècimes del seu valor: 50 N en diagonal són uns 35 N d’amplada i 35 N d’alçada.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
-  timeVal:{ es: '40 segundos', en: '40 seconds', ca: '40 segons' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
-  ptsVal: { es: 'Acierto +1 y +3s · Fallo −1 y −3s', en: 'Correct +1 and +3s · Wrong −1 and −3s', ca: 'Encert +1 i +3s · Errada −1 i −3s' },
+  ptsVal: { es: 'Acierto +10 (más con racha) · Fallo −10', en: 'Right +10 (more on a streak) · Wrong −10', ca: 'Encert +10 (més amb ratxa) · Error −10' },
   streak: { es: 'Encadena aciertos: la racha da puntos extra por respuesta.', en: 'Chain correct answers: a streak gives extra points per answer.', ca: 'Encadena encerts: la ratxa dona punts extra per resposta.' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   q:      { es: '¿Hacia dónde se mueve la caja?', en: 'Which way does the box move?', ca: 'Cap on es mou la caixa?' },
@@ -52,9 +53,9 @@ const DIFS = {
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' }, desc: { es: 'Fuerzas diagonales (45°) y números grandes', en: 'Diagonal forces (45°) and big numbers', ca: 'Forces diagonals (45°) i números grans' } },
 }
 
-const GAME_TIME = 40
-const WRONG_TIME = 3    // segundos que resta cada fallo
-const CORRECT_TIME = 3  // segundos que suma cada acierto
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = { ...PERFILES.rapido, revelarOkMs: 1600 }
 
 // ── Pantalla de dificultad ─────────────────────────────────────────────────────
 function DifficultyScreen({ onSelect, l }) {
@@ -65,7 +66,6 @@ function DifficultyScreen({ onSelect, l }) {
       <div className="max-w-md w-full">
         <CabeceraJuego slug="fuerza-neta" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
 
-
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
           {Object.entries(DIFS).map(([id, d], i) => (
             <button key={id} onClick={() => setDif(id)}
@@ -75,8 +75,6 @@ function DifficultyScreen({ onSelect, l }) {
           ))}
         </div>
         <p className="text-white/40 text-xs text-center mb-5">{DIFS[dif].desc[l] ?? DIFS[dif].desc.es}</p>
-
-
 
         <button onClick={() => onSelect(dif)}
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
@@ -98,7 +96,7 @@ function DifficultyScreen({ onSelect, l }) {
           </div>
         </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-2.5 text-sm">
-          {[['⏱️', T('time', l), T('timeVal', l)], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
+          {[['⏱️', T('time', l), textoTiempo(PERFIL)[l]], ['⭐', T('pts', l), T('ptsVal', l)]].map(([e, k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-white/40 shrink-0 inline-flex items-center gap-1.5"><IconoIntro emoji={e} />{k}</span>
               <span className="text-white font-semibold text-right">{v}</span>
@@ -119,26 +117,35 @@ export default function FuerzaNeta() {
 
   const [screen, setScreen] = useState('difficulty') // difficulty | playing | end
   const [difficulty, setDifficulty] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)     // puntuación neta (sube/baja)
   const [correct, setCorrect] = useState(0) // aciertos totales (solo para la stat)
   const [streak, setStreak] = useState(0)   // aciertos seguidos
   const [round, setRound] = useState(null)
-  const [phase, setPhase] = useState('choose')       // choose | result
   const [picked, setPicked] = useState(null)
-  const [delta, setDelta] = useState(null)  // feedback de la última respuesta
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   const next = useCallback((diff) => {
     setRound(genRound(diff))
-    setPhase('choose')
     setPicked(null)
   }, [])
+
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => next(difficulty),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'fuerza-neta', category: 'fisica',
+        score: pts, passed: scoreRef.current > 0,
+        coinsEarned: computeCoins('fuerza-neta', { score: pts }),
+        timeSpent: jugadoSeg,
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
 
   function startGame(diff) {
     setDifficulty(diff)
@@ -146,54 +153,28 @@ export default function FuerzaNeta() {
     setScore(0)
     setCorrect(0)
     setStreak(0)
-    setTimeLeft(GAME_TIME)
+    scoreRef.current = 0
+    ritmo.empezar()
     next(diff)
   }
 
   // temporizador
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(tl => {
-        if (tl <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 }
-        return tl - 1
-      })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  // guardar actividad
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'fuerza-neta', category: 'fisica',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('fuerza-neta', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
   function pick(opt) {
-    if (phase !== 'choose') return
+    if (ritmo.fase !== 'jugando') return
     setPicked(opt)
-    setPhase('result')
     if (opt === round.answer) {
       const ns = streak + 1
       setStreak(ns)
       setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3)) // 1,1,1,2,2,2,3… (tope 5)
-      setScore(s => s + gain)
-      setTimeLeft(t => t + CORRECT_TIME) // cada acierto da tiempo
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setScore(scoreRef.current); setGanado(gain * 10)
+      ritmo.responder(true)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1)) // resta, sin bajar de 0
-      setTimeLeft(t => Math.max(0, t - WRONG_TIME)) // penalización de tiempo
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
+      setScore(scoreRef.current)
+      ritmo.responder(false)
     }
   }
 
@@ -230,9 +211,7 @@ export default function FuerzaNeta() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const answer = round.answer
   const won = picked === answer
 
@@ -240,26 +219,8 @@ export default function FuerzaNeta() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {T(Math.abs(score) === 1 ? 'scoreLbl1' : 'scoreLbl', l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <p className="text-white/60 text-sm mb-1">{T('q', l)}</p>
 
@@ -274,13 +235,6 @@ export default function FuerzaNeta() {
             <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
               {won ? T('correct', l) : T('wrong', l)} · {DIRS[answer].arrow} {DIRS[answer].label[l] ?? DIRS[answer].label.es}
             </p>
-            {delta && (
-              <p className="text-xs font-bold mt-0.5">
-                {delta.won
-                  ? <span className="text-green-400">+{delta.gain} · +{CORRECT_TIME}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-                  : <span className="text-red-400">−1 · −{WRONG_TIME}s ⏱️</span>}
-              </p>
-            )}
             <p className="text-white/70 text-xs font-mono mt-1">
               {T('horiz', l)}: {axisBreakdown(round.forces, 'H')} · {T('vert', l)}: {axisBreakdown(round.forces, 'V')}
             </p>
@@ -309,10 +263,7 @@ export default function FuerzaNeta() {
         </div>
 
         {isResult && (
-          <button onClick={() => next(difficulty)}
-            className="w-full mt-3 py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-            {T('next', l)}
-          </button>
+          <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         )}
       </div>
     </div>

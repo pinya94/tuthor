@@ -97,6 +97,11 @@ export function bonusAcierto(p, acciones = 1, yaGanado = 0) {
   return Math.max(0, Math.min(bruto, pf.bonusMax - yaGanado))
 }
 
+// Para los juegos que llevan su propio reloj: los segundos de un acierto, sin
+// que el total ganado en la partida pase de `max`.
+//   const s = bonusConTope(6, extraRef.current, 30); extraRef.current += s
+export const bonusConTope = (seg, yaGanado, max) => Math.max(0, Math.min(seg, max - yaGanado))
+
 // Reloj de una partida. Todos los métodos reciben `ahora` en ms (performance.now()
 // en el navegador, un número cualquiera en los tests).
 //   estado: 'parado' (antes de empezar) | 'corre' | 'pausa' | 'fin'
@@ -124,6 +129,12 @@ export class RelojPartida {
     if (this.estado !== 'pausa') return this
     if (this.restanteMs <= 0) { this.estado = 'fin'; return this }
     this.estado = 'corre'; this.desde = ahora; return this
+  }
+  // Quita segundos sin cerrar la ronda (un toque en falso). Nunca acaba la partida.
+  quitar(ahora, seg) {
+    this._cierra(ahora)
+    if (this.estado === 'corre') this.restanteMs = Math.max(1000, this.restanteMs - seg * 1000)
+    return this
   }
   // Ronda acertada: para el reloj (confirmación) y suma el bonus con tope.
   acierto(ahora, acciones = 1) {

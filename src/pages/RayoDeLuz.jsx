@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -21,6 +22,7 @@ import { NIVELES_HUD } from '../lib/nivelPartida'
 // se dibujan los ángulos iguales en cada rebote (ley de la reflexión).
 const GAME_TIME = 60
 const TIEMPO_ACIERTO = 6
+const EXTRA_MAX = 60 // segundos ganados como mucho: la partida se acaba siempre
 const TIEMPO_SALTO = 5
 const PAUSA_RESUELTO = 1500
 
@@ -52,6 +54,7 @@ export default function RayoDeLuz() {
   const nextRef = useRef(null)
   const scoreRef = useRef(0)
   const timeRef = useRef(GAME_TIME)
+  const extraRef = useRef(0)
   useEffect(() => { scoreRef.current = score }, [score])
   useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
@@ -68,6 +71,7 @@ export default function RayoDeLuz() {
     setNivel(niv)
     setScore(0); setResueltos(0); setPerfectos(0); setRacha(0); setUltimo(null)
     setTimeLeft(GAME_TIME)
+    extraRef.current = 0
     setScreen('playing')
     siguiente(niv)
   }
@@ -111,7 +115,9 @@ export default function RayoDeLuz() {
       setResueltos(n => n + 1)
       if (perfecto) setPerfectos(n => n + 1)
       setRacha(nr)
-      setTimeLeft(x => x + TIEMPO_ACIERTO)
+      const extra = bonusConTope(TIEMPO_ACIERTO, extraRef.current, EXTRA_MAX)
+      extraRef.current += extra
+      setTimeLeft(x => x + extra)
       setUltimo({ gana, perfecto, toques: t, minimo: ronda.minimo })
       setFase('resuelto')
       nextRef.current = setTimeout(() => siguiente(nivel), PAUSA_RESUELTO)
@@ -167,7 +173,7 @@ export default function RayoDeLuz() {
                 ['👆', tr({ es: 'Toca un espejo para girarlo. Solo tiene dos posiciones: / y \\.', en: 'Tap a mirror to turn it. It only has two positions: / and \\.', ca: 'Toca un mirall per girar-lo. Només té dues posicions: / i \\.' })],
                 ['🎯', tr({ es: 'El rayo rebota con el mismo ángulo con el que llega: en un espejo inclinado 45°, gira 90°. Llévalo hasta el sensor.', en: 'The beam bounces off at the same angle it arrives: on a 45° mirror, it turns 90°. Guide it to the sensor.', ca: 'El raig rebota amb el mateix angle amb què arriba: en un mirall inclinat 45°, gira 90°. Porta\'l fins al sensor.' })],
                 ['⭐', tr({ es: `Si lo consigues con los mínimos toques, +${BONUS_PERFECTO} puntos extra. Piensa antes de girar.`, en: `Solve it with the fewest taps for +${BONUS_PERFECTO} bonus points. Think before you turn.`, ca: `Si ho aconsegueixes amb els mínims tocs, +${BONUS_PERFECTO} punts extra. Pensa abans de girar.` })],
-                ['⏱️', tr({ es: `${GAME_TIME} segundos. Cada tablero resuelto suma ${TIEMPO_ACIERTO}; saltarlo resta ${TIEMPO_SALTO}.`, en: `${GAME_TIME} seconds. Each solved board adds ${TIEMPO_ACIERTO}; skipping costs ${TIEMPO_SALTO}.`, ca: `${GAME_TIME} segons. Cada tauler resolt suma ${TIEMPO_ACIERTO}; saltar-lo en resta ${TIEMPO_SALTO}.` })],
+                ['⏱️', tr({ es: `${GAME_TIME} segundos. Cada tablero resuelto suma ${TIEMPO_ACIERTO} (hasta ${EXTRA_MAX} extra); saltarlo resta ${TIEMPO_SALTO}.`, en: `${GAME_TIME} seconds. Each solved board adds ${TIEMPO_ACIERTO} (up to ${EXTRA_MAX} extra); skipping costs ${TIEMPO_SALTO}.`, ca: `${GAME_TIME} segons. Cada tauler resolt suma ${TIEMPO_ACIERTO} (fins a ${EXTRA_MAX} extra); saltar-lo en resta ${TIEMPO_SALTO}.` })],
               ].map(([e, t]) => (
                 <div key={e} className="flex items-start gap-3"><IconoIntro emoji={e} /><span>{t}</span></div>
               ))}
