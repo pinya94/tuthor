@@ -34,7 +34,7 @@
     ],
     "licencia": "Dominio público",
     "modificaciones": "Encuadre (sin rótulos en origen); rasterizado a WebP. Sin cambios en el dibujo.",
-    "fecha": "2026-11-28",
+    "fecha": "2026-12-22",
     "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-11-28"
   },
   {
@@ -66,7 +66,7 @@
     ],
     "licencia": "CC BY-SA 4.0 (obra derivada bajo la misma licencia)",
     "modificaciones": "Recorte de la figura de frente; rasterizado a WebP. Sin cambios en el dibujo.",
-    "fecha": "2026-11-28",
+    "fecha": "2026-12-22",
     "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-11-28"
   },
   {
@@ -94,7 +94,7 @@
     ],
     "licencia": "CC BY-SA 4.0 (obra derivada bajo la misma licencia)",
     "modificaciones": "Recorte de la figura de espalda; rasterizado a WebP. Sin cambios en el dibujo.",
-    "fecha": "2026-11-28",
+    "fecha": "2026-12-22",
     "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-11-28"
   },
   {
@@ -124,6 +124,16 @@
         "licencia": "CC0 1.0",
         "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
         "sha256": "1541ba0d97c94a7197cdfc8ad3d27dedc2169e17cbde8837077548ebcb50e1cb"
+      },
+      {
+        "fichero": "skeleton_front_nolabels.svg",
+        "titulo": "Human skeleton front - no labels.svg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Human_skeleton_front_-_no_labels.svg",
+        "pagina": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+        "autor": "Mikael Häggström, a partir de «Human skeleton front en.svg» de LadyofHats (Mariana Ruiz Villarreal)",
+        "licencia": "Dominio público",
+        "licenciaUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+        "sha256": "c8d5c3f208deac302ab3f7d70c0f499719c53de865f47df264d21f9e298cbc72"
       },
       {
         "fichero": "respiratory_system_complete_en.svg",
@@ -244,22 +254,12 @@
         "url": "https://smart.servier.com/wp-content/uploads/2016/10/oeil_02.png",
         "pagina": "https://smart.servier.com/smart_image/eye-view/",
         "sha256": "687d2211d98cd608d29cddcfe7e5d721f274c0ebe64626fa4060659447315e69"
-      },
-      {
-        "fichero": "oral-cavity.png",
-        "autor": "Servier Medical Art (Servier)",
-        "licencia": "CC BY 4.0",
-        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "titulo": "Oral cavity",
-        "url": "https://smart.servier.com/wp-content/uploads/2017/03/oral-cavity.png",
-        "pagina": "https://smart.servier.com/smart_image/oral-cavity/",
-        "sha256": "6dabecbe27441200ec3388c5379a4a2046daeb3ed34b595b5a164589fa7b2102"
       }
     ],
     "licencia": "CC BY 4.0 (Servier Medical Art) + dominio público / CC0",
-    "modificaciones": "Composición propia: cada órgano recortado de su ilustración, escalado y colocado en su sitio sobre una silueta CC0; tráquea separada del pulmón y uréteres del riñón por color; riñón izquierdo = espejo del derecho; ojo derecho = espejo del izquierdo; ojo recortado a la abertura de los párpados; colon recortado bajo el sigma (el recto queda detrás de la vejiga); vejiga recortada a su cuerpo; diafragma de LadyofHats con color opaco. Rasterizado a WebP.",
-    "fecha": "2026-11-28",
-    "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-11-28"
+    "modificaciones": "Composición propia: cada órgano recortado de su ilustración, escalado y colocado en su sitio sobre una silueta CC0 en azul; tráquea separada del pulmón y uréteres del riñón por color; riñón izquierdo = espejo del derecho; ojos: iris de «Eye view» sobre un globo ocular a su escala, en las órbitas; esqueleto de LadyofHats / M. Häggström detrás, en tonos de radiografía y sin antebrazos; boca = la dentadura de ese mismo cráneo; colon recortado bajo el sigma (el recto queda detrás de la vejiga); vejiga recortada a su cuerpo; diafragma de LadyofHats con color opaco. Rasterizado a WebP.",
+    "fecha": "2026-12-22",
+    "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-12-22"
   },
   {
     "fichero": "public/rayos-x/radiografia.webp",

@@ -1,6 +1,7 @@
 // Carátulas en escena: el dibujo llena la tarjeta entera (240×135) en vez de
 // ser un símbolo suelto sobre el fondo. Cada una enseña lo que se hace en su
 // juego. Sin hooks: el arte se pinta también en seco (prerender, og).
+import { EUROPA, UE } from './mapas'
 import { Escena, T, Flecha, Balon, destello } from './base'
 
 const circ = (lista, r, fill, extra) => lista.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill={fill} {...extra} />)
@@ -135,28 +136,6 @@ function LaGaleria(p) {
       <rect x="180" y="28" width="44" height="54" fill="#F5E6C8" /><path d="M180 28H206L190 56L180 50Z" fill="#EA580C" /><path d="M206 28H224V60L200 48Z" fill="#0EA5E9" /><path d="M190 56L200 48L214 82H184Z" fill="#1E293B" /><path d="M200 48L224 60V82H214Z" fill="#FACC15" /><circle cx="202" cy="44" r="6" fill="#F8FAFC" stroke="#1E293B" strokeWidth="2" /><circle cx="203" cy="44" r="2" fill="#1E293B" />
       {/* visitante de espaldas */}
       <path d="M106 135Q104 104 122 103Q140 104 138 135Z" fill="#14B8A6" /><circle cx="122" cy="91" r="10" fill="#2B1A10" /><path d="M113 91Q111 104 115 108H129Q133 104 131 91Z" fill="#2B1A10" />
-    </Escena>
-  )
-}
-
-function Spicy(p) {
-  // Una vida entera de decisiones: el camino se bifurca y al fondo está la meta.
-  return (
-    <Escena fondo="#F59E5B" {...p}>
-      <path d="M0 0H240V44H0Z" fill="#F97373" /><circle cx="122" cy="52" r="22" fill="#FEF3C7" />
-      <path d="M0 66L38 38L70 62L98 46L140 64L176 36L212 58L240 44V90H0Z" fill="#9A3B62" />
-      <path d="M0 72Q60 56 120 70T240 66V135H0Z" fill="#3F9A5B" /><path d="M0 100Q60 86 120 100T240 96V135H0Z" fill="#2F8049" />
-      <path d="M96 135Q108 108 112 94Q92 82 50 74L58 70Q104 76 120 88Q140 74 178 68L188 72Q146 80 130 94Q138 110 152 135Z" fill="#334155" />
-      <path d="M123 131V121M122 114V106M121 100V96M108 86L98 82M88 79L78 76M132 86L142 81M152 78L162 75" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" />
-      {/* a un lado, la casa; al otro, la ciudad de los negocios */}
-      <path d="M20 52L38 38L56 52V72H20Z" fill="#FEF3C7" /><path d="M15 54L38 35L61 54" stroke="#B91C1C" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" /><rect x="33" y="58" width="10" height="14" fill="#92400E" /><rect x="46" y="56" width="6" height="6" fill="#38BDF8" />
-      <path d="M182 70V34H198V70ZM200 70V22H216V70ZM218 70V42H232V70Z" fill="#1E3A5F" /><path d="M186 40h3M191 40h3M186 48h3M191 48h3M186 56h3M191 56h3M204 28h3M209 28h3M204 36h3M209 36h3M204 44h3M209 44h3M204 52h3M209 52h3M222 48h3M222 56h3" stroke="#FDE68A" strokeWidth="3" />
-      {/* señal */}
-      <rect x="185" y="82" width="5" height="46" rx="2" fill="#78350F" /><path d="M176 84H216L225 91L216 98H176Z" fill="#F8FAFC" /><path d="M200 102H164L155 109L164 116H200Z" fill="#EDAE49" />
-      <T x={198} y={95.5} s={11} c="#1E3A5F">€€€</T><T x={181} y={113.5} s={11} c="#78350F">?</T>
-      {/* quien decide, con la hucha */}
-      <g transform="translate(4 17)"><path d="M52 135V108Q52 98 64 98T76 108V135Z" fill="#2563EB" /><circle cx="64" cy="85" r="12" fill="#F1C7A5" /><path d="M52 86Q50 70 65 71T76 84Q70 78 62 79Q56 80 55 88Z" fill="#3B2314" />{circ([[61, 86], [69, 86]], 1.5, '#1E293B')}<path d="M62 91Q65 94 69 91" stroke="#7C2D12" strokeWidth="1.5" strokeLinecap="round" />
-      <ellipse cx="82" cy="116" rx="13" ry="10" fill="#F472B6" /><circle cx="94" cy="115" r="4.5" fill="#DB2777" /><path d="M76 107L79 101L84 106Z" fill="#DB2777" /><circle cx="87" cy="112" r="1.4" fill="#1E293B" /><circle cx="81" cy="98" r="5.5" fill="#FACC15" stroke="#B45309" strokeWidth="1.5" /></g>
     </Escena>
   )
 }
@@ -299,27 +278,6 @@ function QueEstilo(p) {
   )
 }
 
-function QueVes(p) {
-  // Veo veo en el parque: la lupa sobre la cometa y la palabra en inglés.
-  return (
-    <Escena fondo="#8FD6F5" {...p}>
-      <circle cx="22" cy="20" r="13" fill="#FDE68A" /><path d="M50 26Q42 26 43 19T54 14Q60 5 70 11T82 20Q83 26 76 26Z" fill="#FFFFFF" />
-      <path d="M0 78Q50 56 110 76T240 68V135H0Z" fill="#7CC46A" /><path d="M0 100Q70 84 140 100T240 94V135H0Z" fill="#5BAA4E" />
-      <path d="M24 96V64" stroke="#8A5A2B" strokeWidth="8" strokeLinecap="round" />{circ([[24, 50], [11, 60], [37, 60]], 15, '#3F9142')}{circ([[14, 58], [30, 46], [35, 64]], 3, '#EF4444')}
-      {/* la niña con la cometa */}
-      <path d="M97 78Q130 74 156 54" stroke="#475569" strokeWidth="1.5" />
-      <path d="M76 126V112M88 126V112" stroke="#C68A5B" strokeWidth="6" strokeLinecap="round" /><path d="M75 127H70M89 127H94" stroke="#B91C1C" strokeWidth="6" strokeLinecap="round" /><path d="M72 86H92L98 114H66Z" fill="#F43F5E" /><path d="M90 90L98 78M73 90L62 98" stroke="#C68A5B" strokeWidth="5.5" strokeLinecap="round" />
-      <circle cx="82" cy="72" r="13.5" fill="#D9A06F" /><path d="M68 74Q64 55 82 55T96 72Q90 62 80 63Q72 64 68 74Z" fill="#2B1A10" /><circle cx="66" cy="68" r="6" fill="#2B1A10" />{circ([[80, 73], [90, 73]], 1.8, '#1E293B')}<path d="M81 79Q85 83 89 79" stroke="#7C2D12" strokeWidth="1.8" strokeLinecap="round" />
-      {/* el perro */}
-      <path d="M116 112Q108 108 110 100" stroke="#F8FAFC" strokeWidth="5" strokeLinecap="round" /><rect x="114" y="106" width="30" height="15" rx="7" fill="#F8FAFC" /><path d="M119 120V128M125 120V128M135 120V128M141 120V128" stroke="#F8FAFC" strokeWidth="5" strokeLinecap="round" /><circle cx="124" cy="111" r="5" fill="#8A5A2B" /><circle cx="147" cy="102" r="10" fill="#F8FAFC" /><path d="M141 94Q134 98 138 108Q144 104 144 96Z" fill="#8A5A2B" /><circle cx="150" cy="100" r="1.7" fill="#1E293B" /><circle cx="156.5" cy="104" r="2.2" fill="#1E293B" />
-      {/* la lupa */}
-      <path d="M206 74L228 98" stroke="#7C2D12" strokeWidth="13" strokeLinecap="round" /><circle cx="180" cy="47" r="39" fill="#0F2A44" /><circle cx="180" cy="47" r="33" fill="#C9ECFB" />
-      <path d="M180 21L200 43L180 72L160 43Z" fill="#EF4444" /><path d="M180 21L200 43H180ZM180 43V72L160 43Z" fill="#FACC15" /><path d="M180 21V72M160 43H200" stroke="#7F1D1D" strokeWidth="1.5" /><path d="M157 32A28 28 0 0 1 170 20" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
-      <rect x="166" y="101" width="66" height="27" rx="9" fill="#EDAE49" stroke="#5B3410" strokeWidth="2.5" /><T x={199} y={119.5} s={15} c="#3B2008">a kite!</T>
-    </Escena>
-  )
-}
-
 function RayosX(p) {
   // La radiografía del propio juego (LadyofHats y M. Häggström, dominio
   // público) en el negatoscopio, con la mira sobre las costillas.
@@ -431,7 +389,182 @@ function LaBiblioteca(p) {
   )
 }
 
+function Spicy(p) {
+  // Una vida de decisiones con el dinero: alguien ante la bifurcación y, al
+  // fondo, una moneda que hace de sol.
+  return (
+    <Escena fondo="#2B1B4D" {...p}>
+      <path d="M0 26H240V135H0Z" fill="#5A2A66" /><path d="M0 44H240V135H0Z" fill="#9B3A6A" /><path d="M0 60H240V135H0Z" fill="#DB5C5C" /><path d="M0 74H240V135H0Z" fill="#F08A4B" />
+      <path d="M18 14h.1M52 24h.1M88 10h.1M162 12h.1M206 22h.1M228 8h.1M34 36h.1" stroke="#FDE9C9" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="120" cy="58" r="36" fill="#EDAE49" opacity=".3" /><circle cx="120" cy="58" r="28" fill="#B97A1C" /><circle cx="120" cy="58" r="25" fill="#F6C659" /><circle cx="120" cy="58" r="20" stroke="#B97A1C" strokeWidth="2" />
+      <path d="M129 48A12.5 12.5 0 1 0 129 68M103 55H121M103 61H120" stroke="#8A5410" strokeWidth="4" strokeLinecap="round" />
+      <path d="M0 74L26 58L48 72L74 54L104 78V135H0Z" fill="#4A2352" /><path d="M240 78L214 64L190 78L168 70L136 80V135H240Z" fill="#4A2352" />
+      {/* la casa */}
+      <path d="M18 70L38 54L58 70V88H18Z" fill="#1D1233" /><path d="M46 58V52H51V64" fill="#1D1233" /><path d="M26 72h8v8h-8ZM42 72h8v16h-8Z" fill="#F6C659" />
+      {/* la ciudad */}
+      <path d="M178 90V44H192V90ZM194 90V28H208V90ZM210 90V52H226V90Z" fill="#1D1233" /><path d="M201 28V20" stroke="#1D1233" strokeWidth="2" />
+      <path d="M182 50h2M187 50h2M182 58h2M187 66h2M182 74h2M198 36h2M203 36h2M198 46h2M203 54h2M198 62h2M203 70h2M214 58h2M220 58h2M214 68h2M220 76h2" stroke="#F6C659" strokeWidth="3" />
+      <path d="M0 88Q60 78 120 86T240 84V135H0Z" fill="#2A1640" />
+      {/* el camino que se abre */}
+      <path d="M84 135Q108 116 111 106Q90 94 44 88L56 86Q104 90 121 101Q140 90 186 86L198 88Q152 94 130 106Q134 118 158 135Z" fill="#6B3F7A" />
+      <path d="M121 134V127M60 88.5L72 91M82 93.5L94 97M182 88.5L170 91M160 93.5L148 97" stroke="#F6C659" strokeWidth="2.5" strokeLinecap="round" />
+      {/* quien decide, de espaldas */}
+      <path d="M115 122L113 134M125 122L127 134" stroke="#0E0820" strokeWidth="6" strokeLinecap="round" /><path d="M108 92Q120 86 132 92L130 124H110Z" fill="#0E0820" /><path d="M109 94L104 114M131 94L136 114" stroke="#0E0820" strokeWidth="5" strokeLinecap="round" /><circle cx="120" cy="80" r="7.5" fill="#0E0820" /><path d="M118 86h4v6h-4Z" fill="#0E0820" />
+      <rect x="112" y="95" width="16" height="19" rx="4" fill="#DB5C5C" /><path d="M115 107H125" stroke="#9B3A4A" strokeWidth="2" />
+    </Escena>
+  )
+}
+
+function QueVes(p) {
+  // Como una lámina de vocabulario: el parque al atardecer, la lupa en la
+  // cometa y las etiquetas con lo que falta por nombrar.
+  const etiqueta = (x, y, w, t, c = '#F8FAFC', tc = '#0F2A3A') => <><rect x={x} y={y} width={w} height="17" rx="4" fill={c} /><T x={x + w / 2} y={y + 12.5} s={11} c={tc}>{t}</T></>
+  return (
+    <Escena fondo="#BFE4E3" {...p}>
+      <path d="M0 0H240V30H0Z" fill="#8CCBD6" /><path d="M0 24Q60 16 120 26T240 20V44H0Z" fill="#A6D8DB" />
+      <path d="M0 70L18 52L34 60L58 38L80 58L104 46L130 66L164 48L196 64L240 50V100H0Z" fill="#6FB1AE" />
+      <path d="M0 80Q14 66 28 74Q38 58 56 70Q70 60 84 72Q104 62 120 74Q140 62 160 74Q184 62 204 74Q222 64 240 74V110H0Z" fill="#2F7F78" />
+      <path d="M0 92Q80 80 160 90T240 88V135H0Z" fill="#57A05A" /><path d="M96 135Q112 112 170 104T240 100V135Z" fill="#3B8FB0" /><path d="M128 124Q150 114 176 113M160 128Q190 118 222 117" stroke="#9AD3E4" strokeWidth="2" strokeLinecap="round" />
+      {/* árbol */}
+      <path d="M26 118V74M26 94L16 82M26 88L38 76" stroke="#5B3A24" strokeWidth="6" strokeLinecap="round" /><path d="M2 66Q-2 48 14 44Q18 26 36 32Q54 32 54 50Q62 66 46 74Q30 84 18 76Q4 78 2 66Z" fill="#1F5F4B" /><path d="M10 58Q10 46 22 44Q28 34 40 40Q36 52 24 56Q18 64 10 58Z" fill="#358263" />
+      {/* banco y farola */}
+      <path d="M62 100H98M62 94H98M62 107H100" stroke="#8A4B2A" strokeWidth="4" strokeLinecap="round" /><path d="M66 108V120M95 108V120" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
+      <path d="M112 116V64Q112 58 118 58" stroke="#1E293B" strokeWidth="3.5" strokeLinecap="round" /><path d="M114 58h12l-2 10h-8Z" fill="#F6C659" stroke="#1E293B" strokeWidth="2" strokeLinejoin="round" />
+      {/* cometa bajo la lupa */}
+      <path d="M176 72Q168 92 150 98" stroke="#0F2A3A" strokeWidth="1.5" />
+      <path d="M208 70L230 95" stroke="#0F2A3A" strokeWidth="11" strokeLinecap="round" /><path d="M213 76L229 94" stroke="#EDAE49" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="184" cy="42" r="37" fill="#0F2A3A" /><circle cx="184" cy="42" r="33" stroke="#EDAE49" strokeWidth="2.5" /><circle cx="184" cy="42" r="30" fill="#D9F1F0" /><path d="M155 50Q170 42 184 50T213 46V52A30 30 0 0 1 157 55Z" fill="#B7DFE0" />
+      <path d="M190 16L206 34L178 66L168 30Z" fill="#D94841" /><path d="M190 16L206 34L187 32ZM187 32L178 66L168 30Z" fill="#F6C659" /><path d="M190 16L178 66M168 30L206 34" stroke="#5B1A17" strokeWidth="1.5" /><path d="M178 66Q172 68 173 72" stroke="#0F2A3A" strokeWidth="1.5" /><path d="M160 34A26 26 0 0 1 172 20" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+      {/* etiquetas */}
+      <path d="M62 34L46 42M80 88V82" stroke="#0F2A3A" strokeWidth="1.5" />{etiqueta(58, 22, 34, 'tree')}{etiqueta(62, 71, 42, 'bench')}
+      {etiqueta(150, 108, 50, 'kite?', '#EDAE49', '#3B2008')}
+    </Escena>
+  )
+}
+
+function NombraCompuesto(p) {
+  // El frasco del laboratorio con su fórmula y la etiqueta del nombre en blanco.
+  return (
+    <Escena fondo="#173B45" {...p}>
+      <path d="M0 0H240V40H0Z" fill="#12303A" /><path d="M0 40H240V46H0Z" fill="#0C232B" />
+      <path d="M10 40V16H26V40ZM30 40V8H42V40ZM214 40V12H230V40ZM196 40V20H210V40Z" fill="#285866" /><path d="M12 30H24M32 26H40M216 28H228M198 32H208" stroke="#5FA7B5" strokeWidth="5" />
+      <path d="M0 112H240V135H0Z" fill="#C68B52" /><path d="M0 112H240V117H0Z" fill="#E0AC74" />
+      {/* frasco de óxido de hierro */}
+      <path d="M36 14H84V28H36Z" fill="#0C1B22" /><path d="M40 28H80V36Q102 42 102 60V114Q102 120 96 120H24Q18 120 18 114V60Q18 42 40 36Z" fill="#E8F4F3" opacity=".28" />
+      <path d="M22 72Q40 64 60 72T98 70V113Q98 117 94 117H26Q22 117 22 113Z" fill="#A63A1E" /><path d="M22 72Q40 64 60 72T98 70V78Q80 84 60 78T22 80Z" fill="#CF5A2E" />
+      <path d="M40 30V36Q18 42 18 60V114Q18 120 24 120H96Q102 120 102 114V60Q102 42 80 36V30" stroke="#D5ECEC" strokeWidth="3" strokeLinejoin="round" /><path d="M27 58Q28 48 38 45" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+      <rect x="26" y="78" width="68" height="32" rx="3" fill="#FFF8E7" /><path d="M26 82H94" stroke="#EDAE49" strokeWidth="3" />
+      <T x={46} y={103} s={18} c="#7A2412" w={900}>Fe</T><T x={62} y={107} s={11} c="#7A2412" w={900}>2</T><T x={74} y={103} s={18} c="#7A2412" w={900}>O</T><T x={86} y={107} s={11} c="#7A2412" w={900}>3</T>
+      {/* las cargas que se cruzan */}
+      <circle cx="140" cy="38" r="20" fill="#E0703A" /><path d="M126 32A15 15 0 0 1 136 24" stroke="#FFD9C2" strokeWidth="3" strokeLinecap="round" /><T x={138} y={45} s={17} c="#FFFFFF" w={900}>Fe</T><T x={164} y={24} s={14} c="#FFC9A8" w={900}>3+</T>
+      <circle cx="206" cy="62" r="15" fill="#D6455D" /><path d="M196 57A11 11 0 0 1 203 51" stroke="#FFD1D8" strokeWidth="3" strokeLinecap="round" /><T x={206} y={68} s={16} c="#FFFFFF" w={900}>O</T><T x={226} y={50} s={14} c="#FFB3BF" w={900}>2−</T>
+      <path d="M161 46L189 56" stroke="#EDAE49" strokeWidth="5" strokeLinecap="round" />
+      {/* la etiqueta por rellenar */}
+      <g transform="rotate(-5 172 100)"><path d="M118 100L130 86H224Q228 86 228 90V110Q228 114 224 114H130Z" fill="#FFF8E7" /><circle cx="132" cy="100" r="3.5" fill="#173B45" /><path d="M146 104H176M184 104H214" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" /><path d="M146 95H200" stroke="#D6CDB6" strokeWidth="3" strokeLinecap="round" /></g>
+      <path d="M128 99Q112 98 101 88" stroke="#FFF8E7" strokeWidth="1.5" />
+    </Escena>
+  )
+}
+
+function FuerzaNeta(p) {
+  // Una caja en el muelle, tirada por dos cables con fuerzas distintas.
+  return (
+    <Escena fondo="#F0B067" {...p}>
+      <path d="M0 0H240V28H0Z" fill="#E88B4F" /><circle cx="196" cy="34" r="17" fill="#FDE9C9" />
+      <path d="M0 80V52H18V44H46V80ZM170 80V58H206V48H240V80Z" fill="#B9603F" /><path d="M14 80V14H20V80M8 18H92M17 6L88 18M17 6L4 18V24M70 18V36" stroke="#8A3F2F" strokeWidth="4" strokeLinejoin="round" /><path d="M62 36h16v9h-16Z" fill="#8A3F2F" />
+      <path d="M0 78H240V96H0Z" fill="#2E7C93" /><path d="M14 86H44M150 84H186M196 90H228" stroke="#7FC3D0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M0 96H240V135H0Z" fill="#4B5563" /><path d="M0 96H240V102H0Z" fill="#6B7280" /><path d="M0 118H240" stroke="#EDAE49" strokeWidth="4" strokeDasharray="16 10" />
+      {/* contenedor */}
+      <rect x="80" y="48" width="76" height="58" rx="2" fill="#1D5FA8" /><path d="M89 55V99M99 55V99M109 55V99M119 55V99M129 55V99M139 55V99M148 55V99" stroke="#174C87" strokeWidth="4" /><rect x="80" y="48" width="76" height="58" rx="2" stroke="#0E2F57" strokeWidth="4" /><circle cx="118" cy="77" r="15" fill="#F8FAFC" /><T x={118} y={83.5} s={18} c="#0E2F57" fontStyle="italic" w={900}>m</T>
+      {/* las dos fuerzas y el resultado */}
+      <path d="M78 72H46V60L14 79L46 98V86H78Z" fill="#D9413B" stroke="#FFFFFF" strokeWidth="2.5" strokeLinejoin="round" /><T x={52} y={83} s={12} c="#FFFFFF" w={900}>20 N</T>
+      <path d="M158 68H196V54L236 79L196 104V90H158Z" fill="#1E9E62" stroke="#FFFFFF" strokeWidth="2.5" strokeLinejoin="round" /><T x={189} y={84} s={14} c="#FFFFFF" w={900}>50 N</T>
+      <path d="M92 28H128V20L146 33L128 46V38H92Z" fill="#EDAE49" stroke="#5B3410" strokeWidth="2.5" strokeLinejoin="round" /><T x={113} y={37} s={11} c="#3B2008" w={900}>?</T>
+    </Escena>
+  )
+}
+
+function ClaveDicotomica(p) {
+  // La clave: cada pregunta abre dos caminos y al final está el ser vivo.
+  const hoja = (x, y, a, c) => <path key={`${x}-${y}`} d={`M${x} ${y}q14 -16 34 -4q-14 16 -34 4Z`} fill={c} transform={`rotate(${a} ${x} ${y})`} />
+  return (
+    <Escena fondo="#12402F" {...p}>
+      {[[-6, 20, 20], [4, 60, -30], [-8, 100, 10], [214, 8, 140], [226, 50, 170], [212, 120, -20], [100, 134, -60], [60, 6, 60]].map(([x, y, a], i) => hoja(x, y, a, i % 2 ? '#1C5A41' : '#0D3325'))}
+      <path d="M120 34V48M120 48H64V58M120 48H180V58M64 76V86M64 86H34V92M64 86H96V92" stroke="#F3E7C9" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="120" cy="22" r="16" fill="#EDAE49" /><T x={120} y={30} s={22} c="#3B2008" w={900}>?</T><circle cx="64" cy="68" r="12" fill="#EDAE49" /><T x={64} y={74.5} s={17} c="#3B2008" w={900}>?</T>
+      {/* mariposa */}
+      <rect x="8" y="90" width="50" height="40" rx="7" fill="#F3E7C9" />
+      <path d="M33 110Q22 92 14 98Q12 110 33 112ZM33 110Q44 92 52 98Q54 110 33 112Z" fill="#E0703A" /><path d="M33 112Q18 112 19 122Q28 128 33 113ZM33 112Q48 112 47 122Q38 128 33 113Z" fill="#C2491D" /><path d="M33 102V122M33 103L28 95M33 103L38 95" stroke="#2A1A10" strokeWidth="2.5" strokeLinecap="round" />{[[19, 102], [47, 102], [24, 119], [42, 119]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="#FDE9C9" />)}
+      {/* escarabajo */}
+      <rect x="71" y="90" width="50" height="40" rx="7" fill="#F3E7C9" />
+      <path d="M84 104L78 100M83 111H76M85 118L79 123M108 104L114 100M109 111H116M107 118L113 123M92 97L88 93M100 97L104 93" stroke="#2A1A10" strokeWidth="2.2" strokeLinecap="round" /><ellipse cx="96" cy="112" rx="13" ry="14" fill="#0F766E" /><path d="M96 101V126" stroke="#073B37" strokeWidth="2" /><path d="M85 105Q96 92 107 105Q96 109 85 105Z" fill="#1E293B" /><path d="M89 110Q88 116 91 120" stroke="#7FE0D0" strokeWidth="2.5" strokeLinecap="round" />
+      {/* lagarto sobre la piedra */}
+      <rect x="136" y="60" width="92" height="70" rx="9" fill="#F3E7C9" /><path d="M142 124Q146 102 172 102T220 124Z" fill="#9AA3A0" /><path d="M150 124Q156 110 172 109" stroke="#C5CCC8" strokeWidth="3" strokeLinecap="round" />
+      <path d="M214 74Q224 84 212 92T186 98" stroke="#3E8E41" strokeWidth="6" strokeLinecap="round" /><path d="M160 90Q172 84 192 96Q196 102 188 104Q170 104 158 96Z" fill="#4DA851" /><path d="M164 88Q152 72 142 82Q140 90 152 94Z" fill="#4DA851" /><path d="M168 100L162 109M184 102L190 111M174 92L182 82" stroke="#3E8E41" strokeWidth="4.5" strokeLinecap="round" /><circle cx="150" cy="83" r="2.2" fill="#1C1917" /><path d="M166 92Q176 90 187 98" stroke="#F6C659" strokeWidth="2.5" strokeDasharray="1 5" strokeLinecap="round" />
+      <circle cx="218" cy="66" r="11" fill="#1E9E62" stroke="#12402F" strokeWidth="2.5" /><path d="M213 66L217 70L223.5 62" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </Escena>
+  )
+}
+
+function MideElVerso(p) {
+  // «Con diez cañones por banda» (Espronceda): ocho sílabas contadas, y el barco.
+  const silabas = [['Con', 26], ['diez', 56], ['ca', 85], ['ño', 102], ['nes', 122], ['por', 152], ['ban', 184], ['da', 206]]
+  return (
+    <Escena fondo="#14244F" {...p}>
+      <circle cx="186" cy="38" r="26" fill="#F3E7C9" opacity=".18" /><circle cx="186" cy="38" r="19" fill="#F3E7C9" /><circle cx="180" cy="33" r="3.5" fill="#DDCDA3" /><circle cx="192" cy="43" r="2.5" fill="#DDCDA3" />
+      <path d="M20 16h.1M48 30h.1M126 12h.1M150 24h.1M226 14h.1M14 46h.1M222 56h.1" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+      <path d="M0 70Q30 64 60 70T120 70T180 70T240 70V135H0Z" fill="#1F4B80" /><path d="M160 76H212M168 82H204M174 88H198" stroke="#F3E7C9" strokeOpacity=".6" strokeWidth="2.5" strokeLinecap="round" />
+      {/* el velero bergantín */}
+      <path d="M44 60H126L114 77H56Z" fill="#3B1D12" /><path d="M48 64H122" stroke="#EDAE49" strokeWidth="2" /><path d="M68 60V14M96 60V10M126 60L142 50" stroke="#24110A" strokeWidth="3" strokeLinecap="round" />
+      <path d="M54 22Q68 18 82 22Q86 32 82 40Q68 36 54 40Q58 32 54 22ZM52 43Q68 39 84 43Q88 50 84 57Q68 54 52 57Q56 50 52 43Z" fill="#F8F1DE" /><path d="M86 16Q98 12 110 16Q114 27 110 36Q98 32 86 36Q90 27 86 16ZM87 40Q99 36 113 40Q117 49 113 57Q99 53 87 57Q91 49 87 40Z" fill="#E7DCC0" /><path d="M114 24L138 51L116 56Z" fill="#F8F1DE" /><path d="M96 10L110 5L96 2Z" fill="#D9413B" />
+      <path d="M34 78Q46 73 58 78T82 78T106 78T132 78" stroke="#8FC1E3" strokeWidth="3" strokeLinecap="round" />
+      {/* el verso */}
+      <path d="M8 88Q120 82 232 88V130Q120 124 8 130Z" fill="#F3E3BD" /><path d="M8 88Q120 82 232 88" stroke="#C9AE74" strokeWidth="2" />
+      {silabas.map(([s, x], i) => <g key={i}><T x={x} y={106} s={12} c="#3B1D12">{s}</T><path d={`M${x - 9} 110Q${x} 116 ${x + 9} 110`} stroke="#C2491D" strokeWidth="2" strokeLinecap="round" /><T x={x} y={124} s={9} c="#C2491D" w={900}>{i + 1}</T></g>)}
+    </Escena>
+  )
+}
+
+function Climograma(p) {
+  // El climograma mediterráneo sobre su paisaje: lluvia en barras, temperatura en rojo.
+  const lluvia = [44, 38, 34, 32, 22, 11, 4, 8, 26, 46, 52, 48]
+  const temp = [[27, 78], [44, 74], [61, 67], [78, 59], [95, 48], [112, 37], [129, 29], [146, 30], [163, 40], [180, 54], [197, 68], [214, 76]]
+  return (
+    <Escena fondo="#F7C98B" {...p}>
+      <circle cx="138" cy="24" r="14" fill="#FFF1C9" /><path d="M0 72L40 46L78 66L120 42L170 64L206 48L240 62V135H0Z" fill="#E39A62" /><path d="M0 84Q60 70 120 82T240 78V135H0Z" fill="#C97845" />
+      <path d="M12 30Q2 30 4 20T18 14Q26 2 40 8T58 18Q66 28 54 30Z" fill="#7C8CA8" /><path d="M16 36L12 46M30 36L26 46M44 36L40 46" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+      <path d="M190 26Q182 26 184 18T196 13Q203 4 214 9T228 17Q234 26 224 26Z" fill="#7C8CA8" /><path d="M194 32L190 42M208 32L204 42M222 32L218 42" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+      <rect x="14" y="22" width="212" height="102" rx="4" fill="#0F2740" opacity=".78" /><path d="M18 48H222M18 73H222M18 98H222" stroke="#FFFFFF" strokeOpacity=".15" />
+      {lluvia.map((h, i) => <g key={i}><rect x={21 + i * 17} y={118 - h} width="12" height={h} rx="1.5" fill="#4EA5F0" /><rect x={21 + i * 17} y={118 - h} width="4" height={h} rx="1.5" fill="#9CD0FF" /></g>)}
+      <path d={'M' + temp.map(q => q.join(' ')).join('L')} stroke="#0F2740" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" /><path d={'M' + temp.map(q => q.join(' ')).join('L')} stroke="#F25C4A" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
+      {temp.map(([x, y]) => <circle key={x} cx={x} cy={y} r="3" fill="#FFFFFF" />)}
+      <path d="M18 118H222" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" /><T x={34} y={38} s={13} c="#FF9A8C" w={900}>°C</T><T x={205} y={38} s={13} c="#9CD0FF" w={900}>mm</T>
+    </Escena>
+  )
+}
+
+function GeoMapa(p) {
+  // Europa de cerca, cada país de un color, y la chincheta en el que hay que decir.
+  const tonos = ['#5FB49C', '#E9C46A', '#F4A261', '#8AB17D', '#7FA6D6', '#D98C8C']
+  return (
+    <Escena fondo="#1B5E86" {...p}>
+      <path d="M-10 20Q40 40 60 90T40 150M0 0Q60 30 80 90" stroke="#2A76A3" strokeWidth="3" />
+      <g transform="translate(-96 -131) scale(1.9)">
+        <path d={EUROPA} fill="#C9BFA5" stroke="#1B4B6B" strokeWidth=".7" />
+        {UE.map((d, i) => <path key={i} d={d} fill={i === 18 ? '#D9413B' : tonos[(i * 5 + 1) % 6]} stroke="#FFFFFF" strokeWidth=".9" strokeLinejoin="round" />)}
+      </g>
+      <ellipse cx="122" cy="77" rx="9" ry="3" fill="#0F2A3A" opacity=".4" /><path d="M122 76Q102 50 102 38A20 20 0 0 1 142 38Q142 50 122 76Z" fill="#EDAE49" stroke="#3B2008" strokeWidth="2.5" strokeLinejoin="round" /><circle cx="122" cy="38" r="12" fill="#FFF8E7" /><T x={122} y={45} s={19} c="#3B2008" w={900}>?</T>
+    </Escena>
+  )
+}
+
 export const ARTE_ESCENAS = {
+  'nombra-compuesto': NombraCompuesto,
+  'fuerza-neta': FuerzaNeta,
+  'clave-dicotomica': ClaveDicotomica,
+  'mide-el-verso': MideElVerso,
+  climograma: Climograma,
+  geomapa: GeoMapa,
   portero: Portero,
   rebajas: Rebajas,
   'bajo-presion': BajoPresion,

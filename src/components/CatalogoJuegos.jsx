@@ -16,6 +16,7 @@ import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
 import { ESTADO_JUGAR } from '../lib/arranqueDirecto'
 import ChipsPlegables from './ChipsPlegables'
+import { IconoMateria } from './IconosMateria'
 
 // Materia de cada juego del catálogo, por su ruta (el registro manda)
 const MATERIA_POR_RUTA = {}
@@ -51,8 +52,8 @@ export default function CatalogoJuegos({ excluir = null, className = '' }) {
   return (
     <section className={className}>
       <ChipsPlegables activo={materia} claseChip={chip}
-        items={[{ id: 'todas', label: `🔥 ${tr({ es: 'Los más jugados', en: 'Most played', ca: 'Els més jugats' })}` },
-          ...conJuegos.map(s => ({ id: s.id, label: `${s.emoji} ${s.label[lang] ?? s.label.es}` }))]}
+        items={[{ id: 'todas', icono: <IconoMateria id="todas" />, label: tr({ es: 'Los más jugados', en: 'Most played', ca: 'Els més jugats' }) },
+          ...conJuegos.map(s => ({ id: s.id, icono: <IconoMateria id={s.id} />, label: s.label[lang] ?? s.label.es }))]}
         onElige={id => { setMateria(id); if (id !== 'todas') trackEvent('catalogo_materia', { item_id: id }) }} />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-3">
         {visibles.map(g => (

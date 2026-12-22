@@ -192,26 +192,6 @@ function GeoRush(p) {
   )
 }
 
-function GeoMapa(p) {
-  return (
-    <Lienzo {...p}>
-      <rect x="18" y="14" width="204" height="108" rx="10" fill="#0C4A6E" />
-      <path d="M18 68H222M120 14V122" stroke="#0EA5E9" strokeOpacity=".15" strokeWidth="1" />
-      <g fill="#0F766E">
-        <path d="M38 30Q58 22 78 30Q86 42 74 52Q62 58 56 70Q46 62 44 52Q32 44 38 30Z" />
-        <path d="M66 72Q78 68 82 82Q80 100 70 112Q62 98 62 86Q60 76 66 72Z" />
-        <path d="M110 30Q124 26 132 34Q128 42 118 44Q110 42 110 30Z" />
-        <path d="M112 50Q130 48 136 60Q134 80 124 96Q114 84 110 70Q108 56 112 50Z" />
-        <path d="M136 28Q168 22 194 32Q202 46 188 56Q170 62 154 54Q140 48 136 38Z" />
-        <path d="M176 84Q192 80 200 90Q196 100 182 100Q170 96 176 84Z" />
-      </g>
-      <path d="M158 42Q170 40 172 50Q168 62 161 57Q154 50 158 42Z" fill="#FBBF24" />
-      <circle cx="164" cy="50" r="15" stroke="#FBBF24" strokeWidth="2" />
-      <path d="M164 31V35M164 65V69M145 50H149M179 50H183" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
-    </Lienzo>
-  )
-}
-
 function Coordenadas(p) {
   return (
     <Lienzo {...p}>
@@ -378,23 +358,6 @@ function PiramidePoblacion(p) {
   )
 }
 
-function Climograma(p) {
-  // Un climograma mediterráneo: barras de lluvia que se hunden en verano bajo
-  // la línea de temperatura (los meses secos, en naranja).
-  const lluvia = [62, 50, 44, 40, 30, 14, 5, 9, 38, 70, 74, 66]
-  const temp = [10, 11, 13, 15, 19, 23, 26, 26, 23, 19, 14, 11]
-  const X = m => 56 + m * 11.5, Y = u => 118 - u * 1.9
-  return (
-    <Lienzo {...p}>
-      <path d="M50 18V118H196" stroke="#94A3B8" strokeWidth="2" />
-      {lluvia.map((v, m) => <rect key={m} x={X(m) - 4} y={Y(v / 2)} width="8" height={118 - Y(v / 2)} rx="1.5" fill={v < 2 * temp[m] ? '#FB923C' : '#3B82F6'} />)}
-      <path d={temp.map((t, m) => `${m ? 'L' : 'M'}${X(m)} ${Y(t)}`).join('')} stroke="#EF4444" strokeWidth="3" strokeLinejoin="round" />
-      <T x={30} y={30} s={12} c="#FCA5A5">°C</T>
-      <T x={214} y={30} s={12} c="#93C5FD">mm</T>
-    </Lienzo>
-  )
-}
-
 function TablaVerdad(p) {
   const filas = [['V', 'V', 'V'], ['V', 'F', 'F'], ['F', 'V', 'V'], ['F', 'F', null]]
   return (
@@ -495,7 +458,6 @@ export const ARTE_HISTORIA_GEO = {
   portadas: Portadas,
   'epocas-historicas': EpocasHistoricas,
   georush: GeoRush,
-  geomapa: GeoMapa,
   coordenadas: Coordenadas,
   'piramide-poblacion': PiramidePoblacion,
   'europa-27': Europa27,
@@ -507,5 +469,4 @@ export const ARTE_HISTORIA_GEO = {
   'rios-montanas': RiosMontanas,
   'quien-decide': QuienDecide,
   'tabla-verdad': TablaVerdad,
-  climograma: Climograma,
 }
