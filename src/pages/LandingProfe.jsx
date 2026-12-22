@@ -10,6 +10,15 @@ import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import { LANDINGS_PROFE, LANDING_PROFE } from '../data/landingsProfe'
 import { trackEvent } from '../lib/analytics'
 import { DEMOS } from '../components/profesor/DemosLanding'
+import { PasarLista, Cuaderno, Candado, Pupitre } from '../components/IconosProfesor'
+import { Lista, Trofeo, Libro, Pizarra, Familia } from '../components/Iconos'
+
+// El icono propio de cada página de herramienta (la clave es su emoji).
+const ICONOS = { '📋': PasarLista, '📒': Cuaderno, '📝': Lista, '🏆': Trofeo, '🏠': Libro, '🔐': Candado, '📽️': Pizarra, '🏫': Pupitre, '👪': Familia }
+function IconoPagina({ emoji, className }) {
+  const Icono = ICONOS[emoji]
+  return Icono ? <Icono className={className} /> : null
+}
 
 function FaqSchema({ faq, tr }) {
   const schema = {
@@ -55,7 +64,7 @@ export default function LandingProfe() {
 
       <header className={demo && !demo.ancho ? 'grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-10 items-center' : ''}>
         <div>
-          <p className="text-teal-300 text-[11px] font-black uppercase tracking-widest">{l.emoji} {tr(l.kicker)} · {tr({ es: 'Gratis', ca: 'Gratis' })}</p>
+          <p className="text-teal-300 text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"><IconoPagina emoji={l.emoji} className="w-4 h-4" /> {tr(l.kicker)} · {tr({ es: 'Gratis', ca: 'Gratis' })}</p>
           <h1 className="text-white font-black text-3xl sm:text-5xl leading-[1.08] mt-2">{tr(l.h1)}</h1>
           <p className="text-white/70 text-lg sm:text-xl mt-4 leading-snug">{tr(l.sub)}</p>
           <div className="flex flex-wrap gap-3 mt-6">
@@ -133,7 +142,7 @@ export default function LandingProfe() {
         <div className="grid sm:grid-cols-3 gap-3 mt-4">
           {rel.map(r => (
             <Link key={r.slug} to={localPath(`/profesores/${r.slug}`)} className="rounded-2xl border border-white/10 bg-white/[0.03] hover:border-teal-400/40 p-4">
-              <p className="text-2xl">{r.emoji}</p>
+              <IconoPagina emoji={r.emoji} className="w-7 h-7" />
               <p className="text-white font-bold text-sm mt-1">{tr(r.kicker)}</p>
             </Link>
           ))}

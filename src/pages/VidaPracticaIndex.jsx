@@ -7,6 +7,8 @@
 // examen tipo test y punto, así que sus tarjetas van directas al examen en
 // vez de a /estudiar/vida-practica/<tema>, que espera un escenario.
 import { Link } from 'react-router-dom'
+import { ArteJuego } from '../components/arte'
+import { IconoPractica } from '../components/IconosPractica'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
 import { SCENARIOS } from '../data/primerosAuxiliosEscenarios'
@@ -16,22 +18,22 @@ import { ArteMateria } from '../components/arte/materias'
 // examen. Primeros Auxilios sí los tiene, y su lista completa va más abajo.
 const BLOQUES = [
   {
-    id: 'seguridad-vial', emoji: '🚸', path: '/examen/seguridad-vial',
+    id: 'seguridad-vial', path: '/examen/seguridad-vial',
     titulo: { es: 'Seguridad Vial', en: 'Road Safety', ca: 'Seguretat Viària' },
     sub: { es: 'Peatón, bici y patinete', en: 'On foot, bike and scooter', ca: 'Vianant, bici i patinet' },
   },
   {
-    id: 'senal-a-senal', emoji: '🚦', path: '/juegos/senal-a-senal',
+    id: 'senal-a-senal', path: '/juegos/senal-a-senal',
     titulo: { es: 'Señal a Señal (juego)', en: 'Sign by Sign (game)', ca: 'Senyal a Senyal (joc)' },
     sub: { es: 'Señales de tráfico dibujadas', en: 'Drawn road signs', ca: 'Senyals de trànsit dibuixats' },
   },
   {
-    id: 'ojo-al-mensaje', emoji: '🎣', path: '/juegos/ojo-al-mensaje',
+    id: 'ojo-al-mensaje', path: '/juegos/ojo-al-mensaje',
     titulo: { es: 'Ojo al Mensaje (juego)', en: 'Check the Message (game)', ca: 'Ull al Missatge (joc)' },
     sub: { es: 'Caza los timos y los peligros', en: 'Spot scams and dangers', ca: 'Caça les estafes i els perills' },
   },
   {
-    id: 'internet-seguro', emoji: '🔐', path: '/examen/internet-seguro',
+    id: 'internet-seguro', path: '/examen/internet-seguro',
     titulo: { es: 'Internet Seguro', en: 'Online Safety', ca: 'Internet Segur' },
     sub: { es: 'Privacidad, estafas y convivencia', en: 'Privacy, scams and behaviour', ca: 'Privacitat, estafes i convivència' },
   },
@@ -71,7 +73,9 @@ export default function VidaPracticaIndex() {
           {BLOQUES.map(b => (
             <Link key={b.id} to={localPath(b.path)}
               className="inline-block text-left rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/30 p-4 transition-all">
-              <span className="text-2xl block mb-1">{b.emoji}</span>
+              {b.path.startsWith('/juegos/')
+                ? <ArteJuego slug={b.id} className="w-16 h-9 block mb-2" />
+                : <IconoPractica id={b.id} className="w-9 h-9 mb-2" />}
               <p className="text-white text-sm font-bold">{tr(b.titulo)}</p>
               <p className="text-white/40 text-xs mt-0.5">{tr(b.sub)}</p>
             </Link>
@@ -96,7 +100,7 @@ export default function VidaPracticaIndex() {
               to={localPath(`/estudiar/vida-practica/${esc.id}`)}
               className="w-full text-left rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/30 p-4 transition-all flex items-center gap-4"
             >
-              <span className="text-3xl shrink-0">{esc.emoji}</span>
+              <IconoPractica id={esc.id} className="w-11 h-11 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-white font-bold">{tr(esc.titulo)}</p>
                 <p className="text-white/40 text-xs mt-0.5">{tr(esc.situacionInicial.texto)}</p>
@@ -114,13 +118,13 @@ export default function VidaPracticaIndex() {
         <div className="grid grid-cols-2 gap-3">
           <Link to={localPath('/juegos/reaccion')}
             className="inline-block text-left rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/30 p-4 transition-all">
-            <span className="text-2xl block mb-1">🚨</span>
+            <ArteJuego slug="reaccion" className="w-16 h-9 block mb-2" />
             <p className="text-white text-sm font-bold">{tr({ es: 'Juego Reacción', en: 'Reacción game', ca: 'Joc Reacció' })}</p>
             <p className="text-white/40 text-xs mt-0.5">{tr({ es: 'Arcade con reloj', en: 'Clock-based arcade', ca: 'Arcade amb rellotge' })}</p>
           </Link>
           <Link to={localPath('/examen/primeros-auxilios')}
             className="inline-block text-left rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/30 p-4 transition-all">
-            <span className="text-2xl block mb-1">📝</span>
+            <IconoPractica id="examen" className="w-9 h-9 mb-2" />
             <p className="text-white text-sm font-bold">{tr({ es: 'Examen tipo test', en: 'Quiz exam', ca: 'Examen tipus test' })}</p>
             <p className="text-white/40 text-xs mt-0.5">{tr({ es: 'Preguntas rápidas', en: 'Quick questions', ca: 'Preguntes ràpides' })}</p>
           </Link>

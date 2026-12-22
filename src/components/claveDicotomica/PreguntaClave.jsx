@@ -38,12 +38,13 @@ export default function PreguntaClave({ ronda, revelado, onResponder }) {
           escritos siguen ahí porque la clave pregunta cosas que no se ven en
           una foto (si mama leche, si pone huevos). La leyenda no dice el grupo. */}
       <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] overflow-hidden mb-3">
-        <div className="relative w-full h-52 sm:h-60 bg-black/30">
+        <div className="relative w-full h-52 sm:h-60 bg-black/30 overflow-hidden">
           {sinImagen
             ? <span className="absolute inset-0 grid place-items-center text-7xl">{ser.emoji ?? '🔍'}</span>
-            : <img src={imagenSer(ronda.ser)} alt={nombreSer(ronda, l)} className="w-full h-full object-contain" draggable={false}
-                onError={() => setSinImagen(true)} />}
-          <span className="absolute bottom-1 right-2 text-[9px] text-white/35">{tr({ es: 'Ilustración', en: 'Illustration', ca: 'Il·lustració' })}</span>
+            : <><img src={imagenSer(ronda.ser)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60" draggable={false} />
+              <img src={imagenSer(ronda.ser)} alt={nombreSer(ronda, l)} className="relative w-full h-full object-contain" draggable={false}
+                onError={() => setSinImagen(true)} /></>}
+          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[9.5px] text-white/85">{tr({ es: 'Imagen hecha con IA', en: 'AI-made image', ca: 'Imatge feta amb IA' })}</span>
         </div>
         <div className="p-3">
           <p className="text-white font-black text-lg leading-tight">{nombreSer(ronda, l)}</p>

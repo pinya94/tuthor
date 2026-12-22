@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOEstatico from '../components/SEOEstatico'
+import { ArteMateria } from '../components/arte/materias'
 
 const IDIOMAS = [
   {
@@ -11,8 +12,6 @@ const IDIOMAS = [
       en: 'Spanish grammar, spelling and syntax.',
       ca: 'Gramàtica, ortografia i sintaxi de l\'espanyol.',
     },
-    emoji: '✏️',
-    gradient: 'from-red-500 to-yellow-500',
     niveles: { es: 'Primaria y ESO', en: 'Primary & Secondary', ca: 'Primària i ESO' },
   },
   {
@@ -23,57 +22,32 @@ const IDIOMAS = [
       en: 'English grammar: tenses, passive voice, phrasal verbs and more.',
       ca: 'Gramàtica anglesa: temps verbals, passiva, phrasal verbs i més.',
     },
-    emoji: '💬',
-    gradient: 'from-blue-700 to-red-600',
     niveles: { es: 'Primaria y ESO', en: 'Primary & Secondary', ca: 'Primària i ESO' },
   },
 ]
 
 export default function IdiomasIndex() {
-  const { lang, localPath } = useLang()
-  const en = lang === 'en'
-  const ca = lang === 'ca'
-
+  const { tr, localPath } = useLang()
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">
       <SEOEstatico path="/estudiar/idiomas" />
       <div className="text-center mb-8">
-        <p className="text-white/40 text-sm mb-1">
-          {ca ? 'Estudiar · Idiomes' : en ? 'Study · Languages' : 'Estudiar · Idiomas'}
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
-          {ca ? 'Tria un idioma' : en ? 'Pick a language' : 'Elige un idioma'}
-        </h1>
-        <p className="text-white/40 mt-1 text-sm">
-          {ca ? 'Gramàtica i ortografia' : en ? 'Grammar and spelling' : 'Gramática y ortografía'}
-        </p>
+        <p className="text-white/40 text-sm mb-1">{tr({ es: 'Estudiar · Idiomas', en: 'Study · Languages', ca: 'Estudiar · Idiomes' })}</p>
+        <h1 className="text-2xl sm:text-3xl font-black text-white">{tr({ es: 'Elige un idioma', en: 'Pick a language', ca: 'Tria un idioma' })}</h1>
+        <p className="text-white/40 mt-1 text-sm">{tr({ es: 'Gramática y ortografía', en: 'Grammar and spelling', ca: 'Gramàtica i ortografia' })}</p>
       </div>
 
-      <div className="max-w-2xl mx-auto w-full space-y-4">
+      <div className="max-w-2xl mx-auto w-full grid sm:grid-cols-2 gap-4">
         {IDIOMAS.map(idioma => (
-          <Link
-            key={idioma.id}
-            to={localPath(`/estudiar/idiomas/${idioma.id}`)}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40"
-          >
-            <div className={`bg-gradient-to-br ${idioma.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-4xl">{idioma.emoji}</span>
-                    <div>
-                      <h3 className="font-black text-white text-2xl leading-tight">{idioma.titulo[lang] || idioma.titulo.es}</h3>
-                      <p className="text-white/60 text-xs">{idioma.niveles[lang] || idioma.niveles.es}</p>
-                    </div>
-                  </div>
-                  <p className="text-white/75 text-sm leading-relaxed">{idioma.desc[lang] || idioma.desc.es}</p>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
+          <Link key={idioma.id} to={localPath(`/estudiar/idiomas/${idioma.id}`)}
+            className="group block rounded-2xl overflow-hidden bg-[#141b2e] border border-white/[0.08] hover:border-white/20 transition-colors">
+            <div className="relative aspect-video border-b border-white/[0.06] overflow-hidden">
+              <ArteMateria id={idioma.id} className="absolute inset-0 w-full h-full p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+            </div>
+            <div className="p-4">
+              <h2 className="font-black text-white text-xl leading-tight">{tr(idioma.titulo)}</h2>
+              <p className="text-white/45 text-xs mt-0.5">{tr(idioma.niveles)}</p>
+              <p className="text-white/70 text-sm leading-relaxed mt-2">{tr(idioma.desc)}</p>
             </div>
           </Link>
         ))}

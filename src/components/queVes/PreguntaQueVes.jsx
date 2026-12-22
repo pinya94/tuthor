@@ -4,41 +4,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { esCorrecta, explicacion, fraseCorrecta } from '../../lib/queVes'
-
-const FichaVisual = ({ id, x, y, lado, tipo }) => (
-  <image href={`/que-ves/${id}.webp`} x={x - lado / 2} y={y - lado / 2}
-    width={lado} height={lado} data-tipo={tipo} />
-)
-
-export function Escena({ esc, etiqueta = 'Park' }) {
-  const xs = esc.ninos.length === 2 ? [95, 245] : [62, 180, 298]
-  const fila = (id, x0, dx, y, lado) => Array.from({ length: esc.grupos[id] }, (_, i) => (
-    <FichaVisual key={i} id={id} tipo={id} x={x0 + i * dx} y={y} lado={lado} />
-  ))
-  return (
-    <svg viewBox="0 0 360 240" className="w-full h-auto block select-none" role="img" aria-label={etiqueta}>
-      <rect width="360" height="100" fill="#1d3b63" />
-      <rect y="100" width="360" height="140" fill="#1f5130" />
-      <circle cx="330" cy="26" r="16" fill="#fcd34d" />
-      {fila('birds', 34, 34, 30, 26)}
-      <ellipse cx="292" cy="206" rx="64" ry="26" fill="#2563eb" fillOpacity=".75" />
-      {fila('ducks', 248, 22, 206, 20)}
-      {fila('flowers', 22, 24, 218, 22)}
-      {fila('butterflies', 26, 26, 184, 22)}
-      {esc.ninos.map((p, i) => {
-        const x = xs[i]
-        return (
-          <g key={p.n}>
-            <rect x={x - 50} y={86} width={92} height={76} rx={12} fill="#ffffff" fillOpacity=".08" stroke="#ffffff" strokeOpacity=".18" />
-            <FichaVisual id={`${p.he}-${p.accion}`} tipo="accion" x={x + 3} y={111} lado={46} />
-            <FichaVisual id={p.mascota} tipo="mascota" x={x - 33} y={130} lado={25} />
-            <text x={x} y={151} textAnchor="middle" fontSize="14" fontWeight="900" fill="#fff" stroke="#0b1530" strokeWidth="4" paintOrder="stroke">{p.n}</text>
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
+import Parque from './Parque'
 
 export default function PreguntaQueVes({ ronda: r, revelado, onResponder }) {
   const { tr, lang } = useLang()
@@ -58,7 +24,7 @@ export default function PreguntaQueVes({ ronda: r, revelado, onResponder }) {
   let k = -1
   return (
     <div className="w-full">
-      <div className="rounded-2xl overflow-hidden border border-white/10 mb-3"><Escena esc={r.escena} etiqueta={tr({
+      <div className="rounded-2xl overflow-hidden border border-white/10 mb-3 max-w-[min(440px,45dvh)] mx-auto"><Parque esc={r.escena} etiqueta={tr({
         es: 'Parque con personajes, mascotas y grupos de figuras',
         en: 'Park with characters, pets and groups of figures',
         ca: 'Parc amb personatges, mascotes i grups de figures',

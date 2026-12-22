@@ -6,6 +6,7 @@ import { useLang } from '../../context/LangContext'
 import {
   vocab, imagenVocab, imagenEscena, esCorrectaMision, enunciadoMision, notaMision, fraseCuenta, textoParaOir,
 } from '../../lib/queVesMisiones'
+import Habitacion, { Muestra } from './Habitacion'
 
 const capital = t => t.charAt(0).toUpperCase() + t.slice(1)
 
@@ -114,7 +115,7 @@ export default function PreguntaMision({ ronda: r, revelado, elegida, onResponde
               : marcada ? 'border-amber-500 bg-amber-200' : 'border-transparent'
             return (
               <button key={i} type="button" disabled={revelado || !c} onClick={() => toca(i)}
-                className={`aspect-square rounded-xl border-4 p-1 ${c ? 'bg-white/70' : 'bg-transparent'} ${cls}`}>
+                className={`aspect-square rounded-xl border-4 p-1 ${c ? 'bg-white' : 'bg-transparent'} ${cls}`}>
                 {c && <Sprite id={c} className="w-full h-full" />}
               </button>
             )
@@ -128,37 +129,29 @@ export default function PreguntaMision({ ronda: r, revelado, elegida, onResponde
   } else if (r.mecanica === 'position') {
     const colocar = r.modo === 'colocar'
     respuesta = sitio; listo = !!sitio
-    // Casillas: arriba = on, abajo = under, izq/der = next to. El objeto se
-    // ve donde lo puso el alumno (colocar) o donde está (frase); al corregir
-    // se enmarcan en verde las casillas buenas.
+    // Sitios: arriba = on, abajo = under, izq/der = next to. El objeto se ve
+    // donde lo puso el alumno (colocar) o donde está (frase); al corregir se
+    // enmarcan en verde los sitios buenos.
     const SITIO_DE = { arriba: 'on', abajo: 'under', izq: 'next to', der: 'next to' }
     const real = r.sitio === 'on' ? 'arriba' : r.sitio === 'under' ? 'abajo' : r.lado
     const objetoEn = colocar ? celda : real
-    const casilla = clave => {
-      const buena = revelado && colocar && SITIO_DE[clave] === r.sitio
-      const mala = revelado && colocar && celda === clave && SITIO_DE[clave] !== r.sitio
-      return (
-        <button type="button" disabled={!colocar || revelado} onClick={() => { setCelda(clave); setSitio(SITIO_DE[clave]) }}
-          aria-label={SITIO_DE[clave]}
-          className={`aspect-square rounded-xl flex justify-center ${clave === 'arriba' ? 'items-end' : clave === 'abajo' ? 'items-start' : 'items-center'} ${buena ? 'border-4 border-green-500 bg-green-400/20' : mala ? 'border-4 border-red-500 bg-red-400/20' : colocar && !revelado ? 'border-2 border-dashed border-sky-500/60 bg-sky-300/20' : ''}`}>
-          {objetoEn === clave && <Sprite id={r.objeto} className="w-4/5 h-4/5 drop-shadow" />}
-        </button>
-      )
+    const estado = clave => {
+      if (!revelado) return 'libre'
+      if (SITIO_DE[clave] === r.sitio) return 'buena'
+      return celda === clave ? 'mala' : null
     }
     cuerpo = (
       <>
         {colocar && !revelado && (
           <div className="flex items-center justify-center gap-2 mb-2">
-            <span className={`w-14 h-14 rounded-xl bg-white p-1 ${celda ? 'opacity-30' : ''}`}><Sprite id={r.objeto} className="w-full h-full" /></span>
+            <span className={`w-14 h-14 rounded-xl bg-[#F6E3C5] p-1 ${celda ? 'opacity-30' : ''}`}><Muestra objeto={r.objeto} className="w-full h-full" /></span>
             <span className="text-white/50 text-xs">{tr({ es: 'Toca el sitio donde va', en: 'Tap where it goes', ca: 'Toca el lloc on va' })}</span>
           </div>
         )}
-        <div className="grid grid-cols-3 gap-0.5 rounded-2xl bg-[#f4ead8] p-2 mb-3 max-w-[300px] mx-auto">
-          <span />{casilla('arriba')}<span />
-          {casilla('izq')}
-          <div className="aspect-square rounded-xl bg-white/60 p-1"><Sprite id={r.mueble} className="w-full h-full" /></div>
-          {casilla('der')}
-          <span />{casilla('abajo')}<span />
+        <div className="rounded-2xl overflow-hidden border border-white/10 mb-3 max-w-[440px] mx-auto">
+          <Habitacion mueble={r.mueble} objeto={r.objeto} objetoEn={objetoEn} estado={estado}
+            onElegir={colocar ? clave => { if (!revelado) { setCelda(clave); setSitio(SITIO_DE[clave]) } } : null}
+            etiqueta={tr({ es: 'Una habitación con un mueble', en: 'A room with a piece of furniture', ca: 'Una habitació amb un moble' })} />
         </div>
         {!colocar && !revelado && (
           <div lang="en" className="flex flex-wrap gap-2 justify-center mb-3">

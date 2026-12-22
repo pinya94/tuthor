@@ -4,6 +4,7 @@
 // orden eligiéndolos entre más instrumentos de los que hacen falta. La usan
 // el juego (contra reloj) y el examen (MechanicExam).
 import { useState } from 'react'
+import { IconoMetodo } from '../IconosPractica'
 import { useLang } from '../../context/LangContext'
 import { METODOS, MEZCLAS, PROPIEDADES, enunciado, explicacion, nombreMezcla, nombreMetodo, nombreDe, nombreCaja, cajaDe, esCorrecta, respuestaBuena } from '../../lib/laboratorio'
 import VasoMezcla from './VasoMezcla'
@@ -34,7 +35,7 @@ function Clasifica({ r, revelado, onResponder, l, tr }) {
       <div className="grid grid-cols-2 gap-2">
         {r.cajas.map(c => (
           <button key={c} disabled={revelado || activa < 0} onClick={() => pon(c)} className="rounded-xl border-2 border-dashed border-white/20 bg-white/[0.04] hover:bg-white/[0.08] p-2 min-h-[4.5rem] text-left">
-            <span className="block text-white font-black text-[13px]">{r.tipo !== 'tipo' && <span className="mr-1">{METODOS[c].emoji}</span>}{nombreCaja(r, c, l)}</span>
+            <span className="block text-white font-black text-[13px]">{r.tipo !== 'tipo' && <IconoMetodo id={c} className="w-5 h-5 inline -mt-0.5 mr-1" />}{nombreCaja(r, c, l)}</span>
             {r.items.filter(i => puestas[i] === c).map(i => (
               <span key={i} className={`block mt-1 rounded-md px-1.5 py-1 text-[11.5px] font-bold text-white leading-tight ${revelado ? (cajaDe(r, i) === c ? 'bg-green-500/25 ring-1 ring-green-400' : 'bg-red-500/25 ring-1 ring-red-400') : 'bg-white/10'}`}>
                 {nombreDe(i, l)}
@@ -68,7 +69,7 @@ function Empareja({ r, revelado, onResponder, l, tr }) {
         <div className="space-y-2">
           {r.metodos.map(m => (
             <button key={m} disabled={revelado} onClick={() => setSel(m)} className={`w-full min-h-[3.6rem] rounded-xl border-2 px-2 py-1.5 text-left text-white text-sm font-black ${estado(m)}`}>
-              <span className="text-amber-300 mr-1">{letra(m)}</span>{METODOS[m].emoji} {nombreMetodo(m, l)}
+              <span className="text-amber-300 mr-1">{letra(m)}</span><IconoMetodo id={m} className="w-5 h-5 inline -mt-0.5 mr-1" />{nombreMetodo(m, l)}
             </button>
           ))}
         </div>
@@ -110,7 +111,7 @@ function Ordena({ r, revelado, elegida, onResponder, l, tr }) {
             <button key={k} disabled={revelado || !m} onClick={() => quita(k)}
               className={`w-full flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-white text-sm font-bold ${revelado ? (ok ? 'border-green-400 bg-green-500/15' : 'border-red-400 bg-red-500/15') : m ? 'border-white/25 bg-white/[0.07]' : 'border-dashed border-amber-300/50 bg-amber-300/5'}`}>
               <span className="text-amber-300 font-black w-5">{k + 1}.</span>
-              {m ? <>{METODOS[m].emoji} {nombreMetodo(m, l)}{!revelado && <span className="ml-auto text-white/40 text-xs">✕</span>}</> : <span className="text-white/35">…</span>}
+              {m ? <><IconoMetodo id={m} className="w-5 h-5 inline -mt-0.5 mr-1" />{nombreMetodo(m, l)}{!revelado && <span className="ml-auto text-white/40 text-xs">✕</span>}</> : <span className="text-white/35">…</span>}
             </button>
           )
         })}
@@ -123,7 +124,7 @@ function Ordena({ r, revelado, elegida, onResponder, l, tr }) {
               {r.paleta.map(m => (
                 <button key={m} disabled={pasos.includes(m) || pasos.length >= r.huecos} onClick={() => pon(m)}
                   className="rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 py-2 px-2 text-white text-sm font-bold disabled:opacity-30">
-                  {METODOS[m].emoji} {nombreMetodo(m, l)}
+                  <IconoMetodo id={m} className="w-5 h-5 inline -mt-0.5 mr-1" />{nombreMetodo(m, l)}
                 </button>
               ))}
             </div>

@@ -4,6 +4,9 @@ import path from 'node:path'
 import { VOCAB, CONTABLES, MECANICAS, MUEBLES, OBJETOS_POS, vocab, genMision, nuevaBolsaQV, esCorrectaMision, enunciadoMision, notaMision, fraseCuenta } from '../queVesMisiones'
 import { PREGUNTAS_ESCENA, ESCENAS } from '../../data/queVesEscenas'
 import { TEMAS } from '../queVes'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Habitacion from '../../components/queVes/Habitacion'
 
 const pub = p => path.join(process.cwd(), 'public', p)
 
@@ -100,4 +103,11 @@ describe('¿Qué Ves? 2.0', () => {
     expect(fraseCuenta({ objetivo: 'butterfly', n: 0 })).toBe("There aren't any butterflies.")
     for (const v of CONTABLES) expect(v.pl).toBeTruthy()
   })
+})
+
+it('la habitación tiene dibujado cada mueble y cada objeto', () => {
+  for (const mueble of MUEBLES) for (const objeto of OBJETOS_POS) for (const objetoEn of ['arriba', 'abajo', 'izq', 'der']) {
+    const svg = renderToStaticMarkup(createElement(Habitacion, { mueble, objeto, objetoEn }))
+    expect(svg.split('data-tipo="objeto"')[1].length, `${objeto} ${mueble}`).toBeGreaterThan(400)
+  }
 })
