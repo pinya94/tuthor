@@ -7,8 +7,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
-import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import SelectorNivel from '../components/SelectorNivel'
 
@@ -253,11 +252,7 @@ export default function Portadas() {
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
             {pu.volver}
           </Link>
-          <div className="text-center mb-7">
-            <ArteJuego slug="portadas" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{pu.titulo}</h1>
-            <p className="text-white/40">{pu.desc}</p>
-          </div>
+          <CabeceraJuego slug="portadas" titulo={pu.titulo} sub={pu.desc} />
 
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-6 w-fit mx-auto">
@@ -276,7 +271,7 @@ export default function Portadas() {
 
 
           <button onClick={() => iniciar(difId)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {pu.empezar}
           </button>
           <ComoSeJuega>
@@ -448,7 +443,7 @@ export default function Portadas() {
           </div>
           <button
             onClick={continuar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
           >
             {acabaAqui ? pu.verResultado : pu.continuar}
           </button>

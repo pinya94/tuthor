@@ -192,7 +192,7 @@ export default function Spicy() {
             titulo="Spicy"
             sub={tr({ es: 'Vive una vida entera decidiendo qué hacer con tu dinero.', en: 'Live a whole life deciding what to do with your money.', ca: 'Viu una vida sencera decidint què fer amb els teus diners.' })} />
           <button onClick={empezar}
-            className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-4 text-xl rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30 mb-3">
+            className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-xl rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30 mb-3">
             {tr({ es: 'Nacer', en: 'Be born', ca: 'Néixer' })}
           </button>
           <ComoSeJuega>
@@ -690,7 +690,7 @@ export default function Spicy() {
             <p key={i} className={`leading-relaxed mb-2 font-semibold ${l.tipo === 'malo' ? 'text-red-300' : l.tipo === 'bueno' ? 'text-emerald-300' : 'text-white'}`}>{tr(l.texto)}</p>
           ))}
           <button onClick={() => { setAvisos(null); if (finPendiente) { setFinPendiente(false); setFase('fin') } else { setCorriendo(true) } }}
-            className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-3 rounded-2xl transition-all mt-2">
+            className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-3 rounded-2xl transition-all mt-2">
             {finPendiente ? tr({ es: 'Ver resultados →', en: 'See results →', ca: 'Veure resultats →' }) : tr({ es: 'Seguir viviendo →', en: 'Keep living →', ca: 'Seguir vivint →' })}
           </button>
         </div>
@@ -789,7 +789,7 @@ export default function Spicy() {
       {/* Tras una decisión: reanudar la vida */}
       {respondido && (
         <button onClick={seguir}
-          className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-4 rounded-2xl transition-all hover:scale-[1.01] mt-1">
+          className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 rounded-2xl transition-all hover:scale-[1.01] mt-1">
           {tr({ es: 'Seguir viviendo →', en: 'Keep living →', ca: 'Seguir vivint →' })}
         </button>
       )}

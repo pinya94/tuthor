@@ -139,21 +139,19 @@ function FuerzaNeta(p) {
 }
 
 function Balanza(p) {
-  const marcas = [24, 48, 72, 96, 144, 168, 192, 216]
+  // 3 cajas cerca del apoyo se equilibran con 1 caja tres veces más lejos.
+  const caja = (x, y, c, luz) => <g key={x + '-' + y}><rect x={x} y={y} width="22" height="22" rx="3" fill={c} /><path d={`M${x} ${y + 7}H${x + 22}`} stroke={luz} strokeWidth="3" /><rect x={x + 8} y={y + 3} width="6" height="9" fill={luz} /></g>
   return (
     <Lienzo {...p}>
-      <path d="M20 112H220" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-      <path d="M120 80L106 110H134Z" fill="#1E40AF" />
-      <rect x="22" y="74" width="196" height="6" rx="3" fill="#7DD3FC" />
-      <path d={marcas.map(x => `M${x} 83V88`).join('')} stroke="#7DD3FC" strokeOpacity=".6" strokeWidth="1.5" />
-      <rect x="82" y="44" width="28" height="30" rx="4" fill="#3B82F6" />
-      <T x={96} y={64} s={14} c="#FFFFFF">3</T>
-      <rect x="182" y="56" width="20" height="18" rx="3" fill="#FBBF24" />
-      <T x={192} y={69} s={11} c="#422006">1</T>
-      <path d="M96 96H120M120 96H192" stroke="#94A3B8" strokeWidth="1.2" />
-      <path d="M96 92V100M120 92V100M192 92V100" stroke="#94A3B8" strokeWidth="1.2" />
-      <T x={108} y={108} s={10} c="#CBD5E1" fontStyle="italic">d</T>
-      <T x={156} y={108} s={10} c="#CBD5E1" fontStyle="italic">3d</T>
+      <path d="M88 76L66 112H110Z" fill="#7C3AED" /><path d="M88 76L78 112H66Z" fill="#A78BFA" />
+      <path d="M12 112H228" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+      <rect x="22" y="70" width="200" height="8" rx="4" fill="#7DD3FC" />
+      <circle cx="88" cy="74" r="5" fill="#FFFFFF" />
+      {caja(27, 48, '#B45309', '#FCD34D')}{caja(49, 48, '#B45309', '#FCD34D')}{caja(38, 26, '#B45309', '#FCD34D')}
+      {caja(195, 48, '#B45309', '#FCD34D')}
+      <path d="M49 92H82M94 92H206" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="5 4" />
+      <path d="M49 86V98M206 86V98" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" />
+      <T x={49} y={109} s={11} c="#FDE68A">1</T><T x={206} y={109} s={11} c="#FDE68A">3</T>
     </Lienzo>
   )
 }
@@ -469,21 +467,18 @@ function MedidorPh(p) {
 }
 
 function ElTiempo(p) {
+  // Sol, nube con tormenta y el triángulo del aviso.
+  const rayos = Array.from({ length: 10 }, (_, i) => `M${(76 + 34 * Math.cos(i * Math.PI / 5)).toFixed(1)} ${(46 + 34 * Math.sin(i * Math.PI / 5)).toFixed(1)}L${(76 + 42 * Math.cos(i * Math.PI / 5)).toFixed(1)} ${(46 + 42 * Math.sin(i * Math.PI / 5)).toFixed(1)}`).join('')
   return (
     <Lienzo {...p}>
-      {/* tarjeta de previsión */}
-      <rect x="16" y="20" width="96" height="78" rx="12" fill="#1E3A8A" />
-      <circle cx="46" cy="48" r="11" fill="#FBBF24" />
-      <path d="M40 66h34a9 9 0 0 0 0-18 12 12 0 0 0-23-2 8 8 0 0 0-11 20Z" fill="#E2E8F0" />
-      <path d="M52 72l-3 7M62 72l-3 7M72 72l-3 7" stroke="#38BDF8" strokeWidth="3" strokeLinecap="round" />
-      <T x={96} y={50} s={17} c="#FFFFFF">8°</T>
-      <T x={92} y={90} s={11} c="#BAE6FD">70%</T>
-      <Flecha x1={118} y1={60} x2={138} y2={60} c="#94A3B8" w={2.5} />
-      {/* abrigo y paraguas */}
-      <path d="M160 34l-10 6 1 30h6v6h22v-6h6l1-30-10-6-8 7Z" fill="#A16207" />
-      <path d="M168 41v35" stroke="#422006" strokeWidth="2" />
-      <path d="M194 66a22 22 0 0 1 40 0c-3-3-6-3-10 0-3-3-7-3-10 0-3-3-7-3-10 0-4-3-7-3-10 0Z" fill="#A78BFA" />
-      <path d="M214 66v24a4 4 0 0 1-8 0" fill="none" stroke="#E2E8F0" strokeWidth="2.6" strokeLinecap="round" />
+      <path d={rayos} stroke="#FBBF24" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="76" cy="46" r="26" fill="#FBBF24" /><circle cx="70" cy="40" r="15" fill="#FDE68A" fillOpacity=".55" />
+      <path d="M66 92a21 21 0 0 1-2-42 31 31 0 0 1 58-9 25 25 0 0 1 33 12 20 20 0 0 1-1 39Z" fill="#E2E8F0" />
+      <path d="M66 92a21 21 0 0 1-19-14q26 6 58 0t67-8a20 20 0 0 1-18 22Z" fill="#94A3B8" />
+      <path d="M68 100l-6 16M90 100l-6 16M140 100l-6 16" stroke="#38BDF8" strokeWidth="5" strokeLinecap="round" />
+      <path d="M118 84L102 108H114L108 128L130 102H117L126 84Z" fill="#FACC15" stroke="#141b2e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M200 58L228 106Q230 112 224 112H176Q170 112 172 106Z" fill="#F97316" stroke="#FED7AA" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M200 76V92" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" /><circle cx="200" cy="102" r="3.5" fill="#FFFFFF" />
     </Lienzo>
   )
 }
@@ -571,19 +566,22 @@ function ClaveDicotomica(p) {
 }
 
 function ElLaboratorio(p) {
-  // Un embudo con papel de filtro: el agua pasa, la arena se queda.
+  // Filtrar (el embudo se queda la arena) y calentar (matraz sobre el mechero).
   return (
     <Lienzo {...p}>
-      <path d="M70 22H150L118 66V74H102V66Z" fill="#F8FAFC" fillOpacity=".12" stroke="#CBD5E1" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M80 30H140L114 60H106Z" fill="#3B82F6" fillOpacity=".55" />
-      {[[92, 52], [100, 56], [108, 55], [116, 50], [104, 48], [96, 47]].map(([x, y]) => <circle key={x + '' + y} cx={x} cy={y} r="2.6" fill="#D6B47A" />)}
-      <path d="M110 74V96" stroke="#60A5FA" strokeWidth="2.5" strokeDasharray="3 4" />
-      <path d="M84 96V122Q84 128 90 128H130Q136 128 136 122V96" stroke="#CBD5E1" strokeWidth="2.5" fill="none" />
-      <rect x="86" y="108" width="48" height="18" fill="#3B82F6" fillOpacity=".55" />
-      <circle cx="186" cy="58" r="16" fill="#F8FAFC" fillOpacity=".08" stroke="#CBD5E1" strokeWidth="2.5" />
-      <path d="M180 28H192M183 28V44M189 28V44" stroke="#CBD5E1" strokeWidth="2.5" />
-      <rect x="174" y="58" width="24" height="14" rx="3" fill="#A78BFA" fillOpacity=".6" />
-      <T x={186} y={104} s={12} c="#FDBA74">🔥</T>
+      <path d="M8 124H232" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+      <path d="M36 14H112L80 58V72H68V58Z" fill="#E0F2FE" fillOpacity=".16" stroke="#E2E8F0" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M45 24H103L77 58H71Z" fill="#38BDF8" /><path d="M58 41H90L77 58H71Z" fill="#D6A860" />
+      <circle cx="66" cy="37" r="2.5" fill="#D6A860" /><circle cx="80" cy="35" r="2.5" fill="#D6A860" />
+      <path d="M74 76c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10Z" fill="#38BDF8" />
+      <path d="M48 104H100V118Q100 122 96 122H52Q48 122 48 118Z" fill="#38BDF8" />
+      <path d="M46 88V116Q46 122 52 122H96Q102 122 102 116V88" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M150 90H214M156 90L148 123M208 90L216 123" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M182 92C194 102 197 109 193 116C190 122 174 122 171 116C167 109 174 104 182 92Z" fill="#F97316" /><path d="M182 104C187 109 188 112 186 116C184 119 180 119 178 116C176 112 178 109 182 104Z" fill="#FDE047" />
+      <path d="M163 66H201L209 82Q211 87 206 87H158Q153 87 155 82Z" fill="#A855F7" />
+      <path d="M174 22H190M176 22V44L155 82Q153 88 159 88H205Q211 88 209 82L188 44V22" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="176" cy="76" r="3.5" fill="#E9D5FF" /><circle cx="188" cy="72" r="2.5" fill="#E9D5FF" /><circle cx="182" cy="56" r="2.5" fill="#A855F7" />
+      <path d="M176 14q-5-5 0-10M188 14q5-5 0-10" stroke="#CBD5E1" strokeOpacity=".7" strokeWidth="2.5" strokeLinecap="round" fill="none" />
     </Lienzo>
   )
 }
@@ -607,17 +605,26 @@ function PlacasMovimiento(p) {
 }
 
 function Brote(p) {
-  // Un virus con espículas, un bacilo con flagelo y un anticuerpo en Y.
-  const espigas = Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2)
+  // Un virus en primer plano, otro detrás y el escudo de las defensas.
+  const virus = (x, y, r, c, luz, n) => (
+    <g>
+      {Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2, u = Math.cos(a), v = Math.sin(a)
+        return <g key={i}><path d={`M${x + u * r * 0.9} ${y + v * r * 0.9}L${x + u * r * 1.28} ${y + v * r * 1.28}`} stroke={c} strokeWidth={r * 0.13} /><circle cx={x + u * r * 1.34} cy={y + v * r * 1.34} r={r * 0.15} fill={luz} /></g>
+      })}
+      <circle cx={x} cy={y} r={r} fill={c} />
+      <path d={`M${x - r * 0.7} ${y - r * 0.15}A${r * 0.75} ${r * 0.75} 0 0 1 ${x + r * 0.1} ${y - r * 0.72}`} stroke={luz} strokeWidth={r * 0.16} strokeLinecap="round" fill="none" />
+      <circle cx={x + r * 0.25} cy={y + r * 0.3} r={r * 0.2} fill={luz} fillOpacity=".55" /><circle cx={x - r * 0.35} cy={y + r * 0.35} r={r * 0.12} fill={luz} fillOpacity=".55" /><circle cx={x + r * 0.45} cy={y - r * 0.25} r={r * 0.12} fill={luz} fillOpacity=".55" />
+    </g>
+  )
   return (
     <Lienzo {...p}>
-      {espigas.map(a => <circle key={a} cx={62 + 30 * Math.cos(a)} cy={66 + 30 * Math.sin(a)} r="5" fill="#F472B6" />)}
-      <circle cx="62" cy="66" r="24" fill="#C084FC" stroke="#0F172A" strokeWidth="2" />
-      <path d="M50 64 q6 -10 12 0 t12 0" stroke="#FDE68A" strokeWidth="3" fill="none" />
-      <path d="M178 62 q8 -10 16 0 t16 0" stroke="#86EFAC" strokeWidth="3" fill="none" />
-      <rect x="114" y="48" width="66" height="28" rx="14" fill="#4ADE80" stroke="#0F172A" strokeWidth="2" />
-      <path d="M150 122 L150 100 M150 100 L136 86 M150 100 L164 86" stroke="#FBBF24" strokeWidth="6" strokeLinecap="round" />
-      <T x={120} y={118} s={11} c="#CBD5E1">R₀</T>
+      {virus(134, 26, 11, '#7E22CE', '#C084FC', 9)}
+      {virus(20, 118, 9, '#7E22CE', '#C084FC', 9)}
+      {virus(72, 68, 36, '#DB2777', '#F9A8D4', 12)}
+      <path d="M184 24C198 34 210 37 222 37C224 76 212 102 184 117C156 102 144 76 146 37C158 37 170 34 184 24Z" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M184 24C198 34 210 37 222 37C224 76 212 102 184 117Z" fill="#0369A1" fillOpacity=".55" />
+      <path d="M184 50V90M164 70H204" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
     </Lienzo>
   )
 }

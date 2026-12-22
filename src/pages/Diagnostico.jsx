@@ -184,7 +184,7 @@ function Resultado({ tema, ronda, acierto, penalizaciones, pistasUsadas, coins, 
         </div>
 
         <div className="space-y-3">
-          <button onClick={onOtraRonda} className="w-full bg-[#EDAE49] hover:bg-amber-400 text-black font-black py-4 text-lg rounded-xl transition">
+          <button onClick={onOtraRonda} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-lg rounded-xl transition">
             {tr({ es: '▶ Otra ronda', en: '▶ Another round', ca: '▶ Una altra ronda' })}
           </button>
           {onCambiarTema && (

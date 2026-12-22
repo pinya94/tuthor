@@ -128,7 +128,7 @@ export default function InfoDiaria() {
             <h2 className="text-2xl font-black text-white mb-3">{d.ctaTitulo}</h2>
             <p className="text-white/55 mb-6">{d.ctaSub}</p>
             <Link to={localPath('/diaria')}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
+              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
               {d.cta}
             </Link>
           </footer>

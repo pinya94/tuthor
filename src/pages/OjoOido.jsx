@@ -142,7 +142,7 @@ export default function OjoOido() {
           <p className="text-white/40 text-xs text-center mb-5">{tr(DIFS[nivel].desc)}</p>
 
           <button onClick={() => startGame(nivel)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
           </button>
           <ComoSeJuega>

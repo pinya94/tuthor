@@ -150,7 +150,7 @@ export default function CazaRaiz() {
           <p className="text-amber-200/90 text-sm text-center font-semibold rounded-xl border border-amber-300/20 bg-amber-300/5 px-3 py-2 mb-5">✏️ {tr({ es: 'Ten a mano papel y lápiz: estas ecuaciones se resuelven mejor escritas. El reloj da tiempo de sobra.', en: 'Keep a pen and paper handy: these equations are easier to solve written down. The timer gives you plenty of time.', ca: 'Tingues a mà paper i llapis: aquestes equacions es resolen millor escrites. El rellotge dona temps de sobres.' })}</p>
 
           <button onClick={() => startGame(nivel)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
           </button>
           <ComoSeJuega>

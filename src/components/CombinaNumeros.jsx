@@ -208,7 +208,7 @@ export default function CombinaNumeros({ ops, cfg, nivelLabel, onFinish, onPlayA
           <div className="flex gap-3 justify-center">
             {onPlayAgain && (
               <button onClick={onPlayAgain}
-                className="px-8 py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all hover:scale-[1.02]">
+                className="px-8 py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all hover:scale-[1.02]">
                 {playAgainLabel}
               </button>
             )}

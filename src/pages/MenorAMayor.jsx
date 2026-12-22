@@ -8,8 +8,7 @@ import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import TimelineBoard from '../components/TimelineBoard'
-import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Corazon } from '../components/Iconos'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
@@ -122,11 +121,7 @@ export default function MenorAMayor() {
           </Link>
 
 
-          <div className="text-center mb-7">
-            <ArteJuego slug="menor-a-mayor" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{tr({ es: 'De Menor a Mayor', en: 'Least to Greatest', ca: 'De Menor a Major' })}</h1>
-            <p className="text-white/40">{tr({ es: 'Ordena números escritos de formas distintas', en: 'Order numbers written in different ways', ca: 'Ordena nombres escrits de maneres diferents' })}</p>
-          </div>
+          <CabeceraJuego slug="menor-a-mayor" titulo={tr({ es: 'De Menor a Mayor', en: 'Least to Greatest', ca: 'De Menor a Major' })} sub={tr({ es: 'Ordena números escritos de formas distintas', en: 'Order numbers written in different ways', ca: 'Ordena nombres escrits de maneres diferents' })} />
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 w-full sm:w-fit sm:mx-auto">
             {DIFS.map((d, i) => (
@@ -142,7 +137,7 @@ export default function MenorAMayor() {
 
 
           <button onClick={() => empezar(difId)}
-            className="w-full py-4 bg-sky-500 hover:bg-sky-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-sky-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Començar! →' })}
           </button>
           <ComoSeJuega>

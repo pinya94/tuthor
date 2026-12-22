@@ -176,7 +176,7 @@ export default function EditorExamen() {
             {!error && (sucio ? <span className="block text-amber-300/80 text-[11.5px]">{tr({ es: 'Cambios sin guardar', en: 'Unsaved changes', ca: 'Canvis sense desar' })}</span> : mensaje && <span className="block text-green-400 text-[11.5px]">{mensaje}</span>)}
           </p>
           <button type="button" onClick={guardar} disabled={guardando}
-            className="px-5 py-2.5 rounded-xl bg-[#EDAE49] text-black font-black text-sm hover:bg-amber-400 disabled:opacity-50">
+            className="px-5 py-2.5 rounded-xl bg-[#EDAE49] text-black font-black text-sm hover:bg-amber-300 disabled:opacity-50">
             {guardando ? tr({ es: 'Guardando…', en: 'Saving…', ca: 'Desant…' }) : tr({ es: 'Guardar', en: 'Save', ca: 'Desar' })}
           </button>
         </div>

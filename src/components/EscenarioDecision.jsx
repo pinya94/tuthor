@@ -59,7 +59,7 @@ export default function EscenarioDecision({ decision, onElegir }) {
       {elegida !== null && (
         <button
           onClick={() => onElegir(decision.opciones[elegida])}
-          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-xl transition-all"
+          className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-xl transition-all"
         >
           {tr({ es: 'Continuar', en: 'Continue', ca: 'Continua' })}
         </button>

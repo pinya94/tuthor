@@ -73,14 +73,14 @@ function IntroScreen({ onStart, l, idiomaInicial = l }) {
             <button key={id} onClick={() => setNivel(id)}
               className={`w-full text-left px-4 py-3 rounded-2xl border transition-colors ${
                 nivel === id ? 'border-[#EDAE49] bg-[#EDAE49]/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}>
-              <p className="text-white font-black text-sm">{NIVELES[id].emoji} {tr3(NIVELES[id].label, l)}</p>
+              <p className="text-white font-black text-sm">{tr3(NIVELES[id].label, l)}</p>
               <p className="text-white/50 text-xs mt-0.5">{tr3(NIVELES[id].hint, l)}</p>
             </button>
           ))}
         </div>
 
         <button onClick={() => onStart(nivel, idioma)}
-          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           ▶ {tr3({ es: 'Empezar', en: 'Start', ca: 'Començar' }, l)}
         </button>
         <ComoSeJuega>
@@ -282,7 +282,7 @@ export default function CorrigeElTexto() {
 
       {!revisando && (
         <button onClick={comprobar}
-          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {T('comprobar', l)}
         </button>
       )}
@@ -300,7 +300,7 @@ export default function CorrigeElTexto() {
           <RepasoFallos ronda={ronda} marcadas={marcadas} />
 
           <button onClick={siguiente}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {idx + 1 < rondas.length ? T('siguiente', l) : T('verResultado', l)}
           </button>
         </div>

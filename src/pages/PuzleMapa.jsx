@@ -188,7 +188,7 @@ export default function PuzleMapa() {
           <p className="text-white/40 text-xs text-center mb-5">{tr(DIFS[nivel].desc)}</p>
 
           <button onClick={() => startGame(nivel)} disabled={!datos}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors disabled:opacity-50">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors disabled:opacity-50">
             {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
           </button>
           <ComoSeJuega>

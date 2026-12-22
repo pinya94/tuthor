@@ -64,7 +64,7 @@ function Tarea({ task, uid, lang, tr, onAbrir }) {
         : c.score != null && <span className="text-white/45 font-semibold tabular-nums">· {c.score} pts</span>}
     </span>
   ) : ruta ? (
-    <span className="shrink-0 px-3.5 py-2 rounded-xl bg-[#EDAE49] group-hover:bg-amber-400 text-black text-[13px] font-black transition-colors">
+    <span className="shrink-0 px-3.5 py-2 rounded-xl bg-[#EDAE49] group-hover:bg-amber-300 text-black text-[13px] font-black transition-colors">
       {tr({ es: 'Jugar', en: 'Play', ca: 'Jugar' })} →
     </span>
   ) : (

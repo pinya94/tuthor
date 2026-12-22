@@ -162,7 +162,7 @@ export default function MedidorPh() {
           <p className="text-white/40 text-xs text-center mb-5">{tr(DIFS[nivel].desc)}</p>
 
           <button onClick={() => startGame(nivel)}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 transition-colors">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' })}
           </button>
           <ComoSeJuega>
@@ -261,7 +261,7 @@ export default function MedidorPh() {
 
       {!isResult ? (
         <button onClick={confirmar} disabled={valor == null}
-          className="w-full max-w-[460px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-400 disabled:bg-white/[0.06] disabled:text-white/40 transition">
+          className="w-full max-w-[460px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 disabled:bg-white/[0.06] disabled:text-white/40 transition">
           {valor == null
             ? tr({ es: 'Toca la tira para medir', en: 'Tap the strip to measure', ca: 'Toca la tira per mesurar' })
             : tr({ es: 'Medir', en: 'Measure', ca: 'Mesurar' })}

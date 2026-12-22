@@ -282,7 +282,7 @@ export default function PuntoEquilibrioExamen() {
           </div>
 
           <button onClick={() => empezar(nivelSel)}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2">
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
           </button>
           <button onClick={() => setFase('nivel')} className="w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
@@ -351,7 +351,7 @@ export default function PuntoEquilibrioExamen() {
               />
               {!resuelto && (
                 <button onClick={responderCalculaQ} disabled={inputVal === ''}
-                  className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-30 text-black font-black rounded-xl transition-all">
+                  className="px-5 py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
                   ✓
                 </button>
               )}

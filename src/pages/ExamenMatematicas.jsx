@@ -129,7 +129,7 @@ export default function ExamenMatematicas() {
 
           <Link
             to={localPath(`/estudiar/matematicas/${modo}/examen`)} state={{ nivel: gradoId }} replace
-            className="block text-center w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2"
+            className="block text-center w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
           >
             {en ? 'Retake exam' : 'Repetir examen'}
           </Link>

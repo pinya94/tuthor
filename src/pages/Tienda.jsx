@@ -236,7 +236,7 @@ export default function Tienda() {
                         esEquip ? 'bg-emerald-500/15 text-emerald-300 cursor-default'
                           : esPropio ? 'bg-violet-600 hover:bg-violet-500 text-white'
                           : faltan > 0 ? 'bg-white/[0.05] text-white/40 cursor-not-allowed'
-                          : 'bg-[#EDAE49] hover:bg-amber-400 text-black'
+                          : 'bg-[#EDAE49] hover:bg-amber-300 text-black'
                       }`}
                     >
                       {esEquip ? <>✓ {tr({ es: 'Lo llevas puesto', en: 'You’re wearing it', ca: 'Ja el portes' })}</>

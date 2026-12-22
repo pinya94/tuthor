@@ -8,8 +8,7 @@ import { RANGOS, generarRonda } from '../lib/saltaRectaEngine'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import NumberLine from '../components/NumberLine'
-import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, NivelBarras, IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -179,11 +178,7 @@ export default function SaltaRecta() {
           </Link>
 
 
-          <div className="text-center mb-7">
-            <ArteJuego slug="salta-recta" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{tr({ es: 'Salta la Recta', en: 'Jump the Number Line', ca: 'Salta la Recta' })}</h1>
-            <p className="text-white/40">{tr({ es: 'Enteros y negativos, saltando por la recta numérica', en: 'Integers and negatives, jumping the number line', ca: 'Enters i negatius, saltant per la recta numèrica' })}</p>
-          </div>
+          <CabeceraJuego slug="salta-recta" titulo={tr({ es: 'Salta la Recta', en: 'Jump the Number Line', ca: 'Salta la Recta' })} sub={tr({ es: 'Enteros y negativos, saltando por la recta numérica', en: 'Integers and negatives, jumping the number line', ca: 'Enters i negatius, saltant per la recta numèrica' })} />
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">
             {Object.keys(DIFS).map(id => (
@@ -191,6 +186,7 @@ export default function SaltaRecta() {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                   difId === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'
                 }`}>
+                <NivelBarras clave={id} />
                 {tr(DIF_LABEL[id])}
               </button>
             ))}
@@ -199,7 +195,7 @@ export default function SaltaRecta() {
 
 
           <button onClick={() => startGame(difId)}
-            className="w-full py-4 bg-lime-500 hover:bg-lime-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-lime-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Comença! →' })}
           </button>
           <ComoSeJuega>

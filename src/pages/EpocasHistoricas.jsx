@@ -290,7 +290,7 @@ export default function EpocasHistoricas() {
           </div>
 
           <button onClick={iniciar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {t.empezar}
           </button>
           <ComoSeJuega>
@@ -387,7 +387,7 @@ export default function EpocasHistoricas() {
 
         <button
           onClick={confirmar}
-          className="w-full mt-4 py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-95"
+          className="w-full mt-4 py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-95"
         >
           {t.confirmar}
         </button>
@@ -445,7 +445,7 @@ export default function EpocasHistoricas() {
 
           <button
             onClick={siguiente}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
           >
             {vidasRestantes <= 0 ? t.verResultado : t.siguiente}
           </button>

@@ -108,9 +108,11 @@ export function Regalo(p) {
 export function Pizarra(p) {
   return (
     <svg {...base} {...p}>
-      <path d="M8 16.5l-2 5M16 16.5l2 5" stroke="#A16207" strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="2.5" y="3.5" width="19" height="13" rx="1.6" fill="#065F46" stroke="#CA8A04" strokeWidth="1.6" />
-      <path d="M6 9.5l1.5-2 1.5 4 1.5-3M13 8.5h4M13 11.5h3" stroke="#ECFDF5" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="1.5" y="3" width="21" height="15.5" rx="2.2" fill="#C98A3B" />
+      <rect x="3.5" y="5" width="17" height="11.5" rx=".8" fill="#0F6B57" />
+      <path d="M6.3 13.700V8l5 5.700Z" stroke="#ECFDF5" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M13.8 8.700h4M13.8 12h2.6" stroke="#ECFDF5" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="5" y="18.5" width="14" height="2.5" rx="1.2" fill="#8A5A22" />
     </svg>
   )
 }

@@ -120,7 +120,7 @@ export default function TareaExamenV2({ task, uid }) {
         {error && <p className="text-red-400 text-[13px] mt-4">{error}</p>}
         <div className="sticky bottom-3 mt-5">
           <button type="button" onClick={entregar} disabled={enviando}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 disabled:opacity-40 text-black font-black text-base shadow-xl shadow-black/40">
+            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-40 text-black font-black text-base shadow-xl shadow-black/40">
             {enviando ? tr({ es: 'Entregando…', en: 'Submitting…', ca: 'Lliurant…' })
               : sinContestar > 0 ? tr({ es: `Entregar (${sinContestar} sin contestar)`, en: `Submit (${sinContestar} unanswered)`, ca: `Lliurar (${sinContestar} sense contestar)` })
               : tr({ es: 'Entregar examen', en: 'Submit exam', ca: 'Lliurar examen' })}

@@ -36,7 +36,7 @@ export default function JuegoDelDia({ variante = 'franja', racha = 0, className 
             <span className="text-white/40 text-xs">
               {conRacha || tr({ es: 'Mañana, otro distinto', en: 'Tomorrow, a different one', ca: 'Demà, un altre de diferent' })}
             </span>
-            <span className="bg-amber-500 group-hover:bg-amber-400 text-black font-black text-sm px-5 py-2.5 rounded-xl transition-colors">
+            <span className="bg-amber-500 group-hover:bg-amber-300 text-black font-black text-sm px-5 py-2.5 rounded-xl transition-colors">
               {tr({ es: 'Jugar', en: 'Play', ca: 'Jugar' })} →
             </span>
           </div>

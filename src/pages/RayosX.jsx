@@ -149,7 +149,7 @@ export default function RayosX() {
           <p className="text-white/45 text-xs text-center mb-5">{tr(NIVELES[nivel].desc)}</p>
 
           <button onClick={() => empezar(nivel)}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30 mb-3">
             {tr({ es: '¡Empezar diagnóstico!', en: 'Start diagnosis!', ca: 'Comença el diagnòstic!' })}
           </button>
           <ComoSeJuega>

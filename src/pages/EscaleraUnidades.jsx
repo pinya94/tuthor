@@ -133,7 +133,7 @@ export default function EscaleraUnidades() {
 
 
             <button onClick={() => empezar(dif)}
-              className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
+              className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
               {tr({ es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' }, l)}
             </button>
             <Link to={localPath('/examen/escalera-unidades-test')} className="block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
@@ -255,13 +255,13 @@ export default function EscaleraUnidades() {
           <Teclado onDigit={anadir} onDot={coma} onBack={borrar} dotLabel={dot} />
           <div className="w-full max-w-[420px]">
             <button onClick={confirmar} disabled={!entrada}
-              className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
+              className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
           </div>
         </div>
       )}
       {isResult && (
         <div className="w-full max-w-[420px]">
-          <button onClick={() => siguiente(dif)} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">{tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }, l)}</button>
+          <button onClick={() => siguiente(dif)} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }, l)}</button>
         </div>
       )}
     </div>

@@ -1,13 +1,14 @@
 // Nivel de la partida, arriba y a la vista mientras se juega (dic-2026: en
 // todos los juegos igual). Tocar otro nivel pide confirmación, porque la
 // partida empieza de cero. Con una buena racha ofrece el siguiente.
-//   niveles   { id: { emoji, label: {es,en,ca} } }, de menos a más difícil
+//   niveles   { id: { label: {es,en,ca} } }, de menos a más difícil
 //   children  lo que va debajo (los puntos)
 //   racha     aciertos seguidos; sin ella no hay sugerencia ni hueco para ella
 // La sugerencia tiene su hueco reservado y la confirmación flota: nada se
 // mueve de sitio en plena partida (se tocaría otra cosa sin querer).
 import { useEffect, useState } from 'react'
 import { useLang } from '../context/LangContext'
+import { NivelBarras } from './IntroJuego'
 import { TXT } from '../lib/ritmoPartida'
 import { anotaNivel, nivelComun, nivelSugerido } from '../lib/nivelPartida'
 
@@ -25,11 +26,11 @@ export default function SelectorNivel({ niveles, nivel, onCambiar, racha, childr
   return (
     <div className="min-w-0 relative">
       <div role="group" aria-label={tr(TXT.cambiarNivel)} className="inline-flex gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10 mb-1">
-        {Object.entries(niveles).map(([id, d]) => (
+        {Object.entries(niveles).map(([id, d], i) => (
           <button key={id} type="button" aria-pressed={nivel === id}
             onClick={() => setPide(id !== nivel ? id : null)}
-            className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40 hover:text-white/75'}`}>
-            {d.emoji} {tr(d.label)}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${nivel === id ? 'bg-white/15 text-white' : 'text-white/40 hover:text-white/75'}`}>
+            <NivelBarras clave={id} i={i} className="w-3.5 h-3.5 shrink-0" />{tr(d.label)}
           </button>
         ))}
       </div>

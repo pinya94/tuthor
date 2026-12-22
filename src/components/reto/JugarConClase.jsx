@@ -6,6 +6,7 @@
 // El formulario completo (ranking libre, nota, nombre…) sigue en RetosPanel,
 // plegado en «Más opciones».
 import { useEffect, useMemo, useState } from 'react'
+import { NivelBarras } from '../IntroJuego'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { EXAMS, examLabel } from '../../lib/exams'
@@ -136,7 +137,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
             <details className="text-sm">
               <summary className="cursor-pointer text-white/50 hover:text-white/80 font-bold">⚙️ {tr({ es: 'Ajustes', en: 'Settings', ca: 'Ajustos' })} · {NIVELES[nivel].emoji} {tr(NIVELES[nivel].label)} · {nPreguntas} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })} · {segundos} s</summary>
               <div className="mt-3 space-y-3">
-                <div className="flex flex-wrap gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}>{n.emoji} {tr(n.label)}</button>)}</div>
+                <div className="flex flex-wrap gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}><NivelBarras i={i} className="w-4 h-4 inline -mt-0.5 mr-1" />{tr(n.label)}</button>)}</div>
                 <div className="flex flex-wrap gap-1.5 items-center"><span className="text-white/45 text-xs">{tr({ es: 'Preguntas', en: 'Questions', ca: 'Preguntes' })}</span>{N_PREGUNTAS.map(n => <button key={n} type="button" onClick={() => setNPreguntas(n)} className={chip(nPreguntas === n)}>{n}</button>)}</div>
                 <div className="flex flex-wrap gap-1.5 items-center"><span className="text-white/45 text-xs">{tr({ es: 'Segundos (en directo)', en: 'Seconds (live)', ca: 'Segons (en directe)' })}</span>{SEGUNDOS.map(n => <button key={n} type="button" onClick={() => setSegundos(n)} className={chip(segundos === n)}>{n}</button>)}</div>
               </div>

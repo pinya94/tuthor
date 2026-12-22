@@ -119,7 +119,7 @@ export default function MatematicasPractica() {
             onClick={() => {
               setExRonda(1); setExAciertos(0); setExHistorial([]); setExFase('jugando'); setRunId(r => r + 1)
             }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2"
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
           >
             {en ? 'Retake exam' : 'Repetir examen'}
           </button>

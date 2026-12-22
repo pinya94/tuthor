@@ -62,7 +62,7 @@ function EscaleraPregunta({ round, phase, onAnswer, l }) {
         <div className="flex flex-col items-center gap-2">
           <Teclado onDigit={anadir} onDot={coma} onBack={borrar} dotLabel={dot} />
           <button onClick={() => onAnswer(entrada)} disabled={!entrada}
-            className="w-full max-w-[420px] py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:opacity-40 transition">
+            className="w-full max-w-[420px] py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
             {l === 'en' ? 'Confirm →' : 'Confirmar →'}
           </button>
         </div>

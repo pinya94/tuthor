@@ -58,7 +58,7 @@ function Question({ round, phase, onAnswer, l }) {
         </div>
       ) : (
         <button onClick={() => onAnswer(pos)}
-          className="mt-1 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 transition">
+          className="mt-1 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
           {T.confirmar[l] ?? T.confirmar.es}
         </button>
       )}

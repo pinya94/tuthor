@@ -219,9 +219,8 @@ export default function ProfesorPanel() {
       {classes.length === 0 ? (
         <p className="text-white/30 text-sm">{tr({ es: 'Todavía no tienes ninguna clase.', en: 'You don\'t have any classes yet.', ca: 'Encara no tens cap classe.' })}</p>
       ) : (
-        // Cada clase es su aula vista desde arriba (arte/aula.jsx): la
-        // pizarra y tantos pupitres ocupados como alumnos tiene. La misma
-        // tarjeta plana que materias y temas.
+        // Cada clase lleva su dibujo (arte/aula.jsx), con la pizarra y el
+        // color propios. La misma tarjeta plana que materias y temas.
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {classes.map(c => {
             // También los apuntados solo con el nombre, sin cuenta
@@ -231,7 +230,7 @@ export default function ProfesorPanel() {
                 <Link to={localPath(`/profesor/clase/${c.id}`)} title={c.name}
                   className="group block w-full text-left">
                   <div className="relative w-full aspect-video border-b border-white/[0.06]">
-                    <ArteAula alumnos={n} className="absolute inset-0 w-full h-full p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                    <ArteAula alumnos={n} semilla={c.id} className="absolute inset-0 w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                   </div>
                   <div className="px-4 pt-3">
                     <p className="text-white font-black text-base leading-tight truncate">{c.name}</p>

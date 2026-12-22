@@ -156,7 +156,7 @@ export default function InfoEstudiarFicha() {
             <span className="text-xs font-bold bg-white/10 text-white/60 px-3 py-1 rounded-full">{ficha.niveles}</span>
           </div>
           <Link to={localPath(ficha.examPath)}
-            className="inline-block py-3 px-8 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
+            className="inline-block py-3 px-8 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
             {ui.empezar} {ficha.titulo} →
           </Link>
         </header>
@@ -248,11 +248,11 @@ export default function InfoEstudiarFicha() {
           {!ficha.juegos && (
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-10">
               <Link to={localPath(ficha.examPath)}
-                className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30 text-center">
+                className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30 text-center">
                 {ui.hacerExamen}
               </Link>
               <Link to={localPath(ficha.studyPath)}
-                className="inline-block py-4 px-10 bg-violet-600 hover:bg-violet-500 text-white font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-violet-600/30 text-center">
+                className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30 text-center">
                 {ui.estudiarTema}
               </Link>
             </div>
@@ -290,7 +290,7 @@ export default function InfoEstudiarFicha() {
           {/* CTA 2 */}
           <div className="text-center mb-10">
             <Link to={localPath(ficha.examPath)}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
+              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
               {ui.probar} {ficha.titulo} {ui.ahora}
             </Link>
           </div>
@@ -356,7 +356,7 @@ export default function InfoEstudiarFicha() {
             <h2 className="text-2xl font-black text-white mb-3">{ui.listoH2}</h2>
             <p className="text-white/55 mb-6">{ui.listoSub}</p>
             <Link to={localPath(ficha.examPath)}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
+              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
               {ui.empezar} {ficha.titulo} →
             </Link>
           </footer>

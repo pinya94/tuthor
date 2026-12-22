@@ -158,7 +158,7 @@ export default function Pizarra({ onGuardar, onCerrar }) {
           <span className="flex-1" />
           <button type="button" onClick={onCerrar} className={boton(false)}>{tr({ es: 'Cancelar', en: 'Cancel', ca: 'Cancel·lar' })}</button>
           <button type="button" onClick={guardar} disabled={guardando || (!figuras.length && !fondo)}
-            className="px-4 py-1.5 rounded-lg text-[13px] font-black bg-[#EDAE49] text-black hover:bg-amber-400 disabled:opacity-40">
+            className="px-4 py-1.5 rounded-lg text-[13px] font-black bg-[#EDAE49] text-black hover:bg-amber-300 disabled:opacity-40">
             {guardando ? tr({ es: 'Guardando…', en: 'Saving…', ca: 'Desant…' }) : tr({ es: 'Usar este dibujo', en: 'Use this drawing', ca: 'Fes servir aquest dibuix' })}
           </button>
         </div>

@@ -76,7 +76,7 @@ export function SelectorAnio({ digitos, ac, onDigitos, onAc, onEnviar, tr, desha
         </button>
       </div>
       <button type="button" onClick={onEnviar} disabled={!digitos || deshabilitado}
-        className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-400 disabled:opacity-30 text-black font-black text-lg transition-colors">
+        className="w-full py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black text-lg transition-colors">
         {tr({ es: 'Enviar agente →', en: 'Send agent →', ca: 'Enviar agent →' })}
       </button>
     </div>

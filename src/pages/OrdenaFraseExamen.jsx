@@ -57,7 +57,7 @@ function Question({ round, phase, onAnswer, l }) {
             {L.clear[l] ?? L.clear.es}
           </button>
           <button onClick={check} disabled={!completa}
-            className="flex-1 py-2.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:opacity-40 disabled:hover:bg-[#EDAE49] transition text-sm">
+            className="flex-1 py-2.5 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 disabled:hover:bg-[#EDAE49] transition text-sm">
             {L.check[l] ?? L.check.es}
           </button>
         </div>

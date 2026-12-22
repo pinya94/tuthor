@@ -7,8 +7,7 @@ import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import Pastel from '../components/Pastel'
-import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, NivelBarras, IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -220,11 +219,7 @@ export default function RepartePastel() {
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
             {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
           </Link>
-          <div className="text-center mb-7">
-            <ArteJuego slug="reparte-pastel" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-4xl font-black text-white mb-2">{tr({ es: 'Reparte el Pastel', en: 'Slice the Cake', ca: 'Reparteix el Pastís' })}</h1>
-            <p className="text-white/40">{tr({ es: 'Lee y construye fracciones tocando las porciones', en: 'Read and build fractions by tapping the slices', ca: 'Llegeix i construeix fraccions tocant les porcions' })}</p>
-          </div>
+          <CabeceraJuego slug="reparte-pastel" titulo={tr({ es: 'Reparte el Pastel', en: 'Slice the Cake', ca: 'Reparteix el Pastís' })} sub={tr({ es: 'Lee y construye fracciones tocando las porciones', en: 'Read and build fractions by tapping the slices', ca: 'Llegeix i construeix fraccions tocant les porcions' })} />
 
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">
@@ -233,6 +228,7 @@ export default function RepartePastel() {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                   difId === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'
                 }`}>
+                <NivelBarras clave={id} />
                 {tr(DIF_LABEL[id])}
               </button>
             ))}
@@ -241,7 +237,7 @@ export default function RepartePastel() {
 
 
           <button onClick={() => startGame(difId)}
-            className="w-full py-4 bg-pink-500 hover:bg-pink-400 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-pink-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: '¡Empezar! →', en: 'Start! →', ca: 'Comença! →' })}
           </button>
           <ComoSeJuega>
@@ -356,7 +352,7 @@ export default function RepartePastel() {
             <p className="text-white/40 text-xs text-center mt-3 mb-3">{tr({ es: `Toca las porciones (pastel de ${ronda.n})`, en: `Tap the slices (${ronda.n}-slice cake)`, ca: `Toca les porcions (pastís de ${ronda.n})` })}</p>
             {!bloqueado && (
               <button onClick={comprobarConstruye}
-                className="px-8 py-2.5 bg-pink-500 hover:bg-pink-400 text-black font-black rounded-xl transition-all">
+                className="px-8 py-2.5 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-xl transition-all">
                 {tr({ es: 'Comprobar ✓', en: 'Check ✓', ca: 'Comprova ✓' })}
               </button>
             )}

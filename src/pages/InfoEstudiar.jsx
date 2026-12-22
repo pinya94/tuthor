@@ -433,7 +433,7 @@ export default function InfoEstudiar() {
 
           <footer className="text-center pt-4">
             <Link to={localPath('/estudiar')}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
+              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
               {d.cta}
             </Link>
           </footer>

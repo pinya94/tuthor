@@ -8,8 +8,7 @@ import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import { Corazon } from '../components/Iconos'
 import SEOHead from '../components/SEOHead'
-import { IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { ArteJuego } from '../components/arte'
+import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
@@ -439,11 +438,7 @@ export default function AcercateRoguelike() {
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
             {au.volver}
           </Link>
-          <div className="text-center mb-6">
-            <ArteJuego slug="acercate" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-            <h1 className="text-3xl font-black text-white mb-1">{au.titulo}</h1>
-            <p className="text-white/40 text-sm">{au.desc}</p>
-          </div>
+          <CabeceraJuego slug="acercate" titulo={au.titulo} sub={au.desc} />
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">
             {Object.entries(DIFS).map(([id, d], i) => (
               <button key={id} onClick={() => setDifId(id)}
@@ -455,7 +450,7 @@ export default function AcercateRoguelike() {
             ))}
           </div>
           <button onClick={() => startRun()}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {au.empezar}
           </button>
           <ComoSeJuega>
@@ -622,7 +617,7 @@ export default function AcercateRoguelike() {
       <div className={`grid gap-2 mb-3 ${mostrarVidasOEscudo ? 'grid-cols-4' : 'grid-cols-3'}`}>
         <div className="flex flex-col items-center bg-white/5 border border-white/10 rounded-xl py-2 px-1">
           <span className="text-white/30 text-[9px] uppercase tracking-wider font-semibold">{au.nivel}</span>
-          <span className="text-white font-bold text-sm mt-0.5">{dif.emoji} {rd?.nivel}</span>
+          <span className="text-white font-bold text-sm mt-0.5">{rd?.nivel}</span>
         </div>
         <div className="flex flex-col items-center bg-amber-500/15 border-2 border-amber-500/50 rounded-2xl py-2 px-1">
           <span className="text-amber-400/70 text-[9px] uppercase tracking-widest font-semibold">{au.objetivo}</span>

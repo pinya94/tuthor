@@ -53,7 +53,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
               className="w-12 h-12 rounded-xl bg-white/5 border border-white/15 text-white/70 text-lg hover:bg-white/15 disabled:opacity-30 active:scale-90 transition">⌫</button>
           </div>
           <button onClick={() => onAnswer(construido)} disabled={!construido}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-400 disabled:opacity-40 transition">
+            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
             {l === 'en' ? 'Confirm →' : 'Confirmar →'}
           </button>
         </>

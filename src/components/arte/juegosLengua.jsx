@@ -1,26 +1,24 @@
 // Arte de los juegos de lengua e idiomas. Familia rosa/fucsia.
 // Los juegos de inglés usan palabras en inglés porque es su material.
-import { Lienzo, T, Flecha, Lapiz } from './base'
-
-function Palabra({ x, y, intrusa }) {
-  return (
-    <g transform={intrusa ? `rotate(7 ${x + 32} ${y + 14})` : undefined}>
-      <rect x={x} y={y} width="64" height="28" rx="6" fill={intrusa ? '#F43F5E' : '#FFF1F2'} />
-      <rect x={x + 10} y={y + 9} width="40" height="5" rx="2.5" fill={intrusa ? '#FFFFFF' : '#F472B6'} />
-      <rect x={x + 10} y={y + 17} width="28" height="4" rx="2" fill={intrusa ? '#FBCFE8' : '#FBCFE8'} />
-    </g>
-  )
-}
+import { Lienzo, T, Flecha, Lapiz, estrella, destello } from './base'
 
 function Intruso(p) {
+  // Tres frutas y un martillo: el que no pega, bajo la lupa.
+  const ficha = (x, y, c) => <rect x={x} y={y} width="62" height="52" rx="10" fill={c} />
   return (
     <Lienzo {...p}>
-      <Palabra x={30} y={26} />
-      <Palabra x={104} y={26} />
-      <Palabra x={30} y={72} />
-      <Palabra x={104} y={72} intrusa />
-      <circle cx="168" cy="92" r="19" fill="#FBBF24" fillOpacity=".15" stroke="#FBBF24" strokeWidth="4.5" />
-      <path d="M182 106L198 122" stroke="#FBBF24" strokeWidth="7" strokeLinecap="round" />
+      {ficha(26, 10, '#FFF1F2')}{ficha(96, 10, '#FFF1F2')}{ficha(26, 70, '#FFF1F2')}{ficha(96, 70, '#FBCFE8')}
+      {/* manzana */}
+      <path d="M57 26C48 20 39 26 41 38C43 50 52 55 57 51C62 55 71 50 73 38C75 26 66 20 57 26Z" fill="#EF4444" /><path d="M57 26Q57 19 62 16" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" fill="none" /><path d="M61 21q7-5 11 0q-6 5-11 0Z" fill="#22C55E" />
+      {/* naranja */}
+      <circle cx="127" cy="37" r="16" fill="#F97316" /><circle cx="121" cy="31" r="4" fill="#FDBA74" /><path d="M127 21q6-6 12-2q-5 6-12 2Z" fill="#22C55E" />
+      {/* plátano */}
+      <path d="M40 84C44 104 58 112 74 106C76 104 76 102 74 101C62 102 52 96 47 83C46 80 40 80 40 84Z" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
+      {/* martillo */}
+      <g transform="rotate(38 127 96)"><rect x="123.5" y="88" width="7" height="32" rx="3" fill="#B45309" /><path d="M112 76H136L143 82V88H112Z" fill="#64748B" /><rect x="112" y="76" width="7" height="12" fill="#94A3B8" /></g>
+      <circle cx="129" cy="96" r="32" fill="#FBBF24" fillOpacity=".12" stroke="#FBBF24" strokeWidth="6" />
+      <path d="M154 114L182 128" stroke="#FBBF24" strokeWidth="11" strokeLinecap="round" />
+      <circle cx="197" cy="46" r="19" fill="#DB2777" /><T x={197} y={54} s={23} c="#FFFFFF">?</T>
     </Lienzo>
   )
 }
@@ -117,16 +115,17 @@ function DetectiveTextos(p) {
 }
 
 function Cazafiguras(p) {
-  // Un verso con una palabra resaltada y una lupa encima.
+  // «Tus ojos son luceros»: la lupa enseña lo que hay detrás de la palabra.
   return (
     <Lienzo {...p}>
-      <rect x="18" y="36" width="204" height="52" rx="10" fill="#1E293B" stroke="#475569" strokeWidth="2" />
-      <T x={58} y={68} s={15} c="#CBD5E1" w={600}>Tus ojos</T>
-      <rect x="98" y="51" width="104" height="24" rx="5" fill="#F59E0B" opacity="0.35" />
-      <T x={150} y={68} s={15} c="#FDE68A">son luceros</T>
-      <circle cx="176" cy="44" r="20" fill="none" stroke="#E879F9" strokeWidth="5" />
-      <line x1="190" y1="58" x2="210" y2="80" stroke="#E879F9" strokeWidth="7" strokeLinecap="round" />
-      <T x={120} y={114} s={12} c="#E879F9">Metáfora</T>
+      <path d="M18 18H146V108Q146 118 136 118H28Q18 118 18 108Z" fill="#FDF4DC" /><path d="M18 18H146V28H18Z" fill="#E9D5A8" />
+      <T x={32} y={56} s={18} c="#3F2A14" a="start">Tus ojos</T>
+      <rect x="28" y="68" width="106" height="28" rx="6" fill="#F0ABFC" />
+      <T x={81} y={88} s={15.5} c="#701A75">son luceros</T>
+      <path d="M200 92L222 118" stroke="#7E22CE" strokeWidth="13" strokeLinecap="round" />
+      <circle cx="178" cy="62" r="38" fill="#1E1B4B" stroke="#E879F9" strokeWidth="7" />
+      <path d={estrella(166, 58, 15) + estrella(192, 64, 12)} fill="#FACC15" stroke="#FDE68A" strokeWidth="2" strokeLinejoin="round" />
+      <path d={destello(180, 40, 5) + destello(176, 82, 5)} fill="#FFFFFF" />
     </Lienzo>
   )
 }

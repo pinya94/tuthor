@@ -224,7 +224,7 @@ function PortadasPartida() {
 
           <button
             onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFeedback(null); setFase('jugando') }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-400 text-black font-black rounded-2xl transition-all mb-2"
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
           >
             {en ? 'Retake exam' : 'Repetir examen'}
           </button>
@@ -277,7 +277,7 @@ function PortadasPartida() {
 
           <button
             onClick={continuar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-400 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
+            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
           >
             {idx + 1 >= TOTAL ? (en ? 'See result →' : 'Ver resultado →') : (en ? `Headline ${idx + 2} →` : `Portada ${idx + 2} →`)}
           </button>

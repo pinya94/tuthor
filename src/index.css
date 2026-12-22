@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Un solo dorado, el de la marca (#EDAE49, el del logo). Convivían dos: ese y
+   el ámbar de Tailwind, más amarillo. Aquí se redefine la escala entera, así
+   que cualquier clase amber-* ya sale en el tono bueno. */
+@theme {
+  --color-amber-50: #FEF8EC;
+  --color-amber-100: #FCEFD3;
+  --color-amber-200: #F9DFAB;
+  --color-amber-300: #F4C878;
+  --color-amber-400: #EDAE49;
+  --color-amber-500: #E09A2C;
+  --color-amber-600: #BE7B1C;
+  --color-amber-700: #945C17;
+  --color-amber-800: #6F4516;
+  --color-amber-900: #523414;
+  --color-amber-950: #2E1C09;
+}
+
 * {
   font-family: 'Inter', sans-serif;
 }
