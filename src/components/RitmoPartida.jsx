@@ -50,7 +50,9 @@ export function HudPartida({ niveles, nivel, onCambiarNivel, puntos, racha = 0, 
 const GUARDA_MS = 350
 
 // fase: 'acierto' | 'fallo'. delta: segundos que cambió el reloj.
-export function PanelRespuesta({ fase, delta, puntos = 10, racha = 0, onSeguir, textoAcierto }) {
+// `compacto`: solo el botón «Seguir», para ponerlo al lado de la corrección en
+// pantallas donde la lámina no puede moverse (Rayos X).
+export function PanelRespuesta({ compacto = false, fase, delta, puntos = 10, racha = 0, onSeguir, textoAcierto }) {
   const { tr } = useLang()
   const btn = useRef(null)
   // El mismo Enter/Espacio que cierra la ronda (p. ej. sentar el último
@@ -76,6 +78,14 @@ export function PanelRespuesta({ fase, delta, puntos = 10, racha = 0, onSeguir, 
     window.addEventListener('keydown', k)
     return () => { clearTimeout(foco); window.removeEventListener('keydown', k) }
   }, [fase, seguir])
+  if (compacto) {
+    return fase !== 'fallo' ? null : (
+      <button ref={btn} type="button" onClick={seguir}
+        className="shrink-0 px-4 py-3 rounded-2xl bg-[#EDAE49] text-black font-black text-sm hover:bg-amber-300 transition-colors">
+        {tr(TXT.seguir)} →
+      </button>
+    )
+  }
   if (fase === 'acierto') {
     return (
       <p role="status" className="text-center text-sm font-black mt-2 text-green-400">

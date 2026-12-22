@@ -1680,7 +1680,7 @@ export const FICHAS_ES = {
       { titulo: 'Función y dato en cada intento', texto: 'Acierte o falle, cada ronda enseña para qué sirve el órgano y un hecho concreto: el hígado se regenera, el intestino delgado mide 6-7 metros, el estómago tiene un pH capaz de disolver metal. Datos verificables, no curiosidades sueltas.' },
       { titulo: "28 partes, 6 sistemas y tres niveles", texto: "Doce órganos (nervioso, circulatorio, respiratorio, digestivo y excretor) y dieciséis huesos y articulaciones. El nivel fácil pregunta por las partes más conocidas; el medio, por todas; el difícil no da el nombre, sino lo que hace esa parte." },
     ],
-    ejemplo: "Te piden el hígado y ves la capa de órganos. El jugador recuerda que está arriba a la derecha del abdomen, bajo el diafragma — que en el dibujo es la izquierda, porque lo miras de frente — y lo toca. Se ilumina en verde, suma tres segundos y aparece para qué sirve.",
+    ejemplo: "Te piden el hígado y ves la capa de órganos. El jugador recuerda que está arriba a la derecha del abdomen, bajo el diafragma — que en el dibujo es la izquierda, porque lo miras de frente — y lo toca. Se ilumina en verde, suma tiempo y aparece para qué sirve.",
     enPapel: {
       titulo: 'Localizar órganos en papel',
       pasos: [
@@ -4822,7 +4822,7 @@ export const FICHAS_EN = {
       { titulo: 'Function and fact on every attempt', texto: 'Right or wrong, every round teaches what the organ does and a concrete fact: the liver regenerates, the small intestine is 6-7 metres long, the stomach\'s acid is strong enough to dissolve metal. Verifiable facts, not loose trivia.' },
       { titulo: "28 parts, 6 systems and three levels", texto: "Twelve organs (nervous, circulatory, respiratory, digestive and excretory) and sixteen bones and joints. Easy asks for the best-known parts; medium, for all of them; hard does not give the name but what the part does." },
     ],
-    ejemplo: "You are asked for the liver and see the organ layer. The player remembers it sits in the upper right of the abdomen, under the diaphragm — which is the left of the drawing, because you are facing the body — and taps it. It lights up green, three seconds are added and what it does appears.",
+    ejemplo: "You are asked for the liver and see the organ layer. The player remembers it sits in the upper right of the abdomen, under the diaphragm — which is the left of the drawing, because you are facing the body — and taps it. It lights up green, time is added and what it does appears.",
     enPapel: {
       titulo: 'Locating organs on paper',
       pasos: [
@@ -7689,7 +7689,7 @@ export const FICHAS_CA = {
       { titulo: 'Funció i dada en cada intent', texto: 'Encertis o no, cada ronda ensenya per a què serveix l\'òrgan i un fet concret: el fetge es regenera, l\'intestí prim fa 6-7 metres, l\'estómac té un pH capaç de dissoldre metall. Dades verificables, no curiositats soltes.' },
       { titulo: "28 parts, 6 sistemes i tres nivells", texto: "Dotze òrgans (nerviós, circulatori, respiratori, digestiu i excretor) i setze ossos i articulacions. El nivell fàcil pregunta per les parts més conegudes; el mitjà, per totes; el difícil no dona el nom, sinó el que fa aquella part." },
     ],
-    ejemplo: "Et demanen el fetge i veus la capa d'òrgans. El jugador recorda que és a dalt a la dreta de l'abdomen, sota el diafragma — que al dibuix és l'esquerra, perquè el mires de cara — i el toca. S'il·lumina en verd, suma tres segons i apareix per a què serveix.",
+    ejemplo: "Et demanen el fetge i veus la capa d'òrgans. El jugador recorda que és a dalt a la dreta de l'abdomen, sota el diafragma — que al dibuix és l'esquerra, perquè el mires de cara — i el toca. S'il·lumina en verd, suma temps i apareix per a què serveix.",
     enPapel: {
       titulo: 'Localitzar òrgans en paper',
       pasos: [
