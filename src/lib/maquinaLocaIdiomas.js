@@ -12,32 +12,8 @@
 // Los generadores son síncronos: `usaIdioma` fija el idioma justo antes de
 // generar una ronda y `L()` lo lee mientras se construyen las frases.
 
-export const IDIOMAS_APRENDER = ['en', 'es', 'ca']
-// Qué se aprende por defecto según la web: en castellano y catalán, inglés;
-// en inglés, castellano.
-export const aprenderPorDefecto = lang => (lang === 'en' ? 'es' : 'en')
-// Lo que se puede elegir: los otros dos idiomas (aprender el tuyo no sirve).
-export const aprenderOpciones = lang => IDIOMAS_APRENDER.filter(x => x !== lang)
-// Nombre del idioma que se aprende, dicho en el idioma de la web.
-export const NOMBRE_IDIOMA = {
-  en: { es: 'inglés', en: 'English', ca: 'anglès' },
-  es: { es: 'castellano', en: 'Spanish', ca: 'castellà' },
-  ca: { es: 'catalán', en: 'Catalan', ca: 'català' },
-}
-// Y en su propio idioma, para el selector.
-export const NOMBRE_PROPIO = { en: 'English', es: 'Español', ca: 'Català' }
-
-const CLAVE = lang => `tuthor_aprender_${lang}`
-export function aprenderGuardado(lang) {
-  try {
-    const v = localStorage.getItem(CLAVE(lang))
-    if (aprenderOpciones(lang).includes(v)) return v
-  } catch { /* sin almacenamiento */ }
-  return aprenderPorDefecto(lang)
-}
-export function guardaAprender(lang, v) {
-  try { localStorage.setItem(CLAVE(lang), v) } catch { /* sin almacenamiento */ }
-}
+import { IDIOMAS_APRENDER } from './aprenderIdioma'
+export { IDIOMAS_APRENDER, aprenderPorDefecto, aprenderOpciones, NOMBRE_IDIOMA, NOMBRE_PROPIO, aprenderGuardado, guardaAprender } from './aprenderIdioma'
 
 // ── Contracciones y apóstrofos ──────────────────────────────────────────────
 // Las frases se escriben «a lo bruto» (de + el banco) y aquí se pulen.

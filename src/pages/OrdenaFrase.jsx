@@ -4,13 +4,15 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, isCorrectOrder, sentenceText } from '../lib/ordenaFrase'
+import { genRound, isCorrectOrder } from '../lib/ordenaFrase'
 import GameEndScreen from '../components/GameEndScreen'
 import OrdenaFraseBoard from '../components/OrdenaFraseBoard'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { aprenderGuardado, guardaAprender, NOMBRE_IDIOMA } from '../lib/aprenderIdioma'
+import SelectorAprender from '../components/SelectorAprender'
 
 const GAME_TIME = 90
 const WRONG_TIME = 5
@@ -43,19 +45,37 @@ const C = {
 }
 function T(k, l) { return C[k]?.[l] ?? C[k]?.es ?? k }
 
+// Cuando se aprende castellano o catalán cambian la portada y la explicación
+// (el inglés tiene orden fijo; en castellano y catalán solo algunas cosas lo son).
+const C_OTRO = {
+  badge: { es: n => `${n} · Orden de las palabras`, en: n => `${n} · Word order`, ca: n => `${n} · Ordre de les paraules` },
+  sub: { es: n => `Coloca las palabras en el orden correcto en ${n}`, en: n => `Put the words in the right order in ${n}`, ca: n => `Col·loca les paraules en l’ordre correcte en ${n}` },
+  p1: { es: n => `El ${n} deja mover muchas palabras, pero no todas: los pronombres van delante del verbo, el «no» también, el adjetivo suele ir detrás del nombre…`, en: n => `${n} lets you move many words around, but not all of them: pronouns go before the verb, so does «no», the adjective usually goes after the noun…`, ca: n => `El ${n} deixa moure moltes paraules, però no totes: els pronoms van davant del verb, el «no» també, l’adjectiu sol anar darrere del nom…` },
+  p3: { es: () => 'Si hay otro orden correcto, también vale. Al comprobar verás la regla.', en: () => 'If another order is also correct, it counts. On checking you see the rule.', ca: () => 'Si hi ha un altre ordre correcte, també val. En comprovar veuràs la regla.' },
+}
+const DESC_OTRO = {
+  facil: { es: 'Adjetivos, «no» y «muy»', en: 'Adjectives, «no» and «very»', ca: 'Adjectius, «no» i «molt»' },
+  medio: { es: 'Pronombres, gustar y preguntas', en: 'Pronouns, gustar/agradar and questions', ca: 'Pronoms, agradar i preguntes' },
+  dificil: { es: 'Dos pronombres, doble negación y más', en: 'Two pronouns, double negatives and more', ca: 'Dos pronoms, doble negació i més' },
+}
+
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' }, desc: { es: 'Sujeto + verbo + objeto y adjetivos', en: 'Subject + verb + object and adjectives', ca: 'Subjecte + verb + objecte i adjectius' } },
   medio:   { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' }, desc: { es: 'Adverbios, negativas y preguntas', en: 'Adverbs, negatives and questions', ca: 'Adverbis, negatives i preguntes' } },
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' }, desc: { es: 'Lugar y tiempo, wh- y el verbo be', en: 'Place and time, wh- and the verb be', ca: 'Lloc i temps, wh- i el verb be' } },
 }
 
-function DifficultyScreen({ onSelect, l }) {
-  const { localPath } = useLang()
+function DifficultyScreen({ onSelect, l, aprender, onAprender }) {
+  const { localPath, tr } = useLang()
+  const otro = aprender !== 'en'
+  const nombre = tr(NOMBRE_IDIOMA[aprender])
+  const TX = k => (otro && C_OTRO[k] ? (C_OTRO[k][l] ?? C_OTRO[k].es)(nombre) : T(k, l))
   const [dif, setDif] = useState('facil')
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
-        <CabeceraJuego slug="ordena-frase" badge={T('badge', l)} titulo={T('title', l)} sub={T('sub', l)} />
+        <CabeceraJuego slug="ordena-frase" badge={TX('badge')} titulo={T('title', l)} sub={TX('sub')} />
+        <div className="mb-3"><SelectorAprender aprender={aprender} onCambia={onAprender} /></div>
 
 
         <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-3 mx-auto">
@@ -66,7 +86,7 @@ function DifficultyScreen({ onSelect, l }) {
             </button>
           ))}
         </div>
-        <p className="text-white/40 text-xs text-center mb-5">{DIFS[dif].desc[l] ?? DIFS[dif].desc.es}</p>
+        <p className="text-white/40 text-xs text-center mb-5">{otro ? tr(DESC_OTRO[dif]) : (DIFS[dif].desc[l] ?? DIFS[dif].desc.es)}</p>
 
 
 
@@ -74,15 +94,16 @@ function DifficultyScreen({ onSelect, l }) {
           className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 mb-3">
           {T('start', l)}
         </button>
-        <Link to={localPath('/examen/ordena-frase-test')}
+        {/* El examen es solo de inglés */}
+        {!otro && <Link to={localPath('/examen/ordena-frase-test')}
           className="block text-center text-white/30 hover:text-white/60 text-sm transition-colors">
           {T('exam', l)}
-        </Link>
+        </Link>}
         <ComoSeJuega>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-4">
           <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{T('how', l)}</p>
           <div className="space-y-2">
-            {[['🔤', T('p1', l)], ['👆', T('p2', l)], ['💡', T('p3', l)]].map(([e, text]) => (
+            {[['🔤', TX('p1')], ['👆', T('p2', l)], ['💡', TX('p3')]].map(([e, text]) => (
               <div key={text} className="flex items-start gap-3 text-sm text-white/50">
                 <IconoIntro emoji={e} /><span>{text}</span>
               </div>
@@ -118,6 +139,8 @@ export default function OrdenaFrase() {
   const [placed, setPlaced] = useState([])
   const [phase, setPhase] = useState('choose') // 'choose' | 'result'
   const [wasCorrect, setWasCorrect] = useState(null)
+  const [aprender, setAprender] = useState(() => aprenderGuardado(lang))
+  const aprenderRef = useRef(aprender)
 
   const timerRef = useRef(null)
   const nextRef = useRef(null)
@@ -125,7 +148,7 @@ export default function OrdenaFrase() {
   useEffect(() => { scoreRef.current = score }, [score])
 
   const next = useCallback(diff => {
-    setRound(genRound(diff))
+    setRound(genRound(diff, Math.random, aprenderRef.current))
     setPlaced([])
     setPhase('choose')
     setWasCorrect(null)
@@ -212,6 +235,11 @@ export default function OrdenaFrase() {
     nextRef.current = setTimeout(() => next(difficulty), REVEAL_MS)
   }
 
+  const cambiaAprender = id => {
+    setAprender(id); aprenderRef.current = id; guardaAprender(lang, id)
+    if (screen === 'playing') startGame(difficulty)
+  }
+
   const seo = {
     es: { title: 'Ordena la Frase — Orden de las palabras en inglés', desc: 'Coloca las palabras en el orden correcto en inglés: adjetivo antes del nombre, adverbios de frecuencia, preguntas con auxiliar. Aprende word order jugando. Juego de inglés gratis.', path: '/juegos/ordena-frase' },
     en: { title: 'Word Order — English sentence order game', desc: 'Put the words in the right English order: adjective before noun, frequency adverbs, questions with auxiliaries. Learn word order by playing. Free English game.', path: '/en/juegos/ordena-frase' },
@@ -221,7 +249,7 @@ export default function OrdenaFrase() {
   useArranqueDirecto(() => startGame('facil'))
 
   if (screen === 'difficulty') {
-    return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><DifficultyScreen onSelect={startGame} l={l} /></>)
+    return (<><SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} /><DifficultyScreen onSelect={startGame} l={l} aprender={aprender} onAprender={cambiaAprender} /></>)
   }
 
   if (screen === 'end') {
@@ -271,12 +299,13 @@ export default function OrdenaFrase() {
         </div>
       </div>
 
+      <div className="mb-2"><SelectorAprender aprender={aprender} onCambia={cambiaAprender} /></div>
       <p className="text-white/70 text-sm mb-3 text-center px-2">{T('prompt', l)}</p>
 
       <div className="w-full max-w-[560px] mb-3">
         <OrdenaFraseBoard chips={round.chips} placed={placed} reveal={isResult}
           correct={wasCorrect} solution={round.solution}
-          onPlace={place} onRemove={remove} l={l} />
+          onPlace={place} onRemove={remove} l={l} idioma={round.idioma ?? 'en'} pregunta={round.pregunta} />
       </div>
 
       {isResult ? (
