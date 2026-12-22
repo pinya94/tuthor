@@ -18,6 +18,7 @@ import { SUBJECT_DEFS } from '../../lib/statsAggregation'
 import { MAS_JUGADOS } from '../../data/destacados'
 import { GAMES } from '../../data/constants'
 import { ARTE_JUEGOS, ArteJuego } from '../arte'
+import { IconoMateria } from '../IconosMateria'
 import { trackEvent } from '../../lib/analytics'
 import ChipsPlegables from '../ChipsPlegables'
 
@@ -157,7 +158,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
         className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-white/35 outline-none focus:border-teal-500" />
       <div className="py-2">
         <ChipsPlegables activo={materia || 'todos'} claseChip={chip}
-          items={[{ id: 'todos', label: `🔥 ${tr({ es: 'Todos', en: 'All', ca: 'Tots' })}` }, ...materias.map(m => ({ id: m.id, label: `${m.emoji} ${tr(m.label)}` }))]}
+          items={[{ id: 'todos', icono: <IconoMateria id="todas" />, label: tr({ es: 'Todos', en: 'All', ca: 'Tots' }) }, ...materias.map(m => ({ id: m.id, icono: <IconoMateria id={m.id} />, label: tr(m.label) }))]}
           onElige={id => setMateria(id === 'todos' ? '' : id)} />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-1">

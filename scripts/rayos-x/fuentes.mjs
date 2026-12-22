@@ -46,5 +46,4 @@ export const FUENTES = {
   'vessie.png': { ...SERVIER, titulo: 'Bladder', url: 'https://smart.servier.com/wp-content/uploads/2016/10/vessie.png', pagina: 'https://smart.servier.com/smart_image/bladder/' },
   'cerveau_09.png': { ...SERVIER, titulo: 'Brain section (coronal)', url: 'https://smart.servier.com/wp-content/uploads/2016/10/cerveau_09.png', pagina: 'https://smart.servier.com/smart_image/smart-section-brain/' },
   'oeil_02.png': { ...SERVIER, titulo: 'Eye view', url: 'https://smart.servier.com/wp-content/uploads/2016/10/oeil_02.png', pagina: 'https://smart.servier.com/smart_image/eye-view/' },
-  'oral-cavity.png': { ...SERVIER, titulo: 'Oral cavity', url: 'https://smart.servier.com/wp-content/uploads/2017/03/oral-cavity.png', pagina: 'https://smart.servier.com/smart_image/oral-cavity/' },
 }

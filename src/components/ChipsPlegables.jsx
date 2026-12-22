@@ -16,8 +16,8 @@ export default function ChipsPlegables({ items, activo, onElige, claseChip }) {
     <div className="flex flex-wrap gap-2">
       {items.map((it, i) => (
         <button key={it.id} type="button" onClick={() => onElige(it.id)}
-          className={`${claseChip(activo === it.id)} items-center ${abierto || activo === it.id ? 'inline-flex' : visiblePlegado(i)}`}>
-          {it.label}
+          className={`${claseChip(activo === it.id)} items-center gap-1.5 ${abierto || activo === it.id ? 'inline-flex' : visiblePlegado(i)}`}>
+          {it.icono}{it.label}
         </button>
       ))}
       {items.length > 3 && (

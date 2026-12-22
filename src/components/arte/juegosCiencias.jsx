@@ -53,21 +53,6 @@ function OjoOido(p) {
 
 // ── FÍSICA ─────────────────────────────────────────────────────────────────
 
-function FuerzaNeta(p) {
-  return (
-    <Lienzo {...p}>
-      <path d="M20 112H220" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-      <path d="M30 112l-6 7M50 112l-6 7M70 112l-6 7M90 112l-6 7M150 112l-6 7M170 112l-6 7M190 112l-6 7M210 112l-6 7" stroke="#334155" strokeWidth="1.5" />
-      <rect x="96" y="66" width="48" height="46" rx="4" fill="#3B82F6" />
-      <T x={120} y={95} s={15} c="#FFFFFF" fontStyle="italic">m</T>
-      <Flecha x1={144} y1={89} x2={208} y2={89} c="#38BDF8" w={5} />
-      <Flecha x1={96} y1={89} x2={58} y2={89} c="#F87171" w={5} />
-      <Flecha x1={100} y1={46} x2={160} y2={46} c="#FBBF24" w={6} />
-      <T x={130} y={34} s={12} c="#FBBF24">ΣF</T>
-    </Lienzo>
-  )
-}
-
 function Balanza(p) {
   // 3 cajas cerca del apoyo se equilibran con 1 caja tres veces más lejos.
   const caja = (x, y, c, luz) => <g key={x + '-' + y}><rect x={x} y={y} width="22" height="22" rx="3" fill={c} /><path d={`M${x} ${y + 7}H${x + 22}`} stroke={luz} strokeWidth="3" /><rect x={x + 8} y={y + 3} width="6" height="9" fill={luz} /></g>
@@ -451,26 +436,6 @@ function FlotaHunde(p) {
   )
 }
 
-function ClaveDicotomica(p) {
-  // La clave como árbol: una pregunta que se abre en dos, y otra debajo.
-  return (
-    <Lienzo {...p}>
-      <rect x="92" y="10" width="56" height="24" rx="8" fill="#22C55E" />
-      <T x={120} y={27} s={13} c="#052E16">?</T>
-      <path d="M120 34V44M120 44H70V58M120 44H170V58" stroke="#86EFAC" strokeWidth="2.5" fill="none" />
-      <rect x="44" y="58" width="52" height="24" rx="8" fill="#14532D" stroke="#86EFAC" strokeWidth="2" />
-      <T x={70} y={75} s={12} c="#BBF7D0">?</T>
-      <rect x="144" y="58" width="52" height="24" rx="12" fill="#FACC15" />
-      <T x={170} y={75} s={11} c="#422006">✓</T>
-      <path d="M70 82V92M70 92H38V104M70 92H102V104" stroke="#86EFAC" strokeWidth="2.5" fill="none" />
-      <rect x="16" y="104" width="44" height="22" rx="11" fill="#38BDF8" />
-      <rect x="80" y="104" width="44" height="22" rx="11" fill="#F472B6" />
-      <circle cx="214" cy="104" r="16" fill="none" stroke="#F8FAFC" strokeWidth="3" />
-      <path d="M226 116L236 126" stroke="#F8FAFC" strokeWidth="4" strokeLinecap="round" />
-    </Lienzo>
-  )
-}
-
 function ElLaboratorio(p) {
   // Filtrar (el embudo se queda la arena) y calentar (matraz sobre el mechero).
   return (
@@ -571,27 +536,9 @@ function CadenaEnergia(p) {
   )
 }
 
-function NombraCompuesto(p) {
-  // El cruce de valencias: Fe³⁺ y O²⁻ se intercambian los números.
-  return (
-    <Lienzo {...p}>
-      <T x={62} y={46} s={26} c="#7DD3FC">Fe</T>
-      <T x={84} y={30} s={13} c="#7DD3FC">3+</T>
-      <T x={158} y={46} s={26} c="#F9A8D4">O</T>
-      <T x={176} y={30} s={13} c="#F9A8D4">2−</T>
-      <path d="M90 36L150 84M150 36L90 84" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" />
-      <T x={84} y={116} s={30} c="#4ADE80">Fe</T>
-      <T x={112} y={124} s={15} c="#4ADE80">2</T>
-      <T x={136} y={116} s={30} c="#4ADE80">O</T>
-      <T x={158} y={124} s={15} c="#4ADE80">3</T>
-    </Lienzo>
-  )
-}
-
 export const ARTE_CIENCIAS = {
   genetica: Genetica,
   'ojo-y-oido': OjoOido,
-  'fuerza-neta': FuerzaNeta,
   balanza: Balanza,
   orbita: Orbita,
   'el-tiempo': ElTiempo,
@@ -602,7 +549,6 @@ export const ARTE_CIENCIAS = {
   'newton-accion': NewtonAccion,
   'flota-o-se-hunde': FlotaHunde,
   'lee-la-etiqueta': LeeLaEtiqueta,
-  'clave-dicotomica': ClaveDicotomica,
   'circuito-cerrado': CircuitoCerrado,
   'rayo-de-luz': RayoDeLuz,
   'balanza-ecuaciones': BalanzaEcuaciones,
@@ -614,6 +560,5 @@ export const ARTE_CIENCIAS = {
   'que-enlace': QueEnlace,
   'receta-quimica': RecetaQuimica,
   'cadena-carbono': CadenaCarbono,
-  'nombra-compuesto': NombraCompuesto,
   'el-laboratorio': ElLaboratorio,
 }
