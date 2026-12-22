@@ -265,6 +265,18 @@ for (const capa of CAPAS) {
 
 await navegador.close()
 
+// La radiografía de la carátula (public/rayos-x/radiografia.webp) es un recorte
+// teñido de la lámina de huesos: se rehace aparte, aquí solo va su ficha.
+manifiesto.push({
+  ...manifiesto.find(m => m.capa === 'huesos'),
+  fichero: 'public/rayos-x/radiografia.webp',
+  capa: 'carátula',
+  ids: ['craneo', 'columna', 'costillas', 'esternon', 'clavicula', 'humero'],
+  modificaciones: 'Recorte de cabeza y tórax de huesos.webp, pasado a tonos azules para la carátula del juego. Sin cambios en el dibujo.',
+  fecha: '2026-12-22',
+  validacion: 'Revisado visualmente (capturas) — 2026-12-22',
+})
+
 fs.writeFileSync(path.join(PUB, 'manifest.json'), JSON.stringify(manifiesto, null, 2) + '\n')
 
 // Créditos legibles (los exige CC BY / CC BY-SA): uno por fichero publicado

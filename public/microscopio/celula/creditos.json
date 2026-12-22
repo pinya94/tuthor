@@ -37,6 +37,33 @@
       ],
       "fecha": "2026-11-28",
       "validacion": "Zonas generadas por rasterizado de lo visible (partición sin solapes). Comprobado en navegador real: clic en el centro de cada zona registra su id (ver informe de auditoría)."
+    },
+    {
+      "fichero": "animal-mini.webp",
+      "ids": [
+        "membrana",
+        "citoplasma",
+        "nucleo",
+        "nucleolo",
+        "reticulo",
+        "ribosoma",
+        "golgi",
+        "mitocondria",
+        "lisosoma",
+        "centriolo"
+      ],
+      "titulo": "Animal cell structure en.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Animal_cell_structure_en.svg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/4/48/Animal_cell_structure_en.svg",
+      "sha1_original": "d1d99274bfa8c87f648520594164e347417544a0",
+      "autor": "LadyofHats (Mariana Ruiz Villarreal)",
+      "licencia": "Dominio público",
+      "licencia_comprobada": "Plantilla {{PD-user|LadyofHats}} en la ficha del fichero; consultada el 2026-11-28",
+      "modificaciones": [
+        "animal.svg rasterizada a 480 px para la carátula del juego, sin cambios en el dibujo"
+      ],
+      "fecha": "2026-12-22",
+      "validacion": "Revisado visualmente (capturas) — 2026-12-22"
     }
   ]
 }

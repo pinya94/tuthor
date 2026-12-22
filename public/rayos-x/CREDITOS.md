@@ -51,3 +51,12 @@ Las láminas no llevan rótulos. Las zonas de toque (`src/data/rayosXZonas.js`) 
   - «Brain section (coronal)» — Servier Medical Art (Servier) — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://smart.servier.com/smart_image/smart-section-brain/
   - «Eye view» — Servier Medical Art (Servier) — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://smart.servier.com/smart_image/eye-view/
   - «Oral cavity» — Servier Medical Art (Servier) — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — https://smart.servier.com/smart_image/oral-cavity/
+
+## radiografia.webp — capa «carátula»
+
+- **Ids del juego:** craneo, columna, costillas, esternon, clavicula, humero
+- **Licencia del fichero:** Dominio público
+- **Cambios:** Recorte de cabeza y tórax de huesos.webp, pasado a tonos azules para la carátula del juego. Sin cambios en el dibujo.
+- **Fecha:** 2026-12-22 · **Validación:** Revisado visualmente (capturas) — 2026-12-22
+- **Fuentes:**
+  - «Human skeleton front - no labels.svg» — Mikael Häggström, a partir de «Human skeleton front en.svg» de LadyofHats (Mariana Ruiz Villarreal) — Dominio público (https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg) — https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg
