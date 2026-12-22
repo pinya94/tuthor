@@ -4,41 +4,19 @@
 // trayectos: España entera si son cortos, medio mundo si son largos.
 import { useState } from 'react'
 import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps'
-import { geoInterpolate } from 'd3-geo'
 import { useLang } from '../../context/LangContext'
-import { POR_ID, NIVELES, esCorrecta, explicacion, etiqueta, nombre, fmtKm } from '../../lib/masLejos'
+import { NIVELES, esCorrecta, explicacion, etiqueta, nombre, fmtKm } from '../../lib/masLejos'
+import { W, H, coord, encuadre, colocaRotulos } from '../../lib/masLejosMapa'
 
 const GEO_110 = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const GEO_50 = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'
-const W = 800, H = 460
 const GRIS = '#94a3b8', AMBAR = '#fbbf24'
 
-const coord = id => [POR_ID[id].lon, POR_ID[id].lat]
-
-// Encuadre: longitud media (circular) y extensión de los dos arcos, con
-// puntos intermedios para que quepa la curva de los trayectos largos.
-function encuadre(rutas, verLon = 10) {
-  const pts = rutas.flatMap(({ a, b }) => {
-    const f = geoInterpolate(coord(a), coord(b))
-    return Array.from({ length: 9 }, (_, i) => f(i / 8))
-  })
-  const rad = x => (x * Math.PI) / 180
-  const lon0 = (Math.atan2(pts.reduce((s, p) => s + Math.sin(rad(p[0])), 0), pts.reduce((s, p) => s + Math.cos(rad(p[0])), 0)) * 180) / Math.PI
-  const rel = pts.map(p => ((p[0] - lon0 + 540) % 360) - 180)
-  const spanLon = Math.max(verLon, Math.max(...rel) - Math.min(...rel))
-  const lats = pts.map(p => p[1])
-  const spanLat = Math.max(7, Math.max(...lats) - Math.min(...lats))
-  const midLat = (Math.max(...lats) + Math.min(...lats)) / 2
-  const ajusteLon = Math.min(...rel) + (Math.max(...rel) - Math.min(...rel)) / 2
-  const escala = Math.max(W / (2 * Math.PI), Math.min((W * 0.78) / rad(spanLon), (H * 0.62) / rad(spanLat)))
-  return { rotate: [-(lon0 + ajusteLon), 0, 0], center: [0, escala <= W / (2 * Math.PI) + 1 ? 0 : midLat], scale: escala, detalle: spanLon < 45 }
-}
-
-function Extremo({ id, color, l, arriba, sinTexto }) {
+function Extremo({ id, color, l, sitio }) {
   return (
     <Marker coordinates={coord(id)}>
       <circle r={8} fill={color} stroke="#0a1733" strokeWidth={2.5} style={{ pointerEvents: 'none' }} />
-      {!sinTexto && <text y={arriba ? -14 : 30} textAnchor="middle" fontSize="23" fontWeight="900" fill="#fff" stroke="#0a1733" strokeWidth={5} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{nombre(id, l)}</text>}
+      {sitio && <text x={sitio.dx ?? 0} y={sitio.dy} textAnchor={sitio.ancla} fontSize="23" fontWeight="900" fill="#fff" stroke="#0a1733" strokeWidth={5} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{nombre(id, l)}</text>}
     </Marker>
   )
 }
@@ -62,6 +40,7 @@ export default function PreguntaDistancia({ ronda: r, revelado, onResponder }) {
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
   const { anterior: p, actual: t } = r
   const enc = encuadre([p, t], NIVELES[r.nivel]?.verLon)
+  const rotulos = colocaRotulos([p.a, p.b, t.a, t.b], enc, l)
   const acierto = revelado && esCorrecta(r, elegida)
 
   return (
@@ -81,10 +60,10 @@ export default function PreguntaDistancia({ ronda: r, revelado, onResponder }) {
           </Geographies>
           <Line from={coord(p.a)} to={coord(p.b)} stroke={GRIS} strokeWidth={3.5} strokeDasharray="7 5" strokeLinecap="round" />
           <Line from={coord(t.a)} to={coord(t.b)} stroke={AMBAR} strokeWidth={4} strokeLinecap="round" />
-          <Extremo id={p.a} color={GRIS} l={l} arriba />
-          <Extremo id={p.b} color={GRIS} l={l} />
-          <Extremo id={t.a} color={AMBAR} l={l} arriba sinTexto={[p.a, p.b].includes(t.a)} />
-          <Extremo id={t.b} color={AMBAR} l={l} sinTexto={[p.a, p.b].includes(t.b)} />
+          <Extremo id={p.a} color={GRIS} l={l} sitio={rotulos[p.a]} />
+          <Extremo id={p.b} color={GRIS} l={l} sitio={rotulos[p.b]} />
+          <Extremo id={t.a} color={AMBAR} l={l} sitio={[p.a, p.b].includes(t.a) ? null : rotulos[t.a]} />
+          <Extremo id={t.b} color={AMBAR} l={l} sitio={[p.a, p.b].includes(t.b) ? null : rotulos[t.b]} />
         </ComposableMap>
       </div>
 

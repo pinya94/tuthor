@@ -665,7 +665,7 @@ export default function Portero() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       {/* Header */}
       <div className="w-full max-w-[600px] flex items-center justify-between mb-3 px-2">
-        <SelectorNivel niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
+        <SelectorNivel puntos={score} niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
           <p className="text-white font-bold text-lg">{score} {T('saves', l)}</p>
         </SelectorNivel>
         <div className="relative w-14 h-14 shrink-0">

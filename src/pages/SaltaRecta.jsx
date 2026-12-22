@@ -281,7 +281,7 @@ export default function SaltaRecta() {
         </div>
       </div>
 
-      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
+      <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
 
       <div className="mb-3">
         <div className="flex justify-between text-xs text-white/40 mb-1">

@@ -25,10 +25,12 @@ function TermometroDoble({ ronda, revelado, l, escrito }) {
   const cMin = -70, cMax = 165
   const y = t => 214 - ((t - cMin) / (cMax - cMin)) * 190
   const refs = [0, 100]
+  // Si la marca de la ronda cae junto a una referencia, su texto se aparta
+  const aparta = r => { const d = y(r) - y(c); return Math.abs(d) < 16 ? (d >= 0 ? 16 - d : -16 - d) : 0 }
   const lado = (u, x, ancla) => refs.map(r => (
     <g key={`${u}${r}`}>
       <line x1={ancla === 'end' ? x + 4 : x - 14} x2={ancla === 'end' ? x + 16 : x - 2} y1={y(r)} y2={y(r)} stroke="#94A3B8" strokeWidth="1.5" />
-      <text x={x} y={y(r) + 4} textAnchor={ancla} fontSize="11" fontWeight="700" fill="#94A3B8">{num(deC(r, u), l)} {UNI[u]}</text>
+      <text x={x} y={y(r) + 4 + aparta(r)} textAnchor={ancla} fontSize="11" fontWeight="700" fill="#94A3B8">{num(deC(r, u), l)} {UNI[u]}</text>
     </g>
   ))
   const etiqueta = (x, ancla, texto, color) => (

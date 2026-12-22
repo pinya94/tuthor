@@ -332,7 +332,7 @@ export default function ElIntruso() {
             </div>
           </div>
 
-          {!dailyNivel && <SelectorNivel niveles={NIVELES_HUD} nivel={nivel} onCambiar={startGame} racha={wrongCount ? 0 : correctCount} />}
+          {!dailyNivel && <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={nivel} onCambiar={startGame} racha={wrongCount ? 0 : correctCount} />}
 
           {/* Timer bar */}
           <div className="w-full bg-white/10 rounded-full h-2.5 mb-1 overflow-hidden">

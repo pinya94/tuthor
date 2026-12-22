@@ -614,7 +614,7 @@ export default function GeoRush() {
         </div>
       </div>
 
-      <SelectorNivel niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={combo} />
+      <SelectorNivel puntos={puntos} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={combo} />
 
       {/* Timer */}
       <div className="mb-5">

@@ -242,7 +242,7 @@ export default function RiosMontanas() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
       <div className="w-full max-w-[560px] flex items-center justify-between mb-2 px-1">
-        <SelectorNivel niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
+        <SelectorNivel puntos={puntos} niveles={DIFS} nivel={nivel} onCambiar={startGame} racha={streak}>
           <p className="text-white font-bold text-lg flex items-center gap-2">
             {puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
             {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
