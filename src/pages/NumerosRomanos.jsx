@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -8,11 +8,14 @@ import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto } from '../li
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
-const GAME_TIME = 50
-const STEP = 3
+// Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
+// la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
+const PERFIL = 'pasos'
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },     desc: { es: 'Hasta 39 (I, V, X)', en: 'Up to 39 (I, V, X)', ca: 'Fins a 39 (I, V, X)' } },
@@ -29,75 +32,59 @@ export default function NumerosRomanos() {
 
   const [screen, setScreen] = useState('difficulty')
   const [dif, setDif] = useState('facil')
-  const [timeLeft, setTimeLeft] = useState(GAME_TIME)
   const [score, setScore] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [numero, setNumero] = useState(null)
   const [construido, setConstruido] = useState('')
-  const [phase, setPhase] = useState('choose')
-  const [delta, setDelta] = useState(null)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
 
-  const timerRef = useRef(null)
   const scoreRef = useRef(0)
-  const timeRef = useRef(GAME_TIME)
-  useEffect(() => { scoreRef.current = score }, [score])
-  useEffect(() => { timeRef.current = timeLeft }, [timeLeft])
 
   function siguiente(d) {
     setNumero(nuevoNumero(d))
     setConstruido('')
-    setPhase('choose')
-    setDelta(null)
   }
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: () => siguiente(dif),
+    onFin: ({ jugadoSeg }) => {
+      setScreen('end')
+      if (!user?.uid) return
+      const pts = scoreRef.current * 10
+      saveActivity(user.uid, {
+        type: 'juego', game: 'numeros-romanos', category: 'matematicas',
+        score: pts, passed: scoreRef.current > 0, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('numeros-romanos', { score: pts }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
   function empezar(d) {
     setDif(d); setScreen('playing')
     setScore(0); setCorrect(0); setStreak(0)
-    setTimeLeft(GAME_TIME); timeRef.current = GAME_TIME
+    scoreRef.current = 0
+    ritmo.empezar()
     siguiente(d)
   }
 
-  useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current); setScreen('end'); return 0 } return t - 1 })
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current) }, [])
-
-  useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const pts = scoreRef.current * 10
-    saveActivity(user.uid, {
-      type: 'juego', game: 'numeros-romanos', category: 'matematicas',
-      score: pts, passed: scoreRef.current > 0,
-      coinsEarned: computeCoins('numeros-romanos', { score: pts }),
-      timeSpent: GAME_TIME - timeRef.current,
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user])
-
-  function anadir(s) { if (phase === 'choose') setConstruido(c => c + s) }
-  function borrar() { if (phase === 'choose') setConstruido(c => c.slice(0, -1)) }
+  function anadir(s) { if (ritmo.fase === 'jugando') setConstruido(c => c + s) }
+  function borrar() { if (ritmo.fase === 'jugando') setConstruido(c => c.slice(0, -1)) }
 
   function confirmar() {
-    if (phase !== 'choose' || !numero || !construido) return
-    setPhase('result')
+    if (ritmo.fase !== 'jugando' || !numero || !construido) return
     const won = esCorrecto(numero, construido)
     if (won) {
       const ns = streak + 1
       setStreak(ns); setCorrect(c => c + 1)
       const gain = Math.min(5, 1 + Math.floor((ns - 1) / 3))
-      setScore(s => s + gain)
-      setTimeLeft(t => t + STEP)
-      setDelta({ won: true, gain, streak: ns })
+      scoreRef.current += gain
+      setGanado(gain * 10)
     } else {
       setStreak(0)
-      setScore(s => Math.max(0, s - 1))
-      setTimeLeft(t => Math.max(0, t - STEP))
-      setDelta({ won: false })
+      scoreRef.current = Math.max(0, scoreRef.current - 1)
     }
+    setScore(scoreRef.current)
+    ritmo.responder(won)
   }
 
   const seo = {
@@ -140,7 +127,7 @@ export default function NumerosRomanos() {
               {[
                 ['👆', tr({ es: 'Toca los símbolos (I, V, X, L, C, D, M) para escribir el número romano.', en: 'Tap the symbols (I, V, X, L, C, D, M) to write the Roman numeral.', ca: 'Toca els símbols (I, V, X, L, C, D, M) per escriure el número romà.' }, l)],
                 ['🔟', tr({ es: 'Recuerda: 4 es IV (no IIII) y 9 es IX. El menor delante del mayor, se resta.', en: 'Remember: 4 is IV (not IIII) and 9 is IX. A smaller before a larger is subtracted.', ca: 'Recorda: 4 és IV (no IIII) i 9 és IX. El menor davant del major, es resta.' }, l)],
-                ['⏱️', tr({ es: '50 segundos. Acierto +3s, fallo −3s.', en: '50 seconds. Correct +3s, wrong −3s.', ca: '50 segons. Encert +3s, errada −3s.' }, l)],
+                ['⏱️', tr(textoTiempo(PERFIL), l)],
               ].map(([e, t]) => (
                 <div key={t} className="flex items-start gap-3 text-sm text-white/50"><IconoIntro emoji={e} /><span>{t}</span></div>
               ))}
@@ -176,9 +163,7 @@ export default function NumerosRomanos() {
 
   if (!numero) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
-  const isResult = phase === 'result'
+  const isResult = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
   const won = isResult && esCorrecto(numero, construido)
   const simbolos = simbolosDe(dif)
   const valorActual = construido ? valorRomano(construido) : 0
@@ -188,24 +173,8 @@ export default function NumerosRomanos() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-3 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-[420px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={DIFS} nivel={dif} onCambiar={empezar} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' }, l)}
-            {streak >= 2 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center"><span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span></div>
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={dif} onCambiarNivel={empezar} puntos={score * 10} racha={streak}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* Objetivo */}
       <div className="text-center mb-2">
@@ -220,20 +189,6 @@ export default function NumerosRomanos() {
         </span>
         {construido && <span className="text-white/40 text-sm">= {valorActual}</span>}
       </div>
-
-      {/* Feedback */}
-      {isResult && (
-        <div className="w-full max-w-[420px] text-center mb-3">
-          <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
-            {won ? `✅ ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }, l)}` : `❌ ${numero} = ${aRomano(numero)}`}
-          </p>
-          {delta && <p className="text-xs font-bold mt-0.5">
-            {delta.won
-              ? <span className="text-green-400">+{delta.gain} · +{STEP}s ⏱️{delta.streak >= 2 ? ` · 🔥 ${delta.streak}` : ''}</span>
-              : <span className="text-red-400">−1 · −{STEP}s ⏱️</span>}
-          </p>}
-        </div>
-      )}
 
       {/* Paleta */}
       {!isResult && (
@@ -254,7 +209,10 @@ export default function NumerosRomanos() {
         {!isResult
           ? <button onClick={confirmar} disabled={!construido}
               className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
-          : <button onClick={() => siguiente(dif)} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }, l)}</button>}
+          : <>
+              {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {numero} = {aRomano(numero)}</p>}
+              <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
+            </>}
       </div>
     </div>
   )
