@@ -10,38 +10,70 @@ const FichaVisual = ({ id, x, y, lado, tipo }) => (
     width={lado} height={lado} data-tipo={tipo} />
 )
 
+// Sitio de cada figura de un grupo, repartidas como en un parque de verdad y no
+// en fila. Van en orden: con 3 pájaros se usan los 3 primeros sitios.
+const SITIOS = {
+  birds: { lado: 44, en: [[42, 34], [112, 24], [182, 42], [250, 24], [84, 76]] },
+  butterflies: { lado: 32, en: [[28, 288], [70, 294], [112, 286], [154, 294], [196, 286]] },
+  flowers: { lado: 42, en: [[32, 330], [72, 334], [112, 330], [152, 334], [192, 330]] },
+  ducks: { lado: 36, en: [[262, 290], [302, 284], [284, 318], [328, 312], [334, 288]] },
+}
+const LINEA = { stroke: '#1E293B', strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round' }
+
+const Arbol = ({ x, y, k = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`} {...LINEA}>
+    <path d="M-5 0V-26H5V0Z" fill="#9A6236" />
+    <path d="M-20 -22a13 13 0 0 1 -4 -24a16 16 0 0 1 28 -14a14 14 0 0 1 20 18a12 12 0 0 1 -6 20Z" fill="#3FA65A" />
+  </g>
+)
+
+// Donde está cada niño según lo que hace: los que nadan, en una piscina; los
+// que duermen, en una manta. Comer y cantar son dibujos de medio cuerpo: una
+// mesa o un escenario delante tapa el corte.
+const Detras = ({ accion, w }) => {
+  if (accion === 'swim') return <ellipse cx="0" cy={w * 0.28} rx={w * 0.64} ry={w * 0.21} fill="#5CC4F2" {...LINEA} />
+  if (accion === 'sleep') return <path d={`M${-w * 0.5} ${w * 0.46}L${-w * 0.42} ${w * 0.14}H${w * 0.48}L${w * 0.56} ${w * 0.46}Z`} fill="#F87171" {...LINEA} />
+  return <ellipse cx="0" cy={w * 0.45} rx={w * 0.42} ry={w * 0.08} fill="#14532D" fillOpacity=".35" />
+}
+const Delante = ({ accion, w }) => {
+  if (accion === 'eat') return <path d={`M${-w * 0.52} ${w * 0.4}H${w * 0.52}V${w * 0.52}H${-w * 0.52}Z`} fill="#C98A4B" {...LINEA} />
+  if (accion === 'sing') return <path d={`M${-w * 0.52} ${w * 0.4}H${w * 0.52}V${w * 0.52}H${-w * 0.52}Z`} fill="#8B5CF6" {...LINEA} />
+  return null
+}
+
 export function Escena({ esc, etiqueta = 'Park' }) {
-  const xs = esc.ninos.length === 2 ? [95, 245] : [62, 180, 298]
-  const fila = (id, x0, dx, y, lado) => Array.from({ length: esc.grupos[id] }, (_, i) => (
-    <FichaVisual key={i} id={id} tipo={id} x={x0 + i * dx} y={y} lado={lado} />
+  const dos = esc.ninos.length === 2
+  const xs = dos ? [92, 268] : [56, 172, 288]
+  const w = dos ? 124 : 86
+  const pet = dos ? 66 : 50
+  const grupo = id => SITIOS[id].en.slice(0, esc.grupos[id]).map(([x, y], i) => (
+    <FichaVisual key={i} id={id} tipo={id} x={x} y={y} lado={SITIOS[id].lado} />
   ))
   return (
-    <svg viewBox="0 0 360 240" className="w-full h-auto block select-none" role="img" aria-label={etiqueta}>
-      <rect width="360" height="110" fill="#8FD3F5" />
-      <circle cx="330" cy="26" r="16" fill="#FCD34D" />
-      <path d="M196 34a9 9 0 0 1 9-9 13 13 0 0 1 24-3 10 10 0 0 1 9 12Z" fill="#FFFFFF" />
-      <path d="M0 92Q60 58 130 82T260 74T360 86V120H0Z" fill="#7CC47F" />
-      {[[14, 80, 15], [168, 76, 13], [346, 74, 16]].map(([x, y, r]) => (
-        <g key={x}><rect x={x - 3} y={y + 4} width="6" height="22" fill="#8B5E3C" /><circle cx={x} cy={y - 4} r={r} fill="#2F8F4E" /><circle cx={x - r * 0.35} cy={y - 8} r={r * 0.45} fill="#4CAF66" /></g>
+    <svg viewBox="0 0 360 360" className="w-full h-auto block select-none" role="img" aria-label={etiqueta}>
+      <rect width="360" height="360" fill="#A5DEFA" />
+      <circle cx="326" cy="36" r="19" fill="#FFD54A" {...LINEA} />
+      <path d="M-4 128Q70 84 150 116T290 104T364 118V200H-4Z" fill="#8FD486" />
+      <path d="M-4 146Q90 128 180 138T364 134V364H-4Z" fill="#6CC46A" />
+      <Arbol x={14} y={146} /><Arbol x={178} y={138} k={0.8} /><Arbol x={346} y={142} k={0.95} />
+      {grupo('birds')}
+
+      <path d="M8 330Q8 318 22 318H204Q218 318 218 330V350Q218 356 208 356H18Q8 356 8 350Z" fill="#A0673A" {...LINEA} />
+      {grupo('flowers')}
+      {grupo('butterflies')}
+      <path d="M232 308Q228 276 264 272Q300 260 334 272Q358 282 354 312Q350 344 304 342Q238 346 232 308Z" fill="#5CC4F2" {...LINEA} />
+      {grupo('ducks')}
+
+      {esc.ninos.map((p, i) => (
+        <g key={p.n} transform={`translate(${xs[i]} ${dos ? 168 : 180})`}>
+          <Detras accion={p.accion} w={w} />
+          <FichaVisual id={`${p.he}-${p.accion}`} tipo="accion" x={-w * 0.12} y={0} lado={w} />
+          <Delante accion={p.accion} w={w} />
+          <FichaVisual id={p.mascota} tipo="mascota" x={w * 0.5} y={w * 0.36} lado={pet} />
+          <rect x={-w * 0.12 - 27} y={w * 0.54} width="54" height="21" rx="10.5" fill="#fff" {...LINEA} strokeWidth="2" />
+          <text x={-w * 0.12} y={w * 0.54 + 15.5} textAnchor="middle" fontSize="14" fontWeight="900" fill="#1E293B">{p.n}</text>
+        </g>
       ))}
-      <path d="M0 100Q90 88 180 98T360 96V240H0Z" fill="#5DB163" />
-      <path d="M0 172Q90 158 190 170T360 160V180Q270 184 190 190T0 194Z" fill="#EBD3A0" />
-      {fila('birds', 34, 34, 30, 26)}
-      <ellipse cx="292" cy="209" rx="66" ry="26" fill="#3E9A50" /><ellipse cx="292" cy="207" rx="62" ry="23" fill="#4DB5E8" />
-      {fila('ducks', 248, 22, 206, 20)}
-      {fila('flowers', 22, 24, 218, 22)}
-      {fila('butterflies', 26, 26, 184, 22)}
-      {esc.ninos.map((p, i) => {
-        const x = xs[i]
-        return (
-          <g key={p.n}>
-            <rect x={x - 50} y={86} width={92} height={76} rx={12} fill="#ffffff" fillOpacity=".92" stroke="#ffffff" />
-            <FichaVisual id={`${p.he}-${p.accion}`} tipo="accion" x={x + 3} y={111} lado={46} />
-            <FichaVisual id={p.mascota} tipo="mascota" x={x - 33} y={130} lado={25} />
-            <text x={x} y={151} textAnchor="middle" fontSize="14" fontWeight="900" fill="#fff" stroke="#0b1530" strokeWidth="4" paintOrder="stroke">{p.n}</text>
-          </g>
-        )
-      })}
     </svg>
   )
 }
@@ -64,7 +96,7 @@ export default function PreguntaQueVes({ ronda: r, revelado, onResponder }) {
   let k = -1
   return (
     <div className="w-full">
-      <div className="rounded-2xl overflow-hidden border border-white/10 mb-3"><Escena esc={r.escena} etiqueta={tr({
+      <div className="rounded-2xl overflow-hidden border border-white/10 mb-3 max-w-[440px] mx-auto"><Escena esc={r.escena} etiqueta={tr({
         es: 'Parque con personajes, mascotas y grupos de figuras',
         en: 'Park with characters, pets and groups of figures',
         ca: 'Parc amb personatges, mascotes i grups de figures',
