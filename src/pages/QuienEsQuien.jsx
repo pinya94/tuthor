@@ -532,7 +532,7 @@ export default function QuienEsQuien() {
           </p>
         )}
 
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-4 justify-items-center content-start flex-1 w-full sm:max-w-[940px] mx-auto">
+        <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-4 justify-items-center sm:content-start flex-1 w-full sm:max-w-[940px] mx-auto">
           {tablero.map(p => (
             <Avatar
               key={p.id}
