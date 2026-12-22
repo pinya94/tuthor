@@ -10,6 +10,7 @@ import { getQuestionsForPool } from '../data/palabrasIntrusas'
 import SelectorIdioma from '../components/SelectorIdioma'
 import SEOHead from '../components/SEOHead'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
@@ -323,9 +324,9 @@ export default function ElIntruso() {
 
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
-            <button onClick={() => { clearTimer(); setSaved(false); setScreen('select') }} className="text-white/30 hover:text-white/60 text-sm transition-colors">
+            {dailyNivel ? <button onClick={() => { clearTimer(); setSaved(false); setScreen('select') }} className="text-white/30 hover:text-white/60 text-sm transition-colors">
               {u.salir}
-            </button>
+            </button> : <TerminarPartida onTerminar={() => finishGame(scoreRef.current, correctRef.current, wrongRef.current, questionsRef.current)} />}
             <div className="flex items-center gap-3">
               <span className="text-white/40 text-sm">{current + 1}/{questions.length}</span>
               <span className="text-white/60 font-bold text-sm tabular-nums">⭐ {score} pts</span>

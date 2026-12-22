@@ -10,6 +10,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',     emoji: '💚', tiempoInicio: 60, suma: 10, resta: 10, basePts: 100 },
@@ -333,9 +334,7 @@ export default function Portadas() {
 
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-            {pu.salir}
-          </button>
+          <TerminarPartida onTerminar={() => { clearInterval(timerRef.current); setFase('fin') }} />
           <div className="flex items-center gap-4 text-sm text-white/50">
             {racha >= 2 && (
               <span className="text-amber-400 font-bold">🔥 Racha ×{racha}</span>

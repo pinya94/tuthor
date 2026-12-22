@@ -115,5 +115,5 @@ describe('El Tiempo 2.0 · misiones', () => {
         expect(new Set(tipos).size).toBeGreaterThanOrEqual(Math.min(5, MECANICAS[nivel].length))
       }
     }
-  })
+  }, 20000) // tarda unos 5 s con el ordenador cargado
 })

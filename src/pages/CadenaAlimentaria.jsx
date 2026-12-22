@@ -11,6 +11,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Mecánica: "construye la cadena". Se sortea una cadena real (p. ej. hierba →
@@ -309,7 +310,8 @@ export default function CadenaAlimentaria() {
             {streak >= 3 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
         </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
+        <div className="flex flex-col items-center gap-1 shrink-0">
+        <div className="relative w-14 h-14">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -319,6 +321,8 @@ export default function CadenaAlimentaria() {
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
           </div>
+        </div>
+        <TerminarPartida onTerminar={() => { clearTimeout(nextChainTimeoutRef.current); setScreen('end') }} />
         </div>
       </div>
 

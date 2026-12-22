@@ -9,6 +9,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -517,9 +518,9 @@ export default function NumPath() {
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
 
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => modoExamen ? navigate(examBackPath ? localPath(examBackPath) : -1) : setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
+        {modoExamen || modoDaily ? <button onClick={() => modoExamen ? navigate(examBackPath ? localPath(examBackPath) : -1) : setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
           {u.salir}
-        </button>
+        </button> : <TerminarPartida onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />}
         <div className="flex items-center gap-3 text-sm text-white/50">
           {modoExamen ? (
             <span className="text-white font-bold tabular-nums">{ca ? 'Tauler' : en ? 'Board' : 'Tablero'} {exRonda}/{EXAM_TOTAL}</span>

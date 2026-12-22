@@ -11,6 +11,7 @@ import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJueg
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -279,9 +280,7 @@ export default function EstadisticoExpres() {
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-        </button>
+        <TerminarPartida onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
         <div className="flex items-center gap-3 text-sm text-white/50">
           <span className="text-white font-bold tabular-nums">📊 {score}</span>
           {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}

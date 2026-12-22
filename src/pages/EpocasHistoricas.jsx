@@ -4,6 +4,7 @@ import { FOTOS, EPOCAS } from '../data/epocasHistoricas'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
+import TerminarPartida from '../components/TerminarPartida'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
@@ -321,9 +322,7 @@ export default function EpocasHistoricas() {
     return (
       <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-3xl mx-auto w-full">
         <div className="flex items-center justify-between mb-4">
-          <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-            {t.salir}
-          </button>
+          <TerminarPartida onTerminar={() => setFase('fin')} />
           <div className="flex items-center gap-3 text-sm text-white/50">
             <span className={`font-black tabular-nums ${tiempo <= 10 ? 'text-red-400' : 'text-white'}`}>⏱️ {tiempo}s</span>
             {racha >= 2 && <span className="text-amber-400 font-bold">🔥 ×{racha}</span>}

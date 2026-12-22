@@ -12,6 +12,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -256,10 +257,7 @@ export default function LeeElGrafico() {
       <SEOHead title={seoTitle} description={seoDesc} path="/juegos/lee-el-grafico" lang={lang} />
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3 mb-3">
-          <button type="button" onClick={() => setFase('intro')}
-            className="text-white/40 hover:text-white text-[13px] font-bold transition-colors">
-            ← {tr({ es: 'Salir', en: 'Exit', ca: 'Sortir' })}
-          </button>
+          <TerminarPartida onTerminar={() => { olvida(); if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') } }} />
           <span className={`text-[13px] font-black tabular-nums ${timeLeft <= 10 ? 'text-red-400' : 'text-white/60'}`}>
             ⏱ {timeLeft}s
           </span>

@@ -9,6 +9,7 @@ import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -603,9 +604,7 @@ export default function GeoRush() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {u.salir}
-        </button>
+        <TerminarPartida onTerminar={() => { olvida(); setFase('fin') }} />
         <div className="flex items-center gap-4 text-sm text-white/50">
           {saltarGratis > 0 && <span className="text-emerald-400 font-bold">⏭️ {saltarGratis}</span>}
           {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}

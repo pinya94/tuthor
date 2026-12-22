@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import TerminarPartida from '../components/TerminarPartida'
 import WorldMap from '../components/WorldMap'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
@@ -387,9 +388,7 @@ export default function GeoMapa() {
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-4xl mx-auto w-full">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {u.salir}
-        </button>
+        <TerminarPartida onTerminar={() => setFase('fin')} />
         <div className="flex items-center gap-4 text-sm text-white/50">
           {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}
           <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
