@@ -16,7 +16,7 @@ export default function Thumbnail({ title, subtitle, emoji, gradient, slug, onCl
       {...(to ? { to, state } : { onClick, type: 'button' })}
       className="group relative block w-full rounded-xl overflow-hidden text-left bg-[#141b2e] border border-white/[0.08] hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/40 shadow-md shadow-black/20 cursor-pointer"
     >
-      <div className={`w-full aspect-video flex items-center justify-center relative ${conArte ? '' : `bg-gradient-to-br ${gradient}`}`}>
+      <div style={{ '--r-escena': 0 }} className={`w-full aspect-video flex items-center justify-center relative ${conArte ? '' : `bg-gradient-to-br ${gradient}`}`}>
         {conArte
           ? <ArteJuego slug={slug} className="absolute inset-0 w-full h-full p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.05]" />
           : <span className="text-5xl drop-shadow-lg transform group-hover:scale-110 transition-transform duration-300">{emoji}</span>}

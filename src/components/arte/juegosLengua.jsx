@@ -90,18 +90,6 @@ function PiezaQueFalta(p) {
   )
 }
 
-function LaBiblioteca(p) {
-  // Una balda con lomos de libros de colores y una línea del tiempo debajo.
-  const lomos = [[40, 16, 70, '#B45309'], [58, 14, 78, '#7C2D12'], [74, 18, 64, '#1D4ED8'], [94, 13, 74, '#047857'], [109, 17, 68, '#7E22CE'], [128, 15, 76, '#BE123C'], [145, 19, 62, '#0E7490'], [166, 14, 72, '#A16207'], [182, 16, 66, '#4338CA']]
-  return (
-    <Lienzo {...p}>
-      {lomos.map(([x, w, h, c]) => <rect key={x} x={x} y={92 - h} width={w} height={h} rx="2" fill={c} />)}
-      <rect x="30" y="92" width="180" height="6" rx="2" fill="#78350F" />
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => <rect key={i} x={30 + i * 18} y="108" width="16" height="8" rx="2" fill={i === 6 ? '#22C55E' : '#334155'} />)}
-    </Lienzo>
-  )
-}
-
 function DetectiveTextos(p) {
   // Una hoja de papel con renglones y una lupa que asoma por encima.
   return (
@@ -229,42 +217,6 @@ function MideElVerso(p) {
   )
 }
 
-function QueVes(p) {
-  // La lámina del parque del propio juego (ilustración) con una lupa que
-  // agranda la cometa y la ficha de la respuesta: el «veo veo» en inglés.
-  // Sin hooks (el arte se pinta también en seco): si hay varias copias en la
-  // página comparten el id del recorte, que es idéntico en todas.
-  const id = 'a'
-  const lamina = '/que-ves/escenas/park.webp'
-  // La lámina (299×221) entera, de alto completo y centrada
-  const W = 183, H = 135, X0 = 28
-  const kx = X0 + W * 200 / 299, ky = H * 22 / 221 // la cometa
-  const lx = 176, ly = 40, r = 27 // la lupa
-  const zoom = 2.4
-  return (
-    <Lienzo {...p}>
-      <defs>
-        <clipPath id={`qv-marco-${id}`}><rect x={X0} y="0" width={W} height={H} rx="12" /></clipPath>
-        <clipPath id={`qv-lente-${id}`}><circle cx={lx} cy={ly} r={r} /></clipPath>
-      </defs>
-      <rect x="0" y="0" width="240" height="135" rx="14" fill="#0F1A33" />
-      <image href={lamina} x={X0} y="0" width={W} height={H} preserveAspectRatio="xMidYMid slice" clipPath={`url(#qv-marco-${id})`} />
-      {/* Dentro de la lupa, la misma lámina más grande y centrada en la cometa */}
-      <g clipPath={`url(#qv-lente-${id})`}>
-        <circle cx={lx} cy={ly} r={r} fill="#BFE3F5" />
-        <image href={lamina} x={lx - (kx - X0) * zoom} y={ly - ky * zoom} width={W * zoom} height={H * zoom} preserveAspectRatio="xMidYMid slice" />
-      </g>
-      <circle cx={lx} cy={ly} r={r} stroke="#F8FAFC" strokeWidth="5" />
-      <circle cx={lx} cy={ly} r={r + 3} stroke="#0F172A" strokeWidth="1.5" opacity=".5" />
-      <path d={`M${lx + r * 0.72} ${ly + r * 0.72}L${lx + r + 22} ${ly + r + 22}`} stroke="#7C2D12" strokeWidth="9" strokeLinecap="round" />
-      <path d={`M${lx + r * 0.72} ${ly + r * 0.72}L${lx + r + 6} ${ly + r + 6}`} stroke="#F8FAFC" strokeWidth="6" strokeLinecap="round" />
-      {/* La ficha de la respuesta */}
-      <rect x="10" y="98" width="86" height="28" rx="9" fill="#FBBF24" stroke="#78350F" strokeWidth="2" />
-      <T x={53} y={117} s={15} c="#422006">a kite!</T>
-    </Lienzo>
-  )
-}
-
 // Hablar inglés: un micrófono, el bocadillo del personaje y el tuyo en verde
 function DiloEnIngles(p) {
   return (
@@ -347,27 +299,6 @@ function VerbosIrregulares(p) {
   )
 }
 
-function MaquinaLoca(p) {
-  // La máquina con su orden en inglés: un bocadillo arriba y, debajo, el panel
-  // con botones, una luz encendida y la palanca.
-  return (
-    <Lienzo {...p}>
-      <rect x="14" y="10" width="212" height="30" rx="8" fill="#1E293B" />
-      <T x={120} y={30} s={13} c="#FFFFFF">Press the red button!</T>
-      <rect x="40" y="48" width="160" height="80" rx="12" fill="#FBCFE8" stroke="#F472B6" strokeWidth="3" />
-      <circle cx="74" cy="76" r="14" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
-      <rect x="104" y="63" width="26" height="26" rx="5" fill="#3B82F6" />
-      <path d="M74 98L88 120H60Z" fill="#22C55E" />
-      <circle cx="117" cy="108" r="10" fill="#FACC15" />
-      <circle cx="117" cy="108" r="15" fill="#FACC15" opacity=".3" />
-      <rect x="156" y="62" width="12" height="50" rx="6" fill="#334155" />
-      <line x1="162" y1="87" x2="162" y2="68" stroke="#94A3B8" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="162" cy="68" r="8" fill="#DC2626" />
-      <Flecha x1={44} y1={46} x2={64} y2={64} c="#FBBF24" />
-    </Lienzo>
-  )
-}
-
 export const ARTE_LENGUA = {
   intruso: Intruso,
   'analiza-frases': AnalizaFrases,
@@ -375,17 +306,14 @@ export const ARTE_LENGUA = {
   'pieza-que-falta': PiezaQueFalta,
   'verbos-irregulares': VerbosIrregulares,
   'el-mensajero': ElMensajero,
-  'maquina-loca': MaquinaLoca,
   'dilo-en-ingles': DiloEnIngles,
   'monta-el-verbo': MontaVerbo,
-  'que-ves': QueVes,
   'pon-la-tilde': PonLaTilde,
   'fabrica-palabras': FabricaPalabras,
   'que-letra': QueLetra,
   'coma-a-coma': ComaAComa,
   cazafiguras: Cazafiguras,
   'detective-textos': DetectiveTextos,
-  'la-biblioteca': LaBiblioteca,
   'mide-el-verso': MideElVerso,
   'corrige-el-texto': CorrigeElTexto,
 }

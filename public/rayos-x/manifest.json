@@ -260,5 +260,33 @@
     "modificaciones": "Composición propia: cada órgano recortado de su ilustración, escalado y colocado en su sitio sobre una silueta CC0; tráquea separada del pulmón y uréteres del riñón por color; riñón izquierdo = espejo del derecho; ojo derecho = espejo del izquierdo; ojo recortado a la abertura de los párpados; colon recortado bajo el sigma (el recto queda detrás de la vejiga); vejiga recortada a su cuerpo; diafragma de LadyofHats con color opaco. Rasterizado a WebP.",
     "fecha": "2026-11-28",
     "validacion": "Revisado visualmente (capturas) y con clic automático en cada zona — 2026-11-28"
+  },
+  {
+    "fichero": "public/rayos-x/radiografia.webp",
+    "capa": "carátula",
+    "ids": [
+      "craneo",
+      "columna",
+      "costillas",
+      "esternon",
+      "clavicula",
+      "humero"
+    ],
+    "fuentes": [
+      {
+        "fichero": "skeleton_front_nolabels.svg",
+        "titulo": "Human skeleton front - no labels.svg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Human_skeleton_front_-_no_labels.svg",
+        "pagina": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+        "autor": "Mikael Häggström, a partir de «Human skeleton front en.svg» de LadyofHats (Mariana Ruiz Villarreal)",
+        "licencia": "Dominio público",
+        "licenciaUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+        "sha256": "c8d5c3f208deac302ab3f7d70c0f499719c53de865f47df264d21f9e298cbc72"
+      }
+    ],
+    "licencia": "Dominio público",
+    "modificaciones": "Recorte de cabeza y tórax de huesos.webp, pasado a tonos azules para la carátula del juego. Sin cambios en el dibujo.",
+    "fecha": "2026-12-22",
+    "validacion": "Revisado visualmente (capturas) — 2026-12-22"
   }
 ]

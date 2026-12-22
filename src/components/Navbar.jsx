@@ -6,6 +6,7 @@ import { useLang } from '../context/LangContext'
 import { useFondo, setFondo } from '../lib/fondo'
 import AuthModal from './AuthModal'
 import { useConBarraLateral } from './SideNav'
+import { IconoMenu } from './IconosMenu'
 import { useAvisosClase } from '../context/AvisosClaseContext'
 
 // Cambia el fondo de la app entre liso (por defecto) y el bosque. El icono
@@ -104,15 +105,15 @@ export default function Navbar() {
   const { pendientes: pendingTasks, esProfe: isTeacher } = useAvisosClase()
 
   // El menú es Juegos · Estudiar · Recursos y un enlace del aula según quién eres:
-  //   profe            → 🎓 Mis clases (su panel)
-  //   alumno con cuenta → 🎒 Mi clase (sus actividades; allí mete cualquier código)
-  //   sin cuenta       → 🔑 Tengo un código (/reto: vale el de un reto o el de una clase)
+  //   profe            → Mis clases (su panel)
+  //   alumno con cuenta → Mi clase (sus actividades; allí mete cualquier código)
+  //   sin cuenta       → Tengo un código (/reto: vale el de un reto o el de una clase)
   // /profesores (la página de venta) no va aquí: la enlaza la landing.
   const aula = isTeacher
-    ? { path: '/profesor', label: `🎓 ${tr({ es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' })}` }
+    ? { path: '/profesor', icono: 'clases', label: `${tr({ es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' })}` }
     : user
-      ? { path: '/clase', label: `🎒 ${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}` }
-      : { path: '/reto', label: `🔑 ${tr({ es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' })}` }
+      ? { path: '/clase', icono: 'mochila', label: `${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}` }
+      : { path: '/reto', icono: 'codigo', label: `${tr({ es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' })}` }
   const enAula = location.pathname === localPath(aula.path) || location.pathname.startsWith(localPath(aula.path) + '/')
 
   const navLabels = {
@@ -162,9 +163,9 @@ export default function Navbar() {
             </Link>
             {/* El enlace del aula, según quién eres (ver `aula`) */}
             <Link to={localPath(aula.path)}
-              className={`inline-block text-center px-4 py-2 rounded-full text-sm font-medium transition-all border border-white/10
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border border-white/10
                 ${enAula ? 'bg-violet-600 text-white border-transparent' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
-              {aula.label}
+              <IconoMenu id={aula.icono} className="w-5 h-5" /> {aula.label}
             </Link>
           </div>
 
@@ -203,16 +204,16 @@ export default function Navbar() {
                 {avatarMenu && (
                   <div className="absolute right-0 top-full mt-2 bg-[#0d0d1a] border border-white/10 backdrop-blur-md rounded-xl overflow-hidden w-44 shadow-xl z-50">
                     <Link to={localPath('/perfil')} onClick={() => { setAvatarMenu(false) }} className="w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors flex items-center justify-between">
-                      <span>👤 {t('nav.perfil')}</span>
+                      <span className="flex items-center gap-3"><IconoMenu id="perfil" /> {t('nav.perfil')}</span>
                       {pendingTasks > 0 && (
                         <span className="bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{pendingTasks}</span>
                       )}
                     </Link>
-                    <Link to={localPath('/tienda')} onClick={() => { setAvatarMenu(false) }} className="block w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors border-t border-white/5">
-                      🛍 {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
+                    <Link to={localPath('/tienda')} onClick={() => { setAvatarMenu(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors border-t border-white/5">
+                      <IconoMenu id="tienda" /> {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
                     </Link>
                     {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
-                      <Link to={localPath('/admin')} onClick={() => { setAvatarMenu(false) }} className="block w-full text-left px-4 py-3 text-sm text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-colors border-t border-white/5">
+                      <Link to={localPath('/admin')} onClick={() => { setAvatarMenu(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-colors border-t border-white/5">
                         🛠️ Admin
                       </Link>
                     )}
@@ -231,9 +232,10 @@ export default function Navbar() {
           <Link to={localPath(aula.path)} onClick={() => setMenuOpen(false)}
             className={`relative inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold border transition-colors
               ${enAula ? 'bg-violet-600 text-white border-transparent' : 'text-white/85 border-white/15 bg-white/[0.06] hover:bg-white/10'}`}>
-            {isTeacher ? `🎓 ${tr({ es: 'Clases', en: 'Classes', ca: 'Classes' })}`
-              : user ? `🎒 ${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}`
-                : `🔑 ${tr({ es: 'Código', en: 'Code', ca: 'Codi' })}`}
+            <IconoMenu id={aula.icono} className="w-5 h-5" />
+            {isTeacher ? `${tr({ es: 'Clases', en: 'Classes', ca: 'Classes' })}`
+              : user ? `${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}`
+                : `${tr({ es: 'Código', en: 'Code', ca: 'Codi' })}`}
             {pendingTasks > 0 && !isTeacher && (
               <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">{pendingTasks}</span>
             )}
@@ -254,41 +256,41 @@ export default function Navbar() {
               const dest = localPath(c.path)
               return (
                 <Link key={c.id} to={dest} onClick={() => { setMenuOpen(false) }}
-                  className={`block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
+                  className={`flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
                     ${location.pathname === dest || location.pathname.startsWith(dest + '/') ? 'bg-violet-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
-                  {navLabels[c.id] || c.title}
+                  <IconoMenu id={c.id} /> {navLabels[c.id] || c.title}
                 </Link>
               )
             })}
             <Link to={localPath('/recursos')} onClick={() => { setMenuOpen(false) }}
-              className={`block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
+              className={`flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
                 ${location.pathname === localPath('/recursos') || location.pathname.startsWith(localPath('/recursos') + '/') ? 'bg-violet-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
-              {tr({ es: 'Recursos', en: 'Resources', ca: 'Recursos' })}
+              <IconoMenu id="recursos" /> {tr({ es: 'Recursos', en: 'Resources', ca: 'Recursos' })}
             </Link>
             <Link to={localPath('/top')} onClick={() => { setMenuOpen(false) }}
-              className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
-              🏆 {tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })}
+              className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
+              <IconoMenu id="ranking" /> {tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })}
             </Link>
             {/* Igual que en la barra lateral: la puerta de los profes, para quien aún no lo es */}
             {!isTeacher && (
               <Link to={localPath('/profesores')} onClick={() => { setMenuOpen(false) }}
-                className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
-                🍎 {tr({ es: 'Soy profe', en: 'I’m a teacher', ca: 'Soc profe' })}
+                className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
+                <IconoMenu id="profe" /> {tr({ es: 'Soy profe', en: 'I’m a teacher', ca: 'Soc profe' })}
               </Link>
             )}
             <Link to={localPath(aula.path)} onClick={() => { setMenuOpen(false) }}
-              className={`block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
+              className={`flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all
                 ${enAula ? 'bg-violet-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
-              {aula.label}
+              <IconoMenu id={aula.icono} /> {aula.label}
             </Link>
             {/* Como en la barra lateral: el profe va directo a jugar con la clase o a sus exámenes */}
             {isTeacher && [
-              { tab: 'retos', label: `📺 ${tr({ es: 'Jugar con la clase', en: 'Play with the class', ca: 'Jugar amb la classe' })}` },
-              { tab: 'examenes', label: `📝 ${tr({ es: 'Mis exámenes', en: 'My exams', ca: 'Els meus exàmens' })}` },
+              { tab: 'retos', icono: 'directo', label: `${tr({ es: 'Jugar con la clase', en: 'Play with the class', ca: 'Jugar amb la classe' })}` },
+              { tab: 'examenes', icono: 'examenes', label: `${tr({ es: 'Mis exámenes', en: 'My exams', ca: 'Els meus exàmens' })}` },
             ].map(x => (
               <Link key={x.tab} to={localPath(`/profesor?tab=${x.tab}`)} onClick={() => { setMenuOpen(false) }}
-                className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
-                {x.label}
+                className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
+                <IconoMenu id={x.icono} /> {x.label}
               </Link>
             ))}
             <div className="border-t border-white/10 pt-2 mt-1">
@@ -296,23 +298,23 @@ export default function Navbar() {
               <FondoToggle conTexto onPick={() => setMenuOpen(false)} />
               <Link to={localPath('/novedades')} onClick={() => { setMenuOpen(false) }} className="block px-4 py-2 text-xs text-white/40 hover:text-white/70">✨ {tr({ es: 'Novedades', en: 'What’s new', ca: 'Novetats' })}</Link>
               {!authLoading && !user && (
-                <button onClick={() => { setShowAuth(true); setMenuOpen(false) }} className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
-                  👤 {t('nav.entrar')}
+                <button onClick={() => { setShowAuth(true); setMenuOpen(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
+                  <IconoMenu id="perfil" /> {t('nav.entrar')}
                 </button>
               )}
               {!authLoading && user && (
                 <>
                   <Link to={localPath('/perfil')} onClick={() => { setMenuOpen(false) }} className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all flex items-center justify-between">
-                    <span>👤 {t('nav.perfil')}</span>
+                    <span className="flex items-center gap-3"><IconoMenu id="perfil" /> {t('nav.perfil')}</span>
                     {pendingTasks > 0 && (
                       <span className="bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{pendingTasks}</span>
                     )}
                   </Link>
-                  <Link to={localPath('/tienda')} onClick={() => { setMenuOpen(false) }} className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
-                    🛍 {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
+                  <Link to={localPath('/tienda')} onClick={() => { setMenuOpen(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
+                    <IconoMenu id="tienda" /> {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
                   </Link>
                   {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
-                    <Link to={localPath('/admin')} onClick={() => { setMenuOpen(false) }} className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-all">
+                    <Link to={localPath('/admin')} onClick={() => { setMenuOpen(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-all">
                       🛠️ {t('nav.admin')}
                     </Link>
                   )}

@@ -9,6 +9,22 @@ export function Lienzo({ children, ...props }) {
   )
 }
 
+// Escena a tarjeta completa: el dibujo llega a los bordes, sin el margen que
+// llevan los demás. Donde va suelto (portada de un juego, fin de partida) sale
+// con las esquinas redondeadas; en una tarjeta las pone la propia tarjeta, que
+// define --r-escena: 0. El recorte es igual en todas: no molesta repetir el id.
+export function Escena({ fondo, children, ...props }) {
+  return (
+    <Lienzo {...props} style={{ padding: 0, borderRadius: 'var(--r-escena, 12px)' }}>
+      <clipPath id="marco-escena"><rect width="240" height="135" /></clipPath>
+      <g clipPath="url(#marco-escena)">
+        <rect width="240" height="135" fill={fondo} />
+        {children}
+      </g>
+    </Lienzo>
+  )
+}
+
 export function T({ x, y, s = 12, c = '#F8FAFC', w = 800, a = 'middle', children, ...props }) {
   return (
     <text x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={a} fontFamily="inherit" {...props}>
