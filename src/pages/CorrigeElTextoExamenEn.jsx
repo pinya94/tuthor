@@ -7,8 +7,7 @@ export default function CorrigeElTextoExamenEn() {
     <CorrigeElTextoExamenBase
       idioma="en"
       examId="corrige-el-texto-en-test"
-      badge={{ es: 'Examen · Spelling', en: 'Exam · Spelling', ca: 'Examen · Spelling' }}
-      title={{ es: '🔍 Spot the Mistakes', en: '🔍 Spot the Mistakes', ca: '🔍 Spot the Mistakes' }}
+      title={{ es: 'Spot the Mistakes', en: 'Spot the Mistakes', ca: 'Spot the Mistakes' }}
       sub={{ es: 'Encuentra las faltas escondidas en textos en inglés', en: 'Find the mistakes hidden in English texts', ca: 'Troba les faltes amagades en textos en anglès' }}
       metaTitle={{ es: 'Examen de ortografía inglesa: corrige el texto', en: 'English spelling exam: spot the mistakes', ca: "Examen d'ortografia anglesa: corregeix el text" }}
       metaDesc={{

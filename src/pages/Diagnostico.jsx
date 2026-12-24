@@ -16,6 +16,9 @@
 import { useState, useRef, useMemo } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { ArteTema } from '../components/arte/temas'
+import { IconoIntro } from '../components/IntroJuego'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import CoinsAnimation, { CoinsEarnedBadge } from '../components/CoinsAnimation'
@@ -23,6 +26,12 @@ import SEOHead from '../components/SEOHead'
 import QuizSchema from '../components/QuizSchema'
 import { TEMAS_DIAGNOSTICO, getTemaDiagnostico } from '../data/diagnostico'
 import { disciplinaDeTema } from '../data/ciencias'
+
+// El dibujo de cada tema: el mismo de su página de estudio
+const ARTE_DE = {
+  'sistema-digestivo': 'biologia/nutricion', 'sistema-nervioso': 'biologia/cuerpo-humano', 'rocas-minerales': 'geologia/rocas-minerales',
+  'estados-materia': 'quimica/estados-materia', 'tabla-periodica': 'quimica/tabla-periodica',
+}
 
 function barajar(arr) {
   const a = [...arr]
@@ -88,17 +97,12 @@ function Tarjeta({ c, nombre, tachado, modoConfirmar, resultado, onClick }) {
 }
 
 // ── SELECTOR DE TEMA ─────────────────────────────────────────────────────────
-function TemaSelect({ onElegir, lang, tr }) {
+function TemaSelect({ onElegir, tr }) {
   return (
     <div className="flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-2xl w-full">
-        <div className="text-center mb-6">
-          <span className="text-6xl mb-4 block">💉</span>
-          <h1 className="text-3xl font-black text-white mb-2">{tr({ es: 'Diagnóstico', en: 'Diagnosis', ca: 'Diagnòstic' })}</h1>
-          <p className="text-white/50 text-sm">
-            {tr({ es: 'Descarta candidatos con cada pista hasta confirmar tu diagnóstico', en: 'Rule out candidates with every clue until you confirm your diagnosis', ca: 'Descarta candidats amb cada pista fins a confirmar el teu diagnòstic' })}
-          </p>
-        </div>
+        <PortadaExamen id="diagnostico" path="/examen/diagnostico" arte="microscopio" titulo={{ es: "Diagnóstico", en: "Diagnosis", ca: "Diagnòstic" }}
+          sub={{ es: "Descarta candidatos con cada pista hasta confirmar tu diagnóstico", en: "Rule out candidates with every clue until you confirm your diagnosis", ca: "Descarta candidats amb cada pista fins a confirmar el teu diagnòstic" }} datos={[{ es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }]} />
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6 space-y-3">
           {[
@@ -107,7 +111,7 @@ function TemaSelect({ onElegir, lang, tr }) {
             { icon: '⚠️', title: tr({ es: 'Ojo con descartar al correcto', en: 'Watch out for discarding the right one', ca: 'Vigila a l\'hora de descartar el correcte' }), desc: tr({ es: 'Si en algún momento descartas la opción correcta, lo pagarás en puntos — no lo sabrás hasta el final.', en: "If you discard the correct option at any point, it'll cost you points — you won't find out until the end.", ca: 'Si en algun moment descartes l\'opció correcta, ho pagaràs en punts — no ho sabràs fins al final.' }) },
           ].map(r => (
             <div key={r.title} className="flex items-start gap-4">
-              <span className="text-2xl">{r.icon}</span>
+              <IconoIntro emoji={r.icon} />
               <div>
                 <p className="text-white font-semibold text-sm">{r.title}</p>
                 <p className="text-white/40 text-xs mt-0.5">{r.desc}</p>
@@ -126,7 +130,7 @@ function TemaSelect({ onElegir, lang, tr }) {
               onClick={() => onElegir(t.id)}
               className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-400/50 rounded-2xl p-4 text-center transition-all"
             >
-              <span className="text-4xl block mb-2">{t.emoji}</span>
+              <ArteTema id={ARTE_DE[t.id]} className="w-full aspect-video block rounded-lg mb-2" />
               <span className="text-white font-bold text-sm">{tr(t.titulo)}</span>
             </button>
           ))}
@@ -373,7 +377,7 @@ export default function Diagnostico() {
           path="/examen/diagnostico"
           lang={lang}
         />
-        <TemaSelect onElegir={siguienteRonda} lang={lang} tr={tr} />
+        <TemaSelect onElegir={siguienteRonda} tr={tr} />
       </>
     )
   }

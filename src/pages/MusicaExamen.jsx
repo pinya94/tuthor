@@ -12,10 +12,10 @@
 // El modo libre/arcade (partitura infinita) vive en /juegos/pentagrama-path
 // (Modo Survivor) — este archivo es solo el examen tipo "ronda graduada".
 
-import DondeVuelve from '../components/DondeVuelve'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import GameEndScreen from '../components/GameEndScreen'
@@ -248,17 +248,10 @@ export default function MusicaExamen() {
           description={tr({ es: 'Examen de lectura de partituras por fases: de reconocer notas sin prisa a tocar a tempo real con clave de fa y alteraciones. Progresión graduada con nota final.', en: 'A graded sheet-music reading exam in phases: from note recognition at your own pace to real-tempo playing with bass clef and sharps.', ca: 'Examen de lectura de partitures per fases: de reconèixer notes sense pressa a tocar a tempo real amb clau de fa i alteracions.' })}
           path="/examen/musica" lang={lang} />
         <div className="max-w-md w-full">
-          <Link to={localPath('/juegos/pentagrama-path')}
-            className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            <DondeVuelve to={localPath('/juegos/pentagrama-path')} />
-          </Link>
-          <div className="text-center mb-7">
-            <span className="text-7xl block mb-4">🎼</span>
-            <h1 className="text-4xl font-black text-white mb-2">Pentagrama Path</h1>
-            <p className="text-white/40">
-              {tr({ es: 'Examen de lectura de partituras, por fases', en: 'Sheet-music reading exam, in phases', ca: 'Examen de lectura de partitures, per fases' })}
-            </p>
-          </div>
+          <PortadaExamen id="musica" path="/examen/musica" arte="pentagrama-path"
+            titulo={{ es: "Pentagrama Path", en: "Pentagrama Path", ca: "Pentagrama Path" }}
+            sub={{ es: "Examen de lectura de partituras, por fases", en: "Sheet-music reading exam, in phases", ca: "Examen de lectura de partitures, per fases" }}
+            datos={[{ es: "4 fases", en: "4 phases", ca: "4 fases" }, { es: "Con teclado o ratón", en: "Keyboard or mouse", ca: "Amb teclat o ratolí" }]} />
 
           <p className="text-white/30 text-xs text-center mb-3">
             {tr({ es: '¿Tienes un piano MIDI? Conéctalo antes de empezar', en: 'Got a MIDI piano? Connect it before you start', ca: 'Tens un piano MIDI? Connecta\'l abans de començar' })}

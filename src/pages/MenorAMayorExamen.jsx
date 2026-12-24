@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react'
-import DondeVuelve from '../components/DondeVuelve'
-import { NivelBarras } from '../components/IntroJuego'
+import { IconoIntro, NivelBarras } from '../components/IntroJuego'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
@@ -108,16 +109,10 @@ export default function MenorAMayorExamen() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100dvh-4rem)] px-4 py-8">
         {seo && <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={lang} />}
         <div className="max-w-md w-full">
-          <Link to={localPath('/estudiar/matematicas')}
-            className="inline-block text-center text-white/30 hover:text-white/60 text-sm mb-6 transition-colors">
-            <DondeVuelve to={localPath('/estudiar/matematicas')} />
-          </Link>
-
-          <div className="text-center mb-7">
-            <span className="text-6xl block mb-3">📶</span>
-            <h1 className="text-3xl font-black text-white mb-2">{tr({ es: 'Examen: Ordenar de Menor a Mayor', en: 'Exam: Order Least to Greatest', ca: 'Examen: Ordenar de Menor a Major' })}</h1>
-            <p className="text-white/50 text-sm">{tr({ es: 'Fracciones, decimales y porcentajes en la recta', en: 'Fractions, decimals and percentages on the line', ca: 'Fraccions, decimals i percentatges a la recta' })}</p>
-          </div>
+          <PortadaExamen id="menor-a-mayor-test" path="/examen/menor-a-mayor-test" arte="menor-a-mayor"
+            titulo={{ es: "Examen: Ordenar de Menor a Mayor", en: "Exam: Order Least to Greatest", ca: "Examen: Ordenar de Menor a Major" }}
+            sub={{ es: "Fracciones, decimales y porcentajes en la recta", en: "Fractions, decimals and percentages on the line", ca: "Fraccions, decimals i percentatges a la recta" }}
+            datos={[{ es: "10 números", en: "10 numbers", ca: "10 nombres" }, { es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }]} />
 
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-3">
             {DIFS.map(d => (
@@ -138,7 +133,7 @@ export default function MenorAMayorExamen() {
               { icon: '🏆', title: tr({ es: `Coloca ${OBJETIVO} de 10 → Apruebas`, en: `Place ${OBJETIVO} of 10 → Pass`, ca: `Col·loca ${OBJETIVO} de 10 → Aproves` }), desc: tr({ es: 'Al final tienes nota, como en un examen.', en: 'You get a grade at the end, like an exam.', ca: 'Al final tens nota, com en un examen.' }) },
             ].map(r => (
               <div key={r.title} className="flex items-start gap-3">
-                <span className="text-xl shrink-0">{r.icon}</span>
+                <IconoIntro emoji={r.icon} />
                 <div>
                   <p className="text-white font-bold text-sm">{r.title}</p>
                   <p className="text-white/40 text-xs mt-0.5">{r.desc}</p>
@@ -151,6 +146,7 @@ export default function MenorAMayorExamen() {
             className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: 'Empezar el examen →', en: 'Start the exam →', ca: 'Començar l\'examen →' })}
           </button>
+          <PruebaEjemplos id="menor-a-mayor-test" />
         </div>
       </div>
     )

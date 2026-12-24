@@ -2,6 +2,8 @@ import { useState, useRef } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import SEOHead from '../components/SEOHead'
@@ -226,10 +228,10 @@ export default function PuntoEquilibrioExamen() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         <SEOHead title={seoTitle} description={seoDesc} path="/examen/punto-equilibrio" lang={lang} />
         <div className="max-w-sm w-full text-center">
-          <div className="text-5xl mb-4">🏭</div>
-          <h1 className="text-white font-black text-2xl mb-2">{tr({ es: 'Punto de Equilibrio', en: 'Break-Even Point', ca: 'Punt d\'Equilibri' })}</h1>
-          <p className="text-white/40 text-sm mb-2">{tr({ es: 'Selecciona un nivel para empezar', en: 'Select a level to start', ca: 'Selecciona un nivell per començar' })}</p>
-          <p className="text-emerald-400 font-black text-lg mb-6 tracking-tight">Q = CF / (P − CVu)</p>
+          <PortadaExamen id="punto-equilibrio" path="/examen/punto-equilibrio" arte="punto-muerto"
+            titulo={{ es: "Punto de Equilibrio", en: "Break-Even Point", ca: "Punt d'Equilibri" }}
+            sub={{ es: "Elige tu nivel y calcula", en: "Choose your level and calculate", ca: "Tria el teu nivell i calcula" }} datos={[{ es: "10 preguntas", en: "10 questions", ca: "10 preguntes" }, { es: "Con explicación", en: "With explanations", ca: "Amb explicació" }]} />
+          <p className="text-amber-300 font-black text-lg mb-6 tracking-tight">Q = CF / (P − CVu)</p>
           <div className="flex flex-col gap-3">
             {Object.keys(RANGOS).map(nivel => (
               <button key={nivel} onClick={() => empezar(nivel)}
@@ -245,6 +247,7 @@ export default function PuntoEquilibrioExamen() {
             <DondeVuelve to={backTo} />
           </Link>
         </div>
+        <PruebaEjemplos id="punto-equilibrio" />
       </div>
     )
   }

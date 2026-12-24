@@ -2,6 +2,8 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { ELEMENTOS, TIPOS } from '../data/tablaperiodica'
@@ -259,7 +261,7 @@ function ChoiceButtons({ opciones, onSelect, disabled, correct, revealed, lang, 
 
 // ── Componente principal ─────────────────────────────────────────────────────
 export default function TablaPeriodicaExamen() {
-  const { lang, localPath } = useLang()
+  const { tr, lang, localPath } = useLang()
   const { user } = useAuth()
   const location = useLocation()
   const { backPath, nivel: nivelInicial } = location.state || {}
@@ -397,13 +399,9 @@ export default function TablaPeriodicaExamen() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         {pageMeta}{quizSchema}
         <div className="max-w-sm w-full text-center">
-          <div className="text-5xl mb-4">⚗️</div>
-          <h1 className="text-white font-black text-2xl mb-2">
-            {en ? 'Periodic Table' : ca ? 'Taula Periòdica' : 'Tabla Periódica'}
-          </h1>
-          <p className="text-white/40 text-sm mb-8">
-            {en ? 'Select a level to start' : ca ? 'Selecciona un nivell per començar' : 'Selecciona un nivel para empezar'}
-          </p>
+          <PortadaExamen id="tabla-periodica" path="/examen/tabla-periodica" arte="encuentra-elemento"
+            titulo={{ es: "Tabla Periódica", en: "Periodic Table", ca: "Taula Periòdica" }}
+            sub={{ es: "Elige tu nivel y responde", en: "Choose your level and answer", ca: "Tria el teu nivell i respon" }} datos={[{ es: "10 preguntas", en: "10 questions", ca: "10 preguntes" }, { es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }]} />
           <div className="flex flex-col gap-3">
             {Object.entries(NIVEL_LABELS).map(([key, labels]) => {
               const count = ELEMENTOS.filter(e => e.niveles.includes(key)).length
@@ -414,7 +412,7 @@ export default function TablaPeriodicaExamen() {
                   <div>
                     <p className="text-white font-bold">{lang === 'en' ? labels.en : lang === 'ca' ? labels.ca : labels.es}</p>
                     <p className="text-white/30 text-xs mt-0.5">
-                      {count} {en ? 'elements' : ca ? 'elements' : 'elementos'} · {tipos} {en ? 'question types' : ca ? 'tipus de pregunta' : 'tipos de pregunta'}
+                      {count} {en ? 'elements' : ca ? 'elements' : 'elementos'} · {tr({ es: tipos === 1 ? '1 tipo de pregunta' : `${tipos} tipos de pregunta`, en: tipos === 1 ? '1 question type' : `${tipos} question types`, ca: `${tipos} tipus de pregunta` })}
                     </p>
                   </div>
                   <svg className="w-5 h-5 text-white/30 group-hover:text-white/60 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -428,6 +426,7 @@ export default function TablaPeriodicaExamen() {
             <DondeVuelve to={backTo} />
           </Link>
         </div>
+        <PruebaEjemplos id="tabla-periodica" />
       </div>
     )
   }

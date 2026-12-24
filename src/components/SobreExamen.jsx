@@ -3,6 +3,8 @@
 // Sin él, el buscador recibía en esas URLs el título y poco más, o incluso un
 // mensaje de error (ver memoria «adsense-contenido-poco-valor»).
 import { useLang } from '../context/LangContext'
+import PortadaExamen from './PortadaExamen'
+import DescubreTuthor from './DescubreTuthor'
 
 // Bloque «Sobre este examen»: 1-3 párrafos {es,en,ca} escritos para ESA página.
 export function SobreExamen({ parrafos, titulo, className = '' }) {
@@ -19,14 +21,12 @@ export function SobreExamen({ parrafos, titulo, className = '' }) {
 // Pantalla para cuando se entra en el examen sin haber elegido región o tema
 // (directo desde el buscador o un enlace): en vez de «No hay suficientes…», se
 // explica el examen y se deja elegir.
-export function SelectorExamen({ emoji, titulo, intro, opciones, onElegir, parrafos }) {
+export function SelectorExamen({ id, path, arte, datos, titulo, intro, opciones, onElegir, parrafos }) {
   const { tr } = useLang()
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-sm w-full text-center">
-        <div className="text-5xl mb-4">{emoji}</div>
-        <h1 className="text-white font-black text-2xl mb-2">{tr(titulo)}</h1>
-        <p className="text-white/50 text-sm mb-6">{tr(intro)}</p>
+        <PortadaExamen id={id} path={path} arte={arte} titulo={titulo} sub={intro} datos={datos} soloMateria />
         <div className="flex flex-col gap-3">
           {opciones.map(o => (
             <button key={o.id} onClick={() => onElegir(o)}
@@ -41,6 +41,7 @@ export function SelectorExamen({ emoji, titulo, intro, opciones, onElegir, parra
         </div>
       </div>
       <SobreExamen parrafos={parrafos} />
+      <DescubreTuthor id={id} className="mt-8 max-w-md w-full" />
     </div>
   )
 }

@@ -367,9 +367,11 @@ export const EXAMENES_HISTORIA = [
   {
     id: 'primaria',
     nombre: 'Grandes hitos de la Historia',
+    nombreEn: 'Great milestones of history',
     nombreCa: 'Grans fites de la Història',
     emoji: '🌍',
     descripcion: 'Los momentos más importantes que cambiaron el mundo',
+    descripcionEn: 'The most important moments that changed the world',
     descripcionCa: 'Els moments més importants que van canviar el món',
     niveles: ['primaria'],
   },

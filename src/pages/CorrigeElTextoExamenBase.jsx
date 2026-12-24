@@ -1,6 +1,9 @@
 import { useState, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
+import { IconoIntro } from '../components/IntroJuego'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import {
@@ -46,7 +49,7 @@ const TX = {
       { es: 'Verás cada falta con su regla antes de pasar al siguiente.', en: 'You will see each mistake with its rule before moving on.', ca: 'Veuràs cada falta amb la seva regla abans de passar al següent.' }],
   ],
   nivel: { es: 'Elige tu nivel', en: 'Choose your level', ca: 'Tria el teu nivell' },
-  volver: { es: '← Volver al juego', en: '← Back to the game', ca: '← Tornar al joc' },
+  volver: { es: 'Jugar al juego', en: 'Play the game', ca: 'Jugar al joc' },
   texto: { es: 'Texto', en: 'Text', ca: 'Text' },
   de: { es: 'de', en: 'of', ca: 'de' },
   faltas: { es: 'faltas que buscar', en: 'mistakes to find', ca: 'faltes a buscar' },
@@ -71,7 +74,7 @@ const sumar = resultados => resultados.reduce((a, r) => ({
   total: a.total + r.total,
 }), { encontrados: 0, sinMarcar: 0, deMas: 0, total: 0 })
 
-export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title, sub, metaTitle, metaDesc, subjectSchema }) {
+export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, metaTitle, metaDesc, subjectSchema }) {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
 
@@ -159,13 +162,11 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title,
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         {seo}
         <div className="max-w-md w-full">
-          <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(badge)}</p>
-          <h1 className="text-3xl font-black text-white text-center mb-1">{tr(title)}</h1>
-          <p className="text-white/40 text-sm text-center mb-6">{tr(sub)}</p>
+          <PortadaExamen id={examId} path={metaPath} arte="corrige-el-texto" titulo={title} sub={sub} datos={[TX.reglas[0][1], TX.reglas[1][1]]} />
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-5">
             {TX.reglas.map(([emoji, t, d]) => (
               <div key={emoji} className="flex items-start gap-4">
-                <span className="text-2xl mt-0.5">{emoji}</span>
+                <IconoIntro emoji={emoji} />
                 <div>
                   <p className="font-bold text-white text-sm">{tr(t)}</p>
                   <p className="text-white/50 text-xs mt-0.5">{tr(d)}</p>
@@ -189,6 +190,7 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, badge, title,
           <Link to={alJuego.pathname} state={alJuego.state} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
             {tr(TX.volver)}
           </Link>
+          <PruebaEjemplos id={examId} />
         </div>
       </div>
     )

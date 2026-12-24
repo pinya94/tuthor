@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react'
-import { ArteJuego } from '../components/arte'
 import { IconoIntro } from '../components/IntroJuego'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { EVENTOS_HISTORIA, getCorrectPos } from '../data/historiaEvents'
+import { EVENTOS_HISTORIA, EXAMENES_HISTORIA, getCorrectPos } from '../data/historiaEvents'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
 import { saveActivity } from '../lib/activity'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
@@ -18,23 +18,22 @@ const MAX_LIVES_EXAM     = 3
 
 
 // ── INTRO ──────────────────────────────────────────────────────────────────────
-function Intro({ config, totalEvents, onStart, en }) {
+function Intro({ config, totalEvents, onStart }) {
+  const { tr } = useLang()
   const { lives, winAt, label, descripcion } = config
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <ArteJuego slug="linea-temporal" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-          <h1 className="text-3xl font-black text-white mb-2">{label}</h1>
-          <p className="text-white/50 text-sm">{en ? 'Timeline' : 'Línea del Tiempo'}</p>
-        </div>
+        <PortadaExamen id="linea-temporal" path="/examen/linea-temporal" arte="linea-temporal" soloMateria titulo={label}
+          sub={{ es: "Línea del Tiempo", en: "Timeline", ca: "Línia del Temps" }}
+          datos={[{ es: `${totalEvents} acontecimientos`, en: `${totalEvents} events`, ca: `${totalEvents} esdeveniments` }, { es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }]} />
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-4">
           <p className="text-white/60 text-sm leading-relaxed">{descripcion}</p>
           <div className="border-t border-white/10 pt-4 space-y-3">
             {[
-              { icon: '📋', title: en ? 'Place each card in position' : 'Coloca cada carta en su posición', desc: en ? 'The year is hidden. Decide if it goes before or after.' : 'El año está oculto. Decide si va antes o después de los que ya tienes.' },
-              { icon: '❤️', title: `${lives} ${en ? 'lives' : 'vidas'}`, desc: en ? 'Each mistake costs a life.' : 'Cada error te cuesta una vida.' },
-              { icon: '🏆', title: winAt ? (en ? `Place ${winAt} correctly → Pass` : `Coloca ${winAt} bien → Apruebas`) : (en ? 'Place all correctly → Pass' : 'Coloca todos bien → Apruebas'), desc: totalEvents ? (en ? `${totalEvents} events in this exam.` : `Hay ${totalEvents} eventos en este examen.`) : '' },
+              { icon: '📋', title: tr({ es: 'Coloca cada carta en su posición', en: 'Place each card in position', ca: 'Col·loca cada carta al seu lloc' }), desc: tr({ es: 'El año está oculto. Decide si va antes o después de los que ya tienes.', en: 'The year is hidden. Decide if it goes before or after.', ca: 'L’any està amagat. Decideix si va abans o després dels que ja tens.' }) },
+              { icon: '❤️', title: `${lives} ${tr({ es: 'vidas', en: 'lives', ca: 'vides' })}`, desc: tr({ es: 'Cada error te cuesta una vida.', en: 'Each mistake costs a life.', ca: 'Cada error et costa una vida.' }) },
+              { icon: '🏆', title: winAt ? (tr({ es: `Coloca ${winAt} bien → Apruebas`, en: `Place ${winAt} correctly → Pass`, ca: `Col·loca’n ${winAt} bé → Aproves` })) : (tr({ es: 'Coloca todos bien → Apruebas', en: 'Place all correctly → Pass', ca: 'Col·loca’ls tots bé → Aproves' })), desc: totalEvents ? (tr({ es: `Hay ${totalEvents} eventos en este examen.`, en: `${totalEvents} events in this exam.`, ca: `Hi ha ${totalEvents} esdeveniments en aquest examen.` })) : '' },
             ].map(r => (
               <div key={r.title} className="flex items-start gap-3">
                 <IconoIntro emoji={r.icon} className="w-5 h-5" />
@@ -47,7 +46,7 @@ function Intro({ config, totalEvents, onStart, en }) {
           </div>
         </div>
         <button onClick={onStart} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-4 rounded-xl transition-colors text-lg">
-          {en ? 'Start →' : 'Empezar →'}
+          {tr({ es: 'Empezar →', en: 'Start →', ca: 'Començar →' })}
         </button>
       </div>
     </div>
@@ -55,35 +54,36 @@ function Intro({ config, totalEvents, onStart, en }) {
 }
 
 // ── RESULTADO ─────────────────────────────────────────────────────────────────
-function Resultado({ placed, lives, config, onRepetir, onSalir, en }) {
+function Resultado({ placed, lives, config, onRepetir, onSalir }) {
+  const { tr } = useLang()
   const { winAt, totalEvents } = config
   const maxAchievable = Math.max(0, totalEvents - 1) // uno se coloca solo de ancla y no cuenta
   const target = winAt ?? maxAchievable
   const aprobado = placed >= target
 
   let nota, notaColor
-  if (!aprobado)          { nota = en ? 'FAIL' : 'SUSPENSO';              notaColor = 'text-red-400' }
-  else if (placed >= maxAchievable) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-amber-300' }
-  else if (placed >= target * 1.3) { nota = en ? 'GOOD' : 'NOTABLE';      notaColor = 'text-blue-400' }
-  else                    { nota = en ? 'PASS' : 'APROBADO';              notaColor = 'text-green-400' }
+  if (!aprobado)          { nota = tr({ es: 'SUSPENSO', en: 'FAIL', ca: 'SUSPÈS' });              notaColor = 'text-red-400' }
+  else if (placed >= maxAchievable) { nota = tr({ es: 'SOBRESALIENTE', en: 'OUTSTANDING', ca: 'EXCEL·LENT' }); notaColor = 'text-amber-300' }
+  else if (placed >= target * 1.3) { nota = tr({ es: 'NOTABLE', en: 'GOOD', ca: 'NOTABLE' });      notaColor = 'text-blue-400' }
+  else                    { nota = tr({ es: 'APROBADO', en: 'PASS', ca: 'APROVAT' });              notaColor = 'text-green-400' }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-6">
-          <p className="text-white/40 text-xs uppercase tracking-widest mb-2">{en ? 'Result' : 'Resultado'}</p>
+          <p className="text-white/40 text-xs uppercase tracking-widest mb-2">{tr({ es: 'Resultado', en: 'Result', ca: 'Resultat' })}</p>
           <h1 className={`text-4xl font-black mb-1 ${notaColor}`}>{nota}</h1>
           <p className="text-white/40 text-sm">
             {aprobado
-              ? (en ? `You placed ${placed} of ${totalEvents} events correctly` : `Has colocado ${placed} de ${totalEvents} eventos correctamente`)
-              : (en ? `Only ${placed} of ${target} needed` : `Solo ${placed} de ${target} necesarios`)}
+              ? (tr({ es: `Has colocado ${placed} de ${totalEvents} eventos correctamente`, en: `You placed ${placed} of ${totalEvents} events correctly`, ca: `Has col·locat bé ${placed} de ${totalEvents} esdeveniments` }))
+              : (tr({ es: `Solo ${placed} de ${target} necesarios`, en: `Only ${placed} of ${target} needed`, ca: `Només ${placed} de ${target} necessaris` }))}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-3 mb-6">
           {[
-            { val: placed, label: en ? 'Placed' : 'Colocadas', emoji: '✅' },
-            { val: target, label: en ? 'To pass' : 'Para aprobar', emoji: '🎯' },
-            { val: lives, label: en ? 'Lives left' : 'Vidas restantes', emoji: '❤️' },
+            { val: placed, label: tr({ es: 'Colocadas', en: 'Placed', ca: 'Col·locades' }), emoji: '✅' },
+            { val: target, label: tr({ es: 'Para aprobar', en: 'To pass', ca: 'Per aprovar' }), emoji: '🎯' },
+            { val: lives, label: tr({ es: 'Vidas restantes', en: 'Lives left', ca: 'Vides restants' }), emoji: '❤️' },
           ].map(s => (
             <div key={s.label} className="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
               <span className="flex justify-center mb-1"><IconoIntro emoji={s.emoji} className="w-5 h-5" /></span>
@@ -94,10 +94,10 @@ function Resultado({ placed, lives, config, onRepetir, onSalir, en }) {
         </div>
         <div className="flex flex-col gap-3">
           <button onClick={onRepetir} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-colors">
-            {en ? 'Retry ↺' : 'Repetir ↺'}
+            {tr({ es: 'Repetir ↺', en: 'Retry ↺', ca: 'Repetir ↺' })}
           </button>
           <button onClick={onSalir} className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-medium py-3 rounded-xl transition-colors">
-            {en ? 'Back' : 'Volver'}
+            {tr({ es: 'Volver', en: 'Back', ca: 'Tornar' })}
           </button>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function ExamenLineaTemporal() {
   const navigate   = useNavigate()
   const location   = useLocation()
   const { user }   = useAuth()
-  const { lang, localPath, lt } = useLang()
+  const { tr, lang, localPath, lt } = useLang()
   const en = lang === 'en'
   const { categoria, nivel, backPath } = location.state || {}
 
@@ -168,7 +168,9 @@ export default function ExamenLineaTemporal() {
     'espana-xix': { label: 'España en el siglo XIX', emoji: '🎩', descripcion: 'Del 2 de mayo al Desastre del 98. Ordena constituciones, guerras y reyes.', lives: maxLives, winAt },
   }
 
-  const config = CONFIGS[categoria] || CONFIGS.primaria
+  // Los textos en catalán son los del registro de exámenes
+  const enCa = lang === 'ca' && EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria'))
+  const config = { ...(CONFIGS[categoria] || CONFIGS.primaria), ...(enCa && { label: lt(enCa, 'nombre'), descripcion: lt(enCa, 'descripcion') }) }
 
   const [fase, setFase]       = useState('intro')
   const [timeline, setTL]     = useState([])
@@ -246,7 +248,7 @@ export default function ExamenLineaTemporal() {
   if (fase === 'intro') return (
     <div className="relative z-10">
       {pageMeta}{quizSchema}
-      <Intro config={{ ...config, totalEvents: allEvents.length }} totalEvents={allEvents.length} onStart={startGame} en={en} />
+      <Intro config={{ ...config, totalEvents: allEvents.length }} totalEvents={allEvents.length} onStart={startGame} />
     </div>
   )
 
@@ -257,8 +259,7 @@ export default function ExamenLineaTemporal() {
         placed={placed} lives={lives}
         config={{ ...config, totalEvents: allEvents.length }}
         onRepetir={startGame}
-        onSalir={() => navigate(localPath(backPath || `/estudiar/${nivel}/historia`))}
-        en={en}
+        onSalir={() => navigate(localPath(backPath || '/estudiar/historia'))}
       />
       {coinsToShow > 0 && <CoinsAnimation coins={coinsToShow} />}
     </div>
@@ -279,10 +280,10 @@ export default function ExamenLineaTemporal() {
         </div>
         <div className="text-center">
           <p className="text-white font-black text-base leading-none">{placed}/{target}</p>
-          <p className="text-white/30 text-xs">{en ? 'placed' : 'colocadas'}</p>
+          <p className="text-white/30 text-xs">{tr({ es: 'colocadas', en: 'placed', ca: 'col·locades' })}</p>
         </div>
         <div className="text-right">
-          <p className="text-white/50 text-sm font-semibold">{pending.length + 1} {en ? 'remaining' : 'restantes'}</p>
+          <p className="text-white/50 text-sm font-semibold">{pending.length + 1} {tr({ es: 'restantes', en: 'remaining', ca: 'restants' })}</p>
           <div className="w-16 h-1.5 bg-white/10 rounded-full mt-1 ml-auto overflow-hidden">
             <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>

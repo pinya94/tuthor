@@ -12,6 +12,7 @@
 import { useState } from 'react'
 import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
+import { EJEMPLOS_EXAMENES } from '../data/ejemplosExamenes'
 
 const get = (o, lang) => (o == null || typeof o === 'string' ? o : (o[lang] ?? o.es))
 const textoCorrecta = (q, lang) =>
@@ -56,6 +57,22 @@ function Ejemplo({ q, n, lang, tr }) {
         {explicacion && <p className="text-white/70 leading-relaxed mt-1">{explicacion}</p>}
       </details>
     </li>
+  )
+}
+
+// La tanda suelta, para los exámenes con pantalla propia (data/ejemplosExamenes).
+export function PruebaEjemplos({ id }) {
+  const { tr, lang } = useLang()
+  const preguntas = EJEMPLOS_EXAMENES[id]
+  if (!preguntas) return null
+  return (
+    <section className="w-full max-w-md mx-auto mt-10 text-left">
+      <h2 className="text-white font-black text-xl mb-1">{tr({ es: 'Para calentar', en: 'Warm up', ca: 'Per escalfar' })}</h2>
+      <p className="text-white/60 text-sm mb-4">{tr({ es: 'Lo que se pregunta en el examen. Toca una respuesta.', en: 'What the exam asks about. Tap an answer.', ca: 'El que es pregunta a l’examen. Toca una resposta.' })}</p>
+      <ol className="space-y-3">
+        {preguntas.map((q, i) => <Ejemplo key={q.id} q={q} n={i + 1} lang={lang} tr={tr} />)}
+      </ol>
+    </section>
   )
 }
 
