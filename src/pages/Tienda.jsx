@@ -163,18 +163,24 @@ export default function Tienda() {
   async function comprar(item) {
     setBuying(true)
     const fn = tab === 'avatares' ? buyAvatar : tab === 'marcos' ? buyFrame : buyBanner
-    const result = await fn(user.uid, item.id, item.price)
-    if (result.ok) {
-      setCoins(c => c - item.price)
-      if (tab === 'avatares') setOwnedAvatars(o => [...o, item.id])
-      else if (tab === 'marcos') setOwnedFrames(o => [...o, item.id])
-      else setOwnedBanners(o => [...o, item.id])
-      await equipar(item)
-      showToast(tr({ es: '¡Comprado y equipado!', en: 'Bought and equipped!', ca: 'Comprat i equipat!' }))
-    } else if (result.reason === 'not_enough_coins') {
-      showToast(tr({ es: 'No tienes suficientes monedas', en: 'Not enough coins', ca: 'No tens prou monedes' }))
+    try {
+      const result = await fn(user.uid, item.id, item.price)
+      if (result.ok) {
+        setCoins(c => c - item.price)
+        if (tab === 'avatares') setOwnedAvatars(o => [...o, item.id])
+        else if (tab === 'marcos') setOwnedFrames(o => [...o, item.id])
+        else setOwnedBanners(o => [...o, item.id])
+        await equipar(item)
+        showToast(tr({ es: '¡Comprado y equipado!', en: 'Bought and equipped!', ca: 'Comprat i equipat!' }))
+      } else if (result.reason === 'not_enough_coins') {
+        showToast(tr({ es: 'No tienes suficientes monedas', en: 'Not enough coins', ca: 'No tens prou monedes' }))
+      }
+    } catch {
+      // Sin esto, un fallo de conexión dejaba el botón en «…» hasta recargar
+      showToast(tr({ es: 'No se ha podido completar. Prueba otra vez.', en: 'That didn’t go through. Try again.', ca: 'No s’ha pogut completar. Torna-ho a provar.' }))
+    } finally {
+      setBuying(false)
     }
-    setBuying(false)
   }
 
   async function onAccion() {
@@ -364,7 +370,7 @@ export default function Tienda() {
 
             {/* ── Barra del móvil ── */}
             {lejos && (
-              <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-[#141b2e] border-t border-white/15 px-4 py-3 flex items-center gap-4">
+              <div className="lg:hidden fixed inset-x-0 bottom-[var(--alto-cookies,0px)] z-40 bg-[#141b2e] border-t border-white/15 px-4 py-3 flex items-center gap-4">
                 <AvatarFrame user={user} frameId={prFrame.id} avatarEmoji={prAvatar.emoji} size="sm" hidePhoto />
                 <span className="flex-1 min-w-0 text-white font-black text-sm leading-tight">{nombreDe(actual)}</span>
                 <span className="w-44 shrink-0">{boton}</span>
@@ -375,7 +381,7 @@ export default function Tienda() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-[#141b2e] border border-white/20 text-white font-semibold px-6 py-3 rounded-2xl text-sm shadow-xl z-50 pointer-events-none">
+        <div className="fixed bottom-[calc(6rem_+_var(--alto-cookies,0px))] lg:bottom-[calc(1.5rem_+_var(--alto-cookies,0px))] left-1/2 -translate-x-1/2 bg-[#141b2e] border border-white/20 text-white font-semibold px-6 py-3 rounded-2xl text-sm shadow-xl z-50 pointer-events-none">
           {toast}
         </div>
       )}

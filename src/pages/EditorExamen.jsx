@@ -167,7 +167,7 @@ export default function EditorExamen() {
       </div>
 
       {/* Barra fija: resumen y guardar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#0b1020]/95 backdrop-blur px-3 py-2.5">
+      <div className="fixed bottom-[var(--alto-cookies,0px)] inset-x-0 z-40 border-t border-white/10 bg-[#0b1020]/95 backdrop-blur px-3 py-2.5">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
           <p className="text-white/60 text-[12.5px] flex-1">
             {preguntas.length} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })} · <b className="text-white">{total} pt</b>
