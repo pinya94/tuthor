@@ -398,6 +398,8 @@ export async function buyBanner(uid, bannerId, price) {
 
 export async function equipFrame(uid, frameId) {
   await updateDoc(doc(db, 'users', uid, 'stats', 'global'), { equippedFrame: frameId })
+  // Como el avatar y el banner: que se vea ya en los rankings donde estás
+  await syncCosmeticToLeaderboards(uid, { frameId })
 }
 
 export async function buyAvatar(uid, avatarId, price) {

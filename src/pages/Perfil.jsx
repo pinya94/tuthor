@@ -5,6 +5,7 @@ import { getStatsAndCosmetics, setHidePhoto, formatTime, getUserRank, getCoinsHi
 import { useNavigate, Link } from 'react-router-dom'
 import AvatarFrame from '../components/AvatarFrame'
 import { BANNER_BY_ID } from '../data/cosmetics'
+import BannerDibujo from '../components/cosmeticos/BannerDibujo'
 import { GAMES } from '../lib/games'
 import { EXAMS } from '../lib/exams'
 import { GAME_LABELS, aggregateStudentStats, temasTocados } from '../lib/statsAggregation'
@@ -145,7 +146,7 @@ export default function Perfil() {
   }
 
   const banner = BANNER_BY_ID[equippedBanner]
-  const hasBanner = banner?.bg
+  const hasBanner = !!banner?.border
 
   // Sin datos todavía no se enseña ni el aviso: no hay nada que ver.
   const hasDetail = coinsHistory.length > 0 || gameEntries.length > 0 || subjectEntries.length > 0
@@ -156,30 +157,29 @@ export default function Perfil() {
 
         {/* ── 1. QUIÉN SOY ── */}
         <div
-          className="flex items-center gap-4 mb-4 p-5 rounded-[22px] border border-white/10"
+          className="relative overflow-hidden flex items-center gap-4 mb-4 p-5 rounded-[22px] border border-white/10"
           style={{
-            background: hasBanner ? banner.bg : SURF_HERO,
+            background: SURF_HERO,
             borderLeft: hasBanner ? `4px solid ${banner.border}` : undefined,
-            backgroundSize: banner?.animated ? '300% 300%' : undefined,
-            animation: banner?.animated ? 'frameRotate 3s ease infinite' : undefined,
           }}
         >
+          {hasBanner && <BannerDibujo id={banner.id} grande />}
           <AvatarFrame user={user} frameId={equippedFrame} avatarEmoji={equippedAvatar} size="lg" hidePhoto={hidePhoto} />
-          <div className="flex-1 min-w-0">
+          <div className="relative flex-1 min-w-0">
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight break-words">{user.displayName}</h1>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className="inline-flex items-center gap-1 bg-orange-500/12 border border-orange-500/30 text-orange-300 text-xs font-bold px-2.5 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1 bg-[#0b1020]/80 border border-orange-500/40 text-orange-300 text-xs font-bold px-2.5 py-1 rounded-full">
                 🔥 {streak > 0 ? `${streak} ${dias(streak)}` : tr({ es: 'Sin racha', en: 'No streak', ca: 'Sense ratxa' })}
               </span>
               {stats && (
-                <span className="inline-flex items-center gap-1 bg-amber-500/12 border border-amber-500/30 text-amber-300 text-xs font-bold px-2.5 py-1 rounded-full tabular-nums">
+                <span className="inline-flex items-center gap-1 bg-[#0b1020]/80 border border-amber-500/40 text-amber-300 text-xs font-bold px-2.5 py-1 rounded-full tabular-nums">
                   💰 {(stats.coins ?? 0).toLocaleString()}
                 </span>
               )}
             </div>
           </div>
           <Link to={localPath('/tienda')} aria-label={tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}
-            className="inline-block text-center shrink-0 self-start sm:self-center bg-violet-500 hover:brightness-110 text-[#140d24] font-bold text-[13px] px-3 sm:px-4 py-2 rounded-xl transition-all whitespace-nowrap">
+            className="relative inline-block text-center shrink-0 self-start sm:self-center bg-violet-500 hover:brightness-110 text-[#140d24] font-bold text-[13px] px-3 sm:px-4 py-2 rounded-xl transition-all whitespace-nowrap">
             🛍<span className="hidden sm:inline"> {tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}</span>
           </Link>
         </div>

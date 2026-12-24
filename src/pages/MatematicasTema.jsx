@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
-import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
+import { useParams, useLocation, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import { MODOS, GRADOS } from '../lib/mathEngine'
 import { topicFormats, formatLevels, defaultLevel, hasTopics } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
@@ -16,7 +17,7 @@ export default function MatematicasTema() {  const location = useLocation()
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  if (!modo) return <Navigate to={localPath('/estudiar/matematicas')} replace />
+  if (!modo) return <PaginaPerdida />
 
   const grado = GRADOS[nivel]
 

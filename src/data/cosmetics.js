@@ -1,226 +1,49 @@
-// ── Marcos (círculo de avatar) ─────────────────────────────────────────────
-// style: applied to wrapper div (padding + borderRadius: 50%)
-// animated: adds .frame-animated class
+// ── Marcos (alrededor del avatar) ──────────────────────────────────────────
+// El dibujo está en components/cosmeticos/MarcoDibujo.jsx, por id. El id es lo
+// que se guarda en la cuenta y en los rankings: NO cambiarlo ni quitarlo (hay
+// gente que lo ha comprado). El 24-dic-2026 los aros de color pasaron a tener
+// forma, cada uno con su color de siempre y al mismo precio.
+// color: tono principal del marco.
 
 export const FRAMES = [
-  {
-    id: 'default',
-    name: { es: 'Violeta', en: 'Violet', ca: 'Violeta' },
-    emoji: '💜',
-    price: 0,
-    color: '#7c3aed',
-    style: { background: '#7c3aed' },
-  },
-  {
-    id: 'silver',
-    name: { es: 'Plata', en: 'Silver', ca: 'Plata' },
-    emoji: '🥈',
-    price: 1000,
-    color: '#94a3b8',
-    style: { background: 'linear-gradient(135deg, #94a3b8, #cbd5e1, #64748b)' },
-  },
-  {
-    id: 'red',
-    name: { es: 'Rojo', en: 'Red', ca: 'Vermell' },
-    emoji: '❤️',
-    price: 7500,
-    color: '#ef4444',
-    style: { background: 'linear-gradient(135deg, #ef4444, #b91c1c)' },
-  },
-  {
-    id: 'blue',
-    name: { es: 'Azul', en: 'Blue', ca: 'Blau' },
-    emoji: '💙',
-    price: 7500,
-    color: '#3b82f6',
-    style: { background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' },
-  },
-  {
-    id: 'green',
-    name: { es: 'Verde', en: 'Green', ca: 'Verd' },
-    emoji: '💚',
-    price: 7500,
-    color: '#22c55e',
-    style: { background: 'linear-gradient(135deg, #22c55e, #15803d)' },
-  },
-  {
-    id: 'gold',
-    name: { es: 'Dorado', en: 'Gold', ca: 'Daurat' },
-    emoji: '💛',
-    price: 7500,
-    color: '#f59e0b',
-    style: { background: 'linear-gradient(135deg, #f59e0b, #d97706, #fbbf24)' },
-  },
-  {
-    id: 'pink',
-    name: { es: 'Rosa', en: 'Pink', ca: 'Rosa' },
-    emoji: '💗',
-    price: 7500,
-    color: '#ec4899',
-    style: { background: 'linear-gradient(135deg, #ec4899, #be185d)' },
-  },
-  {
-    id: 'cyan',
-    name: { es: 'Cian', en: 'Cyan', ca: 'Cian' },
-    emoji: '💠',
-    price: 7500,
-    color: '#06b6d4',
-    style: { background: 'linear-gradient(135deg, #06b6d4, #0e7490)' },
-  },
-  {
-    id: 'orange',
-    name: { es: 'Naranja', en: 'Orange', ca: 'Taronja' },
-    emoji: '🧡',
-    price: 7500,
-    color: '#f97316',
-    style: { background: 'linear-gradient(135deg, #f97316, #c2410c)' },
-  },
-  {
-    id: 'rainbow',
-    name: { es: 'Arcoíris', en: 'Rainbow', ca: 'Arc de Sant Martí' },
-    emoji: '🌈',
-    price: 35000,
-    animated: true,
-    color: '#a855f7',
-    style: { background: 'linear-gradient(270deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #cc00ff, #ff0000)' },
-  },
-  {
-    id: 'fire',
-    name: { es: 'Fuego', en: 'Fire', ca: 'Foc' },
-    emoji: '🔥',
-    price: 35000,
-    animated: true,
-    color: '#f97316',
-    style: { background: 'linear-gradient(270deg, #ff0000, #ff4400, #ff8800, #ffcc00, #ff4400, #ff0000)' },
-  },
-  {
-    id: 'galaxy',
-    name: { es: 'Galaxia', en: 'Galaxy', ca: 'Galàxia' },
-    emoji: '🌌',
-    price: 35000,
-    animated: true,
-    color: '#a78bfa',
-    style: { background: 'linear-gradient(270deg, #0f0c29, #7c3aed, #a78bfa, #ec4899, #7c3aed, #302b63)' },
-  },
-  {
-    id: 'neon',
-    name: { es: 'Neón', en: 'Neon', ca: 'Neó' },
-    emoji: '⚡',
-    price: 35000,
-    animated: true,
-    color: '#00ff41',
-    style: { background: 'linear-gradient(270deg, #00ff41, #00ffff, #ff00ff, #00ffff, #00ff41)' },
-  },
+  { id: 'default', name: { es: 'Violeta', en: 'Violet', ca: 'Violeta' }, emoji: '💜', price: 0, color: '#7c3aed' },
+  { id: 'silver', name: { es: 'Engranaje de plata', en: 'Silver gear', ca: 'Engranatge de plata' }, emoji: '🥈', price: 1000, color: '#94a3b8' },
+  { id: 'frame_pencils', name: { es: 'Lápices de colores', en: 'Colouring pencils', ca: 'Llapis de colors' }, emoji: '✏️', price: 3000, color: '#facc15' },
+  { id: 'frame_rope', name: { es: 'Cuerda', en: 'Rope', ca: 'Corda' }, emoji: '🎀', price: 3000, color: '#d9a866' },
+  { id: 'red', name: { es: 'Dragón rojo', en: 'Red dragon', ca: 'Drac vermell' }, emoji: '❤️', price: 7500, color: '#ef4444' },
+  { id: 'blue', name: { es: 'Olas azules', en: 'Blue waves', ca: 'Onades blaves' }, emoji: '💙', price: 7500, color: '#3b82f6' },
+  { id: 'green', name: { es: 'Enredadera verde', en: 'Green vine', ca: 'Enfiladissa verda' }, emoji: '💚', price: 7500, color: '#22c55e' },
+  { id: 'gold', name: { es: 'Laurel dorado', en: 'Golden laurel', ca: 'Llorer daurat' }, emoji: '💛', price: 7500, color: '#f59e0b' },
+  { id: 'pink', name: { es: 'Flores rosas', en: 'Pink flowers', ca: 'Flors roses' }, emoji: '💗', price: 7500, color: '#ec4899' },
+  { id: 'cyan', name: { es: 'Hielo cian', en: 'Cyan ice', ca: 'Gel cian' }, emoji: '💠', price: 7500, color: '#06b6d4' },
+  { id: 'orange', name: { es: 'Sol naranja', en: 'Orange sun', ca: 'Sol taronja' }, emoji: '🧡', price: 7500, color: '#f97316' },
+  { id: 'rainbow', name: { es: 'Arcoíris', en: 'Rainbow', ca: 'Arc de Sant Martí' }, emoji: '🌈', price: 35000, color: '#a855f7' },
+  { id: 'fire', name: { es: 'Llamas', en: 'Flames', ca: 'Flames' }, emoji: '🔥', price: 35000, color: '#f97316' },
+  { id: 'galaxy', name: { es: 'Órbita', en: 'Orbit', ca: 'Òrbita' }, emoji: '🌌', price: 35000, color: '#a78bfa' },
+  { id: 'neon', name: { es: 'Neón', en: 'Neon', ca: 'Neó' }, emoji: '⚡', price: 35000, color: '#22d3ee' },
 ]
 
 export const FRAME_BY_ID = Object.fromEntries(FRAMES.map(f => [f.id, f]))
 
-// ── Banners (fondo de fila en el ranking) ──────────────────────────────────
-// bg: CSS background applied to the leaderboard row
-// border: left-border color accent
-// animated: reuses .frame-animated (background-position animation)
+// ── Banners (fondo de la fila del ranking y del perfil) ────────────────────
+// El paisaje está en components/cosmeticos/BannerDibujo.jsx, por id. Mismas
+// reglas que los marcos. border: color del filo izquierdo.
 
 export const BANNERS = [
-  {
-    id: 'banner_default',
-    name: { es: 'Sin banner', en: 'No banner', ca: 'Sense banner' },
-    emoji: '⬜',
-    price: 0,
-    bg: null,
-    border: null,
-  },
-  {
-    id: 'banner_crimson',
-    name: { es: 'Carmesí', en: 'Crimson', ca: 'Carmesí' },
-    emoji: '🔴',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(220,38,38,0.35) 0%, rgba(220,38,38,0.08) 70%, transparent 100%)',
-    border: '#dc2626',
-  },
-  {
-    id: 'banner_ocean',
-    name: { es: 'Océano', en: 'Ocean', ca: 'Oceà' },
-    emoji: '🔵',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(37,99,235,0.35) 0%, rgba(37,99,235,0.08) 70%, transparent 100%)',
-    border: '#2563eb',
-  },
-  {
-    id: 'banner_forest',
-    name: { es: 'Bosque', en: 'Forest', ca: 'Bosc' },
-    emoji: '🌲',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(22,163,74,0.35) 0%, rgba(22,163,74,0.08) 70%, transparent 100%)',
-    border: '#16a34a',
-  },
-  {
-    id: 'banner_amber',
-    name: { es: 'Ámbar', en: 'Amber', ca: 'Ambre' },
-    emoji: '🍯',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(217,119,6,0.35) 0%, rgba(217,119,6,0.08) 70%, transparent 100%)',
-    border: '#d97706',
-  },
-  {
-    id: 'banner_dusk',
-    name: { es: 'Crepúsculo', en: 'Dusk', ca: 'Crepuscle' },
-    emoji: '🌆',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(124,58,237,0.35) 0%, rgba(124,58,237,0.08) 70%, transparent 100%)',
-    border: '#7c3aed',
-  },
-  {
-    id: 'banner_sunset',
-    name: { es: 'Atardecer', en: 'Sunset', ca: 'Posta de sol' },
-    emoji: '🌅',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(249,115,22,0.4) 0%, rgba(236,72,153,0.25) 50%, transparent 100%)',
-    border: '#f97316',
-  },
-  {
-    id: 'banner_aurora',
-    name: { es: 'Aurora', en: 'Aurora', ca: 'Aurora' },
-    emoji: '🌌',
-    price: 7500,
-    bg: 'linear-gradient(90deg, rgba(6,182,212,0.4) 0%, rgba(139,92,246,0.25) 50%, transparent 100%)',
-    border: '#06b6d4',
-  },
-  {
-    id: 'banner_fire',
-    name: { es: 'Fuego', en: 'Fire', ca: 'Foc' },
-    emoji: '🔥',
-    price: 35000,
-    animated: true,
-    bg: 'linear-gradient(270deg, rgba(255,0,0,0.4), rgba(255,136,0,0.4), rgba(255,204,0,0.3), rgba(255,68,0,0.4), rgba(255,0,0,0.4))',
-    border: '#ff4400',
-  },
-  {
-    id: 'banner_galaxy',
-    name: { es: 'Galaxia', en: 'Galaxy', ca: 'Galàxia' },
-    emoji: '🌌',
-    price: 35000,
-    animated: true,
-    bg: 'linear-gradient(270deg, rgba(15,12,41,0.8), rgba(124,58,237,0.5), rgba(167,139,250,0.4), rgba(236,72,153,0.4), rgba(124,58,237,0.5))',
-    border: '#a78bfa',
-  },
-  {
-    id: 'banner_neon',
-    name: { es: 'Neón', en: 'Neon', ca: 'Neó' },
-    emoji: '⚡',
-    price: 35000,
-    animated: true,
-    bg: 'linear-gradient(270deg, rgba(0,255,65,0.4), rgba(0,255,255,0.4), rgba(255,0,255,0.4), rgba(0,255,255,0.4), rgba(0,255,65,0.4))',
-    border: '#00ff41',
-  },
-  {
-    id: 'banner_rainbow',
-    name: { es: 'Arcoíris', en: 'Rainbow', ca: 'Arc de Sant Martí' },
-    emoji: '🌈',
-    price: 35000,
-    animated: true,
-    bg: 'linear-gradient(270deg, rgba(255,0,0,0.35), rgba(255,136,0,0.35), rgba(255,255,0,0.3), rgba(0,255,0,0.3), rgba(0,255,255,0.3), rgba(0,0,255,0.35), rgba(204,0,255,0.35))',
-    border: '#ff8800',
-  },
+  { id: 'banner_default', name: { es: 'Sin banner', en: 'No banner', ca: 'Sense banner' }, emoji: '⬜', price: 0, border: null },
+  { id: 'banner_notebook', name: { es: 'Cuaderno', en: 'Notebook', ca: 'Quadern' }, emoji: '📓', price: 3000, border: '#f59e0b' },
+  { id: 'banner_chalk', name: { es: 'Pizarra', en: 'Blackboard', ca: 'Pissarra' }, emoji: '📐', price: 3000, border: '#e8f5ee' },
+  { id: 'banner_crimson', name: { es: 'Volcán', en: 'Volcano', ca: 'Volcà' }, emoji: '🔴', price: 7500, border: '#dc2626' },
+  { id: 'banner_ocean', name: { es: 'Fondo marino', en: 'Under the sea', ca: 'Fons marí' }, emoji: '🔵', price: 7500, border: '#2563eb' },
+  { id: 'banner_forest', name: { es: 'Bosque', en: 'Forest', ca: 'Bosc' }, emoji: '🌲', price: 7500, border: '#16a34a' },
+  { id: 'banner_amber', name: { es: 'Desierto', en: 'Desert', ca: 'Desert' }, emoji: '🍯', price: 7500, border: '#d97706' },
+  { id: 'banner_dusk', name: { es: 'Castillo', en: 'Castle', ca: 'Castell' }, emoji: '🌆', price: 7500, border: '#7c3aed' },
+  { id: 'banner_sunset', name: { es: 'Atardecer', en: 'Sunset', ca: 'Posta de sol' }, emoji: '🌅', price: 7500, border: '#f97316' },
+  { id: 'banner_aurora', name: { es: 'Aurora', en: 'Aurora', ca: 'Aurora' }, emoji: '🌌', price: 7500, border: '#06b6d4' },
+  { id: 'banner_fire', name: { es: 'Fuego', en: 'Fire', ca: 'Foc' }, emoji: '🔥', price: 35000, border: '#ff4400' },
+  { id: 'banner_galaxy', name: { es: 'Galaxia', en: 'Galaxy', ca: 'Galàxia' }, emoji: '🌌', price: 35000, border: '#a78bfa' },
+  { id: 'banner_neon', name: { es: 'Ciudad de neón', en: 'Neon city', ca: 'Ciutat de neó' }, emoji: '⚡', price: 35000, border: '#22d3ee' },
+  { id: 'banner_rainbow', name: { es: 'Arcoíris', en: 'Rainbow', ca: 'Arc de Sant Martí' }, emoji: '🌈', price: 35000, border: '#ff8800' },
 ]
 
 export const BANNER_BY_ID = Object.fromEntries(BANNERS.map(b => [b.id, b]))
@@ -261,6 +84,17 @@ export const AVATARS = [
   { id: 'av_diamond', emoji: '💎', name: { es: 'Diamante',  en: 'Diamond',  ca: 'Diamant'  }, price: 35000 },
   { id: 'av_trex',    emoji: '🦖', name: { es: 'T-Rex',     en: 'T-Rex',    ca: 'T-Rex'    }, price: 35000 },
   { id: 'av_astro',   emoji: '🚀', name: { es: 'Astronauta', en: 'Astronaut', ca: 'Astronauta' }, price: 35000 },
+  // Tier Mítico: dibujos en components/avatares/Miticos.jsx
+  { id: 'av_myth_wolf', emoji: '🐺✨', name: { es: 'Lobo lunar', en: 'Moon wolf', ca: 'Llop lunar' }, price: 50000 },
+  { id: 'av_myth_lion', emoji: '🦁✨', name: { es: 'León coronado', en: 'Crowned lion', ca: 'Lleó coronat' }, price: 50000 },
+  { id: 'av_myth_dragon', emoji: '🐲✨', name: { es: 'Dragón de fuego', en: 'Fire dragon', ca: 'Drac de foc' }, price: 50000 },
+  { id: 'av_myth_owl', emoji: '🦉✨', name: { es: 'Búho sabio', en: 'Wise owl', ca: 'Mussol savi' }, price: 50000 },
+  { id: 'av_myth_tiger', emoji: '🐯✨', name: { es: 'Tigre de la selva', en: 'Jungle tiger', ca: 'Tigre de la selva' }, price: 50000 },
+  { id: 'av_myth_panther', emoji: '🐆✨', name: { es: 'Pantera negra', en: 'Dark panther', ca: 'Pantera negra' }, price: 50000 },
+  { id: 'av_myth_fox', emoji: '🦊✨', name: { es: 'Zorro espíritu', en: 'Spirit fox', ca: 'Guineu esperit' }, price: 50000 },
+  { id: 'av_myth_eagle', emoji: '🦅✨', name: { es: 'Águila real', en: 'Great eagle', ca: 'Àguila reial' }, price: 50000 },
+  { id: 'av_myth_phoenix', emoji: '🔥✨', name: { es: 'Fénix', en: 'Phoenix', ca: 'Fènix' }, price: 50000 },
+  { id: 'av_myth_shark', emoji: '🦈✨', name: { es: 'Tiburón feroz', en: 'Fierce shark', ca: 'Tauró ferotge' }, price: 50000 },
 ]
 
 export const AVATAR_BY_ID = Object.fromEntries(AVATARS.map(a => [a.id, a]))

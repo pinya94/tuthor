@@ -1,4 +1,5 @@
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
@@ -57,7 +58,7 @@ export default function GeografiaTema() {
   const temasMeta   = TEMAS_META[lang] || TEMAS_META.es
   const meta        = temasMeta[region]
 
-  if (!meta) return <Navigate to={localPath('/estudiar/geografia')} replace />
+  if (!meta) return <PaginaPerdida />
 
   const cMeta = contenidoMeta(region, lang)
   const metaDesc = cMeta?.desc || meta.descripcion

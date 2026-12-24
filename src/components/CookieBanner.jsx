@@ -21,15 +21,24 @@ export default function CookieBanner({ onConsent }) {
 
   // Mientras está abierto, la página deja hueco debajo: en un móvil pequeño
   // tapaba el «Comprobar» de algunos juegos aunque se bajara hasta el final.
+  // Las barras fijas abajo (tienda, editor) suben con --alto-cookies.
   const visible = abierto || (pendiente && !sinAvisoCookies(lugar))
   const caja = useRef(null)
   useEffect(() => {
     if (!visible || !caja.current) return
-    const mide = () => { document.body.style.paddingBottom = `${caja.current?.offsetHeight ?? 0}px` }
+    const mide = () => {
+      const alto = `${caja.current?.offsetHeight ?? 0}px`
+      document.body.style.paddingBottom = alto
+      document.body.style.setProperty('--alto-cookies', alto)
+    }
     mide()
     const ro = new ResizeObserver(mide)
     ro.observe(caja.current)
-    return () => { ro.disconnect(); document.body.style.paddingBottom = '' }
+    return () => {
+      ro.disconnect()
+      document.body.style.paddingBottom = ''
+      document.body.style.removeProperty('--alto-cookies')
+    }
   }, [visible])
 
   function elegir(analytics) {

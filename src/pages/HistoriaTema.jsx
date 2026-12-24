@@ -2,7 +2,8 @@ import { useState } from 'react'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { NivelBarras } from '../components/IntroJuego'
-import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
+import { useParams, useLocation, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import { EVENTOS_HISTORIA, calcularMargen } from '../data/historiaEvents'
 import { PORTADAS } from '../data/portadas'
 import { topicFormats, formatLevels, defaultLevel, resolveFormat, TOPIC_CATALOG } from '../lib/topicCatalog'
@@ -106,7 +107,7 @@ export default function HistoriaTema() {  const location       = useLocation()
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  if (!meta) return <Navigate to={localPath('/estudiar/historia')} replace />
+  if (!meta) return <PaginaPerdida />
 
   const cMeta = contenidoMeta(categoria, lang)
   const metaDesc = cMeta?.desc || meta.descripcion

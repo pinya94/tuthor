@@ -218,3 +218,29 @@ export function rutaDeAlternativa(nombre, lang = 'es') {
   const r = buscarEnTuthor(tema, lang, 1)[0]
   return r ? (r.examen || r.ruta) : null
 }
+
+// Dirección que no existe (mal escrita, inventada o antigua): ¿adónde quería ir?
+// `directa` solo si lo último de la dirección es el nombre exacto de UN tema o
+// juego («segunda-guerra-mundial» → su página, que es /historia/wwii); si no,
+// páginas parecidas para elegir.
+const VACIAS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'un', 'una', 'the', 'of', 'and', 'in', 'a', 'i', 'els', 'les', 'juego', 'juegos', 'examen', 'test', 'html', 'php'])
+const palabrasDe = s => normaliza(s).split(/[^a-z0-9]+/).filter(w => w && !VACIAS.has(w))
+export function buscarRutaPerdida(pathname, lang = 'es') {
+  let limpia = pathname
+  try { limpia = decodeURIComponent(pathname) } catch { /* % suelto: se deja como está */ }
+  const partes = limpia.replace(/^\/(en|ca)(?=\/|$)/, '').split('/').filter(Boolean)
+  const palabras = palabrasDe(partes.at(-1) ?? '')
+  const actual = '/' + partes.join('/')
+  if (!palabras.length) return { directa: null, sugerencias: [], texto: '' }
+  const nombre = palabras.join(' ')
+  const quiere = partes[0] === 'juegos' ? ['juego'] : partes[0] === 'estudiar' ? ['tema', 'materia'] : []
+  const iguales = [...new Set(indice(lang).filter(e => !e.formato && quiere.includes(e.tipo) && palabrasDe(e.label).join(' ') === nombre).map(e => e.ruta))]
+  const directa = iguales.length === 1 && iguales[0] !== actual ? iguales[0] : null
+  // Todas las palabras a la vez; si no sale nada, las que tengan alguna
+  let sugerencias = buscarEnTuthor(nombre, lang, 6)
+  if (!sugerencias.length) {
+    const vistos = new Set()
+    sugerencias = palabras.filter(w => w.length > 3).flatMap(w => buscarEnTuthor(w, lang, 4)).filter(e => !vistos.has(e.ruta) && vistos.add(e.ruta)).slice(0, 6)
+  }
+  return { directa, sugerencias: sugerencias.filter(e => e.ruta !== actual), texto: nombre }
+}

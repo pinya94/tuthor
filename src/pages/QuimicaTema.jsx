@@ -1,4 +1,5 @@
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
@@ -687,7 +688,7 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
   const disc = getDisciplina(disciplinaDeTema(tema))
   const discPath = `/estudiar/${disc.id}`
 
-  if (!meta) return <Navigate to={localPath('/estudiar')} replace />
+  if (!meta) return <PaginaPerdida />
 
   const modos = [
     ...(MODOS_POR_TEMA[tema] || []),
