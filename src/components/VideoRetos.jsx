@@ -1,47 +1,84 @@
-// «Vídeo» de los retos de clase: una animación de ~45 s hecha con la propia
+// «Vídeo» de los retos de clase: una animación de 28 s hecha con la propia
 // interfaz (no un fichero), con su musiquita (lib/musicaVideo.js). Así sale
 // nítida a cualquier tamaño, pesa casi nada y se ve en castellano, inglés y
-// catalán sin grabar tres vídeos. Escenas: crear el reto → proyectar el
-// código → entrar desde el móvil → pregunta → solución y ranking → podio →
-// también de deberes.
-import { useEffect, useRef, useState } from 'react'
+// catalán sin grabar tres vídeos.
+//
+// Un aula de verdad: la pizarra al fondo, los alumnos delante y un móvil en
+// primer plano. La partida es de «Bajo el Microscopio», con su ilustración y
+// las pantallas de Pizarra.jsx y Movil.jsx. SOLO enseña lo que existe: si esas
+// pantallas cambian, cambiar esto.
+//
+// Se dibuja en un lienzo fijo (960×540, o 480×540 en pantallas estrechas) que
+// se escala entero: por eso aquí dentro las medidas van en px. Arranca sola y
+// sin sonido al verse; la música se pone con su botón. En el prerender y con
+// «reducir movimiento» se queda la portada.
+import { memo, useEffect, useRef, useState } from 'react'
 import { useLang } from '../context/LangContext'
 import { creaMusica } from '../lib/musicaVideo'
+import { ArteJuego } from './arte'
+import { Acierto, Medalla, Trofeo } from './Iconos'
+import { CELULA, QR } from '../data/videoRetos'
 
-const D = 45 // segundos
-// [inicio, fin] de cada escena
-const ESC = { titulo: [0, 4], crear: [4, 10.5], sala: [10.5, 16.5], movil: [16.5, 22], pregunta: [22, 31], solucion: [31, 36], podio: [36, 40], deberes: [40, D] }
+const D = 28 // segundos
+const PORTADA = 13.2 // el momento que se enseña antes de empezar
+const ESC = { crear: [0, 5], sala: [5, 10.5], pregunta: [10.5, 17.5], solucion: [17.5, 21], podio: [21, 24.5], deberes: [24.5, D] }
 const ROTULO = {
-  titulo: { es: 'Nuevo en Tuthor: retos de clase', en: 'New in Tuthor: class challenges', ca: 'Nou a Tuthor: reptes de classe' },
-  crear: { es: '1 · Desde tu aula, crea un reto: juego, nivel y tiempo', en: '1 · From your class, create a challenge: game, level and time', ca: '1 · Des de la teva aula, crea un repte: joc, nivell i temps' },
-  sala: { es: '2 · Proyéctalo: tus alumnos entran con el código, sin cuenta', en: '2 · Project it: your students join with the code, no account', ca: '2 · Projecta’l: els alumnes entren amb el codi, sense compte' },
-  movil: { es: '3 · Cada uno, desde su móvil: código, nombre… y dentro', en: '3 · Everyone on their phone: code, name… and they’re in', ca: '3 · Cadascú, des del mòbil: codi, nom… i a dins' },
-  pregunta: { es: '4 · La pregunta, en la pizarra; responden en el móvil', en: '4 · The question on the board; they answer on their phones', ca: '4 · La pregunta, a la pissarra; responen al mòbil' },
-  solucion: { es: '5 · Solución y ranking al momento: más rápido, más puntos', en: '5 · Answer and ranking straight away: faster means more points', ca: '5 · Solució i rànquing al moment: més ràpid, més punts' },
-  podio: { es: '6 · Y al final… ¡el podio!', en: '6 · And at the end… the podium!', ca: '6 · I al final… el podi!' },
-  deberes: { es: '¿Para casa? Mándalo de deberes y mira la nota de cada uno', en: 'For home? Set it as homework and see everyone’s mark', ca: 'Per a casa? Envia-ho de deures i mira la nota de cadascú' },
+  crear: { es: 'Elige un juego de Tuthor', en: 'Pick a Tuthor game', ca: 'Tria un joc de Tuthor' },
+  sala: { es: 'Entran con el código, sin cuenta', en: 'They join with the code, no account', ca: 'Entren amb el codi, sense compte' },
+  pregunta: { es: 'La pregunta en la pizarra; responden en el móvil', en: 'The question on the board; they answer on their phones', ca: 'La pregunta a la pissarra; responen al mòbil' },
+  solucion: { es: 'La solución y el ranking, al momento', en: 'The answer and the ranking, straight away', ca: 'La solució i el rànquing, al moment' },
+  podio: { es: 'Y al final, el podio', en: 'And at the end, the podium', ca: 'I al final, el podi' },
+  deberes: { es: '¿Para casa? Mándalo de deberes y mira las notas', en: 'For home? Set it as homework and see the marks', ca: 'Per a casa? Envia-ho de deures i mira les notes' },
 }
-const NOMBRES = ['Luna', 'Rayo', 'Mar', 'Leo', 'Nora', 'Hugo', 'Vega', 'Pol', 'Alba', 'Iker', 'Sara', 'Dani', 'Noa', 'Teo', 'Lía', 'Gael', 'Abril', 'Marc', 'Ona', 'Bruno', 'Ainhoa', 'Unai', 'Carla', 'Max']
+const NOMBRES = ['Luna', 'Leo', 'Mar', 'Nora', 'Hugo', 'Vega', 'Pol', 'Alba', 'Iker', 'Sara', 'Dani', 'Noa', 'Teo', 'Lía', 'Gael', 'Abril', 'Marc', 'Ona', 'Bruno', 'Ainhoa', 'Unai', 'Carla', 'Max', 'Rita']
+const TOP = [['Leo', 2840], ['Luna', 2715], ['Nora', 2590], ['Hugo', 2410], ['Mar', 2280]]
 const CODIGO = 'K7Q3PM'
 
 const p = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))) // avance 0..1 entre a y b
+const suave = x => 1 - (1 - x) ** 3
 const escena = t => Object.keys(ESC).find(k => t >= ESC[k][0] && t < ESC[k][1]) ?? 'deberes'
+const quieto = () => typeof window === 'undefined' || navigator.webdriver || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export default function VideoRetos() {
-  const { tr } = useLang()
-  const [t, setT] = useState(0)
+  const { tr, lang } = useLang()
+  const [t, setT] = useState(PORTADA)
   const [estado, setEstado] = useState('inicio') // inicio | play | pausa | fin
-  const [mudo, setMudo] = useState(false)
-  const reloj = useRef({ base: 0, desde: 0 })
+  const [sonido, setSonido] = useState(false)
+  const [ancho, setAncho] = useState(0)
+  const caja = useRef(null)
+  const tiempo = useRef(0)
   const musica = useRef(null)
+  const solo = useRef(true) // lo mueve la propia página (ver/no ver), no el usuario
+  const est = useRef(estado)
+  useEffect(() => { est.current = estado }, [estado])
+
+  useEffect(() => {
+    const mide = () => setAncho(caja.current?.clientWidth ?? 0)
+    mide()
+    const o = new ResizeObserver(mide)
+    o.observe(caja.current)
+    return () => o.disconnect()
+  }, [])
+
+  // Empieza al verse, se para al dejar de verse y sigue al volver
+  useEffect(() => {
+    if (quieto()) return
+    const o = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && solo.current && est.current !== 'fin') { setEstado('play'); musica.current?.sigue() }
+      if (!e.isIntersecting && est.current === 'play') { solo.current = true; setEstado('pausa'); musica.current?.pausa() }
+    }, { threshold: 0.45 })
+    o.observe(caja.current)
+    return () => o.disconnect()
+  }, [])
 
   useEffect(() => {
     if (estado !== 'play') return
-    let raf
-    const tick = () => {
-      const x = reloj.current.desde + (performance.now() - reloj.current.base) / 1000
-      if (x >= D) { setT(D); setEstado('fin'); return }
-      setT(x)
+    let raf, antes = performance.now(), pintado = 0
+    const tick = ahora => {
+      tiempo.current += Math.min(0.1, Math.max(0, (ahora - antes) / 1000))
+      antes = ahora
+      if (tiempo.current >= D) { tiempo.current = D; setT(D); setEstado('fin'); return }
+      if (ahora - pintado > 30) { pintado = ahora; setT(tiempo.current) }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -49,284 +86,369 @@ export default function VideoRetos() {
   }, [estado])
   useEffect(() => () => musica.current?.cierra(), [])
 
-  const play = () => {
-    if (estado === 'pausa') {
-      reloj.current = { base: performance.now(), desde: t }
-      musica.current?.sigue()
-    } else {
-      musica.current?.cierra()
-      musica.current = creaMusica(D)
-      if (mudo) musica.current?.silencio(true)
-      reloj.current = { base: performance.now(), desde: 0 }
-      setT(0)
-    }
+  const ponMusica = () => { musica.current?.cierra(); musica.current = D - tiempo.current > 1 ? creaMusica(D - tiempo.current) : null }
+  const alternaPlay = () => {
+    solo.current = false
+    if (estado === 'play') { setEstado('pausa'); musica.current?.pausa(); return }
+    if (estado === 'fin') tiempo.current = 0
+    if (sonido) { if (estado === 'pausa' && musica.current) musica.current.sigue(); else ponMusica() }
     setEstado('play')
   }
-  const pausa = () => { setEstado('pausa'); musica.current?.pausa() }
-  const alternaMudo = () => { setMudo(m => { musica.current?.silencio(!m); return !m }) }
+  const alternaSonido = () => {
+    if (sonido) { musica.current?.cierra(); musica.current = null }
+    else if (estado === 'play') ponMusica()
+    setSonido(!sonido)
+  }
+  const salta = k => {
+    solo.current = false
+    tiempo.current = ESC[k][0] + 0.01
+    setT(tiempo.current)
+    setEstado('play')
+    if (sonido) ponMusica()
+  }
 
   const e = escena(t)
+  const alto = ancho > 0 && ancho < 560
+  const [W, H] = alto ? [480, 540] : [960, 540]
+  const nombre = estado === 'play' ? tr({ es: 'Pausar', en: 'Pause', ca: 'Pausar' }) : tr({ es: 'Reproducir', en: 'Play', ca: 'Reproduir' })
   return (
     <div className="w-full">
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#0b1226] to-[#1a1033] shadow-2xl shadow-black/40 select-none">
-        {estado === 'inicio' ? <Portada tr={tr} onPlay={play} /> : (
-          <>
-            <div key={e} className="absolute inset-0 animate-[fadeIn_.5s_ease]">
-              {e === 'titulo' && <Titulo t={t} tr={tr} />}
-              {e === 'crear' && <Crear t={t} tr={tr} />}
-              {e === 'sala' && <Sala t={t} tr={tr} />}
-              {e === 'movil' && <EntraMovil t={t} tr={tr} />}
-              {e === 'pregunta' && <Pregunta t={t} tr={tr} />}
-              {e === 'solucion' && <Solucion t={t} tr={tr} />}
-              {e === 'podio' && <Podio t={t} tr={tr} />}
-              {e === 'deberes' && <Deberes t={t} tr={tr} />}
-            </div>
-            {/* Controles */}
-            <div className="absolute left-0 right-0 bottom-0 flex items-center gap-2 px-3 py-1.5 bg-gradient-to-t from-black/70 to-transparent">
-              <button type="button" onClick={estado === 'play' ? pausa : play} className="text-white text-sm w-7" aria-label={estado === 'play' ? 'Pausa' : 'Play'}>{estado === 'play' ? '❚❚' : estado === 'fin' ? '↺' : '▶'}</button>
-              <div className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden"><div className="h-full bg-amber-400" style={{ width: `${(t / D) * 100}%` }} /></div>
-              <button type="button" onClick={alternaMudo} className="text-white/80 text-sm w-7" aria-label={mudo ? 'Activar sonido' : 'Silenciar'}>{mudo ? '🔇' : '🔊'}</button>
-            </div>
-          </>
+      <div ref={caja} className={`relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#22305a] select-none ${alto ? 'aspect-[8/9]' : 'aspect-video'}`}>
+        <div aria-hidden="true" className="absolute top-0 left-0" style={{ width: W, height: H, transformOrigin: '0 0', transform: `scale(${(ancho || W) / W})` }}>
+          <Aula t={t} e={e} alto={alto} tr={tr} lang={lang} />
+        </div>
+        {estado === 'inicio' && (
+          <button type="button" onClick={alternaPlay} aria-label={nombre} className="absolute inset-0 grid place-items-center bg-black/15 group">
+            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-400 text-black grid place-items-center group-hover:scale-110 transition-transform"><Triangulo className="w-7 h-7 ml-1" /></span>
+          </button>
         )}
       </div>
-      {/* El rótulo, debajo: en un móvil, encima del dibujo lo tapaba */}
-      {estado !== 'inicio' && <p key={e} className="mt-2 text-center text-white font-bold text-[15px] sm:text-lg leading-snug animate-[fadeIn_.4s_ease] min-h-[2.8em]">{tr(ROTULO[e])}</p>}
+      <p className="mt-3 text-center text-white font-black text-base sm:text-lg leading-snug min-h-[2.75em] sm:min-h-0">{tr(ROTULO[e])}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <button type="button" onClick={alternaPlay} aria-label={nombre} className="w-9 h-9 shrink-0 rounded-full bg-white/10 hover:bg-white/20 text-white grid place-items-center">
+          {estado === 'play' ? <span className="flex gap-1"><i className="w-1 h-3.5 bg-current" /><i className="w-1 h-3.5 bg-current" /></span> : <Triangulo className="w-3.5 h-3.5 ml-0.5" />}
+        </button>
+        <div className="flex-1 flex gap-1">
+          {Object.entries(ESC).map(([k, [a, b]]) => (
+            <button key={k} type="button" onClick={() => salta(k)} aria-label={tr(ROTULO[k])} className="py-3" style={{ flex: b - a }}>
+              <span className="block h-1.5 rounded-full bg-white/15 overflow-hidden"><span className="block h-full bg-amber-400" style={{ width: `${(estado === 'inicio' ? 0 : p(t, a, b)) * 100}%` }} /></span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={alternaSonido} aria-pressed={sonido} className={`shrink-0 rounded-full px-3 h-9 text-xs font-bold ${sonido ? 'bg-amber-400 text-black' : 'bg-white/10 hover:bg-white/20 text-white'}`}>
+          ♪ {tr({ es: 'Música', en: 'Music', ca: 'Música' })}
+        </button>
+      </div>
     </div>
   )
 }
 
-// ── Piezas ───────────────────────────────────────────────────────────────────
-const txt = 'text-[clamp(9px,1.6vw,15px)]'
-
-function Portada({ tr, onPlay }) {
-  return (
-    <button type="button" onClick={onPlay} className="absolute inset-0 flex flex-col items-center justify-center gap-[3%] group">
-      <span className="text-[clamp(28px,7vw,72px)]">🏆</span>
-      <span className="text-white font-black text-[clamp(16px,4vw,40px)] leading-tight text-center px-6">{tr({ es: 'Retos de clase', en: 'Class challenges', ca: 'Reptes de classe' })}</span>
-      <span className="text-white/60 text-[clamp(10px,1.8vw,18px)] text-center px-6">{tr({ es: 'Como un concurso, con los juegos de Tuthor. En 45 segundos.', en: 'Like a quiz show, with Tuthor’s games. In 45 seconds.', ca: 'Com un concurs, amb els jocs de Tuthor. En 45 segons.' })}</span>
-      <span className="mt-[2%] w-[clamp(48px,10vw,88px)] aspect-square rounded-full bg-amber-400 text-black grid place-items-center text-[clamp(18px,3.5vw,34px)] font-black shadow-lg group-hover:scale-110 transition-transform">▶</span>
-    </button>
-  )
+function Triangulo({ className }) {
+  return <svg viewBox="0 0 20 20" className={className} aria-hidden="true"><path d="M3 1.5v17L18.5 10z" fill="currentColor" /></svg>
 }
 
-function Titulo({ t }) {
-  const { lang } = useLang()
-  const a = p(t, 0.2, 1.4)
+// ── El aula ──────────────────────────────────────────────────────────────────
+const Pared = memo(function Pared({ alto }) {
+  const [W, H] = alto ? [480, 540] : [960, 540]
+  const suelo = alto ? 462 : 458
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ opacity: a, transform: `scale(${0.9 + 0.1 * a})` }}>
-      <span className="rounded-full bg-amber-400 text-black font-black px-4 py-1 text-[clamp(10px,1.8vw,16px)] mb-[2%]">NUEVO · NEW</span>
-      <span className="text-[clamp(30px,8vw,80px)]">📺 🏆 📱</span>
-      <span className="text-white/70 text-[clamp(11px,2.2vw,22px)] mt-[2%]">{`tuthor.es${lang === 'es' ? '' : `/${lang}`}/reto`}</span>
-    </div>
+    <svg className="absolute inset-0" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+      <rect width={W} height={H} fill="#2c3e70" />
+      <rect y={suelo - 60} width={W} height="60" fill="#253560" />
+      <rect y={suelo - 64} width={W} height="6" fill="#40568f" />
+      <rect y={suelo} width={W} height={H - suelo} fill="#6b4a34" />
+      <rect y={suelo} width={W} height="6" fill="#8a6245" />
+      {!alto && (
+        <g>
+          {/* Ventana, a la derecha */}
+          <rect x="722" y="40" width="200" height="190" rx="6" fill="#e8edf7" />
+          <rect x="732" y="50" width="85" height="170" fill="#8fd0f5" />
+          <rect x="827" y="50" width="85" height="170" fill="#8fd0f5" />
+          <circle cx="872" cy="92" r="19" fill="#ffd66b" />
+          <path d="M732 220v-46q22-22 44-6t41-8v60zM827 220v-54q22 16 44 4t41 12v38z" fill="#5fa866" />
+          <rect x="712" y="228" width="220" height="10" rx="3" fill="#cfd8ea" />
+        </g>
+      )}
+    </svg>
   )
-}
+})
 
-// Un portátil con el formulario del reto que se va rellenando, con su cursor
-function Crear({ t, tr }) {
-  const [a] = ESC.crear
-  const paso = k => t > a + 1 + k * 1.2
-  const cursor = [[22, 30], [55, 46], [36, 62], [70, 62], [50, 80]][Math.min(4, Math.floor(Math.max(0, t - a - 0.5) / 1.2))]
+const PELO = ['#3a2417', '#141318', '#a5672b', '#5a3420', '#d9a441', '#2a1a14', '#7a3b22']
+const ROPA = ['#e4572e', '#2a9d8f', '#edae49', '#8e5bd0', '#3d8bfd', '#d1495b', '#5fa866']
+// Un alumno visto de espaldas. `brazos` 0..1 los levanta.
+function Alumno({ i, x, y, brazos, marca }) {
+  const s = Math.sin(brazos * Math.PI * 4 + i) * 4 * (brazos > 0 ? 1 : 0)
   return (
-    <div className="absolute inset-[6%_10%_9%] rounded-xl border-[3px] border-slate-500 bg-[#141b2e] p-[2.5%] flex flex-col gap-[3%]">
-      <p className={`text-white/50 font-bold ${txt}`}>🏫 3º ESO B · <span className="text-teal-300">📋 {tr({ es: 'Actividades', en: 'Activities', ca: 'Activitats' })}</span></p>
-      <div className="grid grid-cols-3 gap-[2%]">
-        {['📺', '🏠', '🏆'].map((m, i) => (
-          <div key={m} className={`rounded-lg border-2 p-[4%] text-white font-black ${txt} ${i === 0 && paso(0) ? 'border-teal-400 bg-teal-500/20' : 'border-white/10'}`}>
-            {m} {[tr({ es: 'En directo', en: 'Live', ca: 'En directe' }), tr({ es: 'Deberes', en: 'Homework', ca: 'Deures' }), tr({ es: 'Ranking', en: 'Ranking', ca: 'Rànquing' })][i]}
-          </div>
-        ))}
-      </div>
-      <div className={`rounded-lg border border-white/10 bg-white/5 px-[2%] py-[1.5%] text-white ${txt}`}>{paso(1) ? '🔣 Nombra el compuesto' : <span className="text-white/30">— {tr({ es: 'Elige un juego', en: 'Choose a game', ca: 'Tria un joc' })} —</span>}</div>
-      <div className="flex gap-[3%]">
-        <span className={`rounded-lg px-[2%] py-[1%] font-bold ${txt} ${paso(2) ? 'bg-teal-500/30 text-white' : 'bg-white/5 text-white/40'}`}>💛 {tr({ es: 'Medio', en: 'Medium', ca: 'Mitjà' })}</span>
-        <span className={`rounded-lg px-[2%] py-[1%] font-bold ${txt} ${paso(3) ? 'bg-teal-500/30 text-white' : 'bg-white/5 text-white/40'}`}>⏱️ 20 s</span>
-      </div>
-      <div className={`mt-auto rounded-lg py-[2%] text-center font-black text-white ${txt} ${paso(4) ? 'bg-teal-400 scale-[0.97]' : 'bg-teal-600'} transition-all`}>📺 {tr({ es: 'Crear y abrir la pizarra', en: 'Create and open the board', ca: 'Crear i obrir la pissarra' })}</div>
-      <span className="absolute text-[clamp(14px,2.6vw,26px)] transition-all duration-700 ease-out" style={{ left: `${cursor[0]}%`, top: `${cursor[1]}%` }}>👆</span>
-    </div>
-  )
-}
-
-function Qr() {
-  // Un QR de mentira (decorativo): cuadros fijos
-  const celdas = Array.from({ length: 81 }, (_, i) => ((i * 7 + (i >> 2) * 3) % 5 < 2))
-  return (
-    <div className="relative aspect-square w-full rounded-lg bg-white p-[8%]">
-      <div className="grid grid-cols-9 gap-[2%] w-full h-full">
-        {celdas.map((on, i) => <span key={i} className={on ? 'bg-black' : ''} />)}
-      </div>
-      {[['8%', '8%'], ['8%', 'auto'], ['auto', '8%']].map(([top, left], i) => (
-        <span key={i} className="absolute w-[28%] aspect-square bg-white border-[5px] border-black p-[4%]" style={{ top: top === 'auto' ? undefined : top, bottom: top === 'auto' ? '8%' : undefined, left: left === 'auto' ? undefined : left, right: left === 'auto' ? '8%' : undefined }}>
-          <span className="block w-full h-full bg-black" />
-        </span>
+    <g transform={`translate(${x} ${y - s})`}>
+      {brazos > 0 && [-1, 1].map(l => (
+        <g key={l}>
+          <path d={`M${l * 30} 58Q${l * 54} 24 ${l * (46 + (i % 2) * 6)} ${40 - 62 * brazos}`} stroke={ROPA[i % 7]} strokeWidth="17" strokeLinecap="round" fill="none" />
+          <circle cx={l * (46 + (i % 2) * 6)} cy={34 - 64 * brazos} r="10" fill={i % 3 === 1 ? '#a8693f' : '#f0c29c'} />
+        </g>
       ))}
-    </div>
+      <path d="M-46 130V72q0-32 34-34h24q34 2 34 34v58z" fill={ROPA[i % 7]} />
+      <rect x="-9" y="22" width="18" height="22" fill={i % 3 === 1 ? '#a8693f' : '#f0c29c'} />
+      <ellipse cx="0" cy="0" rx="28" ry="31" fill={PELO[i % 7]} />
+      {i % 3 === 0 && <path d="M-28 0q-6 44 4 56h48q10-12 4-56z" fill={PELO[i % 7]} />}
+      {i % 3 === 2 && <circle cx="0" cy="-32" r="13" fill={PELO[i % 7]} />}
+      {marca > 0 && (
+        <g transform={`translate(0 -48) scale(${suave(marca)})`}>
+          <circle r="15" fill="#22c55e" /><path d="M-6 0l5 5 8-9" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+    </g>
   )
 }
 
-function Sala({ t, tr }) {
-  const { lang } = useLang()
-  const [a] = ESC.sala
-  const n = Math.min(24, Math.floor(Math.max(0, t - a - 0.8) * 4.6))
+function Aula({ t, e, alto, tr, lang }) {
+  const [W, H] = alto ? [480, 540] : [960, 540]
+  const conMovil = e === 'sala' || e === 'pregunta' || e === 'solucion'
+  // La pizarra es siempre la misma (640×372), a su escala
+  const piz = alto ? { left: 10, top: 14, transform: 'scale(.72)' } : { left: 38, top: 22 }
+  const n = alto ? 4 : 7
+  const paso = alto ? 100 : 106
+  const base = alto ? 436 : 456
+  const mov = alto ? { left: 318, top: 246, transform: 'scale(.7)' } : { left: 716, top: 108 }
+  const entra = p(t, ESC.sala[0], ESC.sala[0] + 0.5), sale = p(t, ESC.podio[0] - 0.3, ESC.podio[0])
+  const B = { crear: Crear, sala: Sala, pregunta: Pregunta, solucion: Solucion, podio: Podio, deberes: Deberes }[e]
   return (
-    <div className="absolute inset-[5%_6%_9%] flex gap-[4%]">
-      <div className="flex-1 min-w-0">
-        <p className={`text-white/60 ${txt}`}>{tr({ es: 'Entra en', en: 'Go to', ca: 'Entra a' })} <b className="text-white">{`tuthor.es${lang === 'es' ? '' : `/${lang}`}/reto`}</b></p>
-        <p className="font-mono font-black text-amber-300 tracking-[0.15em] text-[clamp(26px,7vw,72px)] leading-none my-[3%]">{CODIGO}</p>
-        <p className={`text-white/60 font-bold mb-[2%] ${txt}`}>{n} {tr({ es: 'alumnos dentro', en: 'students in', ca: 'alumnes dins' })}</p>
-        <div className="flex flex-wrap gap-[1.2%]">
-          {NOMBRES.slice(0, n).map(x => <span key={x} className={`rounded-md bg-white/10 px-[2%] py-[0.6%] text-white font-bold animate-[fadeIn_.3s_ease] ${txt}`}>{x}</span>)}
+    <>
+      <Pared alto={alto} />
+      <div className="absolute rounded-lg bg-[#c9d2e3] p-[9px]" style={{ width: 640, height: 372, transformOrigin: '0 0', ...piz }}>
+        <div key={e} className="relative w-full h-full rounded bg-[#0f1830] overflow-hidden text-white animate-[fadeIn_.35s_ease]">
+          <B t={t} tr={tr} lang={lang} />
         </div>
       </div>
-      <div className="w-[26%] shrink-0"><Qr /></div>
+      <svg className="absolute inset-0" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        {e === 'podio' && <Confeti t={t} W={W} H={H} />}
+        {Array.from({ length: n }, (_, i) => {
+          const llega = suave(p(t, 0.2 + i * 0.12, 1 + i * 0.12))
+          const cuando = ESC.pregunta[0] + 2.2 + ((i * 5) % n) * 0.55
+          return <Alumno key={i} i={i} x={(alto ? 44 : 62) + i * paso} y={base + (i % 2) * 10 + (1 - llega) * 170}
+            brazos={e === 'podio' ? suave(p(t, ESC.podio[0] + 1.3 + i * 0.05, ESC.podio[0] + 1.8 + i * 0.05)) : 0}
+            marca={e === 'pregunta' ? p(t, cuando, cuando + 0.3) : 0} />
+        })}
+      </svg>
+      {conMovil && (
+        <div className="absolute" style={{ width: 208, height: 410, transformOrigin: '0 0', ...mov }}>
+          <div style={{ transform: `translateY(${(1 - suave(entra)) * 460 + sale * 460}px)` }}><Movil t={t} e={e} tr={tr} lang={lang} /></div>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Confeti({ t, W, H }) {
+  const a = t - ESC.podio[0] - 1.2
+  if (a <= 0) return null
+  return Array.from({ length: W > 500 ? 46 : 24 }, (_, i) => {
+    const v = 90 + ((i * 37) % 70)
+    return <rect key={i} x={(i * 97) % W + Math.sin(a * 3 + i) * 12} y={((i * 61) % 160) - 190 + a * v * 1.9} width="9" height="14" rx="2" fill={ROPA[i % 7]} opacity={a * v > H ? 0 : 1} transform={`rotate(${(a * 160 + i * 40) % 360} ${(i * 97) % W} ${((i * 61) % 160) - 190 + a * v * 1.9})`} />
+  })
+}
+
+// ── La célula del juego ──────────────────────────────────────────────────────
+const Celula = memo(function Celula({ marca }) {
+  const v = CELULA.vista
+  const color = marca === 'bien' ? '#22c55e' : '#fff'
+  return (
+    <svg viewBox={v.join(' ')} className="block w-full rounded-lg bg-[#eef3f8]">
+      <image href={CELULA.img} x={v[0]} y={v[1]} width={v[2]} height={v[3]} preserveAspectRatio="none" />
+      {marca === 'bien' && <path d={`M${v[0]} ${v[1]}h${v[2]}v${v[3]}h${-v[2]}z${CELULA.mito}`} fillRule="evenodd" fill="#0f172a" fillOpacity=".6" />}
+      {marca && <path d={CELULA.mito} fillRule="evenodd" fill={color} fillOpacity=".3" stroke={color} strokeWidth="4" />}
+    </svg>
+  )
+})
+const MITO = { es: 'Mitocondria', en: 'Mitochondrion', ca: 'Mitocondri' }
+const TOCA = { es: 'Toca', en: 'Tap', ca: 'Toca' }
+
+// ── Lo que se ve en la pizarra (622×354) ─────────────────────────────────────
+const JUEGOS = [
+  ['fuerza-neta', { es: 'Fuerza Neta', en: 'Net Force', ca: 'Força Neta' }],
+  ['microscopio', { es: 'Bajo el Microscopio', en: 'Under the Microscope', ca: 'Sota el Microscopi' }],
+  ['que-estilo', { es: '¿Qué estilo es?', en: 'What Style Is It?', ca: 'Quin estil és?' }],
+  ['continentes-oceanos', { es: 'Continentes y Océanos', en: 'Continents and Oceans', ca: 'Continents i Oceans' }],
+  ['climograma', { es: 'Climograma', en: 'Climate Graph', ca: 'Climograma' }],
+  ['circuito-cerrado', { es: 'Circuito Cerrado', en: 'Circuit Complete', ca: 'Circuit Complet' }],
+]
+const Carta = memo(function Carta({ slug, nombre, on }) {
+  return (
+    <div className={`rounded-xl border-[3px] overflow-hidden bg-[#1a2444] ${on ? 'border-amber-400' : 'border-transparent'}`}>
+      <ArteJuego slug={slug} className="block w-full h-[70px]" />
+      <p className="px-2 py-0.5 text-[15px] font-bold truncate">{nombre}</p>
+    </div>
+  )
+})
+function Crear({ t, tr }) {
+  const elegido = t > 2.2, crea = t > 3.9
+  // Baja a la segunda carta y luego al botón
+  const a = suave(p(t, 0.9, 2)), b = suave(p(t, 2.7, 3.7))
+  const x = 520 + (330 - 520) * a + (480 - 330) * b, y = 330 + (110 - 330) * a + (316 - 110) * b
+  return (
+    <div className="absolute inset-0 p-4">
+      <p className="text-[22px] font-black mb-2">{tr({ es: 'Crear un reto', en: 'Create a challenge', ca: 'Crear un repte' })}</p>
+      <div className="grid grid-cols-3 gap-2">{JUEGOS.map(([s, n], i) => <Carta key={s} slug={s} nombre={tr(n)} on={elegido && i === 1} />)}</div>
+      <div className="absolute left-4 right-4 bottom-0 pb-3 pt-2 bg-[#0f1830] flex items-center gap-2">
+        {[tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }), '20 s'].map(x => <span key={x} className="rounded-lg bg-white/10 px-3 py-2 text-[17px] font-bold">{x}</span>)}
+        <span className={`ml-auto rounded-lg px-4 py-2 text-[17px] font-black ${crea ? 'bg-teal-400 text-black' : elegido ? 'bg-teal-600' : 'bg-white/10 text-white/40'}`}>{tr({ es: 'Crear y abrir la pizarra', en: 'Create and open the board', ca: 'Crear i obrir la pissarra' })}</span>
+      </div>
+      <svg className="absolute" style={{ left: x, top: y }} width="30" height="38" viewBox="0 0 30 38"><path d="M2 2v28l7-6 5 12 6-3-5-11h10z" fill="#fff" stroke="#111827" strokeWidth="2.5" strokeLinejoin="round" /></svg>
     </div>
   )
 }
 
-function Movil({ children, className = '' }) {
+function Sala({ t, tr, lang }) {
+  const n = Math.min(NOMBRES.length, Math.floor(Math.max(0, t - ESC.sala[0] - 0.9) * 6.5))
   return (
-    <div className={`aspect-[9/17] rounded-[1.4rem] border-[3px] border-slate-400 bg-[#0b1226] p-[4%] flex flex-col ${className}`}>
-      <div className="mx-auto w-[30%] h-[2%] rounded-full bg-slate-600 mb-[6%]" />
-      {children}
-    </div>
-  )
-}
-
-function EntraMovil({ t, tr }) {
-  const [a] = ESC.movil
-  const cod = CODIGO.slice(0, Math.floor(p(t, a + 0.5, a + 2) * 6))
-  const nombre = 'Luna'.slice(0, Math.floor(p(t, a + 2.5, a + 3.3) * 4))
-  const dentro = t > a + 3.9
-  return (
-    <div className="absolute inset-[4%_0_9%] flex justify-center">
-      <Movil className="h-full">
-        {dentro ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center gap-[4%] animate-[fadeIn_.4s_ease]">
-            <span className="text-[clamp(20px,4.5vw,44px)]">👀</span>
-            <span className={`text-white font-black ${txt}`}>{tr({ es: '¡Ya estás dentro!', en: 'You’re in!', ca: 'Ja hi ets!' })}</span>
-            <span className="text-white/50 text-[clamp(8px,1.2vw,12px)]">{tr({ es: 'Mira la pizarra', en: 'Watch the board', ca: 'Mira la pissarra' })}</span>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-[5%]">
-            <span className="text-center text-[clamp(16px,3.2vw,32px)]">🏆</span>
-            <div className="rounded-md border border-amber-400/60 bg-white/5 py-[6%] text-center font-mono font-black text-white tracking-widest text-[clamp(10px,1.8vw,18px)]">{cod || <span className="text-white/20">······</span>}</div>
-            <div className={`rounded-md border border-white/15 bg-white/5 py-[6%] px-[6%] text-white ${txt}`}>{nombre || <span className="text-white/30">{tr({ es: 'Tu nombre', en: 'Your name', ca: 'El teu nom' })}</span>}</div>
-            <div className={`rounded-md py-[6%] text-center font-black text-black ${txt} ${t > a + 3.5 ? 'bg-amber-300' : 'bg-amber-400'}`}>{tr({ es: 'Entrar', en: 'Join', ca: 'Entrar' })}</div>
-          </div>
-        )}
-      </Movil>
+    <div className="absolute inset-0 p-5 flex gap-5">
+      <div className="flex-1 min-w-0">
+        <p className="text-[21px] text-white/75">{tr({ es: 'Entra en', en: 'Go to', ca: 'Entra a' })} <b className="text-white">tuthor.es{lang === 'es' ? '' : `/${lang}`}/reto</b></p>
+        <p className="font-mono font-black text-amber-300 text-[68px] tracking-[.1em] leading-none my-2">{CODIGO}</p>
+        <p className="text-[18px] text-white/70 font-bold mb-2">{n} {tr({ es: 'alumnos dentro', en: 'students in', ca: 'alumnes dins' })}</p>
+        <div className="flex flex-wrap gap-1.5">{NOMBRES.slice(0, n).map(x => <span key={x} className="rounded-md bg-white/10 px-2 py-0.5 text-[17px] font-bold animate-[fadeIn_.3s_ease]">{x}</span>)}</div>
+      </div>
+      <svg viewBox={`-2 -2 ${QR.n + 4} ${QR.n + 4}`} className="w-[176px] h-[176px] shrink-0 rounded-lg bg-white"><path d={QR.d} fill="#000" shapeRendering="crispEdges" /></svg>
     </div>
   )
 }
 
 function Pregunta({ t, tr }) {
-  const [a] = ESC.pregunta
-  const segs = Math.max(0, 20 - Math.floor((t - a) * 1.4))
-  const resp = Math.min(23, Math.floor(p(t, a + 1.5, a + 8) * 23))
-  const x = t > a + 2.5 ? 2 : 0, y = t > a + 4 ? 3 : 0
-  const enviada = t > a + 5.5
+  const [a, b] = ESC.pregunta
+  const segs = Math.max(0, 20 - Math.floor((t - a) * 2))
+  const resp = Math.floor(p(t, a + 1.8, b - 0.5) * 24)
   return (
-    <div className="absolute inset-[4%_5%_9%] flex gap-[4%] items-stretch">
-      <div className="flex-1 rounded-xl border-[3px] border-slate-500 bg-[#141b2e] p-[3%] flex flex-col">
-        <p className={`text-white/50 font-bold ${txt}`}>{tr({ es: 'Pregunta', en: 'Question', ca: 'Pregunta' })} 3/10</p>
-        <p className="text-white font-black text-[clamp(14px,3.4vw,34px)] my-auto text-center">{tr({ es: 'Sulfato de hierro(III)', en: 'Iron(III) sulfate', ca: 'Sulfat de ferro(III)' })}</p>
-        <div className="flex items-end justify-between">
-          <span className={`font-black tabular-nums text-[clamp(20px,5vw,52px)] ${segs <= 5 ? 'text-red-300' : 'text-white'}`}>{segs}</span>
-          <span className={`text-white/70 font-bold ${txt}`}>{resp}/24 {tr({ es: 'han respondido', en: 'answered', ca: 'han respost' })}</span>
-        </div>
+    <div className="absolute inset-0 p-4 flex gap-4">
+      <div className="w-[432px]">
+        <p className="text-[24px] font-black leading-none mb-3"><span className="text-white/60">{tr(TOCA)}:</span> {tr(MITO)}</p>
+        <Celula />
       </div>
-      <Movil className="h-full shrink-0">
-        {enviada ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center gap-[4%] animate-[fadeIn_.4s_ease]">
-            <span className="text-[clamp(18px,4vw,40px)]">📨</span>
-            <span className="text-white font-black text-[clamp(8px,1.3vw,13px)]">{tr({ es: 'Respuesta enviada', en: 'Answer sent', ca: 'Resposta enviada' })}</span>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-[6%] items-center">
-            <span className="text-amber-300 font-black text-[clamp(11px,2.2vw,22px)] font-mono">Fe{x ? <sub>{x}</sub> : '?'}(SO<sub>4</sub>){y ? <sub>{y}</sub> : '?'}</span>
-            {[['Fe', x], ['(SO₄)', y]].map(([el, v]) => (
-              <div key={el} className="flex items-center gap-[8%] text-white text-[clamp(8px,1.3vw,13px)]">
-                <span className="w-[2.5em] text-white/60 font-mono">{el}</span><span className="rounded bg-white/10 px-[0.5em]">−</span><b className="text-amber-300 w-[1em] text-center">{v || '?'}</b><span className="rounded bg-white/10 px-[0.5em]">+</span>
-              </div>
-            ))}
-            <span className={`w-full rounded-md py-[5%] text-center font-black text-black text-[clamp(8px,1.3vw,13px)] ${x && y ? 'bg-amber-400' : 'bg-amber-400/30'}`}>{tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}</span>
-          </div>
-        )}
-      </Movil>
+      <div className="flex-1 text-center flex flex-col justify-center">
+        <p className="text-[16px] text-white/60 font-bold">{tr({ es: 'Pregunta', en: 'Question', ca: 'Pregunta' })} 3/10</p>
+        <p className={`text-[84px] font-black leading-none tabular-nums my-2 ${segs <= 8 ? 'text-red-300' : ''}`}>{segs}</p>
+        <div className="h-2.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-amber-400" style={{ width: `${segs * 5}%` }} /></div>
+        <p className="mt-4 text-[26px] font-black tabular-nums">{resp}/24</p>
+        <p className="text-[15px] text-white/60 leading-tight">{tr({ es: 'han respondido', en: 'have answered', ca: 'han respost' })}</p>
+      </div>
     </div>
   )
 }
 
-const TOP = [['Rayo', 2840], ['Luna', 2715], ['Nora', 2590], ['Hugo', 2410], ['Mar', 2280]]
-function Solucion({ t, tr }) {
+function Solucion({ t, tr, lang }) {
   const [a] = ESC.solucion
   return (
-    <div className="absolute inset-[4%_5%_9%] flex gap-[4%] items-stretch">
-      <div className="flex-1 rounded-xl border-[3px] border-slate-500 bg-[#141b2e] p-[3%] flex gap-[4%]">
-        <div className="flex-1 flex flex-col items-center justify-center">
-          <span className="text-green-300 font-black font-mono text-[clamp(16px,4vw,40px)]">Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> ✓</span>
-          <span className="text-green-300 font-black text-[clamp(14px,3vw,30px)] mt-[4%]">19<span className="text-white/40">/24</span></span>
-          <span className={`text-white/60 ${txt}`}>{tr({ es: 'han acertado', en: 'got it right', ca: 'l’han encertada' })}</span>
-        </div>
-        <ol className="w-[42%] flex flex-col justify-center gap-[3%]">
-          {TOP.map(([n, pts], i) => (
-            <li key={n} className={`flex justify-between rounded-md bg-white/[0.06] px-[5%] py-[2%] text-white font-bold ${txt}`} style={{ opacity: p(t, a + 0.3 + i * 0.25, a + 0.6 + i * 0.25) }}>
-              <span>{['🥇', '🥈', '🥉', '4.', '5.'][i]} {n}</span><span className="text-amber-300 tabular-nums">{pts.toLocaleString()}</span>
-            </li>
-          ))}
-        </ol>
+    <div className="absolute inset-0 p-4 flex gap-4">
+      <div className="w-[348px]">
+        <p className="text-[24px] font-black leading-none mb-3 text-green-300">✓ {tr(MITO)}</p>
+        <Celula marca="bien" />
+        <p className="mt-3 text-[20px] font-bold text-white/75"><b className="text-green-300 text-[28px]">19/24</b> {tr({ es: 'han acertado', en: 'got it right', ca: 'l’han encertada' })}</p>
       </div>
-      <Movil className="h-full shrink-0">
-        <div className="flex-1 flex flex-col items-center justify-center text-center gap-[4%]">
-          <span className="text-[clamp(18px,4vw,40px)]">✅</span>
-          <span className="text-green-300 font-black text-[clamp(12px,2.4vw,24px)]">+840</span>
-          <span className="text-white/60 text-[clamp(8px,1.2vw,12px)]">{tr({ es: 'Vas 2.º de 24', en: 'You’re 2nd of 24', ca: 'Vas 2n de 24' })}</span>
-        </div>
-      </Movil>
+      <ol className="flex-1 flex flex-col justify-center gap-2">
+        {TOP.map(([n, pts], i) => {
+          const s = suave(p(t, a + 0.4 + i * 0.18, a + 0.8 + i * 0.18))
+          return (
+            <li key={n} className="flex items-center gap-2 rounded-lg bg-white/[0.08] px-2.5 py-2 text-[19px] font-bold" style={{ opacity: s, transform: `translateX(${(1 - s) * 40}px)` }}>
+              {i < 3 ? <Medalla puesto={i + 1} className="w-6 h-6" /> : <span className="w-6 text-center text-white/50">{i + 1}</span>}
+              <span className="flex-1">{n}</span><span className="text-amber-300 tabular-nums">{pts.toLocaleString(lang)}</span>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }
 
-function Podio({ t }) {
+function Podio({ t, tr, lang }) {
   const [a] = ESC.podio
-  const alto = { 0: '62%', 1: '44%', 2: '30%' }
   return (
-    <div className="absolute inset-[6%_10%_9%] flex items-end justify-center gap-[4%]">
-      {[1, 0, 2].map(k => {
-        const s = p(t, a + 0.3 + (2 - k) * 0.4, a + 0.9 + (2 - k) * 0.4)
-        return (
-          <div key={k} className="w-[24%] flex flex-col items-center justify-end h-full" style={{ opacity: s }}>
-            <span className="text-[clamp(18px,4vw,44px)]">{['🥇', '🥈', '🥉'][k]}</span>
-            <span className="text-white font-black text-[clamp(11px,2.2vw,22px)]">{TOP[k][0]}</span>
-            <span className="text-amber-300 font-black tabular-nums text-[clamp(9px,1.6vw,16px)]">{(TOP[k][1] + 2400 - k * 300).toLocaleString()}</span>
-            <div className="w-full rounded-t-lg bg-gradient-to-b from-amber-400/50 to-amber-400/10 mt-[6%] transition-all" style={{ height: `calc(${alto[k]} * ${s})` }} />
-          </div>
-        )
-      })}
+    <div className="absolute inset-0 px-10 pt-4 flex flex-col">
+      <p className="flex items-center justify-center gap-2 text-[26px] font-black"><Trofeo className="w-8 h-8" />{tr({ es: 'Podio', en: 'Podium', ca: 'Podi' })}</p>
+      <div className="flex-1 flex items-end justify-center gap-3">
+        {[1, 0, 2].map(k => {
+          const s = suave(p(t, a + 0.2 + (2 - k) * 0.4, a + 0.7 + (2 - k) * 0.4))
+          return (
+            <div key={k} className="w-[164px] text-center">
+              <div style={{ opacity: s }}>
+                <Medalla puesto={k + 1} className="w-11 h-11 mx-auto" />
+                <p className="text-[25px] font-black leading-tight">{TOP[k][0]}</p>
+                <p className="text-[19px] font-black text-amber-300 tabular-nums mb-1">{(TOP[k][1] + 5200 - k * 340).toLocaleString(lang)}</p>
+              </div>
+              <div className={`rounded-t-lg grid place-items-center overflow-hidden text-[44px] font-black ${['bg-amber-400 text-amber-900', 'bg-slate-300 text-slate-600', 'bg-orange-400 text-orange-900'][k]}`} style={{ height: [150, 108, 74][k] * s }}>{k + 1}</div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
 
-function Deberes({ tr }) {
-  const filas = [['Lucía Pérez', 9.2, 2], ['Marc Soler', 8, 1], ['Ana Ruiz', 7.5, 3], ['Hugo Gil', 4.8, 1]]
+function Deberes({ t, tr, lang }) {
+  const [a] = ESC.deberes
+  const filas = [['Lucía Pérez', 9.2], ['Marc Soler', 8], ['Ana Ruiz', 7.5], ['Hugo Gil', 4.8]]
   return (
-    <div className="absolute inset-[5%_8%_9%] flex gap-[4%] items-center">
-      <div className="flex-1 rounded-xl border-[3px] border-slate-500 bg-[#141b2e] p-[3%]">
-        <p className={`text-white font-black mb-[3%] ${txt}`}>🏠 {tr({ es: 'Deberes · Nombra el compuesto', en: 'Homework · Name the Compound', ca: 'Deures · Anomena el compost' })}</p>
-        <div className={`rounded-md border border-amber-400/30 bg-amber-400/10 px-[3%] py-[2%] text-amber-100 mb-[3%] text-[clamp(8px,1.3vw,13px)]`}>📝 {tr({ es: 'Poned vuestro nombre y apellido, que lo corrijo. Hasta el viernes.', en: 'Use your first name and surname, I’ll mark it. Due Friday.', ca: 'Poseu el vostre nom i cognom, que ho corregiré. Fins divendres.' })}</div>
-        {filas.map(([n, nota, int]) => (
-          <div key={n} className={`flex justify-between border-t border-white/10 py-[1.5%] text-white ${txt}`}>
+    <div className="absolute inset-0 p-5 flex gap-5">
+      <div className="w-[200px]">
+        <ArteJuego slug="microscopio" className="block w-full h-[116px] rounded-xl bg-[#1a2444]" />
+        <p className="mt-3 text-[20px] font-black leading-tight">{tr(JUEGOS[1][1])}</p>
+        <p className="mt-1 text-[17px] text-white/70">{tr({ es: 'Para el viernes', en: 'Due Friday', ca: 'Per a divendres' })}</p>
+      </div>
+      <div className="flex-1">
+        <p className="text-[22px] font-black mb-2">{tr({ es: 'Notas de los deberes', en: 'Homework marks', ca: 'Notes dels deures' })}</p>
+        {filas.map(([n, nota], i) => (
+          <div key={n} className="flex items-center justify-between border-t border-white/10 py-3 text-[21px]" style={{ opacity: p(t, a + 0.4 + i * 0.4, a + 0.7 + i * 0.4) }}>
             <span className="font-bold">{n}</span>
-            <span><b className={nota >= 5 ? 'text-green-300' : 'text-red-300'}>{nota.toLocaleString()}</b> <span className="text-white/40">· {int} {tr({ es: 'intento(s)', en: 'attempt(s)', ca: 'intent(s)' })}</span></span>
+            <b className={`tabular-nums ${nota >= 5 ? 'text-green-300' : 'text-red-300'}`}>{nota.toLocaleString(lang)}</b>
           </div>
         ))}
       </div>
-      <div className="w-[32%] text-center space-y-[6%]">
-        <p className="text-white font-black text-[clamp(12px,2.6vw,26px)] leading-tight">{tr({ es: '80 juegos', en: '80 games', ca: '80 jocs' })}</p>
-        <p className="text-white/70 font-bold text-[clamp(10px,1.8vw,18px)]">{tr({ es: 'Sin cuentas para los alumnos', en: 'No accounts for students', ca: 'Sense comptes per als alumnes' })}</p>
-        <p className="text-amber-300 font-black text-[clamp(12px,2.4vw,24px)]">{tr({ es: 'Gratis', en: 'Free', ca: 'Gratis' })}</p>
+    </div>
+  )
+}
+
+// ── El móvil de un alumno (208×410) ──────────────────────────────────────────
+function Movil({ t, e, tr }) {
+  const s = ESC.sala[0], q = ESC.pregunta[0]
+  const cod = CODIGO.slice(0, Math.floor(p(t, s + 0.7, s + 1.9) * 6))
+  const nombre = 'Luna'.slice(0, Math.floor(p(t, s + 2.2, s + 2.9) * 4))
+  const toca = t > q + 2.4, enviada = t > q + 4.4
+  // El dedo: a la mitocondria y luego a «Confirmar»
+  const v = CELULA.vista
+  const destino = [12 + ((CELULA.centro[0] - v[0]) / v[2]) * 172, 100 + ((CELULA.centro[1] - v[1]) / v[3]) * 113]
+  const a = suave(p(t, q + 1.2, q + 2.2)), b = suave(p(t, q + 2.9, q + 3.8))
+  const dx = 150 + (destino[0] - 150) * a + (100 - destino[0]) * b, dy = 380 + (destino[1] - 380) * a + (252 - destino[1]) * b
+  return (
+    <div className="relative w-[208px] h-[410px] rounded-[30px] bg-[#0a0d18] p-[6px] text-white" style={{ boxShadow: '0 0 0 3px #aab4c8' }}>
+      <div className="relative w-full h-full rounded-[25px] bg-[#0f1830] overflow-hidden px-[12px] pt-9">
+        <span className="absolute top-2.5 left-1/2 -translate-x-1/2 w-14 h-3 rounded-full bg-black" />
+        {e === 'sala' && (t < s + 3.6 ? (
+          <div className="space-y-3 pt-4 text-center">
+            <Trofeo className="w-14 h-14 mx-auto" />
+            <p className="rounded-lg border-2 border-amber-400 bg-white/5 h-[48px] grid place-items-center font-mono font-black text-[23px] tracking-widest">{cod}</p>
+            <p className={`rounded-lg border-2 border-white/20 bg-white/5 h-[48px] grid place-items-center text-[20px] font-bold ${nombre ? '' : 'text-white/40'}`}>{nombre || tr({ es: 'Tu nombre', en: 'Your name', ca: 'El teu nom' })}</p>
+            <p className={`rounded-lg h-[48px] grid place-items-center text-[20px] font-black text-black ${t > s + 3.2 ? 'bg-amber-200' : 'bg-amber-400'}`}>{tr({ es: 'Entrar', en: 'Join', ca: 'Entrar' })}</p>
+          </div>
+        ) : <Aviso titulo={tr({ es: '¡Ya estás dentro!', en: 'You’re in!', ca: 'Ja hi ets!' })} sub={tr({ es: 'Mira la pizarra', en: 'Watch the board', ca: 'Mira la pissarra' })} />)}
+        {e === 'pregunta' && (enviada
+          ? <Aviso titulo={tr({ es: 'Respuesta enviada', en: 'Answer sent', ca: 'Resposta enviada' })} />
+          : (
+            <>
+              <p className="text-[15px] text-white/60 font-bold leading-tight">{tr(TOCA)}:</p>
+              <p className="text-[20px] font-black leading-tight mb-2">{tr(MITO)}</p>
+              <div className="h-[120px]"><Celula marca={toca ? 'elegido' : null} /></div>
+              <p className={`mt-4 rounded-lg h-[46px] grid place-items-center text-[19px] font-black text-black ${toca ? (t > q + 4 ? 'bg-amber-200' : 'bg-amber-400') : 'bg-amber-400/30'}`}>{tr({ es: 'Confirmar', en: 'Confirm', ca: 'Confirma' })}</p>
+              <span className="absolute w-9 h-9 rounded-full bg-sky-400/50 border-[3px] border-white" style={{ left: dx - 18, top: dy - 18, opacity: p(t, q + 0.9, q + 1.3) }} />
+            </>
+          ))}
+        {e === 'solucion' && <Aviso titulo="+840" verde sub={tr({ es: 'Vas 2.º de 24', en: 'You’re 2nd of 24', ca: 'Vas 2n de 24' })} />}
       </div>
+    </div>
+  )
+}
+function Aviso({ titulo, sub, verde }) {
+  return (
+    <div className="h-full pb-9 flex flex-col items-center justify-center text-center gap-2 animate-[fadeIn_.3s_ease]">
+      <Acierto className="w-20 h-20" />
+      <p className={`font-black leading-tight ${verde ? 'text-green-300 text-[38px]' : 'text-[24px]'}`}>{titulo}</p>
+      {sub && <p className="text-[18px] text-white/70">{sub}</p>}
     </div>
   )
 }

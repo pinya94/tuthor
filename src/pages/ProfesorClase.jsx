@@ -738,7 +738,7 @@ export default function ProfesorClase() {
               </button>
             ))}
             <details className="sm:col-span-2 rounded-xl bg-white/[0.03] px-3 py-2">
-              <summary className="cursor-pointer text-white/50 text-xs font-bold">▶ {tr({ es: '¿Cómo funciona en directo? Míralo en 45 segundos', en: 'How does live mode work? See it in 45 seconds', ca: 'Com funciona en directe? Mira-ho en 45 segons' })}</summary>
+              <summary className="cursor-pointer text-white/50 text-xs font-bold">▶ {tr({ es: '¿Cómo funciona en directo? Míralo en 30 segundos', en: 'How does live mode work? See it in 30 seconds', ca: 'Com funciona en directe? Mira-ho en 30 segons' })}</summary>
               <div className="mt-3 max-w-2xl mx-auto"><VideoRetos /></div>
             </details>
           </div>
