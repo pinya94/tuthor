@@ -1,5 +1,7 @@
 import { CONTENIDO_TEMA } from '../data/estudioTemaContenido'
 import AsiSePractica from './AsiSePractica'
+import ComoAprender from './ComoAprender'
+import { COMO_APRENDER } from '../data/comoAprender'
 import PracticaArriba from './PracticaArriba'
 import ProfeComparte from './ProfeComparte'
 import TemaSchema from './TemaSchema'
@@ -47,7 +49,8 @@ export default function ContenidoTema({ tema, lang = 'es', className = '', pract
   const tPreguntas = L === 'ca' ? 'Preguntes freqüents' : L === 'en' ? 'Frequently asked questions' : 'Preguntas frecuentes'
   const [primero, ...demas] = pick(c.resumen)
   const { idea, resto } = ideaPrincipal(primero)
-  const apartados = [tPuntos, ...(c.secciones ?? []).map(s => pick(s.titulo)), ...(c.ejercicios ? [tEjercicios] : []), ...(c.preguntas ? [tPreguntas] : [])]
+  const guia = COMO_APRENDER[tema]
+  const apartados = [tPuntos, ...(guia ? [pick(guia.titulo)] : []), ...(c.secciones ?? []).map(s => pick(s.titulo)), ...(c.ejercicios ? [tEjercicios] : []), ...(c.preguntas ? [tPreguntas] : [])]
 
   return (
     <>
@@ -90,7 +93,9 @@ export default function ContenidoTema({ tema, lang = 'es', className = '', pract
       </section>
 
       {/* Con práctica dentro de la página, solo los demás juegos */}
-      <AsiSePractica className={BLOQUE} sinPrincipal={!!practica} />
+      {guia
+        ? <ComoAprender guia={guia} id={ancla(pick(guia.titulo))} anclas={{ ejercicios: ancla(tEjercicios) }} className={`${BLOQUE} scroll-mt-20`} />
+        : <AsiSePractica className={BLOQUE} sinPrincipal={!!practica} />}
 
       {practica && <div id="practica" className="scroll-mt-20">{practica}</div>}
 

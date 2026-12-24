@@ -213,3 +213,5 @@ actualiza `src/data/capturas.js` y la anuncia en el sitemap. Mirar la imagen ant
 ## Juegos en las páginas de estudio
 
 Cada página de tema ofrece TODOS los juegos que lo trabajan, el mejor primero (`src/lib/juegosDelTema.js`). Los del catálogo salen solos; el orden y los juegos de otro tema que también sirven se apuntan en `src/data/juegosDeTema.js`. Juego nuevo: mirar si sirve para más páginas que la suya.
+
+Si el tema tiene guía en `src/data/comoAprender.js`, la página enseña «Cómo aprender X» en lugar de la lista de juegos: cada paso explica qué hay que entender y el juego o el examen sale como la forma de practicarlo. No describir juegos por describirlos.
