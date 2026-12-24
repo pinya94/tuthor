@@ -123,7 +123,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="relative z-50 bg-black/30 border-b border-white/10 backdrop-blur-md">
+      <nav data-web className="relative z-50 bg-black/30 border-b border-white/10 backdrop-blur-md">
         <div className="h-16 flex items-center justify-between px-4 sm:px-8">
 
           {/* Logo → SIEMPRE la home del producto (/), con sesión o sin ella. La landing es solo

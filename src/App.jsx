@@ -12,6 +12,8 @@ import AvisoRetoDirecto from './components/AvisoRetoDirecto'
 import AccessGate from './components/AccessGate'
 import CookieBanner, { leerConsentimiento } from './components/CookieBanner'
 import PieLegal from './components/PieLegal'
+import TiraInsertado from './components/TiraInsertado'
+import { estaInsertado } from './lib/insertado'
 import ErrorBoundary from './components/ErrorBoundary'
 import { LangProvider } from './context/LangContext'
 import { applyConsent } from './lib/consent'
@@ -571,6 +573,8 @@ function ConBarraLateral({ children }) {
   return <div className={useConBarraLateral() ? 'lg:pl-52' : ''}>{children}</div>
 }
 
+const INSERTADO = estaInsertado()
+
 function Layout({ onConsent }) {
   const chromeless = useIsChromeless()
   const fondo = useFondo()
@@ -600,7 +604,13 @@ function Layout({ onConsent }) {
   return (
     <ErrorBoundary>
     <LangProvider>
-      {chromeless ? (
+      {INSERTADO ? (
+        // El juego en el aula virtual o en un blog (lib/insertado.js)
+        <div className="min-h-screen font-sans" style={{ background: 'linear-gradient(180deg, #0d1324 0%, #0a0f1d 100%)' }}>
+          <TiraInsertado />
+          {routes}
+        </div>
+      ) : chromeless ? (
         <div className="min-h-screen font-sans">{routes}</div>
       ) : (
         <div className="min-h-screen font-sans" style={{ position: 'relative' }}>
@@ -633,7 +643,7 @@ function Layout({ onConsent }) {
           </div>
         </div>
       )}
-      <CookieBanner onConsent={onConsent} />
+      {!INSERTADO && <CookieBanner onConsent={onConsent} />}
     </LangProvider>
     </ErrorBoundary>
   )
@@ -643,7 +653,8 @@ export default function App() {
   const [consent, setConsent] = useState(leerConsentimiento)
 
   // Google Analytics sí usa cookies: solo si se acepta (ahora o en otra visita).
-  useEffect(() => { applyConsent(consent) }, [consent])
+  // Dentro de otra web no se carga Google Analytics, aunque se aceptara en Tuthor
+  useEffect(() => { if (!INSERTADO) applyConsent(consent) }, [consent])
 
   return (
     <BrowserRouter>

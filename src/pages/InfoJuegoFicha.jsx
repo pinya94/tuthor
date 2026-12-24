@@ -5,6 +5,8 @@ import SEOHead from '../components/SEOHead'
 import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import DescubreTuthor from '../components/DescubreTuthor'
+import EnviarClase from '../components/EnviarClase'
+import DatosFicha from '../components/DatosFicha'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import CapturaJuego from '../components/CapturaJuego'
 import { rutaCaptura } from '../lib/capturas'
@@ -78,6 +80,7 @@ export default function InfoJuegoFicha() {
             </div>
           </div>
         </div>
+        <EnviarClase ruta={localPath(ficha.path)} className="mt-5 sm:text-left" />
       </header>
 
       {/* Contenido (mismo mundo noche) */}
@@ -96,6 +99,8 @@ export default function InfoJuegoFicha() {
               {conCaptura && <CapturaJuego slug={slug} className="mt-6 sm:mt-0" />}
             </div>
           </section>
+
+          <DatosFicha slug={slug} ficha={ficha} />
 
           {/* Beneficios */}
           <section className="mb-10">
@@ -185,7 +190,7 @@ export default function InfoJuegoFicha() {
               {ui.jugar} {ficha.titulo} →
             </Link>
           </footer>
-          <DescubreTuthor id={slug} className="mt-10" />
+          <DescubreTuthor id={slug} className="mt-10" conClase={false} />
         </div>
       </div>
     </div>

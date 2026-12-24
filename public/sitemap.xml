@@ -54,24 +54,34 @@
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/funciones</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
 
   <url><loc>https://www.tuthor.es/estudiar/matematicas/geometria</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/geometria</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/geometria</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/fracciones</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/fracciones</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/fracciones</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/porcentajes</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/porcentajes</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/porcentajes</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/divisibilidad</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/divisibilidad</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/divisibilidad</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/trigonometria</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/trigonometria</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/trigonometria</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/potencias</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/potencias</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/potencias</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/sucesiones</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/sucesiones</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/sucesiones</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/estadistica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/estadistica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/estadistica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/enteros-racionales</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/enteros-racionales</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/enteros-racionales</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/algebra</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/matematicas/algebra</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/matematicas/algebra</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/numeros-romanos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/matematicas/teorema-de-pitagoras</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -91,12 +101,16 @@
   <url><loc>https://www.tuthor.es/en/estudiar/historia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
 
   <url><loc>https://www.tuthor.es/estudiar/quimica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/quimica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/quimica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/fisica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/fisica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/fisica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/biologia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/biologia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/biologia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/geologia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/geologia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/geologia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/quimica/tabla-periodica</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.tuthor.es/en/estudiar/quimica/tabla-periodica</loc><changefreq>weekly</changefreq><priority>0.75</priority></url>
@@ -280,20 +294,26 @@
   <url><loc>https://www.tuthor.es/en/estudiar/idiomas/espanol/gramatica/prefijos-sufijos</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/espanol/gramatica/prefijos-sufijos</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/geografia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/geografia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/geografia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/economia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/economia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/economia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/musica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/musica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/musica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/arte</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/arte</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/arte</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/filosofia</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/filosofia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/filosofia</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 
   <url><loc>https://www.tuthor.es/estudiar/vida-practica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/vida-practica</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/en/estudiar/vida-practica</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/idiomas</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas/espanol</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/espanol</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -326,8 +346,10 @@
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/espanol/ortografia/h-ll-y-c-z</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/espanol/ortografia/puntuacion</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas/ingles</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/idiomas/ingles</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/ingles</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas/ingles/grammar</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.tuthor.es/en/estudiar/idiomas/ingles/grammar</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/ca/estudiar/idiomas/ingles/grammar</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas/ingles/grammar/present-simple</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.tuthor.es/estudiar/idiomas/ingles/grammar/past-simple</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

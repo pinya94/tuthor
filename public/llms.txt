@@ -1,10 +1,19 @@
 # Tuthor
 
-> Plataforma educativa gratuita en español (también inglés y catalán) para Primaria, ESO y Bachillerato: juegos para aprender, exámenes tipo test con nota, y recursos que resuelven ejercicios paso a paso. Gratis y sin registro para usar los recursos y jugar.
+> Web educativa gratuita para Primaria, ESO y Bachillerato, en castellano, catalán e inglés: juegos para aprender, exámenes que se corrigen solos con cada respuesta explicada, resúmenes por tema y recursos que resuelven ejercicios paso a paso. Se juega y se estudia sin registro y sin anuncios.
 
-Tuthor cubre matemáticas, lengua, inglés, ciencias (física, química, biología, geología), historia, geografía, economía y música. Todo el contenido de estas páginas es estático e indexable (no depende de JavaScript).
+Tuthor cubre matemáticas, lengua castellana, inglés, física, química, biología, geología, historia, geografía, economía, música, filosofía e historia del arte. Casi todas las páginas están también en catalán (bajo /ca) y en inglés (bajo /en). El contenido de estas páginas es estático: no depende de JavaScript.
 
-## Recursos que resuelven ejercicios paso a paso (gratis, sin registro)
+## Para profesores
+
+- [Tuthor para profesores](https://www.tuthor.es/profesores): retos en directo en los que cada alumno responde en su móvil sin cuenta, deberes, pasar lista, notas por trimestre, exámenes propios y material imprimible. Gratis.
+- [Concurso de preguntas en clase](https://www.tuthor.es/profesores/concurso-en-clase): se proyecta un juego o un examen y la clase juega con un código.
+- [Juegos para proyectar](https://www.tuthor.es/profesores/juegos-para-proyectar): de todas las materias, para la pizarra digital.
+- [Escape rooms educativos](https://www.tuthor.es/profesores/escape-room-educativo): para resolver en grupo con el proyector.
+- [Guía de juegos](https://www.tuthor.es/info/juegos): qué trabaja cada juego, para qué curso y cómo hacerlo también en papel.
+- Cada juego y cada examen se puede enviar por enlace o QR, o insertar en un aula virtual o un blog, desde el botón «Enviar a mi clase» de su portada.
+
+## Recursos que resuelven ejercicios paso a paso
 
 - [Porcentajes y regla de tres](https://www.tuthor.es/recursos/porcentajes): el X % de una cantidad, qué porcentaje es un número de otro, la regla de tres directa y aumentos o descuentos, con fracciones exactas.
 - [Regla de tres online](https://www.tuthor.es/recursos/porcentajes/regla-de-tres): resuelve una regla de tres directa paso a paso.
@@ -19,25 +28,10 @@ Tuthor cubre matemáticas, lengua, inglés, ciencias (física, química, biolog�
 - [Globo terráqueo en 3D](https://www.tuthor.es/recursos/globo-terraqueo): países, coordenadas y dónde es de día ahora.
 - [Todos los recursos](https://www.tuthor.es/recursos): índice, incluye tarjetas imprimibles para clase.
 
-## Estudiar por materias (exámenes tipo test con explicación)
+<!-- lista -->
 
-- [Estudiar](https://www.tuthor.es/estudiar): índice de todas las materias y temas.
-- [Matemáticas](https://www.tuthor.es/estudiar/matematicas)
-- [Lengua (Gramática española)](https://www.tuthor.es/estudiar/idiomas/espanol/gramatica): sustantivos, adjetivos, verbos, pronombres, sintaxis, género y número.
-- [Inglés (Grammar)](https://www.tuthor.es/estudiar/idiomas/ingles/grammar)
-- [Historia](https://www.tuthor.es/estudiar/historia)
-- [Geografía](https://www.tuthor.es/estudiar/geografia)
+## Más
 
-## Juegos para aprender
-
-- [Juegos](https://www.tuthor.es/juegos): índice de juegos por materia (física, química, matemáticas, lengua, historia, geografía, música…).
-- [Analiza la Frase](https://www.tuthor.es/juegos/analiza-frases): señala el sujeto, el predicado, los adjetivos o las palabras en femenino sobre frases reales.
-- [De Menor a Mayor](https://www.tuthor.es/juegos/menor-a-mayor): ordena de menor a mayor fracciones, decimales, porcentajes y negativos mezclados; al colocarlos revela su valor decimal.
-
-## Para profesores
-
-- [Tuthor para profesores](https://www.tuthor.es/profesores): pasar lista, notas por trimestre, exámenes propios y material imprimible.
-
-## Sitemap
-
-- [Sitemap XML](https://www.tuthor.es/sitemap.xml)
+- [Todos los juegos](https://www.tuthor.es/juegos)
+- [Todas las materias y temas](https://www.tuthor.es/estudiar)
+- [Mapa del sitio](https://www.tuthor.es/sitemap.xml)

@@ -52,8 +52,8 @@ export const SOBRE_PAGINA = {
     titulo: T('La gramática inglesa, tema a tema', 'English grammar, topic by topic', 'La gramàtica anglesa, tema a tema'),
     parrafos: [
       T('Cinco temas de gramática —Present Simple, Past Simple, Present Perfect, los artículos y la pasiva— se pueden examinar tipo test o montando la frase con piezas, y La Pieza que Falta los mezcla todos a contrarreloj. Además, las seis clases de palabras (nouns, verbs, adjectives, adverbs, pronouns y connectors) tienen examen propio.',
-        'Five grammar topics — Present Simple, Past Simple, Present Perfect, articles and the passive — can be tested as a quiz or by building the sentence from pieces, and La Pieza que Falta mixes them all against the clock. The six word classes (nouns, verbs, adjectives, adverbs, pronouns and connectors) also have their own exams.',
-        'Cinc temes de gramàtica —Present Simple, Past Simple, Present Perfect, els articles i la passiva— es poden examinar tipus test o muntant la frase amb peces, i La Pieza que Falta els barreja tots a contrarellotge. A més, les sis classes de paraules (nouns, verbs, adjectives, adverbs, pronouns i connectors) tenen examen propi.'),
+        'Five grammar topics — Present Simple, Past Simple, Present Perfect, articles and the passive — can be tested as a quiz or by building the sentence from pieces, and Missing Piece mixes them all against the clock. The six word classes (nouns, verbs, adjectives, adverbs, pronouns and connectors) also have their own exams.',
+        'Cinc temes de gramàtica —Present Simple, Past Simple, Present Perfect, els articles i la passiva— es poden examinar tipus test o muntant la frase amb peces, i La Peça que Falta els barreja tots a contrarellotge. A més, les sis classes de paraules (nouns, verbs, adjectives, adverbs, pronouns i connectors) tenen examen propi.'),
     ],
   },
   '/estudiar/musica': {

@@ -31,6 +31,7 @@ import MigasExamen from './MigasExamen'
 import CabeceraExamen from './CabeceraExamen'
 import ArteExamen from './ArteExamen'
 import DescubreTuthor from './DescubreTuthor'
+import EnviarClase from './EnviarClase'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
 import { PreguntaTest } from './reto/PreguntaTest'
@@ -316,11 +317,12 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
             </>
           )}
 
-          <div className="mt-6 text-left"><ConAmigos gameId={gameId} levels={nivelesDeTest(nivelInfo)} title={titulo} /></div>
+          <EnviarClase ancho className="mt-6" />
+          <div className="mt-3 text-left"><ConAmigos gameId={gameId} levels={nivelesDeTest(nivelInfo)} title={titulo} /></div>
 
         </div>
         <EjemplosExamen niveles={nivelesResumen} preguntas={banco} titulo={tituloStr} />
-        <DescubreTuthor id={gameId} className="mt-10 max-w-md w-full" />
+        <DescubreTuthor id={gameId} className="mt-10 max-w-md w-full" conClase={false} />
       </div>
     )
   }

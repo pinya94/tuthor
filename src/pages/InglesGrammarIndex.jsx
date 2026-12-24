@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import { gameLabel } from '../lib/games'
 import SEOEstatico from '../components/SEOEstatico'
 import TarjetaArte from '../components/TarjetaArte'
 import { ARTE_TEMAS, ArteTema } from '../components/arte/temas'
@@ -63,7 +64,7 @@ export default function InglesGrammarIndex() {
       >
         <ArteJuego slug="pieza-que-falta" className="shrink-0 w-28 sm:w-36 aspect-video rounded-lg bg-white/[0.03]" />
         <div>
-          <div className="text-white font-bold">La Pieza que Falta</div>
+          <div className="text-white font-bold">{gameLabel('pieza-que-falta', lang)}</div>
           <div className="text-white/40 text-sm">{t('mezcla')}</div>
         </div>
       </Link>

@@ -121,6 +121,13 @@ export function relacionados(id, lang = 'es') {
   return { tema: t.label, materia: m.label, hub: hubDeMateria(m.id), pagina, items: unicos.slice(0, 7) }
 }
 
+// Todos los temas en los que sale un juego, con su página de estudio si la hay.
+export function temasDelJuego(id, lang = 'es') {
+  const ids = new Set([id, `${id}-test`])
+  return temario(lang).flatMap(m => m.temas.filter(t => t.formatos.some(f => ids.has(f.game)))
+    .map(t => ({ tema: t.label, materia: m.label, pagina: paginaDelTema(m.id, t.id) })))
+}
+
 // Cómo se llama el sitio al que lleva un enlace de vuelta: «Todos los juegos»,
 // «Álgebra», «Economía»… (dic-2026: había «← Volver» que no decían adónde).
 export function nombreDeRuta(ruta, lang = 'es') {

@@ -34,6 +34,7 @@ import { BarrasNivel, AnilloNota } from './Iconos'
 import { nivelDeClave, esClaveDeNivel } from '../lib/niveles'
 import { FICHAS_JUEGO_SLUGS } from '../data/fichasJuegoSlugs'
 import DescubreTuthor from './DescubreTuthor'
+import EnviarClase from './EnviarClase'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
 import ConAmigos from './reto/ConAmigos'
@@ -162,6 +163,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
             </div>
           </>
         )}
+        <EnviarClase ancho className="mb-3" />
         <ConAmigos gameId={gameId} levels={levels} title={title} />
         {/* A dónde lleva, no «Volver»: quien entra por aquí no viene de ningún sitio */}
         {slug && (
@@ -172,7 +174,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
       </div>
       <PruebaPregunta gameId={gameId} niveles={levels} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} l={l} onEmpezar={lv => onSelect(lv.difficulty)} />
       <ComoEsExamen desc={desc} levels={levels} ejemplos={ejemplos} slug={slug} titulo={sinEmoji(tr(title, l)).replace(/^(Examen|Exam)\s*(de |d’|:)?\s*/i, '')} l={l} />
-      <DescubreTuthor className="mt-10 max-w-md w-full" />
+      <DescubreTuthor className="mt-10 max-w-md w-full" conClase={false} />
     </div>
   )
 }

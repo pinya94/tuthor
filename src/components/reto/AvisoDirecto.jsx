@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { vieneDeAula } from '../../lib/origenAula'
+import { estaInsertado } from '../../lib/insertado'
 import { trackEvent } from '../../lib/analytics'
 
 const nada = () => () => {}
@@ -14,7 +15,7 @@ export default function AvisoDirecto({ examen, className = '' }) {
   const { tr, localPath } = useLang()
   // En el prerender no hay referrer: el aviso solo existe en el navegador
   const aula = useSyncExternalStore(nada, vieneDeAula, () => false)
-  if (!aula) return null
+  if (!aula || estaInsertado()) return null // insertado: lo ven los alumnos
 
   const destino = `${localPath('/profesores')}${examen ? `?examen=${encodeURIComponent(examen)}` : ''}#retos`
   return (
