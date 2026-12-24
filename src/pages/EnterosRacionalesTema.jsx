@@ -88,7 +88,7 @@ export default function EnterosRacionalesTema() {
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
         <h2 className="text-white font-black text-xl">
-          {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
+          {ca ? 'Posa’t a prova' : en ? 'Test yourself' : 'Ponte a prueba'}
         </h2>
         {opciones.map(o => (
           <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />

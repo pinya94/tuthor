@@ -5,6 +5,7 @@ import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
+import ContenidoTema from '../components/ContenidoTema'
 
 export default function EstadisticaTema() {
   const { lang, localPath, tr } = useLang()
@@ -102,9 +103,11 @@ export default function EstadisticaTema() {
         </div>
       </div>
 
+      <ContenidoTema tema="estadistica" lang={lang} />
+
       <div className="max-w-2xl mx-auto w-full space-y-4">
         <h2 className="text-white font-black text-xl">
-          {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
+          {tr({ es: 'Ponte a prueba', en: 'Test yourself', ca: 'Posa’t a prova' })}
         </h2>
         {opciones.map(o => (
           <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />

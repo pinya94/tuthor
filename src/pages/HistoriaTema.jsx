@@ -237,7 +237,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       {/* Modos de juego */}
       <div className="max-w-2xl mx-auto w-full space-y-4">
         <h2 className="text-white font-black text-xl">
-          {lang === 'ca' ? 'Modes disponibles' : lang === 'en' ? 'Available modes' : 'Modos disponibles'} · {nivelesArr.find(n => n.id === nivel)?.label}
+          {lang === 'ca' ? 'Posa’t a prova' : lang === 'en' ? 'Test yourself' : 'Ponte a prueba'} · {nivelesArr.find(n => n.id === nivel)?.label}
         </h2>
 
         {modos.map(modo => (

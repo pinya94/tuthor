@@ -58,6 +58,11 @@ export function paginaDelTema(materia, tema) {
   return null
 }
 
+// Los formatos del catálogo de una página de estudio (sin idioma delante).
+export function formatosDePagina(ruta, lang = 'es') {
+  return temario(lang).flatMap(m => m.temas.filter(t => paginaDelTema(m.id, t.id) === ruta).flatMap(t => t.formatos))
+}
+
 // Al revés: el juego propio de una página de estudio (sin idioma delante), o
 // null. El primero del tema en el catálogo que se pueda jugar en ese idioma.
 export function juegoDePagina(ruta, lang = 'es') {
