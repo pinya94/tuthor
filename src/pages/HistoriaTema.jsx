@@ -242,29 +242,6 @@ export default function HistoriaTema() {  const location       = useLocation()
         {modos.map(modo => (
           <TarjetaPractica key={modo.id} to={modo.to} state={modo.state} titulo={modo.titulo} desc={modo.descripcion} detalles={modo.detalles} />
         ))}
-
-        {/* Próximamente */}
-        {(ca ? [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Personatges Històrics', emoji: '👤', desc: 'Qui sóc? Endevina a partir de pistes.' },
-          { id: 'mapas', titulo: 'Mapes Històrics', emoji: '🗺️', desc: 'Identifica territoris i batalles.' },
-        ] : en ? [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Historical Figures', emoji: '👤', desc: 'Who am I? Guess from clues.' },
-          { id: 'mapas', titulo: 'Historical Maps', emoji: '🗺️', desc: 'Identify territories and battles.' },
-        ] : [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Personajes Históricos', emoji: '👤', desc: '¿Quién soy? Adivina a partir de pistas.' },
-          { id: 'mapas', titulo: 'Mapas Históricos', emoji: '🗺️', desc: 'Identifica territorios y batallas.' },
-        ]).filter(Boolean).map(m => (
-          <div key={m.id} className="w-full rounded-2xl bg-white/3 border border-white/8 p-5 opacity-50">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{m.emoji}</span>
-              <div>
-                <h3 className="font-bold text-white/60 text-base">{m.titulo}</h3>
-                <p className="text-white/30 text-xs mt-0.5">{m.desc}</p>
-              </div>
-              <span className="ml-auto text-xs font-bold text-white/30 border border-white/15 px-2 py-0.5 rounded-full">{ca ? 'Aviat' : en ? 'Soon' : 'Pronto'}</span>
-            </div>
-          </div>
-        ))}
       </div>
 
       {/* Material en papel de ESTA época: quien está en esta página ya está
