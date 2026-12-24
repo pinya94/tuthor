@@ -415,3 +415,25 @@ export function nuevaPartida(nivel, duracion, rand = Math.random) {
   for (const s of salas) { datos[s.id] = GENERADORES[s.id](nivel, rand); cifras[s.id] = Math.floor(rand() * 10) }
   return { nivel, duracion, salas: salas.map(s => s.id), datos, cifras }
 }
+
+// El panel no depende de que termine el diálogo: se puede omitir al recargar
+// o sustituir por el aviso de tiempo agotado.
+export const tieneTodasLasCifras = p => p.salas.length > 0 && p.salas.every(id => p.resueltas.includes(id))
+
+export function trasCifra(p) {
+  if (p.fase !== 'cifra') return p
+  const todas = tieneTodasLasCifras(p)
+  const despues = DESPUES[p.sala]
+  return {
+    ...p,
+    fase: todas ? 'panel' : 'plano',
+    sala: null,
+    cola: { lineas: todas ? [...despues, ...LISTO_PANEL] : despues, luego: null },
+  }
+}
+
+export function reanudarPartida(p) {
+  // También recupera partidas antiguas que quedaron en un plano sin salas pendientes.
+  const fase = p.fase === 'plano' && tieneTodasLasCifras(p) ? 'panel' : p.fase
+  return { ...p, fase, cola: null }
+}
