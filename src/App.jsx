@@ -13,13 +13,14 @@ import AccessGate from './components/AccessGate'
 import CookieBanner, { leerConsentimiento } from './components/CookieBanner'
 import PieLegal from './components/PieLegal'
 import ErrorBoundary from './components/ErrorBoundary'
-import { LangProvider, useLang } from './context/LangContext'
+import { LangProvider } from './context/LangContext'
 import { applyConsent } from './lib/consent'
 import { routableExams } from './lib/exams'
 import { CURSOS_LANDING } from './data/landingsCurso'
 
 // Lazy-loaded pages — only downloaded when the user navigates to them
 const Landing            = lazy(() => import('./pages/Landing'))
+const PaginaPerdida      = lazy(() => import('./pages/PaginaPerdida'))
 const Home               = lazy(() => import('./pages/Home'))
 const Estudiar           = lazy(() => import('./pages/Estudiar'))
 const Temario            = lazy(() => import('./pages/Temario'))
@@ -552,24 +553,6 @@ function AppRoutes() {
   )
 }
 
-function NotFound() {
-  const { tr, localPath } = useLang()
-  return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 text-center">
-      <div className="text-6xl mb-4">🔍</div>
-      <h1 className="text-3xl font-black text-white mb-2">
-        {tr({ es: 'Página no encontrada', en: 'Page not found', ca: 'Pàgina no trobada' })}
-      </h1>
-      <p className="text-white/40 mb-6 text-sm">
-        {tr({ es: 'Esta página no existe o fue eliminada.', en: 'This page does not exist or was removed.', ca: 'Aquesta pàgina no existeix o ha estat eliminada.' })}
-      </p>
-      <a href={localPath('/')} className="bg-[#EDAE49] text-black font-black px-6 py-3 rounded-2xl hover:bg-amber-300 transition-colors">
-        {tr({ es: '← Volver al inicio', en: '← Back to home', ca: "← Tornar a l'inici" })}
-      </a>
-    </div>
-  )
-}
-
 // Páginas que traen su propio encabezado y su propio fondo: la landing de
 // venta y la vuelta del pago. Se les quita el chrome de la app (navbar, bosque
 // de fondo, partículas) para que se lean como lo que son — páginas de producto,
@@ -606,7 +589,7 @@ function Layout({ onConsent }) {
         <Route path="/en">{AppRoutes()}</Route>
         {/* Catalán — rutas activas pero selector oculto hasta completar traducción */}
         <Route path="/ca">{AppRoutes()}</Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<PaginaPerdida />} />
       </Routes>
       <SobreExamenAuto />
       <SeguimientoPasos />

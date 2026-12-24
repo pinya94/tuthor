@@ -1,3 +1,4 @@
+import PaginaPerdida from './PaginaPerdida'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -30,16 +31,7 @@ export default function InfoJuegoFicha() {
   // ficha en inglés ni en catalán; un enlace antiguo va a la castellana.
   if (!ficha && FICHAS_ES[slug]) return <Navigate to={`/info/juegos/${slug}`} replace />
 
-  if (!ficha) {
-    return (
-      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)] px-4">
-        <div className="text-center">
-          <p className="text-white/50 text-lg mb-4">{ui.notFound}</p>
-          <Link to={localPath('/info/juegos')} className="text-[#EDAE49] hover:underline">{ui.back}</Link>
-        </div>
-      </div>
-    )
-  }
+  if (!ficha) return <PaginaPerdida />
 
   const seoPath = lang==='en' ? `/en/info/juegos/${slug}` : lang==='ca' ? `/ca/info/juegos/${slug}` : `/info/juegos/${slug}`
   const seoDesc = recorta(ficha.intro)

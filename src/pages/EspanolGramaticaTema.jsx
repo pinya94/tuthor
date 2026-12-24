@@ -1,4 +1,5 @@
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
@@ -175,7 +176,7 @@ export default function EspanolGramaticaTema() {  const { lang, localPath } = u
 
   const data = TEMAS[tema]
   const gramaticaPath = '/estudiar/idiomas/espanol/gramatica'
-  if (!data) return <Navigate to={localPath(gramaticaPath)} replace />
+  if (!data) return <PaginaPerdida />
 
   const cMeta = contenidoMeta(tema, lang)
   // El juego del tema, también como ejercicio dentro de la página

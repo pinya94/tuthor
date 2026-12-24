@@ -1,4 +1,5 @@
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
@@ -25,7 +26,7 @@ export default function EspanolOrtografiaTema() {
   const { tema: slug } = useParams()
   const base = '/estudiar/idiomas/espanol/ortografia'
   const tema = TEMAS_ORTOGRAFIA.find(t => t.slug === slug)
-  if (!tema) return <Navigate to={localPath(base)} replace />
+  if (!tema) return <PaginaPerdida />
 
   const meta = contenidoMeta(slug, lang)
   const juego = JUEGO_DE[tema.id]

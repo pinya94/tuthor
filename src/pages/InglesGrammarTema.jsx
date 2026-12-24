@@ -1,4 +1,5 @@
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
@@ -54,7 +55,7 @@ export default function InglesGrammarTema() {
   const { tema: slug } = useParams()
   const base = '/estudiar/idiomas/ingles/grammar'
   const tema = TEMAS[slug]
-  if (!tema) return <Navigate to={localPath(base)} replace />
+  if (!tema) return <PaginaPerdida />
   const meta = contenidoMeta(slug, lang)
   const juego = tema.modos.find(m => m.to === '/juegos/analiza-frases')
   const piezasDentro = TEMA_IDS.includes(slug) || !!FRASES_PAGINA[slug]
