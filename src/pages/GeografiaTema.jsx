@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
 import { paisesDeRegion } from '../lib/coordenadas'
@@ -85,7 +86,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
         ? 'Identify the highlighted autonomous community on the map of Spain. If you miss, you get a hint: the capital.'
         : 'Identifica la comunidad autónoma iluminada en el mapa de España. Si fallas, recibes una pista: la capital.',
       emoji: '🗺️',
-      gradient: 'from-red-500 to-rose-700',
       detalles: ['17 ' + (ca ? 'comunitats' : en ? 'communities' : 'comunidades'), `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `2 ${ca ? 'intents' : en ? 'attempts' : 'intentos'}`],
       to: localPath('/examen/geomapa-espana'), state: { backPath: `/estudiar/geografia/espana` },
     }]
@@ -99,7 +99,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
         ? 'Identify the highlighted state on the map of the United States. If you miss, you get a hint: the capital.'
         : 'Identifica el estado iluminado en el mapa de Estados Unidos. Si fallas, recibes una pista: la capital.',
       emoji: '🗺️',
-      gradient: 'from-blue-500 to-indigo-700',
       detalles: ['50 ' + (ca ? 'estats' : en ? 'states' : 'estados'), `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `2 ${ca ? 'intents' : en ? 'attempts' : 'intentos'}`],
       to: localPath('/examen/geomapa-eeuu'), state: { backPath: `/estudiar/geografia/eeuu` },
     }]
@@ -114,7 +113,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
           ? 'Guess the country from geographical, demographic and historical clues. 10 countries per exam.'
           : 'Adivina el país a partir de pistas geográficas, demográficas e históricas. 10 países por examen.',
         emoji: '🌍',
-        gradient: 'from-teal-500 to-cyan-700',
         detalles: [`${paisesCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `5 ${ca ? 'pistes mixtes' : en ? 'mixed clues' : 'pistas mixtas'} (3🔒 + 2🎁)`],
         to: localPath('/examen/geografia'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
@@ -127,7 +125,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
           ? 'Identify the highlighted country on the world map. If you miss, you get hints: flag and capital.'
           : 'Identifica el país iluminado en el mapa mundial. Si fallas, recibes pistas: bandera y capital.',
         emoji: '🗺️',
-        gradient: 'from-purple-500 to-violet-700',
         detalles: [`${paisesMapaCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `3 ${ca ? 'intents per país' : en ? 'attempts per country' : 'intentos por país'}`],
         to: localPath('/examen/geomapa'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
@@ -140,7 +137,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
           ? 'Move latitude and longitude to mark each country on the map. No clock — the challenge is knowing, not being fast.'
           : 'Mueve la latitud y la longitud hasta marcar cada país en el mapa. Sin reloj — el reto es saber, no ser rápido.',
         emoji: '🌐',
-        gradient: 'from-cyan-600 to-blue-900',
         detalles: [`${coordenadasCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Sense temps' : en ? 'No timer' : 'Sin tiempo'],
         to: localPath('/examen/coordenadas-test'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
@@ -170,40 +166,12 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
       <ContenidoTema tema={region} lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
-        </p>
+        </h2>
 
         {modos.map(modo => (
-          <Link
-            key={modo.id}
-            to={modo.to} state={modo.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40"
-          >
-            <div className={`bg-gradient-to-br ${modo.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{modo.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{modo.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{modo.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {modo.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={modo.id} to={modo.to} state={modo.state} titulo={modo.titulo} desc={modo.descripcion} detalles={modo.detalles} />
         ))}
 
         {/* Próximamente — only for continent regions, not espana/eeuu */}

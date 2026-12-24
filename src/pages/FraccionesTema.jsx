@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
@@ -34,7 +35,6 @@ export default function FraccionesTema() {
         ? 'Using the game mechanic: identify, build and add fractions by tapping cake slices.'
         : 'Con la mecánica del juego: identifica, construye y suma fracciones tocando las porciones de un pastel.',
       emoji: '🍰',
-      gradient: 'from-pink-500 to-rose-700',
       detalles: [
         ca ? '3 nivells' : en ? '3 levels' : '3 niveles',
         ca ? '10 preguntes' : en ? '10 questions' : '10 preguntas',
@@ -51,7 +51,6 @@ export default function FraccionesTema() {
         ca: 'Amb la mecànica del joc: ordena fraccions, decimals i percentatges col·locant-los a la recta.',
       }),
       emoji: '📶',
-      gradient: 'from-amber-500 to-orange-700',
       detalles: [
         tr({ es: 'Primaria y ESO', en: 'Primary & Secondary', ca: 'Primària i ESO' }),
         tr({ es: 'En la recta', en: 'On the number line', ca: 'A la recta' }),
@@ -68,7 +67,6 @@ export default function FraccionesTema() {
         ? 'Multiple-choice questions on equivalent fractions, operations, decimals and percentages. Choose your level.'
         : 'Preguntas de opción múltiple sobre fracciones equivalentes, operaciones, decimales y porcentajes. Elige tu nivel.',
       emoji: '🍕',
-      gradient: 'from-blue-500 to-indigo-600',
       detalles: [
         ca ? 'Opció múltiple' : en ? 'Multiple choice' : 'Opción múltiple',
         ca ? 'Primària i ESO' : en ? 'Primary & Secondary' : 'Primaria y ESO',
@@ -104,34 +102,11 @@ export default function FraccionesTema() {
       <ContenidoTema tema="fracciones" lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
-        </p>
+        </h2>
         {opciones.map(o => (
-          <Link key={o.id} to={o.to} state={o.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{o.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
       </div>
     </div>

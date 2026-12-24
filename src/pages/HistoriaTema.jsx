@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { NivelBarras } from '../components/IntroJuego'
 import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
 import { EVENTOS_HISTORIA, calcularMargen } from '../data/historiaEvents'
@@ -144,7 +145,6 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Línia del Temps' : en ? 'Timeline' : 'Línea del Tiempo',
       descripcion: ca ? 'Col·loca els esdeveniments en ordre cronològic sense veure l\'any. Pura intuïció històrica.' : en ? 'Place events in chronological order without seeing the year. Pure historical intuition.' : 'Coloca los eventos en orden cronológico sin ver el año. Solo intuición histórica.',
       emoji: '📜',
-      gradient: 'from-violet-600 to-indigo-700',
       detalles: [ltConfig.livesLabel, ltConfig.winLabel, `${eventos.length} ${ca ? 'esdeveniments' : en ? 'events' : 'eventos'}`],
       to: localPath('/examen/linea-temporal'), state: { categoria, nivel, backPath: `/estudiar/historia/${categoria}` },
     },
@@ -153,7 +153,6 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Qui és qui?' : en ? 'Who is Who?' : '¿Quién es quién?',
       descripcion: ca ? 'Ratlla personatges amb cada pista fins a endevinar el secret. Les pistes canvien a cada partida.' : en ? 'Cross out figures with each clue until you guess the secret one. Clues change every game.' : 'Tacha personajes con cada pista hasta adivinar al secreto. Las pistas cambian en cada partida.',
       emoji: '🕵️',
-      gradient: 'from-violet-700 to-purple-900',
       detalles: [ca ? '12 personatges per partida' : en ? '12 figures per game' : '12 personajes por partida', ca ? '300 pts si encertes a la 1a pista' : en ? '300 pts on 1st clue' : '300 pts si aciertas a la 1ª pista', ca ? '2 intents' : en ? '2 attempts' : '2 intentos'],
       to: localPath('/juegos/quien-es-quien'), state: { pool: categoria, backPath: `/estudiar/historia/${categoria}` },
     },
@@ -162,7 +161,6 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Portades' : en ? 'Headlines' : 'Portadas',
       descripcion: ca ? 'Llegeix titulars reals de diaris històrics i decideix si són veritat o mentida. 10 portades, nota al final.' : en ? 'Read real historical newspaper headlines and decide if they are true or false. 10 headlines, graded.' : 'Lee titulares reales de periódicos históricos y decide si son verdad o mentira. 10 portadas, nota al final.',
       emoji: '📰',
-      gradient: 'from-stone-600 to-neutral-800',
       detalles: [`${portadasDelTema.length} ${ca ? 'titulars' : en ? 'headlines' : 'titulares'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Veritat o mentida' : en ? 'True or false' : 'Verdad o mentira'],
       to: localPath('/examen/portadas'), state: { categoria, backPath: `/estudiar/historia/${categoria}` },
     },
@@ -171,7 +169,6 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Joc de Dates' : en ? 'Date Game' : 'Juego de Fechas',
       descripcion: ca ? `Escriu l'any exacte de cada esdeveniment. Marge de ±${margen} anys. Una vida.` : en ? `Write the exact year of each event. Margin of ±${margen} years. One life.` : `Escribe el año exacto de cada evento. Margen de ±${margen} años. Una vida.`,
       emoji: '📅',
-      gradient: 'from-amber-500 to-orange-600',
       detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', `±${margen} ${ca ? 'anys de marge' : en ? 'years margin' : 'años de margen'}`, `${eventos.length} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
       to: localPath('/examen/historia'), state: {
           examen: { id: categoria, ...meta },
@@ -188,7 +185,6 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Teoria (tipus test)' : en ? 'Theory (quiz)' : 'Teoría (tipo test)',
       descripcion: ca ? '10 preguntes tipus test amb explicació a cada resposta. Nota al final.' : en ? '10 multiple-choice questions with an explanation for every answer. Graded at the end.' : '10 preguntas tipo test con explicación en cada respuesta. Nota al final.',
       emoji: '📝',
-      gradient: 'from-emerald-600 to-teal-800',
       detalles: [`10 ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`, ca ? 'Explicació a cada resposta' : en ? 'Explanation each answer' : 'Explicación en cada respuesta'],
       to: localPath(`/examen/${resolveFormat('historia', categoria, 'teoria')?.game ?? categoria}`), state: { backPath: `/estudiar/historia/${categoria}` },
     },
@@ -239,63 +235,12 @@ export default function HistoriaTema() {  const location       = useLocation()
 
       {/* Modos de juego */}
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {lang === 'ca' ? 'Modes disponibles' : lang === 'en' ? 'Available modes' : 'Modos disponibles'} · {nivelesArr.find(n => n.id === nivel)?.label}
-        </p>
+        </h2>
 
         {modos.map(modo => (
-          <Link
-            key={modo.id}
-            to={modo.to} state={modo.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40"
-          >
-            <div className={`bg-gradient-to-br ${modo.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{modo.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{modo.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{modo.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {modo.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
-        ))}
-
-        {/* Próximamente */}
-        {(ca ? [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Personatges Històrics', emoji: '👤', desc: 'Qui sóc? Endevina a partir de pistes.' },
-          { id: 'mapas', titulo: 'Mapes Històrics', emoji: '🗺️', desc: 'Identifica territoris i batalles.' },
-        ] : en ? [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Historical Figures', emoji: '👤', desc: 'Who am I? Guess from clues.' },
-          { id: 'mapas', titulo: 'Historical Maps', emoji: '🗺️', desc: 'Identify territories and battles.' },
-        ] : [
-          !disponible('quien-es-quien') && { id: 'personajes', titulo: 'Personajes Históricos', emoji: '👤', desc: '¿Quién soy? Adivina a partir de pistas.' },
-          { id: 'mapas', titulo: 'Mapas Históricos', emoji: '🗺️', desc: 'Identifica territorios y batallas.' },
-        ]).filter(Boolean).map(m => (
-          <div key={m.id} className="w-full rounded-2xl bg-white/3 border border-white/8 p-5 opacity-50">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{m.emoji}</span>
-              <div>
-                <h3 className="font-bold text-white/60 text-base">{m.titulo}</h3>
-                <p className="text-white/30 text-xs mt-0.5">{m.desc}</p>
-              </div>
-              <span className="ml-auto text-xs font-bold text-white/30 border border-white/15 px-2 py-0.5 rounded-full">{ca ? 'Aviat' : en ? 'Soon' : 'Pronto'}</span>
-            </div>
-          </div>
+          <TarjetaPractica key={modo.id} to={modo.to} state={modo.state} titulo={modo.titulo} desc={modo.descripcion} detalles={modo.detalles} />
         ))}
       </div>
 

@@ -2,6 +2,7 @@
 // (el juego Rebajas, su examen y el examen de teoría) y una explicación breve
 // del método del multiplicador, que es lo que resuelve todos los casos. Antes
 // la ficha del temario llevaba directa al examen porque solo había uno.
+import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -21,19 +22,19 @@ export default function PorcentajesTema() {
 
   const opciones = [
     {
-      to: '/juegos/rebajas', emoji: '🛍️', gradient: 'from-rose-500 to-orange-600',
+      to: '/juegos/rebajas', emoji: '🛍️', 
       titulo: tr({ es: 'Rebajas (juego)', en: 'Sale! (game)', ca: 'Rebaixes (joc)' }),
       descripcion: tr({ es: 'Etiquetas de tienda contra reloj: cuánto pagas, qué % es, el IVA, el precio de antes y ofertas como el 3×2.', en: 'Shop tags against the clock: what you pay, what % it is, VAT, the old price and deals like 3 for 2.', ca: 'Etiquetes de botiga contra rellotge: quant pagues, quin % és, l’IVA, el preu d’abans i ofertes com el 3×2.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '60 segundos', en: '60 seconds', ca: '60 segons' }), tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })],
     },
     {
-      to: '/examen/rebajas-test', emoji: '🛍️', gradient: 'from-orange-500 to-amber-600',
+      to: '/examen/rebajas-test', emoji: '🛍️', 
       titulo: tr({ es: 'Rebajas (examen con el juego)', en: 'Sale! (exam with the game)', ca: 'Rebaixes (examen amb el joc)' }),
       descripcion: tr({ es: 'Las mismas etiquetas, sin reloj y con nota: diez preguntas de porcentajes de la vida real.', en: 'The same tags, no timer and with a mark: ten real-life percentage questions.', ca: 'Les mateixes etiquetes, sense rellotge i amb nota: deu preguntes de percentatges de la vida real.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }), tr({ es: 'Sin cronómetro', en: 'No timer', ca: 'Sense cronòmetre' })],
     },
     {
-      to: '/examen/porcentajes', emoji: '💯', gradient: 'from-emerald-500 to-teal-700',
+      to: '/examen/porcentajes', emoji: '💯', 
       titulo: tr({ es: 'Examen de teoría', en: 'Theory exam', ca: 'Examen de teoria' }),
       descripcion: tr({ es: 'Tipo test sobre porcentajes, regla de tres, proporcionalidad directa e inversa y escalas, con explicación en cada respuesta.', en: 'Multiple choice on percentages, the rule of three, direct and inverse proportion and scales, with an explanation for each answer.', ca: 'Tipus test sobre percentatges, regla de tres, proporcionalitat directa i inversa i escales, amb explicació a cada resposta.' }),
       detalles: [tr({ es: 'Opción múltiple', en: 'Multiple choice', ca: 'Opció múltiple' }), tr({ es: 'Primaria y ESO', en: 'Primary & Secondary', ca: 'Primària i ESO' }), tr({ es: 'Nota final', en: 'Final mark', ca: 'Nota final' })],
@@ -77,28 +78,9 @@ export default function PorcentajesTema() {
       </div>
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</p>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</h2>
         {opciones.map(o => (
-          <Link key={o.to} to={localPath(o.to)}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h2 className="font-black text-white text-xl">{o.titulo}</h2>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>)}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1 w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                  <span className="text-white font-black text-lg">→</span>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.to} to={localPath(o.to)} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 mt-6">

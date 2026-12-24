@@ -2,6 +2,7 @@
 // del Universo, su examen y el examen de teoría) y una explicación breve de
 // las propiedades y la notación científica. Antes la ficha del temario
 // llevaba directa al examen porque solo había uno.
+import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -22,19 +23,19 @@ export default function PotenciasTema() {
 
   const opciones = [
     {
-      to: '/juegos/escala-universo', emoji: '🔭', gradient: 'from-indigo-500 to-violet-700',
+      to: '/juegos/escala-universo', emoji: '🔭', 
       titulo: tr({ es: 'Escala del Universo (juego)', en: 'Universe Scale (game)', ca: 'Escala de l’Univers (joc)' }),
       descripcion: tr({ es: 'Del átomo a la Vía Láctea en una regla de potencias de 10: notación científica, comparar tamaños y propiedades contra reloj.', en: 'From the atom to the Milky Way on a powers-of-10 ruler: scientific notation, comparing sizes and laws of indices against the clock.', ca: 'De l’àtom a la Via Làctia en un regle de potències de 10: notació científica, comparar mides i propietats contra rellotge.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '60 segundos', en: '60 seconds', ca: '60 segons' }), tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })],
     },
     {
-      to: '/examen/escala-universo-test', emoji: '🔭', gradient: 'from-violet-500 to-fuchsia-700',
+      to: '/examen/escala-universo-test', emoji: '🔭', 
       titulo: tr({ es: 'Escala del Universo (examen con el juego)', en: 'Universe Scale (exam with the game)', ca: 'Escala de l’Univers (examen amb el joc)' }),
       descripcion: tr({ es: 'Las mismas preguntas, sin reloj y con nota: diez de notación científica y propiedades de las potencias.', en: 'The same questions, no timer and with a mark: ten on scientific notation and laws of indices.', ca: 'Les mateixes preguntes, sense rellotge i amb nota: deu de notació científica i propietats de les potències.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }), tr({ es: 'Sin cronómetro', en: 'No timer', ca: 'Sense cronòmetre' })],
     },
     {
-      to: '/examen/potencias', emoji: '📝', gradient: 'from-sky-500 to-indigo-700',
+      to: '/examen/potencias', emoji: '📝', 
       titulo: tr({ es: 'Examen de teoría', en: 'Theory exam', ca: 'Examen de teoria' }),
       descripcion: tr({ es: 'Tipo test sobre potencias, sus propiedades, raíces y notación científica, con explicación en cada respuesta.', en: 'Multiple choice on powers, their laws, roots and scientific notation, with an explanation for each answer.', ca: 'Tipus test sobre potències, les seves propietats, arrels i notació científica, amb explicació a cada resposta.' }),
       detalles: [tr({ es: 'Opción múltiple', en: 'Multiple choice', ca: 'Opció múltiple' }), tr({ es: 'Primaria y ESO', en: 'Primary & Secondary', ca: 'Primària i ESO' }), tr({ es: 'Nota final', en: 'Final mark', ca: 'Nota final' })],
@@ -74,28 +75,9 @@ export default function PotenciasTema() {
       <ContenidoTema tema="potencias" lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</p>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</h2>
         {opciones.map(o => (
-          <Link key={o.to} to={localPath(o.to)}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h2 className="font-black text-white text-xl">{o.titulo}</h2>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>)}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1 w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                  <span className="text-white font-black text-lg">→</span>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.to} to={localPath(o.to)} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 mt-6">

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
@@ -34,7 +35,6 @@ export default function AlgebraTema() {
         ? 'Using the game mechanic: isolate x by doing the same operation to both sides until it stands alone. Linear equations.'
         : 'Con la mecánica del juego: despeja la x haciendo la misma operación a los dos lados hasta dejarla sola. Ecuaciones de primer grado.',
       emoji: '⚖️',
-      gradient: 'from-violet-500 to-indigo-700',
       detalles: [
         ca ? '3 nivells' : en ? '3 levels' : '3 niveles',
         ca ? '10 preguntes' : en ? '10 questions' : '10 preguntas',
@@ -47,7 +47,6 @@ export default function AlgebraTema() {
       titulo: tr({"es":"Ecuaciones de segundo grado","en":"Quadratic equations","ca":"Equacions de segon grau"}),
       descripcion: tr({"es":"Resuelve ecuaciones de segundo grado completas, incompletas, con raíz doble o sin solución. Cada examen es distinto y trae la resolución paso a paso.","en":"Solve complete and incomplete quadratics, with double roots or no solution. Every exam is different and comes with step-by-step solutions.","ca":"Resol equacions de segon grau completes, incompletes, amb arrel doble o sense solució. Cada examen és diferent i porta la resolució pas a pas."}),
       emoji: '🧮',
-      gradient: 'from-sky-500 to-blue-700',
       detalles: [
         tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }),
         tr({ es: 'Distinto cada vez', en: 'Different every time', ca: 'Diferent cada vegada' }),
@@ -60,7 +59,6 @@ export default function AlgebraTema() {
       titulo: tr({"es":"Sistemas de ecuaciones","en":"Simultaneous equations","ca":"Sistemes d'equacions"}),
       descripcion: tr({"es":"Encuentra la x y la y de sistemas de dos ecuaciones. Cada examen es distinto, y al corregir ves la resolución por reducción con su comprobación.","en":"Find x and y in systems of two equations. Every exam is different, and the correction shows the elimination method with its check.","ca":"Troba la x i la y de sistemes de dues equacions. Cada examen és diferent, i en corregir veus la resolució per reducció amb la comprovació."}),
       emoji: '🔗',
-      gradient: 'from-emerald-500 to-teal-700',
       detalles: [
         tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }),
         tr({ es: 'Distinto cada vez', en: 'Different every time', ca: 'Diferent cada vegada' }),
@@ -73,7 +71,6 @@ export default function AlgebraTema() {
       titulo: tr({ es: 'Cruce de Rectas: método gráfico', en: 'Line Crossing: graphical method', ca: 'Encreuament de Rectes: mètode gràfic' }),
       descripcion: tr({ es: 'Con la mecánica del juego: dibuja las dos rectas del sistema y marca dónde se cortan, o di si son paralelas o la misma recta.', en: 'Using the game mechanic: draw both lines of the system and mark where they cross, or say if they are parallel or the same line.', ca: 'Amb la mecànica del joc: dibuixa les dues rectes del sistema i marca on es tallen, o digues si són paral·leles o la mateixa recta.' }),
       emoji: '✖️',
-      gradient: 'from-amber-500 to-sky-700',
       detalles: [
         tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }),
         tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }),
@@ -86,7 +83,6 @@ export default function AlgebraTema() {
       titulo: tr({ es: 'Caza la Raíz: ecuaciones de 2.º grado', en: 'Root Hunt: quadratic equations', ca: 'Caça l’Arrel: equacions de 2n grau' }),
       descripcion: tr({ es: 'Con la mecánica del juego: resuelve la ecuación, marca sus soluciones en el eje X y mira cómo la parábola lo corta justo ahí.', en: 'Using the game mechanic: solve the equation, mark its solutions on the x-axis and watch the parabola cross it right there.', ca: 'Amb la mecànica del joc: resol l’equació, marca les solucions a l’eix X i mira com la paràbola el talla just allà.' }),
       emoji: '🌱',
-      gradient: 'from-orange-500 to-red-700',
       detalles: [
         tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }),
         tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }),
@@ -103,7 +99,6 @@ export default function AlgebraTema() {
         ? 'Multiple-choice questions on 1st and 2nd degree equations, systems of equations, monomials and factorisation.'
         : 'Preguntas de opción múltiple sobre ecuaciones de 1.º y 2.º grado, sistemas de ecuaciones, monomios y factorización.',
       emoji: '🔣',
-      gradient: 'from-red-500 to-rose-700',
       detalles: [
         ca ? 'Opció múltiple' : en ? 'Multiple choice' : 'Opción múltiple',
         'ESO',
@@ -136,34 +131,11 @@ export default function AlgebraTema() {
       <ContenidoTema tema="algebra" lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
-        </p>
+        </h2>
         {opciones.map(o => (
-          <Link key={o.id} to={o.to} state={o.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{o.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         {!en && !ca && (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
@@ -34,7 +35,6 @@ export default function GeometriaTema() {
         ? 'Paint squares on a grid until the shape has the area and perimeter you are asked for.'
         : 'Pinta casillas en una cuadrícula hasta formar la figura con el área y el perímetro que se piden.',
       emoji: '🔲',
-      gradient: 'from-amber-500 to-orange-700',
       detalles: [
         ca ? 'Joc' : en ? 'Game' : 'Juego',
         ca ? '3 nivells' : en ? '3 levels' : '3 niveles',
@@ -51,7 +51,6 @@ export default function GeometriaTema() {
         ? 'Ten shapes using the game mechanic, no timer and a mark.'
         : 'Diez figuras con la mecánica del juego, sin reloj y con nota.',
       emoji: '📝',
-      gradient: 'from-orange-500 to-red-700',
       detalles: [
         ca ? '10 preguntes' : en ? '10 questions' : '10 preguntas',
         ca ? 'Primària i ESO' : en ? 'Primary & Secondary' : 'Primaria y ESO',
@@ -68,7 +67,6 @@ export default function GeometriaTema() {
         ? 'Tap the cut that splits an L-shaped figure into two rectangles — the classic area-by-decomposition exercise.'
         : 'Toca el corte que parte una figura en forma de L en dos rectángulos — el ejercicio clásico de área por descomposición.',
       emoji: '📐',
-      gradient: 'from-fuchsia-500 to-purple-700',
       detalles: [
         ca ? '3 nivells' : en ? '3 levels' : '3 niveles',
         ca ? '10 preguntes' : en ? '10 questions' : '10 preguntas',
@@ -85,7 +83,6 @@ export default function GeometriaTema() {
         ? 'Multiple-choice questions on areas, perimeters, the Pythagorean theorem, angles and volumes. Choose your level.'
         : 'Preguntas de opción múltiple sobre áreas, perímetros, el teorema de Pitágoras, ángulos y volúmenes. Elige tu nivel.',
       emoji: '📐',
-      gradient: 'from-pink-500 to-rose-700',
       detalles: [
         ca ? 'Opció múltiple' : en ? 'Multiple choice' : 'Opción múltiple',
         ca ? 'Primària i ESO' : en ? 'Primary & Secondary' : 'Primaria y ESO',
@@ -121,34 +118,11 @@ export default function GeometriaTema() {
       <ContenidoTema tema="geometria" lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
-        </p>
+        </h2>
         {opciones.map(o => (
-          <Link key={o.id} to={o.to} state={o.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{o.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
       </div>
     </div>

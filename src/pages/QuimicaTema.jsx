@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import { ciclosPorTema } from '../data/ciclosCientificos'
 import { diagnosticosPorTema } from '../data/diagnostico'
@@ -762,40 +763,12 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
       <ContenidoTema tema={tema} lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Proves disponibles' : en ? 'Available tests' : 'Pruebas disponibles'}
-        </p>
+        </h2>
 
         {modos.map(modo => (
-          <Link
-            key={modo.id}
-            to={localPath(modo.ruta ?? `/examen/${modo.path}`)} state={{ backPath: `${discPath}/${tema}` }}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40"
-          >
-            <div className={`bg-gradient-to-br ${modo.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{modo.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{getLabel(modo.titulo)}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{getLabel(modo.descripcion)}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {getLabel(modo.detalles).map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={modo.id} to={localPath(modo.ruta ?? `/examen/${modo.path}`)} state={{ backPath: `${discPath}/${tema}` }} titulo={getLabel(modo.titulo)} desc={getLabel(modo.descripcion)} detalles={getLabel(modo.detalles)} />
         ))}
       </div>
 
