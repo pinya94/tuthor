@@ -24,7 +24,10 @@ function buscarPractica() {
   const a = despues.find(x => /\/juegos\//.test(x.getAttribute('href'))) ?? despues[0]
   if (!a) return null
   const titulo = (a.querySelector('h2, h3')?.textContent || a.textContent || '').replace(/\s+/g, ' ').replace(/→/g, '').trim()
-  return { href: a.getAttribute('href'), titulo: titulo.slice(0, 80), juego: /\/juegos\//.test(a.getAttribute('href')) }
+  // «Examen» a secas no dice de qué: se le añade el nombre del tema
+  const tema = document.querySelector('h1')?.textContent.split(':')[0].trim()
+  const completo = /^(examen?|exam|quiz)$/i.test(titulo) && tema ? `${titulo}: ${tema}` : titulo
+  return { href: a.getAttribute('href'), titulo: completo.slice(0, 80), juego: /\/juegos\//.test(a.getAttribute('href')) }
 }
 
 export default function PracticaArriba() {

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import TituloHub from '../components/TituloHub'
 import { nivelesDeTema } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
 import TemarioGrid from '../components/TemarioGrid'
@@ -156,7 +157,7 @@ export default function HistoriaIndex() {
       <div className="text-center mb-6">
         <ArteMateria id="historia" />
         <p className="text-white/40 text-sm mb-1">{lang === 'ca' ? 'Estudiar · Història' : lang === 'en' ? 'Study · History' : 'Estudiar · Historia'}</p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{lang === 'ca' ? 'Tria un tema' : lang === 'en' ? 'Pick a topic' : 'Elige un tema'}</h1>
+        <TituloHub id="historia" />
         <p className="text-white/40 mt-1 text-sm">{lang === 'ca' ? 'Selecciona quin període vols repassar' : lang === 'en' ? 'Select the period you want to revise' : 'Selecciona qué período quieres repasar'}</p>
       </div>
 

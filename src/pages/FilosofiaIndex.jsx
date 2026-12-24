@@ -1,4 +1,5 @@
 import { useLang } from '../context/LangContext'
+import TituloHub from '../components/TituloHub'
 import SEOHead from '../components/SEOHead'
 import { ArteMateria } from '../components/arte/materias'
 import TarjetaArte from '../components/TarjetaArte'
@@ -36,7 +37,7 @@ export default function FilosofiaIndex() {
       <div className="text-center mb-6">
         <ArteMateria id="filosofia" />
         <p className="text-white/40 text-sm mb-1">{tr({ es: 'Estudiar · Filosofía', en: 'Study · Philosophy', ca: 'Estudiar · Filosofia' })}</p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{tr({ es: 'Elige una época', en: 'Pick a period', ca: 'Tria una època' })}</h1>
+        <TituloHub id="filosofia" />
         <p className="text-white/40 mt-1 text-sm">{tr({ es: 'Autores, conceptos y tesis para ESO y Bachillerato', en: 'Authors, concepts and theses for secondary school', ca: 'Autors, conceptes i tesis per a ESO i Batxillerat' })}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto w-full">

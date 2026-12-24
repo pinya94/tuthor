@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import TituloHub from '../components/TituloHub'
 import { useLang } from '../context/LangContext'
 import TemarioGrid from '../components/TemarioGrid'
 import { MODOS, MODO_IDS } from '../lib/mathEngine'
@@ -55,7 +56,7 @@ export default function MatematicasIndex() {
       <div className="text-center mb-6">
         <ArteMateria id="matematicas" />
         <p className="text-white/40 text-sm mb-1">{ca ? 'Estudiar · Matemàtiques' : en ? 'Study · Mathematics' : 'Estudiar · Matemáticas'}</p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{ca ? 'Tria què practicar' : en ? 'Pick what to practise' : 'Elige qué practicar'}</h1>
+        <TituloHub id="matematicas" />
         <p className="text-white/40 mt-1 text-sm">{ca ? 'Selecciona quina operació vols repassar' : en ? 'Select the operation you want to revise' : 'Selecciona qué operación quieres repasar'}</p>
       </div>
 

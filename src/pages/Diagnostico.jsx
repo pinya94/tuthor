@@ -439,7 +439,7 @@ export default function Diagnostico() {
         </button>
         <div className="flex items-center gap-2 text-sm text-white/50">
           <span>{tema.emoji}</span>
-          <span className="text-white font-bold">{tr(tema.titulo)}</span>
+          <h1 className="text-white font-bold">{tr(tema.titulo)}</h1>
         </div>
       </div>
 

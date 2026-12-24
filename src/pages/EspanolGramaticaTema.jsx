@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
@@ -205,10 +206,10 @@ export default function EspanolGramaticaTema() {  const { lang, localPath } = u
           <div>
             {/* Con contenido propio, el H1 dice lo que se busca («Los pronombres:
                 qué son, tipos y ejemplos»), no solo el nombre del tema */}
-            <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{cMeta ? cMeta.title.replace(/\s*\((con tabla|with table|amb taula)\)$/, '') : l(data.titulo)}</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{cMeta ? tituloVisible(cMeta.title) : l(data.titulo)}</h1>
           </div>
         </div>
-        <BotonPractica ejercicio={!!juego} />
+        {juego && <BotonPractica />}
       </div>
 
       <ContenidoTema tema={tema} lang={lang} practica={juego && <PracticaFrase tema={tema} filter={juego.state.filter} label={juego.state.label} />} />

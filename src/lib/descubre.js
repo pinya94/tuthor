@@ -101,7 +101,7 @@ export function relacionados(id, lang = 'es') {
   items.push({ emoji: m.emoji, label: tx({ es: `Todo ${m.label}`, en: `All of ${m.label}`, ca: `Tot ${m.label}` }, lang), ruta: hubDeMateria(m.id) })
   const vistos = new Set()
   const unicos = items.filter(i => i.ruta && !vistos.has(i.ruta) && vistos.add(i.ruta))
-  return { tema: t.label, materia: m.label, items: unicos.slice(0, 7) }
+  return { tema: t.label, materia: m.label, hub: hubDeMateria(m.id), pagina, items: unicos.slice(0, 7) }
 }
 
 // El id de la página a partir de la URL: /juegos/<slug> o /examen/<id>.

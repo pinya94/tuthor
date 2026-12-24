@@ -17,6 +17,8 @@
  *   renderQuestion ({ round, phase, answer, onAnswer }) => JSX  (dibuja la mecánica + input + feedback)
  */
 import { useState, useRef, useEffect, useMemo } from 'react'
+import { examRoute } from '../lib/exams'
+import MigasExamen from './MigasExamen'
 import { conEjercicios } from '../lib/seoTitulos'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -126,6 +128,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
   return (
     <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
+        <MigasExamen id={gameId} titulo={sinEmoji(tr(title, l))} path={examRoute(gameId)} />
         {arte && <ArteJuego slug={arte} className="w-full max-w-[220px] mx-auto aspect-video block mb-4" />}
         <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(badge, l)}</p>
         <h1 className="text-3xl font-black text-white text-center mb-1">{sinEmoji(tr(title, l))}</h1>
@@ -170,9 +173,9 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
         <Link to={backGamePath} state={backGameState} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
           {backLabel ? tr(backLabel, l) : tr(L.back, l)}
         </Link>
-        <DescubreTuthor className="mt-6" />
       </div>
       <ComoEsExamen desc={desc} levels={levels} ejemplos={ejemplos} slug={slug} titulo={sinEmoji(tr(title, l)).replace(/^(Examen|Exam)\s*(de |d’|:)?\s*/i, '')} l={l} />
+      <DescubreTuthor className="mt-10 max-w-md w-full" />
     </div>
   )
 }

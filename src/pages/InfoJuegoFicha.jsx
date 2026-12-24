@@ -4,6 +4,8 @@ import SEOHead from '../components/SEOHead'
 import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import DescubreTuthor from '../components/DescubreTuthor'
+import BreadcrumbSchema from '../components/BreadcrumbSchema'
+import { enParrafos, ideaPrincipal, recorta } from '../lib/lectura'
 import { rutaDeAlternativa } from '../lib/descubre'
 
 // Superficie oscura casi opaca: legibilidad sobre el fondo del bosque
@@ -17,7 +19,7 @@ const UI = {
 
 export default function InfoJuegoFicha() {
   const { slug } = useParams()
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const fichas = lang === 'ca' ? FICHAS_CA : lang === 'en' ? FICHAS_EN : FICHAS_ES
   const ui = UI[lang] || UI.es
   const ficha = fichas[slug]
@@ -38,74 +40,60 @@ export default function InfoJuegoFicha() {
   }
 
   const seoPath = lang==='en' ? `/en/info/juegos/${slug}` : lang==='ca' ? `/ca/info/juegos/${slug}` : `/info/juegos/${slug}`
-  const seoDesc = `${ficha.intro.slice(0, 150)}...`
+  const seoDesc = recorta(ficha.intro)
+  const { idea, resto } = ideaPrincipal(ficha.intro)
   // Ilustración propia del juego (arte/), si la tiene; si no, el emoji.
   const arteSlug = ARTE_JUEGOS[slugDeRuta(ficha.path)] ? slugDeRuta(ficha.path) : null
 
   return (
     <div className="relative z-10">
       <SEOHead title={`${ficha.titulo} — ${ficha.subtitulo}`} description={seoDesc} path={seoPath} lang={lang} />
-      {/* Header oscuro */}
-      <div className="px-4 sm:px-8 py-10 max-w-3xl mx-auto">
-        <Link to={localPath('/info/juegos')} className="text-white/30 hover:text-white/60 text-sm mb-8 inline-flex items-center gap-1 transition-colors">
+      <BreadcrumbSchema lang={lang} items={[{ name: tr({ es: 'Guía de juegos', en: 'Game guides', ca: 'Guia de jocs' }), path: '/info/juegos' }, { name: ficha.titulo, path: `/info/juegos/${slug}` }]} />
+      {/* Todo lo que hace falta para decidir, en la primera pantalla: qué es,
+          para quién, cómo se ve y el botón */}
+      <header className="max-w-3xl mx-auto px-4 sm:px-8 pt-6 pb-8">
+        <Link to={localPath('/info/juegos')} className="text-white/45 hover:text-white text-sm mb-4 inline-flex items-center gap-1 transition-colors">
           {ui.back}
         </Link>
-        <header className="mb-4">
-          <div className="flex items-center gap-3 sm:gap-4 mb-4">
-            {arteSlug
-              ? <ArteJuego slug={arteSlug} className="w-24 sm:w-32 aspect-video shrink-0 rounded-xl bg-[#141b2e] border border-white/[0.08] p-1" />
-              : <span className="text-5xl sm:text-6xl shrink-0">{ficha.emoji}</span>}
-            <div className="min-w-0">
-              <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">{ficha.titulo}</h1>
-              <p className="text-white/40 text-sm sm:text-lg">{ficha.subtitulo}</p>
+        <div className="sm:grid sm:grid-cols-2 sm:gap-6 sm:items-center">
+          {arteSlug
+            ? <ArteJuego slug={arteSlug} className="w-full aspect-video block rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden mb-4 sm:mb-0 sm:order-2" />
+            : <span className="block text-6xl mb-3 sm:mb-0 sm:order-2 sm:text-center sm:text-8xl">{ficha.emoji}</span>}
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-black text-white leading-tight">{ficha.titulo}</h1>
+            <p className="text-white/70 text-base sm:text-lg mt-1 mb-3">{ficha.subtitulo}</p>
+            <ul className="flex flex-wrap gap-1.5 mb-4">
+              {[ficha.asignatura, ficha.niveles, tr({ es: 'Gratis, sin registro', en: 'Free, no sign-up', ca: 'Gratis, sense registre' })].map(d => (
+                <li key={d} className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-white/70 text-xs font-semibold">{d}</li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2.5">
+              <Link to={localPath(ficha.path)}
+                className="inline-block py-3 px-6 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-colors">
+                {ui.jugar} {ficha.titulo} →
+              </Link>
+              {ficha.examPath && (
+                <Link to={localPath(ficha.examPath)}
+                  className="inline-block py-3 px-6 border border-white/20 hover:border-white/50 text-white font-bold rounded-2xl transition-colors">
+                  {tr({ es: 'Hacer el examen', en: 'Take the exam', ca: 'Fer l’examen' })}
+                </Link>
+              )}
             </div>
           </div>
-          <div className="flex gap-3 mb-4">
-            <span className="text-xs font-bold bg-white/10 text-white/60 px-3 py-1 rounded-full">{ficha.asignatura}</span>
-            <span className="text-xs font-bold bg-white/10 text-white/60 px-3 py-1 rounded-full">{ficha.niveles}</span>
-          </div>
-          <Link to={localPath(ficha.path)}
-            className="inline-block py-3 px-8 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
-            {ui.jugar} {ficha.titulo} →
-          </Link>
-        </header>
-      </div>
+        </div>
+      </header>
 
       {/* Contenido (mismo mundo noche) */}
       <div className="text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-8 pb-12">
 
-          <p className="text-white/60 leading-relaxed text-lg mb-8">{ficha.intro}</p>
-
-          {arteSlug ? (
-            <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] mb-10 overflow-hidden">
-              <ArteJuego slug={arteSlug} className="w-full h-48 sm:h-64 p-3 sm:p-5" />
-              <p className="text-white/55 text-sm font-bold text-center pb-4">{ficha.asignatura} · {ficha.niveles}</p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-white mb-3">{tr({ es: 'Cómo es el juego', en: 'What the game is like', ca: 'Com és el joc' })}</h2>
+            {idea && <p className="border-l-4 border-amber-400 pl-3.5 text-white text-[17px] sm:text-lg font-semibold leading-relaxed mb-3">{idea}</p>}
+            <div className="space-y-3">
+              {enParrafos(resto).map((p, i) => <p key={i} className="text-white/75 leading-relaxed">{p}</p>)}
             </div>
-          ) : (
-            <div className={`bg-gradient-to-br ${ficha.gradient} rounded-2xl h-48 sm:h-64 flex items-center justify-center mb-10 relative overflow-hidden`}>
-              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }} />
-              <div className="relative text-center">
-                <span className="text-8xl sm:text-9xl drop-shadow-2xl">{ficha.emoji}</span>
-                <p className="text-white/70 text-sm font-bold mt-2">{ficha.asignatura} · {ficha.niveles}</p>
-              </div>
-            </div>
-          )}
-
-          {/* CTA 1 */}
-          <div className={`text-center mb-10 ${ficha.examPath ? 'flex flex-col sm:flex-row gap-3 justify-center' : ''}`}>
-            <Link to={localPath(ficha.path)}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
-              {ui.jugar} {ficha.titulo} →
-            </Link>
-            {ficha.examPath && (
-              <Link to={localPath(ficha.examPath)}
-                className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
-                {lang === 'en' ? 'Take the exam →' : lang === 'ca' ? 'Fer l\'examen →' : 'Hacer el examen →'}
-              </Link>
-            )}
-          </div>
-
+          </section>
 
           {/* Beneficios */}
           <section className="mb-10">
@@ -126,15 +114,6 @@ export default function InfoJuegoFicha() {
               <p className="text-amber-100/90 leading-relaxed italic">"{ficha.ejemplo}"</p>
             </div>
           </section>
-
-          {/* CTA 2 */}
-          <div className="text-center mb-10">
-            <Link to={localPath(ficha.path)}
-              className="inline-block py-4 px-10 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-amber-500/30">
-              {ui.probar} {ficha.titulo} {ui.ahora}
-            </Link>
-          </div>
-
 
           {/* En papel */}
           <section className="mb-10">
