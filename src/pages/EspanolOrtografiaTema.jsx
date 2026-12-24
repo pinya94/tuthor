@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
@@ -56,19 +57,9 @@ export default function EspanolOrtografiaTema() {
       <ContenidoTema tema={slug} lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Practica', en: 'Practise', ca: 'Practica' })}</p>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Practica', en: 'Practise', ca: 'Practica' })}</h2>
         {modos.map(m => (
-          <Link key={m.key} to={localPath(m.to)} state={{ backPath: `${base}/${slug}` }}
-            className="block w-full group rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${m.gradient} p-5 flex items-center gap-4`}>
-              <span className="text-3xl">{m.emoji}</span>
-              <div className="flex-1">
-                <h2 className="font-black text-white text-lg">{tr(m.titulo)}</h2>
-                <p className="text-white/75 text-sm leading-relaxed">{tr(m.desc)}</p>
-              </div>
-              <span className="w-10 h-10 shrink-0 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center text-white font-black text-lg">→</span>
-            </div>
-          </Link>
+          <TarjetaPractica key={m.key} to={localPath(m.to)} state={{ backPath: `${base}/${slug}` }} titulo={tr(m.titulo)} desc={tr(m.desc)} />
         ))}
       </div>
     </div>

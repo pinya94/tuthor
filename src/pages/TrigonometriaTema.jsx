@@ -2,6 +2,7 @@
 // Ángulo Recto, su examen y el examen de teoría) y una explicación breve de
 // las razones trigonométricas con ejemplos. Antes la ficha del temario
 // llevaba directa al examen porque solo había uno.
+import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -21,19 +22,19 @@ export default function TrigonometriaTema() {
 
   const opciones = [
     {
-      to: '/juegos/angulo-recto', emoji: '📐', gradient: 'from-amber-500 to-rose-600',
+      to: '/juegos/angulo-recto', emoji: '📐', 
       titulo: tr({ es: 'Ángulo Recto (juego)', en: 'Right Angle (game)', ca: 'Angle Recte (joc)' }),
       descripcion: tr({ es: 'Triángulos a escala con el ángulo marcado arriba o abajo: razones, Pitágoras, lados, ángulos y problemas contra reloj.', en: 'Triangles to scale with the angle marked at the top or bottom: ratios, Pythagoras, sides, angles and problems against the clock.', ca: 'Triangles a escala amb l’angle marcat a dalt o a baix: raons, Pitàgores, costats, angles i problemes contra rellotge.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '60 segundos', en: '60 seconds', ca: '60 segons' }), tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })],
     },
     {
-      to: '/examen/angulo-recto-test', emoji: '📐', gradient: 'from-rose-500 to-fuchsia-700',
+      to: '/examen/angulo-recto-test', emoji: '📐', 
       titulo: tr({ es: 'Ángulo Recto (examen con el juego)', en: 'Right Angle (exam with the game)', ca: 'Angle Recte (examen amb el joc)' }),
       descripcion: tr({ es: 'Los mismos triángulos, sin reloj y con nota: diez preguntas de razones, lados, ángulos y problemas.', en: 'The same triangles, no timer and with a mark: ten questions on ratios, sides, angles and problems.', ca: 'Els mateixos triangles, sense rellotge i amb nota: deu preguntes de raons, costats, angles i problemes.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }), tr({ es: 'Sin cronómetro', en: 'No timer', ca: 'Sense cronòmetre' })],
     },
     {
-      to: '/examen/trigonometria', emoji: '📝', gradient: 'from-violet-500 to-indigo-700',
+      to: '/examen/trigonometria', emoji: '📝', 
       titulo: tr({ es: 'Examen de teoría', en: 'Theory exam', ca: 'Examen de teoria' }),
       descripcion: tr({ es: 'Tipo test sobre razones trigonométricas, relaciones entre ellas, ángulos notables y resolución de triángulos, con explicación en cada respuesta.', en: 'Multiple choice on trig ratios, the relations between them, special angles and solving triangles, with an explanation for each answer.', ca: 'Tipus test sobre raons trigonomètriques, relacions entre elles, angles notables i resolució de triangles, amb explicació a cada resposta.' }),
       detalles: [tr({ es: 'Opción múltiple', en: 'Multiple choice', ca: 'Opció múltiple' }), tr({ es: 'ESO y Bachillerato', en: 'Secondary & Sixth form', ca: 'ESO i Batxillerat' }), tr({ es: 'Nota final', en: 'Final mark', ca: 'Nota final' })],
@@ -71,28 +72,9 @@ export default function TrigonometriaTema() {
       </div>
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</p>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</h2>
         {opciones.map(o => (
-          <Link key={o.to} to={localPath(o.to)}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h2 className="font-black text-white text-xl">{o.titulo}</h2>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>)}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1 w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                  <span className="text-white font-black text-lg">→</span>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.to} to={localPath(o.to)} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 mt-6">

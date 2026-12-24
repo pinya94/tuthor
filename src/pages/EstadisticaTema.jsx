@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
@@ -33,7 +34,6 @@ export default function EstadisticaTema() {
         ? 'Calculate mean, median, mode and range from a real dataset, against the clock. No wheels, no chance: just calculation.'
         : 'Calcula media, mediana, moda y rango de un conjunto de datos real, a contrarreloj. Sin ruletas ni azar: solo cálculo.',
       emoji: '📊',
-      gradient: 'from-sky-500 to-blue-700',
       detalles: [
         ca ? 'Contrarellotge' : en ? 'Against the clock' : 'Contrarreloj',
         ca ? 'Primària i ESO' : en ? 'Primary & Secondary' : 'Primaria y ESO',
@@ -50,7 +50,6 @@ export default function EstadisticaTema() {
         ? 'Multiple-choice questions on mean, median, mode, probability and statistical charts. Choose your level.'
         : 'Preguntas de opción múltiple sobre media, mediana, moda, probabilidad y gráficos estadísticos. Elige tu nivel.',
       emoji: '📊',
-      gradient: 'from-purple-500 to-violet-600',
       detalles: [
         ca ? 'Opció múltiple' : en ? 'Multiple choice' : 'Opción múltiple',
         ca ? 'Primària i ESO' : en ? 'Primary & Secondary' : 'Primaria y ESO',
@@ -70,7 +69,6 @@ export default function EstadisticaTema() {
         ca: 'Enganxa les teves dades o la teva taula de freqüències i et traiem mitjana, mediana, moda, rang i desviació típica, pas a pas.',
       }),
       emoji: '🧮',
-      gradient: 'from-sky-500 to-blue-700',
       detalles: [
         tr({ es: 'Paso a paso', en: 'Step by step', ca: 'Pas a pas' }),
         tr({ es: 'Tabla de frecuencias', en: 'Frequency table', ca: 'Taula de freqüències' }),
@@ -104,34 +102,11 @@ export default function EstadisticaTema() {
       </div>
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">
+        <h2 className="text-white font-black text-xl">
           {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
-        </p>
+        </h2>
         {opciones.map(o => (
-          <Link key={o.id} to={o.to} state={o.state}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h3 className="font-black text-white text-xl">{o.titulo}</h3>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => (
-                      <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1">
-                  <div className="w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                    <span className="text-white font-black text-lg">→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.id} to={o.to} state={o.state} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         <div className="pt-2">

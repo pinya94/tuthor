@@ -2,6 +2,7 @@
 // la Serie, su examen y el examen de teoría) y una explicación breve de las
 // progresiones. Antes la ficha del temario llevaba directa al examen porque
 // solo había uno.
+import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -21,19 +22,19 @@ export default function SucesionesTema() {
 
   const opciones = [
     {
-      to: '/juegos/sigue-serie', emoji: '🐚', gradient: 'from-pink-500 to-rose-700',
+      to: '/juegos/sigue-serie', emoji: '🐚', 
       titulo: tr({ es: 'Sigue la Serie (juego)', en: 'Next in Line (game)', ca: 'Segueix la Sèrie (joc)' }),
       descripcion: tr({ es: 'Qué número sigue, figuras de puntos que crecen, el término 100, el término general y la suma, contra reloj.', en: 'What comes next, growing dot patterns, term 100, the general term and the sum, against the clock.', ca: 'Quin nombre segueix, figures de punts que creixen, el terme 100, el terme general i la suma, contra rellotge.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '60 segundos', en: '60 seconds', ca: '60 segons' }), tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })],
     },
     {
-      to: '/examen/sigue-serie-test', emoji: '🐚', gradient: 'from-rose-500 to-fuchsia-700',
+      to: '/examen/sigue-serie-test', emoji: '🐚', 
       titulo: tr({ es: 'Sigue la Serie (examen con el juego)', en: 'Next in Line (exam with the game)', ca: 'Segueix la Sèrie (examen amb el joc)' }),
       descripcion: tr({ es: 'Las mismas preguntas, sin reloj y con nota: diez de progresiones aritméticas y geométricas.', en: 'The same questions, no timer and with a mark: ten on arithmetic and geometric sequences.', ca: 'Les mateixes preguntes, sense rellotge i amb nota: deu de progressions aritmètiques i geomètriques.' }),
       detalles: [tr({ es: '3 niveles', en: '3 levels', ca: '3 nivells' }), tr({ es: '10 preguntas', en: '10 questions', ca: '10 preguntes' }), tr({ es: 'Sin cronómetro', en: 'No timer', ca: 'Sense cronòmetre' })],
     },
     {
-      to: '/examen/sucesiones', emoji: '📝', gradient: 'from-sky-500 to-indigo-700',
+      to: '/examen/sucesiones', emoji: '📝', 
       titulo: tr({ es: 'Examen de teoría', en: 'Theory exam', ca: 'Examen de teoria' }),
       descripcion: tr({ es: 'Tipo test sobre sucesiones, progresiones aritméticas y geométricas, término general y sumas, con explicación en cada respuesta.', en: 'Multiple choice on sequences, arithmetic and geometric progressions, general term and sums, with an explanation for each answer.', ca: 'Tipus test sobre successions, progressions aritmètiques i geomètriques, terme general i sumes, amb explicació a cada resposta.' }),
       detalles: [tr({ es: 'Opción múltiple', en: 'Multiple choice', ca: 'Opció múltiple' }), tr({ es: 'ESO y Bachillerato', en: 'Secondary & Sixth form', ca: 'ESO i Batxillerat' }), tr({ es: 'Nota final', en: 'Final mark', ca: 'Nota final' })],
@@ -71,28 +72,9 @@ export default function SucesionesTema() {
       </div>
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</p>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</h2>
         {opciones.map(o => (
-          <Link key={o.to} to={localPath(o.to)}
-            className="block w-full group relative rounded-2xl overflow-hidden text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40">
-            <div className={`bg-gradient-to-br ${o.gradient} p-6`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">{o.emoji}</span>
-                    <h2 className="font-black text-white text-xl">{o.titulo}</h2>
-                  </div>
-                  <p className="text-white/70 text-sm leading-relaxed mb-4">{o.descripcion}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {o.detalles.map(d => <span key={d} className="text-xs font-semibold bg-black/25 text-white/80 px-2.5 py-1 rounded-full border border-white/10">{d}</span>)}
-                  </div>
-                </div>
-                <div className="shrink-0 mt-1 w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                  <span className="text-white font-black text-lg">→</span>
-                </div>
-              </div>
-            </div>
-          </Link>
+          <TarjetaPractica key={o.to} to={localPath(o.to)} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 mt-6">
