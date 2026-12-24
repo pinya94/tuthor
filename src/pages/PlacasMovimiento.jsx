@@ -16,8 +16,8 @@ import { PERFILES } from '../lib/ritmoPartida'
 
 // Ritmo de partida común (lib/ritmoPartida): el reloj se para al corregir,
 // tras un fallo se sigue con «Seguir» y el bonus tiene tope por partida.
-const PERFIL = 'pasos'
-const PF = PERFILES[PERFIL]
+// Al acertar se espera más: el dibujo tarda 2,4 s en formarse (y hay «Seguir»).
+const PF = { ...PERFILES.pasos, revelarOkMs: 5000 }
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
@@ -55,7 +55,7 @@ export default function PlacasMovimiento() {
     setElegida(null)
   }, [])
 
-  const ritmo = useRitmoPartida(PERFIL, {
+  const ritmo = useRitmoPartida(PF, {
     onSiguiente: () => next(nivelRef.current),
     onFin: ({ jugadoSeg }) => {
       setJugado(jugadoSeg)
@@ -132,7 +132,7 @@ export default function PlacasMovimiento() {
           </button>
           <ComoSeJuega>
             <div className="space-y-2 text-white/70 text-sm">
-              <p>{tr({ es: 'Sale un corte de la Tierra: el manto abajo, dos placas encima (la oceánica, fina y bajo el mar; la continental, gruesa) y unas flechas que dicen hacia dónde se mueve cada una. Si se acercan, el borde es convergente; si se separan, divergente; si se deslizan de lado, transformante (ese se ve desde arriba).', en: 'You see a cross-section of the Earth: the mantle below, two plates on top (oceanic, thin and under the sea; continental, thick) and arrows showing which way each one moves. If they move together the boundary is convergent; if they move apart, divergent; if they slide sideways, transform (that one is shown from above).', ca: 'Surt un tall de la Terra: el mantell a baix, dues plaques a sobre (l’oceànica, prima i sota el mar; la continental, gruixuda) i unes fletxes que diuen cap on es mou cadascuna. Si s’acosten, la vora és convergent; si se separen, divergent; si llisquen de costat, transformant (aquesta es veu des de dalt).' })}</p>
+              <p>{tr({ es: 'Sale un corte de la Tierra: el manto abajo, dos placas encima (la oceánica, fina y bajo el mar; la continental, gruesa) y unas flechas que dicen hacia dónde se mueve cada una. Si se acercan, el borde es convergente; si se separan, divergente; si se deslizan de lado, transformante.', en: 'You see a cross-section of the Earth: the mantle below, two plates on top (oceanic, thin and under the sea; continental, thick) and arrows showing which way each one moves. If they move together the boundary is convergent; if they move apart, divergent; if they slide sideways, transform.', ca: 'Surt un tall de la Terra: el mantell a baix, dues plaques a sobre (l’oceànica, prima i sota el mar; la continental, gruixuda) i unes fletxes que diuen cap on es mou cadascuna. Si s’acosten, la vora és convergent; si se separen, divergent; si llisquen de costat, transformant.' })}</p>
               <p>{tr({ es: 'No hay opciones: pones cada borde en la caja de su tipo, montas el borde (tocas cada placa para hacerla oceánica o continental y eliges si se separan, chocan o se deslizan) o tocas la placa que se hunde. Al responder se dibuja lo que se forma de verdad: una dorsal, un valle de rift, una fosa con volcanes, un arco de islas, una cordillera plegada o una falla que parte una carretera. Y la explicación cuenta dónde pasa en el mundo real.', en: 'There are no options: you put each boundary in the box for its type, build the boundary (tap each plate to make it oceanic or continental and choose whether they move apart, collide or slide) or tap the plate that sinks. When you answer, what really forms is drawn: a ridge, a rift valley, a trench with volcanoes, an island arc, folded mountains or a fault that splits a road. The explanation tells you where it happens in the real world.', ca: 'No hi ha opcions: poses cada vora a la caixa del seu tipus, muntes la vora (toques cada placa per fer-la oceànica o continental i tries si se separen, xoquen o llisquen) o toques la placa que s’enfonsa. En respondre es dibuixa el que es forma de debò: una dorsal, una vall de rift, una fossa amb volcans, un arc d’illes, una serralada plegada o una falla que parteix una carretera. I l’explicació explica on passa al món real.' })}</p>
               <p>{tr({ es: 'La clave está en qué placas se encuentran: la oceánica es más densa y se hunde bajo la continental (subducción) y ahí salen volcanes; dos continentales no se hunden, chocan y levantan montañas altísimas casi sin volcanes.', en: 'The key is which plates meet: oceanic crust is denser and sinks under continental crust (subduction), and that is where volcanoes appear; two continental plates do not sink, they collide and push up huge mountains with almost no volcanoes.', ca: 'La clau és quines plaques es troben: l’oceànica és més densa i s’enfonsa sota la continental (subducció) i allà surten volcans; dues continentals no s’enfonsen, xoquen i aixequen muntanyes altíssimes gairebé sense volcans.' })}</p>
               <p className="text-white/40 text-xs pt-1">⏱️ {PF.base}s · {tr({ es: `Acierto +10 y +${PF.porAcierto}s · Fallo −${PF.porFallo}s · el reloj se para mientras lees la corrección`, en: `Correct +10 and +${PF.porAcierto}s · Wrong −${PF.porFallo}s · the clock stops while you read the correction`, ca: `Encert +10 i +${PF.porAcierto}s · Error −${PF.porFallo}s · el rellotge s’atura mentre llegeixes la correcció` })}</p>
@@ -179,7 +179,7 @@ export default function PlacasMovimiento() {
 
       <div className="w-full max-w-[480px]">
         <PreguntaPlacas key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
-        <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
+        <PanelRespuesta conBoton fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>
   )

@@ -35,7 +35,7 @@ function Clasifica({ r, revelado, onResponder, l, tr, nombres }) {
             <span className="block text-white font-black text-[12px] leading-tight mb-1">{nombreCaja(c)}</span>
             {r.items.filter(id => puestas[id] === c).map(id => (
               <span key={id} className={`block rounded-md mb-1 ${revelado ? (cajaDe(r, id) === c ? 'ring-2 ring-green-400' : 'ring-2 ring-red-400') : ''}`}>
-                <PlacasSVG escenario={id} revelado={revelado} nombres={nombres} />
+                <PlacasSVG escenario={id} revelado={revelado} nombres={nombres} mini />
               </span>
             ))}
           </button>
@@ -56,7 +56,7 @@ function Construye({ r, revelado, elegida, onResponder, l, tr, nombres }) {
   const NOMBRE_MOV = {
     div: tr({ es: '← → Se separan', en: '← → Move apart', ca: '← → Se separen' }),
     conv: tr({ es: '→ ← Chocan', en: '→ ← Collide', ca: '→ ← Xoquen' }),
-    transf: tr({ es: '⊙ ⊗ De lado', en: '⊙ ⊗ Slide past', ca: '⊙ ⊗ De costat' }),
+    transf: tr({ es: '↗ ↙ De lado', en: '↗ ↙ Slide past', ca: '↗ ↙ De costat' }),
   }
   return (
     <>
@@ -114,9 +114,9 @@ export default function PreguntaPlacas({ ronda, revelado, elegida, onResponder }
     arco: tr({ es: 'Arco de islas', en: 'Island arc', ca: 'Arc d’illes' }),
     subduccion: tr({ es: 'Subducción', en: 'Subduction', ca: 'Subducció' }),
     cordillera: tr({ es: 'Cordillera plegada', en: 'Folded mountains', ca: 'Serralada plegada' }),
-    vistaArriba: tr({ es: 'Vista desde arriba', en: 'Seen from above', ca: 'Vista des de dalt' }),
+    magma: tr({ es: 'Sube magma', en: 'Magma rises', ca: 'Puja magma' }),
     falla: tr({ es: 'Falla', en: 'Fault', ca: 'Falla' }),
-    deLado: tr({ es: 'se deslizan de lado', en: 'sliding past', ca: 'llisquen de costat' }),
+    movimiento: tr({ es: 'Cambiar el movimiento', en: 'Change the movement', ca: 'Canviar el moviment' }),
     aria: tr({ es: 'Borde de placa dibujado', en: 'Drawing of a plate boundary', ca: 'Vora de placa dibuixada' }),
   }
   const props = { r, revelado, elegida, onResponder, l, tr, nombres }
