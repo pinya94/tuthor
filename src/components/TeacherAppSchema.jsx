@@ -17,18 +17,18 @@ const BASE_URL = 'https://www.tuthor.es'
 const COPY = {
   es: {
     name: 'Tuthor para profesores',
-    description: 'Pasar lista, poner notas, crear tus propios exámenes tipo test y gestionar la clase entera desde el móvil.',
-    features: ['Pasar lista', 'Notas por trimestre', 'Exámenes propios tipo test', 'Plano de la clase y modo puntos', 'Boletín para familias'],
+    description: 'Pasar lista, poner notas, crear tus propios exámenes, que se corrigen solos, y gestionar la clase entera desde el móvil.',
+    features: ['Pasar lista', 'Notas por trimestre', 'Exámenes propios que se corrigen solos', 'Retos en directo con toda la clase', 'Plano de la clase y modo puntos', 'Boletín para familias'],
   },
   en: {
     name: 'Tuthor for teachers',
-    description: 'Take attendance, grade your students, build your own multiple-choice quizzes and run the whole classroom from your phone.',
-    features: ['Attendance', 'Grades by term', 'Custom multiple-choice quizzes', 'Seating plan and points mode', 'Report for families'],
+    description: 'Take attendance, grade your students, build your own self-marking quizzes and run the whole classroom from your phone.',
+    features: ['Attendance', 'Grades by term', 'Self-marking custom quizzes', 'Live class challenges', 'Seating plan and points mode', 'Report for families'],
   },
   ca: {
     name: 'Tuthor per a professors',
-    description: 'Passar llista, posar notes, crear els teus propis exàmens tipus test i gestionar tota la classe des del mòbil.',
-    features: ['Passar llista', 'Notes per trimestre', 'Exàmens propis tipus test', 'Plànol de la classe i mode punts', 'Butlletí per a famílies'],
+    description: 'Passar llista, posar notes, crear els teus propis exàmens, que es corregeixen sols, i gestionar tota la classe des del mòbil.',
+    features: ['Passar llista', 'Notes per trimestre', 'Exàmens propis que es corregeixen sols', 'Reptes en directe amb tota la classe', 'Plànol de la classe i mode punts', 'Butlletí per a famílies'],
   },
 }
 

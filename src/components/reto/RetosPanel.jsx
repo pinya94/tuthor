@@ -263,7 +263,7 @@ export default function RetosPanel({ uid, classId, nombreClase, examenInicial })
       <div className="mt-4"><CrearReto uid={uid} classId={classId} nombreClase={nombreClase} /></div>
     </details>
     <details className="mb-8 rounded-2xl bg-[#141b2e] border border-white/[0.08] p-4">
-      <summary className="cursor-pointer text-white/70 font-bold">▶ {tr({ es: '¿Cómo funciona? Míralo en 45 segundos', en: 'How does it work? See it in 45 seconds', ca: 'Com funciona? Mira-ho en 45 segons' })}</summary>
+      <summary className="cursor-pointer text-white/70 font-bold">▶ {tr({ es: '¿Cómo funciona? Míralo en 30 segundos', en: 'How does it work? See it in 30 seconds', ca: 'Com funciona? Mira-ho en 30 segons' })}</summary>
       <div className="mt-4 max-w-3xl mx-auto"><VideoRetos /></div>
     </details>
     </>
