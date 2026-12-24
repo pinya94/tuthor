@@ -7,6 +7,9 @@ import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
 import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
 import PracticaFrase from '../components/PracticaFrase'
+import PracticaPieza from '../components/PracticaPieza'
+import { TEMA_IDS } from '../lib/piezaQueFalta'
+import { FRASES_PAGINA } from '../data/frasesPiezaPagina'
 
 // Página de estudio de un tema de gramática inglesa
 // (/estudiar/idiomas/ingles/grammar/<slug>): reglas, tablas y ejercicios
@@ -54,6 +57,10 @@ export default function InglesGrammarTema() {
   if (!tema) return <Navigate to={localPath(base)} replace />
   const meta = contenidoMeta(slug, lang)
   const juego = tema.modos.find(m => m.to === '/juegos/analiza-frases')
+  const piezasDentro = TEMA_IDS.includes(slug) || !!FRASES_PAGINA[slug]
+  const practica = juego
+    ? <PracticaFrase tema={slug} filter={juego.state.filter} label={juego.state.label} idioma={juego.state.idioma} />
+    : piezasDentro ? <PracticaPieza key={slug} tema={slug} examen={tema.modos.find(m => m.to.startsWith('/examen/'))} /> : null
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">
@@ -70,10 +77,10 @@ export default function InglesGrammarTema() {
           <ArteCabecera emoji={tema.emoji} />
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta ? tituloVisible(meta.title) : tema.titulo}</h1>
         </div>
-        {juego && <BotonPractica />}
+        {practica && <BotonPractica />}
       </div>
 
-      <ContenidoTema tema={slug} lang={lang} practica={juego && <PracticaFrase tema={slug} filter={juego.state.filter} label={juego.state.label} idioma={juego.state.idioma} />} />
+      <ContenidoTema tema={slug} lang={lang} practica={practica} />
 
       <div id="formas" className="max-w-2xl mx-auto w-full space-y-4 scroll-mt-20">
         <h2 className="text-white font-black text-xl">{tr({ es: 'Practica', en: 'Practise', ca: 'Practica' })}</h2>
