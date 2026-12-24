@@ -3,6 +3,7 @@
 // lo que resuelve todos los ejercicios: descomponer en primos y leer el mcd y
 // el mcm de los factores. Antes la ficha del temario llevaba directa al examen
 // porque solo había uno.
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -75,7 +76,7 @@ export default function DivisibilidadTema() {
           {' '}/{' '}<span className="text-white/50">{titulo}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">➗</span>
+          <ArteCabecera emoji="➗" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{tr({ es: 'Múltiplos, divisores, primos, mcd y mcm', en: 'Multiples, factors, primes, HCF and LCM', ca: 'Múltiples, divisors, primers, mcd i mcm' })}</p>

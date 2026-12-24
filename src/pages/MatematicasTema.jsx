@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
 import { MODOS, GRADOS } from '../lib/mathEngine'
@@ -94,7 +95,7 @@ export default function MatematicasTema() {  const location = useLocation()
 
       <div className="max-w-2xl mx-auto w-full mb-6">
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{modo.emoji}</span>
+          <ArteCabecera emoji={modo.emoji} />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{ca ? (modo.tituloCa || modo.titulo) : en ? (modo.tituloEn || modo.titulo) : modo.titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{ca ? `Practica ${(modo.tituloCa || modo.titulo).toLowerCase()} jugant, sense adonar-te'n.` : en ? `Practise ${(modo.tituloEn || modo.titulo).toLowerCase()} by playing.` : `Practica ${modo.titulo.toLowerCase()} jugando, sin darte cuenta.`}</p>

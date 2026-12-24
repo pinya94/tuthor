@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
@@ -55,7 +56,7 @@ const TEMAS = {
   'reacciones-quimicas': {
     path: '/estudiar/quimica/reacciones-quimicas', miga: QUIMICA, emoji: '⚗️', nombre: T3('Las reacciones químicas', 'Chemical reactions', 'Les reaccions químiques'),
     modos: [
-      { to: '/juegos/balanza-ecuaciones', emoji: '⚖️', titulo: T3('Balanza de Ecuaciones (juego)', 'Equation Balance (game)', 'Balança d’Equacions (joc)'), desc: T3('Ajusta cada reacción poniendo los coeficientes hasta que la balanza se equilibre.', 'Balance each reaction by setting the coefficients until the scales level out.', 'Ajusta cada reacció posant els coeficients fins que la balança s’equilibri.') },
+      { to: '/juegos/balanza-ecuaciones', emoji: '⚖️', titulo: T3('Átomos en Equilibrio (juego)', 'Atoms in Balance (game)', 'Àtoms en Equilibri (joc)'), desc: T3('Ajusta cada reacción poniendo los coeficientes hasta que la balanza se equilibre.', 'Balance each reaction by setting the coefficients until the scales level out.', 'Ajusta cada reacció posant els coeficients fins que la balança s’equilibri.') },
       { to: '/examen/balanza-ecuaciones-test', emoji: '📝', titulo: T3('Examen de ajustar reacciones', 'Balancing equations exam', 'Examen d’ajustar reaccions'), desc: T3('Con la mecánica del juego, sin cronómetro.', 'Using the game mechanic, with no timer.', 'Amb la mecànica del joc, sense cronòmetre.') },
       { to: '/juegos/receta-quimica', emoji: '🧪', titulo: T3('La Receta Química (juego)', 'The Chemical Recipe (game)', 'La Recepta Química (joc)'), desc: T3('Estequiometría: cuánto reactivo hace falta y cuánto producto sale.', 'Stoichiometry: how much reactant you need and how much product you get.', 'Estequiometria: quant reactiu cal i quant producte en surt.') },
     ],
@@ -146,7 +147,7 @@ export default function TemaEstudioExtra({ slug }) {
           <span className="text-white/50">{tr(tema.nombre)}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{tema.emoji}</span>
+          <ArteCabecera emoji={tema.emoji} />
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{tituloVisible(meta?.title)}</h1>
         </div>
       </div>

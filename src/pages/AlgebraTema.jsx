@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
@@ -119,7 +120,7 @@ export default function AlgebraTema() {
           {' '}/{' '}<span className="text-white/50">{ca ? 'Àlgebra' : en ? 'Algebra' : 'Álgebra'}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">🔣</span>
+          <ArteCabecera emoji="🔣" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">
               {metaTitle}

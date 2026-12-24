@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
@@ -203,7 +204,7 @@ export default function EspanolGramaticaTema() {  const { lang, localPath } = u
         </p>
 
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{data.emoji}</span>
+          <ArteCabecera emoji={data.emoji} />
           <div>
             {/* Con contenido propio, el H1 dice lo que se busca («Los pronombres:
                 qué son, tipos y ejemplos»), no solo el nombre del tema */}

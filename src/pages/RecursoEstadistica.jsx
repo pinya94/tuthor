@@ -257,8 +257,8 @@ function Recurso({ slug }) {
       <div className="mt-8 pt-6 border-t border-white/10">
         <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{tr(TX.practica)}</p>
         <div className="flex flex-wrap gap-2">
-          <Link to={localPath('/juegos/estadistico-expres')} className="text-sm font-bold px-4 py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-white">{tr(TX.juego)}</Link>
-          <Link to={localPath('/examen/estadistica')} className="text-sm font-bold px-4 py-2 rounded-xl bg-violet-600/80 hover:bg-violet-600 text-white">{tr(TX.examen)}</Link>
+          <Link to={localPath('/juegos/estadistico-expres')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-amber-400/60 hover:text-amber-200 text-white transition-colors">{tr(TX.juego)}</Link>
+          <Link to={localPath('/examen/estadistica')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-amber-400/60 hover:text-amber-200 text-white transition-colors">{tr(TX.examen)}</Link>
           <Link to={localPath('/recursos')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">{tr(TX.mas)}</Link>
         </div>
       </div>
