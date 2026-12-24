@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -187,7 +188,7 @@ export default function EstadisticoExpres() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="estadistico-expres" titulo={tr({ es: 'Estadístico Exprés', en: 'Quick Statistician', ca: 'Estadístic Exprés' })} sub={tr({ es: 'Calcula media, mediana, moda y rango a partir de datos reales', en: 'Calculate mean, median, mode and range from real data', ca: 'Calcula mitjana, mediana, moda i rang a partir de dades reals' })} />
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { PORTADAS } from '../data/portadas'
 import { useLang } from '../context/LangContext'
@@ -21,7 +22,7 @@ const DIFS = {
 const PUI = {
   es: {
     titulo: 'Portadas', desc: 'Lee el titular histórico y decide: ¿verdad o mentira?',
-    volver: '← Volver', empezar: '¡Empezar! →',
+    empezar: '¡Empezar! →',
     reglas: 'Reglas', puntos: 'Puntos', comoFunciona: 'Cómo funciona',
     tiempoInicial: 'Tiempo inicial', alAcertar: 'Al acertar', alFallar: 'Al fallar', portadas: 'Portadas',
     titulares: 'titulares históricos', base: 'Base por acierto', racha2: 'Racha ×2', racha3: 'Racha ×3+',
@@ -36,7 +37,7 @@ const PUI = {
   },
   en: {
     titulo: 'Headlines', desc: 'Read the historical headline and decide: true or false?',
-    volver: '← Back', empezar: 'Start! →',
+    empezar: 'Start! →',
     reglas: 'Rules', puntos: 'Points', comoFunciona: 'How it works',
     tiempoInicial: 'Starting time', alAcertar: 'On correct', alFallar: 'On wrong', portadas: 'Headlines',
     titulares: 'historical headlines', base: 'Base per correct', racha2: 'Streak ×2', racha3: 'Streak ×3+',
@@ -51,7 +52,7 @@ const PUI = {
   },
   ca: {
     titulo: 'Portades', desc: 'Llegeix el titular històric i decideix: veritat o mentida?',
-    volver: '← Tornar', empezar: 'Comença! →',
+    empezar: 'Comença! →',
     reglas: 'Regles', puntos: 'Punts', comoFunciona: 'Com funciona',
     tiempoInicial: 'Temps inicial', alAcertar: 'En encertar', alFallar: 'En fallar', portadas: 'Portades',
     titulares: 'titulars històrics', base: 'Base per encert', racha2: 'Ratxa ×2', racha3: 'Ratxa ×3+',
@@ -251,7 +252,7 @@ export default function Portadas() {
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {pu.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="portadas" titulo={pu.titulo} sub={pu.desc} />
 

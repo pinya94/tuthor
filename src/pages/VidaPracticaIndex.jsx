@@ -6,6 +6,7 @@
 // críticas) en src/pages/PrimerosAuxiliosEscenario.jsx. Los otros dos son
 // examen tipo test y punto, así que sus tarjetas van directas al examen en
 // vez de a /estudiar/vida-practica/<tema>, que espera un escenario.
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { ArteJuego } from '../components/arte'
 import { IconoPractica } from '../components/IconosPractica'
@@ -56,7 +57,7 @@ export default function VidaPracticaIndex() {
       <div className="max-w-md w-full">
         <Link to={localPath('/estudiar')}
           className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-          {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+          <DondeVuelve to={localPath('/estudiar')} />
         </Link>
 
         <div className="text-center mb-7">

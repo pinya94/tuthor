@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { FOTOS, EPOCAS } from '../data/epocasHistoricas'
 import { useLang } from '../context/LangContext'
@@ -52,7 +53,7 @@ const TRAMOS_PREHISTORIA = [
 const UI = {
   es: {
     titulo: '¿Qué Época Es?', desc: 'Modo roguelike: adivina la época en fotos reales, ronda tras ronda, hasta que se te acaben las vidas.',
-    volver: '← Volver', empezar: '¡Empezar partida! →',
+    empezar: '¡Empezar partida! →',
     comoFunciona: 'Cómo funciona',
     paso1: 'Aparece una fotografía histórica real',
     paso2: 'Desliza en la línea temporal hasta la época que retrata (¡no cuándo se hizo la foto!)',
@@ -71,7 +72,7 @@ const UI = {
   },
   en: {
     titulo: 'What Era Is This?', desc: 'Roguelike mode: guess the era in real photos, round after round, until you run out of lives.',
-    volver: '← Back', empezar: 'Start game! →',
+    empezar: 'Start game! →',
     comoFunciona: 'How it works',
     paso1: 'A real historical photograph appears',
     paso2: 'Drag the timeline to the era it shows (not when the photo was taken!)',
@@ -90,7 +91,7 @@ const UI = {
   },
   ca: {
     titulo: 'Quina Època És?', desc: 'Mode roguelike: endevina l\'època en fotos reals, ronda rere ronda, fins que se t\'acabin les vides.',
-    volver: '← Tornar', empezar: 'Comença la partida! →',
+    empezar: 'Comença la partida! →',
     comoFunciona: 'Com funciona',
     paso1: 'Apareix una fotografia històrica real',
     paso2: 'Arrossega a la línia temporal fins a l\'època que retrata (no pas quan es va fer la foto!)',
@@ -276,7 +277,7 @@ export default function EpocasHistoricas() {
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {t.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <div className="text-center mb-7">
             <ArteJuego slug="epocas-historicas" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />

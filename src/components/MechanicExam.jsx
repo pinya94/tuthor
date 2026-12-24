@@ -19,6 +19,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { examRoute } from '../lib/exams'
 import MigasExamen from './MigasExamen'
+import PruebaPregunta from './PruebaPregunta'
 import { conEjercicios } from '../lib/seoTitulos'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -29,7 +30,7 @@ import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 import { ArteJuego, ARTE_JUEGOS, slugDeRuta } from './arte'
-import { Lista, Bombilla, Trofeo, BarrasNivel, AnilloNota } from './Iconos'
+import { BarrasNivel, AnilloNota } from './Iconos'
 import { nivelDeClave, esClaveDeNivel } from '../lib/niveles'
 import { FICHAS_JUEGO_SLUGS } from '../data/fichasJuegoSlugs'
 import DescubreTuthor from './DescubreTuthor'
@@ -78,7 +79,7 @@ function ComoEsExamen({ desc, levels, ejemplos, slug, titulo, l }) {
   const ficha = slug && FICHAS_JUEGO_SLUGS.has(slug)
   return (
     <section className="max-w-md w-full mt-10 text-left">
-      <h2 className="text-white font-bold text-lg mb-2">{t({ es: 'Cómo es este examen', en: 'What this exam is like', ca: 'Com és aquest examen' })}</h2>
+      <h2 className="text-white font-black text-xl mb-2">{t({ es: 'Cómo es este examen', en: 'What this exam is like', ca: 'Com és aquest examen' })}</h2>
       <p className="text-white/55 text-sm leading-relaxed mb-3">{desc}</p>
       {levels.length > 1 && (
         <ul className="text-white/55 text-sm leading-relaxed mb-5 list-disc pl-5 space-y-1">
@@ -86,8 +87,8 @@ function ComoEsExamen({ desc, levels, ejemplos, slug, titulo, l }) {
         </ul>
       )}
       {ejemplos.length > 0 && (
-        <>
-          <h3 className="text-white/40 text-xs uppercase tracking-widest mb-3">{t({ es: 'Preguntas de ejemplo', en: 'Sample questions', ca: 'Preguntes d’exemple' })}</h3>
+        <details className="mb-5">
+          <summary className="cursor-pointer text-[#EDAE49] text-sm font-semibold mb-3">{t({ es: 'Más preguntas de ejemplo, con su respuesta', en: 'More sample questions, with answers', ca: 'Més preguntes d’exemple, amb la resposta' })}</summary>
           <ol className="space-y-3 mb-5">
             {ejemplos.map((q, i) => {
               const opciones = q.wrongAnswers?.length ? [q.correctAnswer, ...q.wrongAnswers].sort((a, b) => String(a).localeCompare(String(b), l)) : []
@@ -105,7 +106,7 @@ function ComoEsExamen({ desc, levels, ejemplos, slug, titulo, l }) {
               )
             })}
           </ol>
-        </>
+        </details>
       )}
       {ficha && (
         <Link to={localPath('/info/juegos/' + slug)} className="text-[#EDAE49] text-sm font-semibold hover:underline">
@@ -116,7 +117,7 @@ function ComoEsExamen({ desc, levels, ejemplos, slug, titulo, l }) {
   )
 }
 
-function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameState, backLabel, arte, l, desc, ejemplos, slug, gameId }) {
+function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameState, arte, l, desc, ejemplos, slug, gameId, playLabel, genRound, isCorrect, renderQuestion }) {
   // Un solo nivel = la mecánica no tiene un eje de dificultad real que
   // ofrecer (p.ej. Órbita: acierto/fallo binario, no hay "más o menos
   // preciso" con sentido). En ese caso no tiene sentido la pantalla de
@@ -133,19 +134,11 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
         <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(badge, l)}</p>
         <h1 className="text-3xl font-black text-white text-center mb-1">{sinEmoji(tr(title, l))}</h1>
         <p className="text-white/40 text-sm text-center mb-6">{tr(sub, l)}</p>
-        <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-5 mb-6 space-y-4">
-          {[[Lista, L.r1t, L.r1d], [Bombilla, L.r2t, L.r2d], [Trofeo, L.r3t, L.r3d]].map(([Icono, tk, dk]) => (
-            <div key={tr(tk, l)} className="flex items-start gap-3.5">
-              <span className="shrink-0 w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
-                <Icono className="w-6 h-6" />
-              </span>
-              <div>
-                <p className="font-bold text-white text-sm">{tr(tk, l)}</p>
-                <p className="text-white/50 text-xs mt-0.5">{tr(dk, l)}</p>
-              </div>
-            </div>
+        <ul className="flex flex-wrap justify-center gap-1.5 mb-6">
+          {[L.r1t, { es: 'Sin reloj', en: 'No timer', ca: 'Sense rellotge' }, { es: 'Con explicación', en: 'With explanations', ca: 'Amb explicació' }, { es: 'Gratis, sin registro', en: 'Free, no sign-up', ca: 'Gratis, sense registre' }].map(d => (
+            <li key={tr(d, l)} className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-white/70 text-xs font-semibold">{tr(d, l)}</li>
           ))}
-        </div>
+        </ul>
         {single ? (
           <button onClick={() => onSelect(single.difficulty)}
             className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] mb-4">
@@ -170,10 +163,14 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
           </>
         )}
         <ConAmigos gameId={gameId} levels={levels} title={title} />
-        <Link to={backGamePath} state={backGameState} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {backLabel ? tr(backLabel, l) : tr(L.back, l)}
-        </Link>
+        {/* A dónde lleva, no «Volver»: quien entra por aquí no viene de ningún sitio */}
+        {slug && (
+          <Link to={backGamePath} state={backGameState} className="block text-center mt-4 text-white/70 hover:text-white text-sm font-semibold underline underline-offset-4 decoration-white/25">
+            {tr(playLabel, l).includes('←') ? tr({ es: 'Jugar al juego', en: 'Play the game', ca: 'Jugar al joc' }, l) : tr(playLabel, l)}
+          </Link>
+        )}
       </div>
+      <PruebaPregunta gameId={gameId} niveles={levels} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} l={l} onEmpezar={lv => onSelect(lv.difficulty)} />
       <ComoEsExamen desc={desc} levels={levels} ejemplos={ejemplos} slug={slug} titulo={sinEmoji(tr(title, l)).replace(/^(Examen|Exam)\s*(de |d’|:)?\s*/i, '')} l={l} />
       <DescubreTuthor className="mt-10 max-w-md w-full" />
     </div>
@@ -228,7 +225,7 @@ function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLab
 
 export default function MechanicExam({
   gameId, badge, title, sub, metaTitle, metaDesc, metaPath, subjectSchema,
-  backGamePath, backGameState, backLabel, playLabel, levels, genRound, isCorrect, renderQuestion,
+  backGamePath, backGameState, playLabel, levels, genRound, isCorrect, renderQuestion,
   schemaQuestion,
 }) {
   const { lang } = useLang()
@@ -348,7 +345,7 @@ export default function MechanicExam({
   const codigoReto = new URLSearchParams(search).get('reto')
   if (codigoReto) return <ExamenReto codigo={codigoReto} gameId={gameId} title={title} levels={levels} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} pageMeta={pageMeta} />
 
-  if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backGameState={backGameState} backLabel={backLabel} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} /></>
+  if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backGameState={backGameState} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} playLabel={playLabel} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} /></>
   if (screen === 'end') return (
     <>{pageMeta}{quizSchema}
       <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} backGameState={backGameState} playLabel={playLabel} title={title} arte={arte} l={l} />

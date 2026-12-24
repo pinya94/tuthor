@@ -15,6 +15,7 @@
 //
 // El contenido "profundo" del protocolo (ordenar pasos, explicaciones largas)
 // vive aparte en Estudiar > Vida Práctica — ver src/pages/PrimerosAuxiliosEscenario.jsx.
+import DondeVuelve from '../components/DondeVuelve'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -269,7 +270,7 @@ export default function Reaccion() {
         <div className="flex items-center justify-between">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm flex items-center gap-1 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           {pantalla === 'jugando' && (
             <div className="flex items-center gap-3 text-sm font-mono">

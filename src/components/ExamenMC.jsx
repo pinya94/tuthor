@@ -12,6 +12,7 @@
  *               niveles. Nace de los exámenes de inglés, donde el mismo tema
  *               se puede hacer tipo test o montando la frase con piezas.
  */
+import DondeVuelve from './DondeVuelve'
 import { useState, useMemo, useRef } from 'react'
 import { examRoute } from '../lib/exams'
 import { useLocation, Link } from 'react-router-dom'
@@ -28,6 +29,7 @@ import { tituloExamenMC, descExamenMC } from '../lib/seoTitulos'
 import EjemplosExamen from './EjemplosExamen'
 import MigasExamen from './MigasExamen'
 import CabeceraExamen from './CabeceraExamen'
+import ArteExamen from './ArteExamen'
 import DescubreTuthor from './DescubreTuthor'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
@@ -280,7 +282,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
         {pageMeta}{quizSchema}
         <div className="max-w-sm w-full text-center">
           <MigasExamen id={gameId} titulo={tituloStr} path={examRoute(gameId)} />
-          <div className="text-5xl mb-3">{emoji}</div>
+          <ArteExamen id={gameId} emoji={emoji} />
           <CabeceraExamen titulo={tituloStr} preguntas={banco.length} />
           <div className="flex flex-col gap-3">
             {Object.entries(nivelInfo).map(([key, info]) => (
@@ -316,9 +318,6 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
 
           <div className="mt-6 text-left"><ConAmigos gameId={gameId} levels={nivelesDeTest(nivelInfo)} title={titulo} /></div>
 
-          <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
-          </Link>
         </div>
         <EjemplosExamen niveles={nivelesResumen} preguntas={banco} titulo={tituloStr} />
         <DescubreTuthor id={gameId} className="mt-10 max-w-md w-full" />
@@ -395,7 +394,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
+            <DondeVuelve to={backTo} />
           </Link>
           <DescubreTuthor id={gameId} className="mt-4" />
         </div>

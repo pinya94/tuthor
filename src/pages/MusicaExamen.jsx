@@ -12,6 +12,7 @@
 // El modo libre/arcade (partitura infinita) vive en /juegos/pentagrama-path
 // (Modo Survivor) — este archivo es solo el examen tipo "ronda graduada".
 
+import DondeVuelve from '../components/DondeVuelve'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -249,7 +250,7 @@ export default function MusicaExamen() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos/pentagrama-path')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos/pentagrama-path')} />
           </Link>
           <div className="text-center mb-7">
             <span className="text-7xl block mb-4">🎼</span>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { PAISES, NOMBRES_PAISES } from '../data/paises'
 import { useLang } from '../context/LangContext'
@@ -203,7 +204,7 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
 const UI = {
   es: {
     titulo: 'GeoRush', desc: 'Descubre el país misterioso a partir de pistas geográficas',
-    volver: '← Volver', salir: '← Salir', empezar: '¡Empezar! →',
+    salir: '← Salir', empezar: '¡Empezar! →',
     reglas: 'Reglas', recompensas: 'Recompensas', comoFunciona: 'Cómo funciona',
     tiempo: 'Tiempo', pistas: '5 por país (3🔒 + 2🎁)', alAcertar: 'Al acertar', acertar: '+20s + recompensa',
     noAdivinar: 'No adivinar', saltar: 'Saltar',
@@ -226,7 +227,7 @@ const UI = {
   },
   en: {
     titulo: 'GeoRush', desc: 'Discover the mystery country from geographical clues',
-    volver: '← Back', salir: '← Exit', empezar: 'Start! →',
+    salir: '← Exit', empezar: 'Start! →',
     reglas: 'Rules', recompensas: 'Rewards', comoFunciona: 'How it works',
     tiempo: 'Time', pistas: '5 per country (3🔒 + 2🎁)', alAcertar: 'On correct', acertar: '+20s + reward',
     noAdivinar: "Didn't guess", saltar: 'Skip',
@@ -249,7 +250,7 @@ const UI = {
   },
   ca: {
     titulo: 'GeoRush', desc: 'Descobreix el país misteriós a partir de pistes geogràfiques',
-    volver: '← Tornar', salir: '← Sortir', empezar: 'Començar! →',
+    salir: '← Sortir', empezar: 'Començar! →',
     reglas: 'Regles', recompensas: 'Recompenses', comoFunciona: 'Com funciona',
     tiempo: 'Temps', pistas: '5 per país (3🔒 + 2🎁)', alAcertar: 'En encertar', acertar: '+20s + recompensa',
     noAdivinar: 'Sense encert', saltar: 'Saltar',
@@ -478,7 +479,7 @@ export default function GeoRush() {
         <div className="max-w-xl w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {u.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="georush" titulo={u.titulo} sub={u.desc} />
 

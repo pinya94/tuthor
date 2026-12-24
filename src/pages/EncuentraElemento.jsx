@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -32,7 +33,7 @@ const UI = {
     p1: 'Cada celda ya enseña su número atómico y su símbolo, como una tabla periódica real.',
     p2: 'La pista puede ser el nombre, el número atómico, o su categoría + grupo + periodo.',
     time: 'Tiempo', pts: 'Puntos', ptsVal: 'Acierto +10 (más con racha) · Fallo −10',
-    volver: '← Volver', empezar: '🔬 ¡Empezar!', salir: '← Salir', marcar: '¡Marcar aquí!',
+    empezar: '🔬 ¡Empezar!', salir: '← Salir', marcar: '¡Marcar aquí!',
     objetivo: 'Busca:', correcto: '¡Elemento correcto!', fallo: 'No era ese',
     siguiente: 'Siguiente →',
     finPartida: 'Partida terminada', reintentar: '🔬 Nueva partida', cambiarDif: 'Cambiar dificultad',
@@ -45,7 +46,7 @@ const UI = {
     p1: 'Every cell already shows its atomic number and symbol, like a real periodic table.',
     p2: 'The clue can be the name, the atomic number, or its category + group + period.',
     time: 'Time', pts: 'Points', ptsVal: 'Right +10 (more on a streak) · Wrong −10',
-    volver: '← Back', empezar: '🔬 Start!', salir: '← Exit', marcar: 'Mark here!',
+    empezar: '🔬 Start!', salir: '← Exit', marcar: 'Mark here!',
     objetivo: 'Find:', correcto: 'Right element!', fallo: 'Not that one',
     siguiente: 'Next →',
     finPartida: 'Game over', reintentar: '🔬 New game', cambiarDif: 'Change difficulty',
@@ -58,7 +59,7 @@ const UI = {
     p1: 'Cada cel·la ja ensenya el seu número atòmic i el seu símbol, com una taula periòdica real.',
     p2: 'La pista pot ser el nom, el número atòmic, o la seva categoria + grup + període.',
     time: 'Temps', pts: 'Punts', ptsVal: 'Encert +10 (més amb ratxa) · Error −10',
-    volver: '← Enrere', empezar: '🔬 Comença!', salir: '← Sortir', marcar: 'Marca aquí!',
+    empezar: '🔬 Comença!', salir: '← Sortir', marcar: 'Marca aquí!',
     objetivo: 'Busca:', correcto: 'Element correcte!', fallo: 'No era aquest',
     siguiente: 'Següent →',
     finPartida: 'Partida acabada', reintentar: '🔬 Nova partida', cambiarDif: 'Canvia dificultat',
@@ -75,7 +76,7 @@ function DifficultyScreen({ onSelect, t, l }) {
       <div className="max-w-md w-full flex flex-col items-center">
         <Link to={localPath('/juegos')}
           className="text-center self-start text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-          {t.volver}
+          <DondeVuelve to={localPath('/juegos')} />
         </Link>
         <CabeceraJuego slug="encuentra-elemento" badge={t.badge} titulo={t.titulo} sub={t.sub} />
 

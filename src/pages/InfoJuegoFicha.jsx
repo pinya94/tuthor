@@ -5,6 +5,8 @@ import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import DescubreTuthor from '../components/DescubreTuthor'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
+import CapturaJuego from '../components/CapturaJuego'
+import { rutaCaptura } from '../lib/capturas'
 import { enParrafos, ideaPrincipal, recorta } from '../lib/lectura'
 import { rutaDeAlternativa } from '../lib/descubre'
 
@@ -42,6 +44,7 @@ export default function InfoJuegoFicha() {
   const seoPath = lang==='en' ? `/en/info/juegos/${slug}` : lang==='ca' ? `/ca/info/juegos/${slug}` : `/info/juegos/${slug}`
   const seoDesc = recorta(ficha.intro)
   const { idea, resto } = ideaPrincipal(ficha.intro)
+  const conCaptura = !!rutaCaptura(slug, lang)
   // Ilustración propia del juego (arte/), si la tiene; si no, el emoji.
   const arteSlug = ARTE_JUEGOS[slugDeRuta(ficha.path)] ? slugDeRuta(ficha.path) : null
 
@@ -52,9 +55,11 @@ export default function InfoJuegoFicha() {
       {/* Todo lo que hace falta para decidir, en la primera pantalla: qué es,
           para quién, cómo se ve y el botón */}
       <header className="max-w-3xl mx-auto px-4 sm:px-8 pt-6 pb-8">
-        <Link to={localPath('/info/juegos')} className="text-white/45 hover:text-white text-sm mb-4 inline-flex items-center gap-1 transition-colors">
-          {ui.back}
-        </Link>
+        <nav className="text-white/45 text-xs mb-4">
+          <Link to={localPath('/juegos')} className="hover:text-white hover:underline underline-offset-2">{tr({ es: 'Juegos', en: 'Games', ca: 'Jocs' })}</Link>
+          <span aria-hidden="true"> / </span>
+          <Link to={localPath('/info/juegos')} className="hover:text-white hover:underline underline-offset-2">{tr({ es: 'Guía de juegos', en: 'Game guides', ca: 'Guia de jocs' })}</Link>
+        </nav>
         <div className="sm:grid sm:grid-cols-2 sm:gap-6 sm:items-center">
           {arteSlug
             ? <ArteJuego slug={arteSlug} className="w-full aspect-video block rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden mb-4 sm:mb-0 sm:order-2" />
@@ -89,9 +94,14 @@ export default function InfoJuegoFicha() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-black text-white mb-3">{tr({ es: 'Cómo es el juego', en: 'What the game is like', ca: 'Com és el joc' })}</h2>
+            <div className={conCaptura ? 'sm:grid sm:grid-cols-[1fr_270px] sm:gap-8 sm:items-start' : ''}>
+              <div>
             {idea && <p className="border-l-4 border-amber-400 pl-3.5 text-white text-[17px] sm:text-lg font-semibold leading-relaxed mb-3">{idea}</p>}
             <div className="space-y-3">
               {enParrafos(resto).map((p, i) => <p key={i} className="text-white/75 leading-relaxed">{p}</p>)}
+            </div>
+              </div>
+              {conCaptura && <CapturaJuego slug={slug} className="mt-6 sm:mt-0" />}
             </div>
           </section>
 

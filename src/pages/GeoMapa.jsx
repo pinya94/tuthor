@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
+import { nombreDeRuta } from '../lib/descubre'
 import { useNavigate, Link } from 'react-router-dom'
 import { PAISES } from '../data/paises'
 import { useLang } from '../context/LangContext'
@@ -40,7 +42,7 @@ function normalize(s) {
 const UI = {
   es: {
     titulo: 'GeoMapa', desc: '¿Qué país está iluminado en el mapa?',
-    volver: '← Volver', empezar: '¡Empezar! →',
+    empezar: '¡Empezar! →',
     reglas: 'Reglas',
     paso1: 'Un país se ilumina en el mapa mundial',
     paso2: 'Si fallas, recibes una pista: la bandera',
@@ -59,7 +61,7 @@ const UI = {
   },
   en: {
     titulo: 'GeoMap', desc: 'Which country is highlighted on the map?',
-    volver: '← Back', empezar: 'Start! →',
+    empezar: 'Start! →',
     reglas: 'Rules',
     paso1: 'A country is highlighted on the world map',
     paso2: 'If you miss, you get a hint: the flag',
@@ -78,7 +80,7 @@ const UI = {
   },
   ca: {
     titulo: 'GeoMapa', desc: 'Quin país està il·luminat al mapa?',
-    volver: '← Tornar', empezar: 'Començar! →',
+    empezar: 'Començar! →',
     reglas: 'Regles',
     paso1: 'Un país s\'il·lumina al mapa mundial',
     paso2: 'Si falles, reps una pista: la bandera',
@@ -307,7 +309,7 @@ export default function GeoMapa() {
         <div className="max-w-xl w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {u.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <div className="text-center mb-7">
             <ArteJuego slug="geomapa" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
@@ -372,7 +374,7 @@ export default function GeoMapa() {
         shareText={shareText}
         onPlayAgain={iniciar}
         playAgainLabel={u.reintentar}
-        secondaryActions={[{ label: u.volver, onClick: () => navigate(localPath('/juegos')) }]}
+        secondaryActions={[{ label: `← ${nombreDeRuta('/juegos', lang)}`, onClick: () => navigate(localPath('/juegos')) }]}
         user={user} lang={lang}
       />
     )

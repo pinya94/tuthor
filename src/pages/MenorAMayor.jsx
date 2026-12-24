@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -123,7 +124,7 @@ export default function MenorAMayor() {
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="inline-block text-center text-white/30 hover:text-white/60 text-sm mb-6 self-start transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
 
 

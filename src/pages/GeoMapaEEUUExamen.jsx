@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -201,7 +202,7 @@ export default function GeoMapaEEUUExamen() {
           </button>
           <Link to={backPath ? localPath(backPath) : localPath('/estudiar/geografia/eeuu')}
             className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            <DondeVuelve to={backPath ? localPath(backPath) : localPath('/estudiar/geografia/eeuu')} />
           </Link>
         </div>
       </div>

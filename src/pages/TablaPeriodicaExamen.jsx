@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -424,7 +425,7 @@ export default function TablaPeriodicaExamen() {
             })}
           </div>
           <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
+            <DondeVuelve to={backTo} />
           </Link>
         </div>
       </div>
@@ -468,7 +469,7 @@ export default function TablaPeriodicaExamen() {
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver'}
+            <DondeVuelve to={backTo} />
           </Link>
         </div>
       </div>

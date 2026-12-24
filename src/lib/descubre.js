@@ -58,6 +58,18 @@ export function paginaDelTema(materia, tema) {
   return null
 }
 
+// Al revés: el juego propio de una página de estudio (sin idioma delante), o
+// null. El primero del tema en el catálogo que se pueda jugar en ese idioma.
+export function juegoDePagina(ruta, lang = 'es') {
+  for (const m of temario(lang)) for (const t of m.temas) {
+    if (paginaDelTema(m.id, t.id) !== ruta) continue
+    // El catálogo suele apuntar al examen del juego («fuerza-neta-test»)
+    const id = t.formatos.map(x => x.game?.replace(/-test$/, '')).find(x => GAMES[x]?.route?.startsWith('/juegos/') && disponibleEn(x, lang))
+    if (id) return { ruta: GAMES[id].route, titulo: tx(GAMES[id].label, lang) }
+  }
+  return null
+}
+
 // El hub de cada materia (lengua e inglés cuelgan de /estudiar/idiomas).
 const HUB = { lengua: '/estudiar/idiomas/espanol', ingles: '/estudiar/idiomas/ingles' }
 export const hubDeMateria = materia => HUB[materia] || `/estudiar/${materia}`
@@ -102,6 +114,15 @@ export function relacionados(id, lang = 'es') {
   const vistos = new Set()
   const unicos = items.filter(i => i.ruta && !vistos.has(i.ruta) && vistos.add(i.ruta))
   return { tema: t.label, materia: m.label, hub: hubDeMateria(m.id), pagina, items: unicos.slice(0, 7) }
+}
+
+// Cómo se llama el sitio al que lleva un enlace de vuelta: «Todos los juegos»,
+// «Álgebra», «Economía»… (dic-2026: había «← Volver» que no decían adónde).
+export function nombreDeRuta(ruta, lang = 'es') {
+  const r = String(ruta ?? '').replace(/^\/(en|ca)(?=\/|$)/, '').replace(/[?#].*$/, '').replace(/\/$/, '')
+  if (r === '/juegos') return tx({ es: 'Todos los juegos', en: 'All games', ca: 'Tots els jocs' }, lang)
+  if (r === '/estudiar') return tx({ es: 'Estudiar', en: 'Study', ca: 'Estudiar' }, lang)
+  return (r && indice(lang).find(e => e.ruta === r)?.label) || null
 }
 
 // El id de la página a partir de la URL: /juegos/<slug> o /examen/<id>.

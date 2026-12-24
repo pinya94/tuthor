@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -43,7 +44,7 @@ const GOALS_COUNT = 3
 const UI = {
   es: {
     titulo: 'NumPath', desc: 'Navega por la cuadrícula y alcanza una meta con la puntuación exacta',
-    volver: '← Volver', empezar: '¡Empezar! →', salir: '← Salir',
+    empezar: '¡Empezar! →', salir: '← Salir',
     puntuacion: 'Puntuación', meta: 'Meta', tiempo: 'Tiempo',
     tableros: 'Tableros', tiempoAgotado: '¡Tiempo agotado!',
     compartir: '🔗 Compartir resultado', reintentar: 'Intentarlo de nuevo',
@@ -59,7 +60,7 @@ const UI = {
   },
   en: {
     titulo: 'NumPath', desc: 'Navigate the grid and reach a goal with the exact score',
-    volver: '← Back', empezar: 'Start! →', salir: '← Exit',
+    empezar: 'Start! →', salir: '← Exit',
     puntuacion: 'Score', meta: 'Goal', tiempo: 'Time',
     tableros: 'Boards', tiempoAgotado: 'Time is up!',
     compartir: '🔗 Share result', reintentar: 'Try again',
@@ -75,7 +76,7 @@ const UI = {
   },
   ca: {
     titulo: 'NumPath', desc: 'Navega per la quadrícula i arriba a una meta amb la puntuació exacta',
-    volver: '← Tornar', empezar: 'Comença! →', salir: '← Sortir',
+    empezar: 'Comença! →', salir: '← Sortir',
     puntuacion: 'Puntuació', meta: 'Meta', tiempo: 'Temps',
     tableros: 'Taulers', tiempoAgotado: 'Temps esgotat!',
     compartir: '🔗 Compartir resultat', reintentar: 'Tornar-ho a provar',
@@ -356,7 +357,7 @@ export default function NumPath() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {u.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="numpath" titulo={u.titulo} sub={u.desc} />
 

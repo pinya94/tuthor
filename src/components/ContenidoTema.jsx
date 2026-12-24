@@ -1,4 +1,5 @@
 import { CONTENIDO_TEMA } from '../data/estudioTemaContenido'
+import AsiSePractica from './AsiSePractica'
 import PracticaArriba from './PracticaArriba'
 import ProfeComparte from './ProfeComparte'
 import TemaSchema from './TemaSchema'
@@ -87,6 +88,8 @@ export default function ContenidoTema({ tema, lang = 'es', className = '', pract
           ))}
         </ul>
       </section>
+
+      <AsiSePractica className={BLOQUE} />
 
       {practica && <div id="practica" className="scroll-mt-20">{practica}</div>}
 

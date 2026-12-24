@@ -8,11 +8,11 @@ import BreadcrumbSchema from './BreadcrumbSchema'
 export default function MigasExamen({ id, titulo, path }) {
   const { tr, lang, localPath } = useLang()
   const rel = relacionados(id, lang)
-  if (!rel?.hub || !path) return null
+  if (!path) return null
   const pasos = [
     { name: tr({ es: 'Estudiar', en: 'Study', ca: 'Estudiar' }), path: '/estudiar' },
-    { name: rel.materia, path: rel.hub },
-    ...(rel.pagina ? [{ name: rel.tema, path: rel.pagina }] : []),
+    ...(rel?.hub ? [{ name: rel.materia, path: rel.hub }] : []),
+    ...(rel?.pagina ? [{ name: rel.tema, path: rel.pagina }] : []),
   ]
   return (
     <nav aria-label={tr({ es: 'Dónde estás', en: 'Breadcrumb', ca: 'On ets' })} className="text-white/45 text-xs mb-5 text-center">

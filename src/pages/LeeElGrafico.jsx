@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -186,7 +187,7 @@ export default function LeeElGrafico() {
         <div className="w-full max-w-md">
           <Link to={localPath('/juegos')}
             className="inline-block text-center text-white/30 hover:text-white/60 text-sm mb-6 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="lee-el-grafico"
             badge={tr({ es: 'Matemáticas · Estadística', en: 'Maths · Statistics', ca: 'Matemàtiques · Estadística' })}

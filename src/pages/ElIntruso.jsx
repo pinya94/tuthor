@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
@@ -26,7 +27,7 @@ const SECS_WRONG   = 15   // seconds removed on wrong answer
 const UI = {
   es: {
     titulo: 'El Intruso', desc: 'Cuatro palabras, una no encaja. ¡A contrarreloj!',
-    volver: '← Volver', empezar: '¡Empezar! →',
+    empezar: '¡Empezar! →',
     reglas: 'Reglas', comoFunciona: 'Cómo funciona',
     tiempoTotal: 'Tiempo total', alAcertar: 'Acierto', alFallar: 'Error',
     paso1: 'Aparecen 4 palabras en pantalla', paso2: 'Elige la que NO encaja con las demás',
@@ -42,7 +43,7 @@ const UI = {
   },
   en: {
     titulo: 'Odd One Out', desc: 'Four words, one does not fit. Beat the clock!',
-    volver: '← Back', empezar: 'Start! →',
+    empezar: 'Start! →',
     reglas: 'Rules', comoFunciona: 'How it works',
     tiempoTotal: 'Total time', alAcertar: 'Correct', alFallar: 'Wrong',
     paso1: '4 words appear on screen', paso2: 'Pick the one that does NOT belong',
@@ -58,7 +59,7 @@ const UI = {
   },
   ca: {
     titulo: "L'Intrús", desc: 'Quatre paraules, una no hi encaixa. A contrarellotge!',
-    volver: '← Tornar', empezar: 'Comença! →',
+    empezar: 'Comença! →',
     reglas: 'Regles', comoFunciona: 'Com funciona',
     tiempoTotal: 'Temps total', alAcertar: 'Encert', alFallar: 'Error',
     paso1: 'Apareixen 4 paraules a la pantalla', paso2: 'Tria la que NO hi encaixa amb les altres',
@@ -262,7 +263,7 @@ export default function ElIntruso() {
 
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {u.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
 
           <CabeceraJuego slug="intruso" titulo={u.titulo} sub={u.desc} />
