@@ -1,4 +1,5 @@
 import { useLang } from '../context/LangContext'
+import TituloHub from '../components/TituloHub'
 import SEOHead from '../components/SEOHead'
 import { ArteMateria } from '../components/arte/materias'
 import TarjetaArte from '../components/TarjetaArte'
@@ -56,9 +57,7 @@ export default function MusicaIndex() {
         <p className="text-white/40 text-sm mb-1">
           {tr({ es: 'Estudiar · Música', en: 'Study · Music', ca: 'Estudiar · Música' })}
         </p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
-          {tr({ es: 'Elige un tema', en: 'Pick a topic', ca: 'Tria un tema' })}
-        </h1>
+        <TituloHub id="musica" />
         <p className="text-white/40 mt-1 text-sm">
           {tr({ es: 'Lenguaje musical para todos los niveles', en: 'Music theory for all levels', ca: 'Llenguatge musical per a tots els nivells' })}
         </p>

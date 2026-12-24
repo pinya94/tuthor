@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
@@ -145,7 +146,7 @@ export default function TemaEstudioExtra({ slug }) {
         </p>
         <div className="flex items-center gap-4">
           <span className="text-5xl">{tema.emoji}</span>
-          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta?.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{tituloVisible(meta?.title)}</h1>
         </div>
       </div>
 

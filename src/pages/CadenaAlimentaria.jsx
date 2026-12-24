@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -11,6 +12,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Mecánica: "construye la cadena". Se sortea una cadena real (p. ej. hierba →
@@ -40,7 +42,7 @@ const UI = {
     p1: 'Se baraja una cadena alimentaria real: hierba, conejo, zorro, águila...',
     p2: 'Toca las fichas en el orden correcto — del productor al último eslabón (a veces un depredador, a veces un descomponedor).',
     time: 'Tiempo', timeVal: '40 segundos', pts: 'Puntos', ptsVal: 'Ficha correcta +1 y +1s (hasta 30 s) · Fallo −1 y −2s',
-    volver: '← Volver', empezar: '🌿 ¡Empezar!', salir: '← Salir',
+    empezar: '🌿 ¡Empezar!', salir: '← Salir',
     empiezaPor: 'Empieza por:',
     finPartida: 'Partida terminada', reintentar: '🌿 Nueva partida', cambiarDif: 'Cambiar dificultad',
     aciertosLbl: 'Fichas correctas', cadenasLbl: 'Cadenas completas',
@@ -53,7 +55,7 @@ const UI = {
     p1: 'A real food chain gets shuffled: grass, rabbit, fox, eagle...',
     p2: 'Tap the tiles in the right order — from the producer to the last link (sometimes a predator, sometimes a decomposer).',
     time: 'Time', timeVal: '40 seconds', pts: 'Points', ptsVal: 'Right tile +1 and +1s (up to 30s) · Wrong −1 and −2s',
-    volver: '← Back', empezar: '🌿 Start!', salir: '← Exit',
+    empezar: '🌿 Start!', salir: '← Exit',
     empiezaPor: 'Start with:',
     finPartida: 'Game over', reintentar: '🌿 New game', cambiarDif: 'Change difficulty',
     aciertosLbl: 'Correct tiles', cadenasLbl: 'Chains completed',
@@ -66,7 +68,7 @@ const UI = {
     p1: 'Es barreja una cadena alimentària real: herba, conill, guineu, àliga...',
     p2: 'Toca les fitxes en l\'ordre correcte — del productor a l\'últim esglaó (a vegades un depredador, a vegades un descomponedor).',
     time: 'Temps', timeVal: '40 segons', pts: 'Punts', ptsVal: 'Fitxa correcta +1 i +1s (fins a 30 s) · Errada −1 i −2s',
-    volver: '← Enrere', empezar: '🌿 Comença!', salir: '← Sortir',
+    empezar: '🌿 Comença!', salir: '← Sortir',
     empiezaPor: 'Comença per:',
     finPartida: 'Partida acabada', reintentar: '🌿 Nova partida', cambiarDif: 'Canvia dificultat',
     aciertosLbl: 'Fitxes correctes', cadenasLbl: 'Cadenes completes',
@@ -104,7 +106,7 @@ function DifficultyScreen({ onSelect, t, l }) {
       <div className="max-w-md w-full flex flex-col items-center">
         <Link to={localPath('/juegos')}
           className="text-center self-start text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-          {t.volver}
+          <DondeVuelve to={localPath('/juegos')} />
         </Link>
         <CabeceraJuego slug="cadena-alimentaria" badge={t.badge} titulo={t.titulo} sub={t.sub} />
 
@@ -309,7 +311,8 @@ export default function CadenaAlimentaria() {
             {streak >= 3 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
           </p>
         </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
+        <div className="flex flex-col items-center gap-1 shrink-0">
+        <div className="relative w-14 h-14">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -319,6 +322,8 @@ export default function CadenaAlimentaria() {
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
           </div>
+        </div>
+        <TerminarPartida onTerminar={() => { clearTimeout(nextChainTimeoutRef.current); setScreen('end') }} />
         </div>
       </div>
 

@@ -8,42 +8,26 @@
 // pone DESPUÉS del contenido (marcado con data-fin-contenido-tema) y lo
 // ofrece aquí, con un «ver todas las opciones» que baja hasta ellas.
 // Si la página no ofrece ninguno, no se pinta nada.
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
-
-const ES_PRACTICA = /\/(juegos|examen)\//
-
-function buscarPractica() {
-  const fin = document.querySelector('[data-fin-contenido-tema]')
-  if (!fin) return null
-  const despues = [...document.querySelectorAll('a[href]')].filter(x =>
-    (fin.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) && ES_PRACTICA.test(x.getAttribute('href')))
-  // Un juego antes que un examen: es lo que hace quedarse (Analytics)
-  const a = despues.find(x => /\/juegos\//.test(x.getAttribute('href'))) ?? despues[0]
-  if (!a) return null
-  const titulo = (a.querySelector('h2, h3')?.textContent || a.textContent || '').replace(/\s+/g, ' ').replace(/→/g, '').trim()
-  return { href: a.getAttribute('href'), titulo: titulo.slice(0, 80), juego: /\/juegos\//.test(a.getAttribute('href')) }
-}
+import { usePracticaDelTema } from '../lib/practicaDelTema'
+import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
 
 export default function PracticaArriba() {
   const { tr } = useLang()
-  const [p, setP] = useState(null)
-  useEffect(() => {
-    // Una vuelta de pintado para que la página haya puesto sus tarjetas
-    const id = requestAnimationFrame(() => setP(buscarPractica()))
-    return () => cancelAnimationFrame(id)
-  }, [])
+  const p = usePracticaDelTema()
   if (!p) return null
+  const slug = slugDeRuta(p.href)
   const bajar = () => document.querySelector('[data-fin-contenido-tema]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
-    <div className="max-w-2xl mx-auto w-full mb-5 rounded-2xl border border-amber-400/30 bg-amber-400/[0.07] px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="max-w-2xl mx-auto w-full mb-5 rounded-2xl border border-amber-400/30 bg-amber-400/[0.07] px-3.5 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      {slug && ARTE_JUEGOS[slug] && <ArteJuego slug={slug} className="w-20 sm:w-28 aspect-video shrink-0 rounded-lg bg-[#141b2e]" />}
       <div className="min-w-0 flex-1">
         <p className="text-amber-200/80 text-[11px] font-bold uppercase tracking-widest">
           {p.juego ? tr({ es: 'Aprende este tema jugando', en: 'Learn this topic by playing', ca: 'Aprèn aquest tema jugant' }) : tr({ es: 'Ponte a prueba', en: 'Test yourself', ca: 'Posa’t a prova' })}
         </p>
-        <p className="text-white font-bold leading-snug truncate">{p.titulo}</p>
+        <p className="text-white font-bold leading-snug line-clamp-2">{p.titulo}</p>
       </div>
       <Link to={p.href} onClick={() => trackEvent('cta_practica_arriba', { item_id: p.href })}
         className="shrink-0 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black px-4 py-2 text-sm">

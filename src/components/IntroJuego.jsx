@@ -16,12 +16,12 @@ export function ComoSeJuega({ children }) {
   const { tr } = useLang()
   return (
     <div className="mt-2">
-      <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
+      <h2><button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
         className="mx-auto flex items-center gap-2 text-white/55 hover:text-white text-sm font-semibold py-2 transition-colors">
         <Bombilla className="w-4 h-4" />
         {abierto ? tr({ es: 'Ocultar', en: 'Hide', ca: 'Amagar' }) : tr({ es: '¿Cómo se juega?', en: 'How to play', ca: 'Com es juga?' })}
         <svg viewBox="0 0 24 24" className={`w-4 h-4 transition-transform ${abierto ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-      </button>
+      </button></h2>
       {/* Siempre en el HTML, solo oculto: con «abierto &&» el texto no existía
           hasta pulsar, y el buscador veía cada juego como un título y un botón
           (~200 caracteres; memoria «adsense-contenido-poco-valor»). */}

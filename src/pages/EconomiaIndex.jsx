@@ -1,4 +1,5 @@
 import { useLang } from '../context/LangContext'
+import TituloHub from '../components/TituloHub'
 import SEOEstatico from '../components/SEOEstatico'
 import { ArteMateria } from '../components/arte/materias'
 import TarjetaArte from '../components/TarjetaArte'
@@ -16,9 +17,7 @@ export default function EconomiaIndex() {  const { lang, localPath, tr } = useL
         <p className="text-white/40 text-sm mb-1">
           {ca ? 'Estudiar · Economia' : en ? 'Study · Economics' : 'Estudiar · Economía'}
         </p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
-          {ca ? 'Tria un tema' : en ? 'Pick a topic' : 'Elige un tema'}
-        </h1>
+        <TituloHub id="economia" />
         <p className="text-white/40 mt-1 text-sm">
           {ca ? 'Finances personals, el mercat i l\'empresa' : en ? 'Personal finance, markets and business' : 'Finanzas personales, el mercado y la empresa'}
         </p>

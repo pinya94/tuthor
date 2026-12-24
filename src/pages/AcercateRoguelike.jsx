@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { generarPuzzle, aplicar, OP_STYLE } from '../lib/mathEngine'
 import { useLang } from '../context/LangContext'
@@ -46,7 +47,7 @@ const MEJORAS_POOL = {
 const AUI = {
   es: {
     titulo: 'Modo Roguelike', desc: 'Supera niveles, elige mejoras, llega lo más lejos posible',
-    volver: '← Volver', empezar: '¡Empezar run!', clasico: '¿Prefieres entrenar sin presión? → Modo clásico',
+    empezar: '¡Empezar run!', clasico: '¿Prefieres entrenar sin presión? → Modo clásico',
     vidas: 'Vidas', sinVidas: 'Sin vidas — un fallo y termina', tiempo: 'Tiempo', objetivo: 'Objetivo',
     numeros: 'Números', cartas: 'cartas para combinar', operaciones: 'Operaciones', puntos: 'Puntos',
     puntosDesc: 'Tiempo sobrante × 10 por nivel acertado', mejoras: 'Mejoras', mejorasDesc: 'Cada 3 niveles elige una mejora permanente',
@@ -67,7 +68,7 @@ const AUI = {
   },
   en: {
     titulo: 'Roguelike Mode', desc: 'Beat levels, pick upgrades, go as far as you can',
-    volver: '← Back', empezar: 'Start run!', clasico: 'Prefer stress-free practice? → Classic mode',
+    empezar: 'Start run!', clasico: 'Prefer stress-free practice? → Classic mode',
     vidas: 'Lives', sinVidas: 'No lives — one miss and it is over', tiempo: 'Time', objetivo: 'Target',
     numeros: 'Numbers', cartas: 'cards to combine', operaciones: 'Operations', puntos: 'Points',
     puntosDesc: 'Remaining time × 10 per correct level', mejoras: 'Upgrades', mejorasDesc: 'Every 3 levels pick a permanent upgrade',
@@ -88,7 +89,7 @@ const AUI = {
   },
   ca: {
     titulo: 'Mode Roguelike', desc: 'Supera nivells, tria millores, arriba tan lluny com puguis',
-    volver: '← Tornar', empezar: 'Comença la partida!', clasico: 'Prefereixes entrenar sense pressió? → Mode clàssic',
+    empezar: 'Comença la partida!', clasico: 'Prefereixes entrenar sense pressió? → Mode clàssic',
     vidas: 'Vides', sinVidas: 'Sense vides — un error i s\'acaba', tiempo: 'Temps', objetivo: 'Objectiu',
     numeros: 'Números', cartas: 'cartes per combinar', operaciones: 'Operacions', puntos: 'Punts',
     puntosDesc: 'Temps sobrant × 10 per nivell encertat', mejoras: 'Millores', mejorasDesc: 'Cada 3 nivells tria una millora permanent',
@@ -436,7 +437,7 @@ export default function AcercateRoguelike() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {au.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="acercate" titulo={au.titulo} sub={au.desc} />
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-5 w-fit mx-auto">

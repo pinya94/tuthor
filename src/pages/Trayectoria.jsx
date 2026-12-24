@@ -9,6 +9,7 @@ import SEOHead from '../components/SEOHead'
 import { POOLS } from '../data/trayectoriaLevels'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { useEsperas } from '../lib/esperas'
 import {
@@ -622,7 +623,8 @@ export default function Trayectoria() {
           <p className="text-white font-bold text-lg">{score} {l === 'es' ? 'goles' : l === 'en' ? 'goals' : 'gols'}</p>
         </SelectorNivel>
         {/* Timer circle */}
-        <div className="relative w-14 h-14 shrink-0">
+        <div className="flex flex-col items-center gap-1 shrink-0">
+        <div className="relative w-14 h-14">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -635,6 +637,8 @@ export default function Trayectoria() {
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
           </div>
+        </div>
+        <TerminarPartida onTerminar={() => { olvida(); setScreen('end') }} />
         </div>
       </div>
 

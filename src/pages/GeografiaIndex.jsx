@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import TituloHub from '../components/TituloHub'
 import { nivelesDeTema } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
 import TemarioGrid from '../components/TemarioGrid'
@@ -138,9 +139,7 @@ export default function GeografiaIndex() {
         <p className="text-white/40 text-sm mb-1">
           {ca ? 'Estudiar · Geografia' : en ? 'Study · Geography' : 'Estudiar · Geografía'}
         </p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
-          {ca ? 'Tria una regió' : en ? 'Pick a region' : 'Elige una región'}
-        </h1>
+        <TituloHub id="geografia" />
         <p className="text-white/40 mt-1 text-sm">
           {ca ? 'Selecciona quina zona del món vols repassar'
             : en ? 'Select the part of the world you want to revise'

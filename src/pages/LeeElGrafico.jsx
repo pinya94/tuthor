@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -12,6 +13,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -185,7 +187,7 @@ export default function LeeElGrafico() {
         <div className="w-full max-w-md">
           <Link to={localPath('/juegos')}
             className="inline-block text-center text-white/30 hover:text-white/60 text-sm mb-6 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="lee-el-grafico"
             badge={tr({ es: 'Matemáticas · Estadística', en: 'Maths · Statistics', ca: 'Matemàtiques · Estadística' })}
@@ -256,10 +258,7 @@ export default function LeeElGrafico() {
       <SEOHead title={seoTitle} description={seoDesc} path="/juegos/lee-el-grafico" lang={lang} />
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3 mb-3">
-          <button type="button" onClick={() => setFase('intro')}
-            className="text-white/40 hover:text-white text-[13px] font-bold transition-colors">
-            ← {tr({ es: 'Salir', en: 'Exit', ca: 'Sortir' })}
-          </button>
+          <TerminarPartida onTerminar={() => { olvida(); if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') } }} />
           <span className={`text-[13px] font-black tabular-nums ${timeLeft <= 10 ? 'text-red-400' : 'text-white/60'}`}>
             ⏱ {timeLeft}s
           </span>

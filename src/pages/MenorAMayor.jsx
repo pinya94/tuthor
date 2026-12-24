@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +12,7 @@ import TimelineBoard from '../components/TimelineBoard'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Corazon } from '../components/Iconos'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -65,6 +67,21 @@ export default function MenorAMayor() {
     startRef.current = Date.now()
   }
 
+  function terminar(puntos, ordenadas) {
+    olvida()
+    if (user && !saved) {
+      setSaved(true)
+      const t = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
+      saveActivity(user.uid, {
+        type: 'juego', game: 'menor-a-mayor', category: difId,
+        score: puntos, passed: ordenadas >= 6, timeSpent: t,
+        coinsEarned: computeCoins('menor-a-mayor', { score: puntos }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    }
+    setFase('fin')
+  }
+
   function colocar(slot) {
     if (phase !== 'placing' || !current) return
     const correct = posicionCorrecta(current, recta)
@@ -84,17 +101,7 @@ export default function MenorAMayor() {
 
     espera(() => {
       if (vidasR <= 0 || pending.length === 0) {
-        if (user && !saved) {
-          setSaved(true)
-          const t = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
-          saveActivity(user.uid, {
-            type: 'juego', game: 'menor-a-mayor', category: difId,
-            score: scoreN, passed: colN >= 6, timeSpent: t,
-            coinsEarned: computeCoins('menor-a-mayor', { score: scoreN }),
-            userName: user.displayName, userPhoto: user.photoURL,
-          }).catch(() => {})
-        }
-        setFase('fin'); return
+        terminar(scoreN, colN); return
       }
       setCurrent(pending[0]); setPending(p => p.slice(1))
       setPhase('placing'); setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
@@ -117,7 +124,7 @@ export default function MenorAMayor() {
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="inline-block text-center text-white/30 hover:text-white/60 text-sm mb-6 self-start transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
 
 
@@ -214,8 +221,9 @@ export default function MenorAMayor() {
         </div>
       </div>
 
-      <div className="px-4 sm:px-8 pt-2 shrink-0">
+      <div className="px-4 sm:px-8 pt-2 shrink-0 flex items-start justify-between gap-2">
         <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={empezar} racha={vidas === MAX_VIDAS ? colocadas : 0} />
+        <TerminarPartida onTerminar={() => terminar(score, colocadas)} className="mt-2" />
       </div>
 
       <TimelineBoard

@@ -1,4 +1,5 @@
 import { useLang } from '../context/LangContext'
+import TituloHub from '../components/TituloHub'
 import SEOHead from '../components/SEOHead'
 import { ArteMateria } from '../components/arte/materias'
 import TarjetaArte from '../components/TarjetaArte'
@@ -46,7 +47,7 @@ export default function ArteIndex() {
       <div className="text-center mb-6">
         <ArteMateria id="arte" />
         <p className="text-white/40 text-sm mb-1">{tr({ es: 'Estudiar · Historia del Arte', en: 'Study · Art History', ca: 'Estudiar · Història de l’Art' })}</p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{tr({ es: 'Elige un tema', en: 'Pick a topic', ca: 'Tria un tema' })}</h1>
+        <TituloHub id="arte" />
         <p className="text-white/40 mt-1 text-sm">{tr({ es: 'Estilos, artistas y obras para ESO y Bachillerato', en: 'Styles, artists and works for secondary school', ca: 'Estils, artistes i obres per a ESO i Batxillerat' })}</p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto w-full">

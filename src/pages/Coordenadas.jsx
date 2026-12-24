@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -24,7 +25,7 @@ const UI = {
   es: {
     titulo: 'Coordenadas',
     desc: 'Mueve la latitud y la longitud hasta donde creas que está el país pedido y confirma. Cuanto más cerca en el mapa real, más puntos.',
-    volver: '← Volver', empezar: '¡Empezar! →',
+    empezar: '¡Empezar! →',
     comoFunciona: 'Cómo funciona',
     paso1: 'Se pide un país: toca el mapa donde creas que está (o afina con los sliders)',
     paso2: 'Sin prisa ni reloj — decide con calma y confirma cuando estés seguro',
@@ -46,7 +47,7 @@ const UI = {
   en: {
     titulo: 'Coordinates',
     desc: 'Move latitude and longitude to where you think the requested country is and confirm. The closer on the real map, the more points.',
-    volver: '← Back', empezar: 'Start! →',
+    empezar: 'Start! →',
     comoFunciona: 'How it works',
     paso1: 'A country is requested: tap the map where you think it is (or fine-tune with the sliders)',
     paso2: 'No rush, no clock — decide calmly and confirm once you are sure',
@@ -68,7 +69,7 @@ const UI = {
   ca: {
     titulo: 'Coordenades',
     desc: 'Mou la latitud i la longitud fins on creguis que és el país demanat i confirma. Com més a prop al mapa real, més punts.',
-    volver: '← Enrere', empezar: 'Comença! →',
+    empezar: 'Comença! →',
     comoFunciona: 'Com funciona',
     paso1: 'Es demana un país: toca el mapa on creguis que és (o afina amb els sliders)',
     paso2: 'Sense presses ni rellotge — decideix amb calma i confirma quan estiguis segur',
@@ -188,7 +189,7 @@ export default function Coordenadas() {
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {t.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
 
 

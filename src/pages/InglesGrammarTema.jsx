@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
@@ -65,9 +66,9 @@ export default function InglesGrammarTema() {
         </p>
         <div className="flex items-center gap-4">
           <span className="text-5xl">{tema.emoji}</span>
-          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta?.title ?? tema.titulo}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta ? tituloVisible(meta.title) : tema.titulo}</h1>
         </div>
-        <BotonPractica ejercicio={!!juego} />
+        {juego && <BotonPractica />}
       </div>
 
       <ContenidoTema tema={slug} lang={lang} practica={juego && <PracticaFrase tema={slug} filter={juego.state.filter} label={juego.state.label} idioma={juego.state.idioma} />} />

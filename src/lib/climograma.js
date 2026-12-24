@@ -280,9 +280,12 @@ function explicacionVieja(ronda, l) {
 
 function schemaVieja(ronda, l) {
   // Sin el dibujo, se da la tabla de datos.
-  const datos = ronda.T.map((t, i) => `${(INICIALES[l] ?? INICIALES.es)[i]} ${t}°C/${ronda.P[i]}mm`).join(', ')
+  const datos = tx(T(
+    `Datos de enero a diciembre. Temperatura (°C): ${ronda.T.join(', ')}. Lluvia (mm): ${ronda.P.join(', ')}.`,
+    `Data from January to December. Temperature (°C): ${ronda.T.join(', ')}. Rainfall (mm): ${ronda.P.join(', ')}.`,
+    `Dades de gener a desembre. Temperatura (°C): ${ronda.T.join(', ')}. Pluja (mm): ${ronda.P.join(', ')}.`), l)
   return {
-    question: `${datos}. ${enunciadoViejo(ronda, l)}`,
+    question: `${enunciadoViejo(ronda, l)} ${datos}`,
     correctAnswer: textoOpcion(ronda.bueno, ronda, l),
     wrongAnswers: ronda.opciones.filter(o => o !== ronda.bueno).map(o => textoOpcion(o, ronda, l)),
   }

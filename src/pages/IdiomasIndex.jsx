@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TituloHub from '../components/TituloHub'
 import { useLang } from '../context/LangContext'
 import SEOEstatico from '../components/SEOEstatico'
 import { ArteMateria } from '../components/arte/materias'
@@ -33,7 +34,7 @@ export default function IdiomasIndex() {
       <SEOEstatico path="/estudiar/idiomas" />
       <div className="text-center mb-8">
         <p className="text-white/40 text-sm mb-1">{tr({ es: 'Estudiar · Idiomas', en: 'Study · Languages', ca: 'Estudiar · Idiomes' })}</p>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">{tr({ es: 'Elige un idioma', en: 'Pick a language', ca: 'Tria un idioma' })}</h1>
+        <TituloHub id="idiomas" />
         <p className="text-white/40 mt-1 text-sm">{tr({ es: 'Gramática y ortografía', en: 'Grammar and spelling', ca: 'Gramàtica i ortografia' })}</p>
       </div>
 

@@ -196,3 +196,16 @@ npm run build     # prerender: falla si una URL del sitemap queda sin meta espec
 
 Y en el preview: jugar una partida (monedas + stats en perfil) y, como
 profesor, comprobar que aparece en "Asignar tarea".
+
+## Captura del juego (ficha, página de tema y Google Imágenes)
+
+Con el servidor de desarrollo en marcha y la ficha ya escrita:
+
+```
+node scripts/gen-capturas.mjs <slug>
+```
+
+Juega una ronda en cada idioma del juego, guarda `public/capturas/<idioma>/juego-<slug>.webp`,
+actualiza `src/data/capturas.js` y la anuncia en el sitemap. Mirar la imagen antes de subirla.
+`capturas.test.js` falla si un juego con ficha no tiene la suya. Los enlaces de vuelta llevan
+`<DondeVuelve to={…} />`, que dice adónde van; nunca «← Volver» a secas en una portada.

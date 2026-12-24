@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -241,7 +242,7 @@ export default function PuntoEquilibrioExamen() {
             ))}
           </div>
           <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={backTo} />
           </Link>
         </div>
       </div>
@@ -289,7 +290,7 @@ export default function PuntoEquilibrioExamen() {
             {tr({ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' })}
           </button>
           <Link to={backTo} className="block text-center w-full py-2 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={backTo} />
           </Link>
         </div>
       </div>

@@ -11,6 +11,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const REVEAL_MS = 3500 // lo justo para ver en el mapa dónde estaba
@@ -248,7 +249,7 @@ export default function RiosMontanas() {
             {streak >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{streak}</span>}
           </p>
         </SelectorNivel>
-        <span className="font-black text-white/70 tabular-nums">⏱️ {mmss(segundos)}</span>
+        <span className="flex flex-col items-end gap-1 font-black text-white/70 tabular-nums">⏱️ {mmss(segundos)}<TerminarPartida onTerminar={finish} /></span>
       </div>
       {/* Por dónde va el recorrido: cada mapa con lo que ya ha salido */}
       <div className="w-full max-w-[560px] flex gap-2 mb-3 px-1">

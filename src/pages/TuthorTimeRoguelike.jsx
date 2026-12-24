@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useNavigate, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -48,7 +49,7 @@ const UPGRADE_INFO = {
 const TUI = {
   es: {
     titulo: 'Tuthor Time', desc: 'Viaja en el tiempo enviando agentes al año correcto',
-    volver: '← Volver', empezar: '¡Empezar run!', clasico: '¿Prefieres el modo clásico? →',
+    empezar: '¡Empezar run!', clasico: '¿Prefieres el modo clásico? →',
     agentes: 'Agentes', tiempoPorEvento: 'Tiempo por evento', recuperacion: 'Recuperación',
     si: 'Sí', no: 'No', puntuacion: 'Puntuación',
     puntosDesc: 'Precisión × tiempo restante', mejoras: 'Mejoras', mejorasDesc: 'Cada 3 niveles elige una mejora',
@@ -67,7 +68,7 @@ const TUI = {
   },
   en: {
     titulo: 'Tuthor Time', desc: 'Travel through time by sending agents to the correct year',
-    volver: '← Back', empezar: 'Start run!', clasico: 'Prefer classic mode? →',
+    empezar: 'Start run!', clasico: 'Prefer classic mode? →',
     agentes: 'Agents', tiempoPorEvento: 'Time per event', recuperacion: 'Recovery',
     si: 'Yes', no: 'No', puntuacion: 'Score',
     puntosDesc: 'Accuracy × remaining time', mejoras: 'Upgrades', mejorasDesc: 'Every 3 levels pick an upgrade',
@@ -86,7 +87,7 @@ const TUI = {
   },
   ca: {
     titulo: 'Tuthor Time', desc: 'Viatja en el temps enviant agents a l\'any correcte',
-    volver: '← Tornar', empezar: 'Començar run!', clasico: 'Prefereixes el mode clàssic? →',
+    empezar: 'Començar run!', clasico: 'Prefereixes el mode clàssic? →',
     agentes: 'Agents', tiempoPorEvento: 'Temps per esdeveniment', recuperacion: 'Recuperació',
     si: 'Sí', no: 'No', puntuacion: 'Puntuació',
     puntosDesc: 'Precisió × temps restant', mejoras: 'Millores', mejorasDesc: 'Cada 3 nivells tria una millora',
@@ -470,7 +471,7 @@ export default function TuthorTimeRoguelike() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {tu.volver}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="tuthor-time" titulo={tu.titulo} sub={tu.desc} />
 

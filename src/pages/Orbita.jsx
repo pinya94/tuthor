@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -108,7 +109,7 @@ export default function Orbita() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         {head}
         <div className="max-w-xl w-full flex flex-col items-center">
-          <Link to={localPath('/juegos')} className="text-center text-white/30 hover:text-white/60 text-sm mb-6">{tr(T('← Volver', '← Back', '← Enrere'))}</Link>
+          <Link to={localPath('/juegos')} className="text-center text-white/30 hover:text-white/60 text-sm mb-6"><DondeVuelve to={localPath('/juegos')} /></Link>
           <CabeceraJuego slug="orbita" titulo={tr(T('Órbita', 'Orbit', 'Òrbita'))} sub={tr(T(`${MISIONES_POR_PARTIDA} misiones por el sistema solar y más allá. Sin reloj: piensa, lanza y aprende.`, `${MISIONES_POR_PARTIDA} missions across the solar system and beyond. No clock: think, launch and learn.`, `${MISIONES_POR_PARTIDA} missions pel sistema solar i més enllà. Sense rellotge: pensa, llança i aprèn.`))} />
           <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{tr(T('Elige nivel', 'Choose a level', 'Tria nivell'))}</p>
           <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-xl mb-2">

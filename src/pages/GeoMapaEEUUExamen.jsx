@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
@@ -81,7 +82,7 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey, lang
 }
 
 export default function GeoMapaEEUUExamen() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const location = useLocation()
   const { backPath } = location.state || {}
@@ -201,7 +202,7 @@ export default function GeoMapaEEUUExamen() {
           </button>
           <Link to={backPath ? localPath(backPath) : localPath('/estudiar/geografia/eeuu')}
             className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {en ? '← Back' : '← Volver'}
+            <DondeVuelve to={backPath ? localPath(backPath) : localPath('/estudiar/geografia/eeuu')} />
           </Link>
         </div>
       </div>
@@ -215,7 +216,7 @@ export default function GeoMapaEEUUExamen() {
       <div className="flex items-center justify-between mb-3">
         <Link to={backPath ? localPath(backPath) : localPath('/estudiar/geografia/eeuu')}
           className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">{en ? '← Exit' : '← Salir'}</Link>
-        <span className="text-white/40 text-sm font-bold">🗽 {en ? 'United States' : ca ? 'Estats Units' : 'Estados Unidos'} · {idx + 1}/{TOTAL}</span>
+        <div className="flex items-baseline gap-2"><h1 className="text-white text-base font-black">{tr({ es: 'Mapa de Estados Unidos', en: 'Map of the United States', ca: 'Mapa dels Estats Units' })}</h1><span className="text-white/45 text-sm font-bold tabular-nums">{idx + 1}/{TOTAL}</span></div>
       </div>
 
       <div className="mb-5">

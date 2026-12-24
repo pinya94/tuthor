@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -11,6 +12,7 @@ import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJueg
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -186,7 +188,7 @@ export default function EstadisticoExpres() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <CabeceraJuego slug="estadistico-expres" titulo={tr({ es: 'Estadístico Exprés', en: 'Quick Statistician', ca: 'Estadístic Exprés' })} sub={tr({ es: 'Calcula media, mediana, moda y rango a partir de datos reales', en: 'Calculate mean, median, mode and range from real data', ca: 'Calcula mitjana, mediana, moda i rang a partir de dades reals' })} />
 
@@ -279,9 +281,7 @@ export default function EstadisticoExpres() {
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-        </button>
+        <TerminarPartida onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
         <div className="flex items-center gap-3 text-sm text-white/50">
           <span className="text-white font-bold tabular-nums">📊 {score}</span>
           {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}

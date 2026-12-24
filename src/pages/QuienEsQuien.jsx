@@ -6,6 +6,7 @@ import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import TerminarPartida from '../components/TerminarPartida'
 import { ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
@@ -279,6 +280,7 @@ export default function QuienEsQuien() {
   const [combo, setCombo]           = useState(0)
   const [levelKey, setLevelKey]     = useState(0)
   const timerRef = useRef(null)
+  const guardadoRef = useRef(false)
   const timeRef  = useRef(TIME_START)
 
   // Timer
@@ -289,16 +291,26 @@ export default function QuienEsQuien() {
       setTimeLeft(timeRef.current)
       if (timeRef.current <= 0) {
         clearInterval(timerRef.current)
-        if (user && puntos > 0) {
-          saveActivity(user.uid, { type: 'juego', game: 'quien-es-quien', category: poolKey, score: puntos, passed: rondas > 0, timeSpent: 0, coinsEarned: computeCoins('quien-es-quien', { score: puntos }), userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
-        }
         setFase('fin')
       }
     }, 1000)
     return () => clearInterval(timerRef.current)
   }, [fase, levelKey])
 
+  // Al llegar al final, sea por el reloj, por fallos o con «Terminar». Aquí
+  // `puntos` está al día: dentro del intervalo valía siempre 0 y no se guardaba.
+  useEffect(() => {
+    if (fase !== 'fin' || puntos <= 0 || !user || guardadoRef.current) return
+    guardadoRef.current = true
+    saveActivity(user.uid, {
+      type: 'juego', game: 'quien-es-quien', category: poolKey, score: puntos, passed: rondas > 0, timeSpent: 0,
+      coinsEarned: computeCoins('quien-es-quien', { score: puntos }),
+      userName: user.displayName, userPhoto: user.photoURL,
+    }).catch(() => {})
+  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
+
   function startGame() {
+    guardadoRef.current = false
     timeRef.current = TIME_START
     setTimeLeft(TIME_START)
     setPuntos(0)
@@ -380,7 +392,6 @@ export default function QuienEsQuien() {
           setTimeLeft(timeRef.current)
           if (timeRef.current <= 0) {
             clearInterval(timerRef.current)
-            if (user && puntos > 0) saveActivity(user.uid, { type: 'juego', game: 'quien-es-quien', category: poolKey, score: puntos, passed: rondas > 0, timeSpent: 0, coinsEarned: computeCoins('quien-es-quien', { score: puntos }), userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
             setTimeout(() => setFase('fin'), 1200)
           } else {
             setTimeout(() => nuevaRonda(), 1500)
@@ -488,9 +499,7 @@ export default function QuienEsQuien() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-2 px-1">
-        <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {lang === 'ca' ? '← Sortir' : en ? '← Exit' : '← Salir'}
-        </button>
+        <TerminarPartida onTerminar={() => setFase('fin')} />
         <div className="flex items-center gap-3 text-sm text-white/50">
           {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}
           <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>

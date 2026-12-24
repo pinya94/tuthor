@@ -108,7 +108,7 @@ export default function PrimerosAuxiliosEscenario() {
       <div className="w-full max-w-md flex items-center justify-between mb-4">
         <Link to={localPath('/estudiar/vida-practica')}
           className="text-center text-white/30 hover:text-white/60 text-sm flex items-center gap-1 transition-colors">
-          {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+          {tr({ es: '← Vida práctica', en: '← Life skills', ca: '← Vida pràctica' })}
         </Link>
         {pantalla !== 'intro' && (
           <span className="text-white/30 text-sm font-mono">⏱️ {formatTiempo(elapsed)}</span>

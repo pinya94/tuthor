@@ -16,6 +16,7 @@
 // La versión estructurada por fases (progresión graduada, sin partitura
 // infinita) vive en /examen/musica — ver src/pages/MusicaExamen.jsx.
 
+import DondeVuelve from '../components/DondeVuelve'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -417,7 +418,7 @@ export default function PentagramaPath() {
         <div className="max-w-md w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
-            {tr({ es: '← Volver', en: '← Back', ca: '← Tornar' })}
+            <DondeVuelve to={localPath('/juegos')} />
           </Link>
           <div className="text-center mb-7">
             <ArteJuego slug="pentagrama-path" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />

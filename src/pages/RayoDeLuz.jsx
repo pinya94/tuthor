@@ -12,6 +12,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { Racha } from '../components/Iconos'
 import SelectorNivel from '../components/SelectorNivel'
+import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
@@ -231,7 +232,8 @@ export default function RayoDeLuz() {
             {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
           </p>
         </SelectorNivel>
-        <div className="relative w-14 h-14 shrink-0">
+        <div className="flex flex-col items-center gap-1 shrink-0">
+        <div className="relative w-14 h-14">
           <svg className="absolute inset-0" viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
             <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
@@ -241,6 +243,8 @@ export default function RayoDeLuz() {
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
           </div>
+        </div>
+        <TerminarPartida onTerminar={() => { clearTimeout(nextRef.current); setScreen('end') }} />
         </div>
       </div>
 
