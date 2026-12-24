@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   NIVELES, SALAS, nuevaPartida, pistasSala, calderaOk, intervaloCaldera, RANGO_CALDERA, sumaCarga,
-  belenFallos, copoFallos, origenCopo, N_COPO, postalesFallos, ciudad, POSTALES, salasDe,
+  belenFallos, copoFallos, origenCopo, N_COPO, postalesFallos, ciudad, POSTALES, salasDe, trasCifra, reanudarPartida, LISTO_PANEL, SIN_TIEMPO,
 } from '../../data/escape/tallerCongelado'
 import { PIEZAS } from '../queEstilo'
 
@@ -12,6 +12,34 @@ describe('El Taller Congelado', () => {
   it('versión exprés = 3 salas; completa = 6', () => {
     expect(salasDe('corta').length).toBe(3)
     expect(salasDe('completa').length).toBe(6)
+  })
+
+  it.each(['corta', 'completa'])('abre el panel antes de acabar el diálogo (%s)', duracion => {
+    const p = nuevaPartida('primaria', duracion, semilla(42))
+    const ultima = { ...p, fase: 'cifra', sala: p.salas.at(-1), resueltas: [...p.salas] }
+    const panel = trasCifra(ultima)
+    expect(panel).toMatchObject({ fase: 'panel', sala: null, cifras: p.cifras })
+    expect(panel.cola.lineas.slice(-1)).toEqual(LISTO_PANEL)
+    expect(reanudarPartida(JSON.parse(JSON.stringify(panel)))).toMatchObject({ fase: 'panel', cola: null })
+
+    const agotada = { ...panel, sinReloj: true, cola: { lineas: [SIN_TIEMPO], luego: null } }
+    expect(reanudarPartida(agotada)).toMatchObject({ fase: 'panel', sinReloj: true, cola: null })
+  })
+
+  it('recupera un plano antiguo con todas las cifras, incluso sin diálogo guardado', () => {
+    const p = nuevaPartida('primaria', 'corta', semilla(42))
+    const guardada = { ...p, fase: 'plano', sala: null, resueltas: [...p.salas], penal: 15 }
+    expect(reanudarPartida(guardada)).toEqual({ ...guardada, fase: 'panel', cola: null })
+  })
+
+  it('mantiene el plano si faltan cifras y la pantalla de cifra si aún no se ha cerrado', () => {
+    const p = nuevaPartida('primaria', 'corta', semilla(42))
+    const parcial = { ...p, fase: 'cifra', sala: p.salas[0], resueltas: [p.salas[0]] }
+    expect(trasCifra(parcial)).toMatchObject({ fase: 'plano', sala: null })
+    expect(reanudarPartida(trasCifra(parcial))).toMatchObject({ fase: 'plano', cola: null })
+
+    const ultima = { ...parcial, sala: p.salas.at(-1), resueltas: [...p.salas] }
+    expect(reanudarPartida(ultima)).toMatchObject({ fase: 'cifra', sala: ultima.sala })
   })
 
   for (const { id: nivel } of NIVELES) {

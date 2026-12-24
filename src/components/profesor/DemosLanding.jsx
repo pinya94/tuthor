@@ -13,6 +13,8 @@ import { ArteJuego } from '../arte'
 import { juegosDelCatalogo } from '../CatalogoJuegos'
 import VideoRetos from '../VideoRetos'
 
+// La página /profesores también sale en inglés; las de herramienta, no
+const CLASE = { es: '3.º ESO A', en: 'Class 9A', ca: '3r ESO A' }
 const NOMBRES = ['Marta', 'Iker', 'Nora', 'Bruno', 'Aitana', 'Leo', 'Uxue', 'Diego', 'Sara', 'Pau', 'Elena', 'Mario', 'Vera', 'Hugo', 'Alba', 'Nico', 'Julia', 'Enzo', 'Carla', 'Rubén']
 
 function Marco({ titulo, children, url = 'tuthor.es/profesor' }) {
@@ -49,12 +51,12 @@ function DemoAsistencia() {
   const [est, setEst] = useState({ 2: 'ausente', 5: 'retraso' })
   const nombres = NOMBRES.slice(0, 12)
   const etiqueta = {
-    presente: tr({ es: 'Presente', ca: 'Present' }), ausente: tr({ es: 'Falta', ca: 'Falta' }),
-    retraso: tr({ es: 'Retraso', ca: 'Retard' }), justificada: tr({ es: 'Justificada', ca: 'Justificada' }),
+    presente: tr({ es: 'Presente', en: 'Present', ca: 'Present' }), ausente: tr({ es: 'Falta', en: 'Absent', ca: 'Falta' }),
+    retraso: tr({ es: 'Retraso', en: 'Late', ca: 'Retard' }), justificada: tr({ es: 'Justificada', en: 'Excused', ca: 'Justificada' }),
   }
   const cuenta = e => nombres.filter((_, i) => (est[i] ?? 'presente') === e).length
   return (
-    <Marco titulo={`${tr({ es: 'Pasar lista', ca: 'Passar llista' })} · ${tr({ es: 'hoy', ca: 'avui' })}`}>
+    <Marco titulo={`${tr({ es: 'Pasar lista', en: 'Attendance', ca: 'Passar llista' })} · ${tr({ es: 'hoy', en: 'today', ca: 'avui' })}`}>
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
         {nombres.map((n, i) => {
           const e = est[i] ?? 'presente'
@@ -68,9 +70,9 @@ function DemoAsistencia() {
         })}
       </div>
       <p className="text-white/50 text-[11px] mt-3">
-        {cuenta('presente')} {tr({ es: 'presentes', ca: 'presents' })} · {cuenta('ausente')} {tr({ es: 'faltas', ca: 'faltes' })} · {cuenta('retraso')} {tr({ es: 'retrasos', ca: 'retards' })} · {cuenta('justificada')} {tr({ es: 'justificadas', ca: 'justificades' })}
+        {cuenta('presente')} {tr({ es: 'presentes', en: 'present', ca: 'presents' })} · {cuenta('ausente')} {tr({ es: 'faltas', en: 'absent', ca: 'faltes' })} · {cuenta('retraso')} {tr({ es: 'retrasos', en: 'late', ca: 'retards' })} · {cuenta('justificada')} {tr({ es: 'justificadas', en: 'excused', ca: 'justificades' })}
       </p>
-      <Pista>{tr({ es: 'Toca a un alumno para cambiarle el estado', ca: 'Toca un alumne per canviar-li l’estat' })}</Pista>
+      <Pista>{tr({ es: 'Toca a un alumno para cambiarle el estado', en: 'Tap a student to change their status', ca: 'Toca un alumne per canviar-li l’estat' })}</Pista>
     </Marco>
   )
 }
@@ -93,13 +95,13 @@ function DemoPlano() {
     setSale(n); setUltimos(u => [n, ...u].slice(0, 5))
   }
   return (
-    <Marco titulo={`${tr({ es: 'Aula', ca: 'Aula' })} · 3.º ESO A`}>
+    <Marco titulo={`${tr({ es: 'Aula', en: 'Classroom', ca: 'Aula' })} · ${tr(CLASE)}`}>
       <div className="flex flex-wrap gap-2 mb-3">
-        <button type="button" onClick={sortear} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white">🔀 {tr({ es: 'Sortear sitios', ca: 'Sortejar llocs' })}</button>
-        <button type="button" onClick={quienSale} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white">🎲 {tr({ es: '¿Quién sale a la pizarra?', ca: 'Qui surt a la pissarra?' })}</button>
+        <button type="button" onClick={sortear} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white">🔀 {tr({ es: 'Sortear sitios', en: 'Shuffle seats', ca: 'Sortejar llocs' })}</button>
+        <button type="button" onClick={quienSale} className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white">🎲 {tr({ es: '¿Quién sale a la pizarra?', en: 'Who’s up to the board?', ca: 'Qui surt a la pissarra?' })}</button>
       </div>
       <div className="rounded-lg bg-white/[0.07] py-1.5 text-center mb-2">
-        <span className="text-white/35 text-[9px] uppercase tracking-[0.3em] font-bold">{tr({ es: 'Pizarra', ca: 'Pissarra' })}</span>
+        <span className="text-white/35 text-[9px] uppercase tracking-[0.3em] font-bold">{tr({ es: 'Pizarra', en: 'Board', ca: 'Pissarra' })}</span>
       </div>
       <div className="grid grid-cols-5 gap-1.5">
         {orden.map((n, i) => (
@@ -113,8 +115,8 @@ function DemoPlano() {
           </button>
         ))}
       </div>
-      {sale && <p className="text-amber-300 text-sm font-black text-center mt-3">🙋 {sale} {tr({ es: 'sale a la pizarra', ca: 'surt a la pissarra' })}</p>}
-      <Pista>{tr({ es: 'Sortea, elige a alguien o toca una mesa para darle un punto', ca: 'Sorteja, tria algú o toca una taula per donar-li un punt' })}</Pista>
+      {sale && <p className="text-amber-300 text-sm font-black text-center mt-3">🙋 {sale} {tr({ es: 'sale a la pizarra', en: 'is up to the board', ca: 'surt a la pissarra' })}</p>}
+      <Pista>{tr({ es: 'Sortea, elige a alguien o toca una mesa para darle un punto', en: 'Shuffle, pick someone or tap a desk to give a point', ca: 'Sorteja, tria algú o toca una taula per donar-li un punt' })}</Pista>
     </Marco>
   )
 }
@@ -128,15 +130,15 @@ const coma = x => String(Math.round(x * 10) / 10).replace('.', ',')
 function DemoNotas() {
   const { tr } = useLang()
   const [pesos, setPesos] = useState([60, 20, 20])
-  const cols = [tr({ es: 'Examen', ca: 'Examen' }), tr({ es: 'Libreta', ca: 'Llibreta' }), tr({ es: 'Célula', ca: 'Cèl·lula' })]
+  const cols = [tr({ es: 'Examen', en: 'Exam', ca: 'Examen' }), tr({ es: 'Libreta', en: 'Notebook', ca: 'Llibreta' }), tr({ es: 'Célula', en: 'Cell', ca: 'Cèl·lula' })]
   const total = pesos.reduce((a, b) => a + b, 0) || 1
   const media = v => v.reduce((s, x, i) => s + x * pesos[i], 0) / total
   const cambia = (i, d) => setPesos(p => p.map((x, j) => j === i ? Math.max(0, Math.min(100, x + d)) : x))
   return (
-    <Marco titulo={`${tr({ es: 'Notas', ca: 'Notes' })} · 3.º ESO A`}>
+    <Marco titulo={`${tr({ es: 'Notas', en: 'Marks', ca: 'Notes' })} · ${tr(CLASE)}`}>
       <div className="rounded-xl border border-white/10 overflow-hidden">
-        <div className="grid grid-cols-[1fr_repeat(3,64px)_52px] bg-white/5 px-3 py-2 text-[10px] font-bold text-white/50 uppercase">
-          <span>{tr({ es: 'Alumno', ca: 'Alumne' })}</span>
+        <div className="grid grid-cols-[1fr_repeat(3,60px)_42px] sm:grid-cols-[1fr_repeat(3,64px)_56px] bg-white/5 px-2 sm:px-3 py-2 text-[9px] sm:text-[10px] font-bold text-white/50 uppercase">
+          <span>{tr({ es: 'Alumno', en: 'Student', ca: 'Alumne' })}</span>
           {cols.map((c, i) => (
             <span key={c} className="text-center">
               <span className={i === 2 ? 'text-teal-300' : ''}>{c}</span>
@@ -147,12 +149,12 @@ function DemoNotas() {
               </span>
             </span>
           ))}
-          <span className="text-center text-white/70 self-end">{tr({ es: 'Media', ca: 'Mitjana' })}</span>
+          <span className="text-center text-white/70 self-end">{tr({ es: 'Media', en: 'Avg', ca: 'Mitjana' })}</span>
         </div>
         {ALUMNOS_NOTAS.map(a => {
           const m = media(a.v)
           return (
-            <div key={a.n} className="grid grid-cols-[1fr_repeat(3,64px)_52px] items-center px-3 py-2 border-t border-white/5">
+            <div key={a.n} className="grid grid-cols-[1fr_repeat(3,60px)_42px] sm:grid-cols-[1fr_repeat(3,64px)_56px] items-center px-2 sm:px-3 py-2 border-t border-white/5">
               <span className="text-white text-[12px] font-semibold">{a.n}</span>
               {a.v.map((x, j) => <span key={j} className={`text-center text-[12px] font-black tabular-nums ${x >= 5 ? 'text-green-400' : 'text-red-400'}`}>{coma(x)}</span>)}
               <span className={`text-center text-[13px] font-black tabular-nums ${m >= 5 ? 'text-white' : 'text-red-300'}`}>{coma(m)}</span>
@@ -160,8 +162,8 @@ function DemoNotas() {
           )
         })}
       </div>
-      <p className="text-white/35 text-[10px] mt-2">{tr({ es: 'La columna «Célula» llegó sola, corregida, del examen de Tuthor.', ca: 'La columna «Cèl·lula» va arribar sola, corregida, de l’examen de Tuthor.' })}</p>
-      <Pista>{tr({ es: 'Cambia los porcentajes y mira cómo se recalcula la media', ca: 'Canvia els percentatges i mira com es recalcula la mitjana' })}</Pista>
+      <p className="text-white/35 text-[10px] mt-2">{tr({ es: 'La columna «Célula» llegó sola, corregida, del examen de Tuthor.', en: 'The “Cell” column came in by itself, already marked, from the Tuthor exam.', ca: 'La columna «Cèl·lula» va arribar sola, corregida, de l’examen de Tuthor.' })}</p>
+      <Pista>{tr({ es: 'Cambia los porcentajes y mira cómo se recalcula la media', en: 'Change the percentages and watch the average update', ca: 'Canvia els percentatges i mira com es recalcula la mitjana' })}</Pista>
     </Marco>
   )
 }
@@ -170,9 +172,9 @@ function DemoNotas() {
 function DemoBoletin() {
   const { tr } = useLang()
   const filas = [
-    [tr({ es: 'Examen tema 3', ca: 'Examen tema 3' }), '7,5'],
-    [tr({ es: 'Libreta', ca: 'Llibreta' }), '8'],
-    [tr({ es: 'La célula (Tuthor)', ca: 'La cèl·lula (Tuthor)' }), '9'],
+    [tr({ es: 'Examen tema 3', en: 'Unit 3 exam', ca: 'Examen tema 3' }), '7,5'],
+    [tr({ es: 'Libreta', en: 'Notebook', ca: 'Llibreta' }), '8'],
+    [tr({ es: 'La célula (Tuthor)', en: 'The cell (Tuthor)', ca: 'La cèl·lula (Tuthor)' }), '9'],
   ]
   return (
     <div className="relative">
@@ -180,21 +182,21 @@ function DemoBoletin() {
       <div className="relative rounded-md bg-white text-black p-5 sm:p-6 shadow-2xl -rotate-1 font-serif">
         <div className="flex items-start justify-between border-b-2 border-black pb-2">
           <div>
-            <p className="text-[10px] uppercase tracking-widest">{tr({ es: 'Boletín para familias', ca: 'Butlletí per a famílies' })}</p>
+            <p className="text-[10px] uppercase tracking-widest">{tr({ es: 'Boletín para familias', en: 'Report for families', ca: 'Butlletí per a famílies' })}</p>
             <p className="text-lg font-bold leading-tight">Marta García</p>
-            <p className="text-[11px]">3.º ESO A · {tr({ es: '1.er trimestre', ca: '1r trimestre' })}</p>
+            <p className="text-[11px]">{tr(CLASE)} · {tr({ es: '1.er trimestre', en: 'Term 1', ca: '1r trimestre' })}</p>
           </div>
           <p className="text-3xl font-black">7,9</p>
         </div>
-        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Notas', ca: 'Notes' })}</p>
+        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Notas', en: 'Marks', ca: 'Notes' })}</p>
         {filas.map(([a, b]) => (
           <div key={a} className="flex justify-between text-[12.5px] border-b border-dotted border-black/30 py-0.5"><span>{a}</span><span className="font-bold">{b}</span></div>
         ))}
-        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Asistencia', ca: 'Assistència' })}</p>
-        <p className="text-[12.5px]">2 {tr({ es: 'faltas', ca: 'faltes' })} (1 {tr({ es: 'justificada', ca: 'justificada' })}) · 1 {tr({ es: 'retraso', ca: 'retard' })}</p>
-        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Observaciones', ca: 'Observacions' })}</p>
-        <p className="text-[12.5px]">14 oct · {tr({ es: 'Muy buena exposición oral sobre la célula.', ca: 'Molt bona exposició oral sobre la cèl·lula.' })}</p>
-        <p className="text-[12.5px]">5 nov · {tr({ es: 'Olvida a menudo la libreta.', ca: 'Oblida sovint la llibreta.' })}</p>
+        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Asistencia', en: 'Attendance', ca: 'Assistència' })}</p>
+        <p className="text-[12.5px]">2 {tr({ es: 'faltas', en: 'absent', ca: 'faltes' })} (1 {tr({ es: 'justificada', en: 'excused', ca: 'justificada' })}) · 1 {tr({ es: 'retraso', en: 'late', ca: 'retard' })}</p>
+        <p className="text-[10px] uppercase tracking-widest mt-3 mb-1 font-sans font-bold">{tr({ es: 'Observaciones', en: 'Notes', ca: 'Observacions' })}</p>
+        <p className="text-[12.5px]">14 oct · {tr({ es: 'Muy buena exposición oral sobre la célula.', en: 'Very good talk about the cell.', ca: 'Molt bona exposició oral sobre la cèl·lula.' })}</p>
+        <p className="text-[12.5px]">5 nov · {tr({ es: 'Olvida a menudo la libreta.', en: 'Often forgets the notebook.', ca: 'Oblida sovint la llibreta.' })}</p>
       </div>
     </div>
   )
@@ -205,30 +207,30 @@ function DemoExamen() {
   const { tr } = useLang()
   const [entregado, setEntregado] = useState(false)
   const preguntas = [
-    { tipo: tr({ es: 'Tipo test', ca: 'Tipus test' }), q: tr({ es: '¿Qué orgánulo hace la fotosíntesis?', ca: 'Quin orgànul fa la fotosíntesi?' }), r: tr({ es: 'El cloroplasto', ca: 'El cloroplast' }), ok: true },
-    { tipo: tr({ es: 'Verdadero o falso', ca: 'Vertader o fals' }), q: tr({ es: 'Las células animales tienen pared celular.', ca: 'Les cèl·lules animals tenen paret cel·lular.' }), r: tr({ es: 'Verdadero', ca: 'Vertader' }), ok: false },
-    { tipo: tr({ es: 'Numérica', ca: 'Numèrica' }), q: tr({ es: '¿Cuántos cromosomas tiene una célula humana?', ca: 'Quants cromosomes té una cèl·lula humana?' }), r: '46', ok: true },
-    { tipo: tr({ es: 'Desarrollo', ca: 'Desenvolupament' }), q: tr({ es: 'Explica la diferencia entre mitosis y meiosis.', ca: 'Explica la diferència entre mitosi i meiosi.' }), r: tr({ es: 'La mitosis da dos células iguales…', ca: 'La mitosi dona dues cèl·lules iguals…' }), ok: null },
+    { tipo: tr({ es: 'Tipo test', en: 'Multiple choice', ca: 'Tipus test' }), q: tr({ es: '¿Qué orgánulo hace la fotosíntesis?', en: 'Which organelle carries out photosynthesis?', ca: 'Quin orgànul fa la fotosíntesi?' }), r: tr({ es: 'El cloroplasto', en: 'The chloroplast', ca: 'El cloroplast' }), ok: true },
+    { tipo: tr({ es: 'Verdadero o falso', en: 'True or false', ca: 'Vertader o fals' }), q: tr({ es: 'Las células animales tienen pared celular.', en: 'Animal cells have a cell wall.', ca: 'Les cèl·lules animals tenen paret cel·lular.' }), r: tr({ es: 'Verdadero', en: 'True', ca: 'Vertader' }), ok: false },
+    { tipo: tr({ es: 'Numérica', en: 'Numeric', ca: 'Numèrica' }), q: tr({ es: '¿Cuántos cromosomas tiene una célula humana?', en: 'How many chromosomes does a human cell have?', ca: 'Quants cromosomes té una cèl·lula humana?' }), r: '46', ok: true },
+    { tipo: tr({ es: 'Desarrollo', en: 'Long answer', ca: 'Desenvolupament' }), q: tr({ es: 'Explica la diferencia entre mitosis y meiosis.', en: 'Explain the difference between mitosis and meiosis.', ca: 'Explica la diferència entre mitosi i meiosi.' }), r: tr({ es: 'La mitosis da dos células iguales…', en: 'Mitosis gives two identical cells…', ca: 'La mitosi dona dues cèl·lules iguals…' }), ok: null },
   ]
   return (
-    <Marco titulo={tr({ es: 'Examen · La célula', ca: 'Examen · La cèl·lula' })} url="tuthor.es/clase">
+    <Marco titulo={tr({ es: 'Examen · La célula', en: 'Exam · The cell', ca: 'Examen · La cèl·lula' })} url="tuthor.es/clase">
       <div className="space-y-2">
         {preguntas.map(p => (
           <div key={p.q} className={`rounded-xl border px-3 py-2 ${!entregado || p.ok === null ? 'border-white/10 bg-white/[0.04]' : p.ok ? 'border-green-500/40 bg-green-500/10' : 'border-red-500/40 bg-red-500/10'}`}>
             <p className="text-white/40 text-[9.5px] uppercase font-bold">{p.tipo}</p>
             <p className="text-white text-[12.5px] font-semibold">{p.q}</p>
-            <p className="text-white/70 text-[12px] mt-0.5">→ {p.r} {entregado && (p.ok === null ? <span className="text-amber-300 text-[11px] font-bold">· {tr({ es: 'la corrige el profe', ca: 'la corregeix el professor' })}</span> : p.ok ? '✅' : '❌')}</p>
+            <p className="text-white/70 text-[12px] mt-0.5">→ {p.r} {entregado && (p.ok === null ? <span className="text-amber-300 text-[11px] font-bold">· {tr({ es: 'la corrige el profe', en: 'marked by the teacher', ca: 'la corregeix el professor' })}</span> : p.ok ? '✅' : '❌')}</p>
           </div>
         ))}
       </div>
       {entregado
         ? <div className="mt-3 flex items-center justify-between rounded-xl bg-teal-500/15 border border-teal-400/40 px-4 py-2.5">
-            <span className="text-white text-sm font-bold">{tr({ es: 'Corregido al momento', ca: 'Corregit al moment' })}</span>
+            <span className="text-white text-sm font-bold">{tr({ es: 'Corregido al momento', en: 'Marked straight away', ca: 'Corregit al moment' })}</span>
             <span className="text-white font-black text-xl">6,7<span className="text-white/50 text-sm">/10</span></span>
           </div>
-        : <button type="button" onClick={() => setEntregado(true)} className="mt-3 w-full rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black py-2.5 text-sm">{tr({ es: 'Entregar examen', ca: 'Lliurar examen' })}</button>}
-      {!entregado && <Pista>{tr({ es: 'Pulsa «Entregar» y mira cómo se corrige solo', ca: 'Prem «Lliurar» i mira com es corregeix sol' })}</Pista>}
-      {entregado && <button type="button" onClick={() => setEntregado(false)} className="block mx-auto mt-2 text-white/40 text-[11px] hover:text-white/70">↺ {tr({ es: 'Otra vez', ca: 'Una altra vegada' })}</button>}
+        : <button type="button" onClick={() => setEntregado(true)} className="mt-3 w-full rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black py-2.5 text-sm">{tr({ es: 'Entregar examen', en: 'Hand in the exam', ca: 'Lliurar examen' })}</button>}
+      {!entregado && <Pista>{tr({ es: 'Pulsa «Entregar» y mira cómo se corrige solo', en: 'Press “Hand in” and watch it mark itself', ca: 'Prem «Lliurar» i mira com es corregeix sol' })}</Pista>}
+      {entregado && <button type="button" onClick={() => setEntregado(false)} className="block mx-auto mt-2 text-white/40 text-[11px] hover:text-white/70">↺ {tr({ es: 'Otra vez', en: 'Again', ca: 'Una altra vegada' })}</button>}
     </Marco>
   )
 }
@@ -240,13 +242,13 @@ function DemoDeberes() {
   const alumnos = ['Marta', 'Iker', 'Nora', 'Bruno', 'Aitana']
   const notaDe = n => ({ Iker: 6.8, Bruno: 5.5, Aitana: 7.9 })[n] ?? 8
   return (
-    <Marco titulo={`${tr({ es: 'Tareas', ca: 'Tasques' })} · 3.º ESO A`}>
+    <Marco titulo={`${tr({ es: 'Tareas', en: 'Tasks', ca: 'Tasques' })} · ${tr(CLASE)}`}>
       <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 mb-3">
         <ArteJuego slug="microscopio" className="shrink-0 w-24 aspect-video rounded-md bg-white/[0.05]" />
         <div className="min-w-0">
-          <p className="text-white text-[13px] font-bold">{tr({ es: 'Bajo el Microscopio', ca: 'Sota el Microscopi' })}</p>
-          <p className="text-white/45 text-[11px]">{tr({ es: 'Para el viernes · toda la clase', ca: 'Per divendres · tota la classe' })}</p>
-          <p className="text-teal-300 text-[11px] font-bold">{Object.keys(hechos).length}/{alumnos.length} {tr({ es: 'hechas', ca: 'fetes' })}</p>
+          <p className="text-white text-[13px] font-bold">{tr({ es: 'Bajo el Microscopio', en: 'Under the Microscope', ca: 'Sota el Microscopi' })}</p>
+          <p className="text-white/45 text-[11px]">{tr({ es: 'Para el viernes · toda la clase', en: 'Due Friday · whole class', ca: 'Per divendres · tota la classe' })}</p>
+          <p className="text-teal-300 text-[11px] font-bold">{Object.keys(hechos).length}/{alumnos.length} {tr({ es: 'hechas', en: 'done', ca: 'fetes' })}</p>
         </div>
       </div>
       <div className="space-y-1.5">
@@ -254,12 +256,12 @@ function DemoDeberes() {
           <div key={n} className="flex items-center justify-between rounded-lg bg-white/[0.03] border border-white/5 px-3 py-1.5">
             <span className="text-white text-[12.5px] font-semibold">{n}</span>
             {hechos[n] != null
-              ? <span className="text-green-400 text-[11.5px] font-bold">✅ {tr({ es: 'Hecha', ca: 'Feta' })} · {coma(hechos[n])}</span>
-              : <button type="button" onClick={() => setHechos(h => ({ ...h, [n]: notaDe(n) }))} className="text-[11px] font-bold text-white/60 rounded-md border border-white/15 px-2 py-0.5 hover:bg-white/10">▶ {tr({ es: 'Que la juegue', ca: 'Que la jugui' })}</button>}
+              ? <span className="text-green-400 text-[11.5px] font-bold">✅ {tr({ es: 'Hecha', en: 'Done', ca: 'Feta' })} · {coma(hechos[n])}</span>
+              : <button type="button" onClick={() => setHechos(h => ({ ...h, [n]: notaDe(n) }))} className="text-[11px] font-bold text-white/60 rounded-md border border-white/15 px-2 py-0.5 hover:bg-white/10">▶ {tr({ es: 'Que la juegue', en: 'Let them play', ca: 'Que la jugui' })}</button>}
           </div>
         ))}
       </div>
-      <Pista>{tr({ es: 'Haz que un alumno juegue la tarea: se marca sola, con su nota', ca: 'Fes que un alumne jugui la tasca: es marca sola, amb la seva nota' })}</Pista>
+      <Pista>{tr({ es: 'Haz que un alumno juegue la tarea: se marca sola, con su nota', en: 'Make a student play the task: it ticks itself off, with the mark', ca: 'Fes que un alumne jugui la tasca: es marca sola, amb la seva nota' })}</Pista>
     </Marco>
   )
 }
@@ -312,7 +314,7 @@ function DemoJuegos() {
           </Link>
         ))}
       </div>
-      <p className="text-center mt-4"><Link to={localPath('/')} className="text-teal-300 hover:text-teal-200 font-bold text-sm">{tr({ es: 'Ver los más de 100 juegos →', ca: 'Veure els més de 100 jocs →' })}</Link></p>
+      <p className="text-center mt-4"><Link to={localPath('/')} className="text-teal-300 hover:text-teal-200 font-bold text-sm">{tr({ es: 'Ver los más de 100 juegos →', en: 'See all 100+ games →', ca: 'Veure els més de 100 jocs →' })}</Link></p>
     </div>
   )
 }

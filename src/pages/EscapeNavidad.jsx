@@ -19,7 +19,7 @@ import { Dialogo, Pistas, Aviso, mmss } from '../components/escape/Comun'
 import { SALA_COMPONENTE, NOCHE, BOTON_N } from '../components/escape/SalasNavidad'
 import {
   GUIA, PENALIZACION, CARAS, caraElfo, NIVELES, DURACIONES, SALAS, APRENDIDO, pistasSala,
-  intro, ANTES, DESPUES, LISTO_PANEL, CODIGO_MAL, FINAL, SIN_TIEMPO, puntosFinal, nuevaPartida,
+  intro, ANTES, CODIGO_MAL, FINAL, SIN_TIEMPO, puntosFinal, nuevaPartida, trasCifra, reanudarPartida, tieneTodasLasCifras,
   etiquetaPeso, objetivoCarga, ciudad, postal, SUSTANCIAS, ESTADOS, intervaloCaldera, ESTILO, nombrePiezaBelen,
 } from '../data/escape/tallerCongelado'
 
@@ -87,11 +87,10 @@ export default function EscapeNavidad() {
     setAhora(Date.now())
     trackEvent('escape_inicio', { item_id: 'taller-congelado', nivel, duracion })
   }
-  const continuar = () => { setAhora(Date.now()); setE({ ...guardada, cola: null }) }
+  const continuar = () => { setAhora(Date.now()); setE(reanudarPartida(guardada)) }
 
   const finCola = useCallback(() => setE(p => {
     const luego = p.cola?.luego
-    if (luego === 'panel') return { ...p, cola: null, fase: 'panel' }
     if (luego === 'resumen') return { ...p, cola: null, fase: 'resumen' }
     return { ...p, cola: null }
   }), [])
@@ -109,10 +108,6 @@ export default function EscapeNavidad() {
     trackEvent('escape_sala', { item_id: id })
   }
   const resuelta = () => setE(p => ({ ...p, fase: 'cifra', resueltas: [...p.resueltas, p.sala] }))
-  const trasCifra = () => setE(p => {
-    const todas = p.resueltas.length === p.salas.length
-    return { ...p, fase: 'plano', sala: null, cola: { lineas: todas ? [...DESPUES[p.sala], ...LISTO_PANEL] : DESPUES[p.sala], luego: todas ? 'panel' : null } }
-  })
   const codigo = e ? e.salas.map(id => e.cifras[id]).join('') : ''
   const arranca = intento => {
     if (intento !== codigo) {
@@ -258,7 +253,9 @@ export default function EscapeNavidad() {
             </div>
             <p className="text-white/60 font-bold">{tr(T2(`Posición ${e.salas.indexOf(sala.id) + 1} del código`, `Posició ${e.salas.indexOf(sala.id) + 1} del codi`))}</p>
             <p className="text-white text-lg sm:text-xl mt-4 text-left">💡 {tr(APRENDIDO[sala.id])}</p>
-            <button type="button" className={`${BOTON_N} mt-6`} onClick={trasCifra}>{tr(T2('Volver al plano ▸', 'Tornar al plànol ▸'))}</button>
+            <button type="button" className={`${BOTON_N} mt-6`} onClick={() => setE(trasCifra)}>{tr(tieneTodasLasCifras(e)
+              ? T2('Ir al panel ▸', 'Anar al panell ▸')
+              : T2('Volver al plano ▸', 'Tornar al plànol ▸'))}</button>
           </div>
         )}
 
