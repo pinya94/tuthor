@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
+import { IconoIntro } from '../components/IntroJuego'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
@@ -147,15 +150,9 @@ function Intro({ onStart, l }) {
   return (
     <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
-        <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">
-          {T('Matemáticas · Funciones', 'Maths · Functions', 'Matemàtiques · Funcions')}
-        </p>
-        <h1 className="text-3xl font-black text-white text-center mb-1">
-          🧤 {T('Examen Portero', 'Goalkeeper Exam', 'Examen Porter')}
-        </h1>
-        <p className="text-white/40 text-sm text-center mb-8">
-          {T('10 tiros · Calcula la zona y para el balón', '10 shots · Calculate the zone and save', '10 tirs · Calcula la zona i atura la pilota')}
-        </p>
+        <PortadaExamen id="portero-examen" path="/examen/portero" arte="portero"
+          titulo={{ es: "Examen Portero", en: "Goalkeeper Exam", ca: "Examen Porter" }}
+          sub={{ es: "Calcula la zona y para el balón", en: "Work out the zone and make the save", ca: "Calcula la zona i atura la pilota" }} datos={[{ es: "10 tiros", en: "10 shots", ca: "10 tirs" }, { es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }, { es: "Con explicación", en: "With explanations", ca: "Amb explicació" }]} />
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-5">
           {[
             ['📋', T('10 preguntas', '10 questions', '10 preguntes'), T('3 fáciles, 3 medias y 4 difíciles. Sin tiempo límite.', '3 easy, 3 medium and 4 hard. No time limit.', '3 fàcils, 3 mitjanes i 4 difícils. Sense límit de temps.')],
@@ -164,7 +161,7 @@ function Intro({ onStart, l }) {
             ['🏆', T('Puntuación final', 'Final score', 'Puntuació final'), T('Cuántas paradas has hecho sobre 10.', 'How many saves out of 10.', 'Quantes aturades has fet sobre 10.')],
           ].map(([emoji, title, desc]) => (
             <div key={title} className="flex items-start gap-4">
-              <span className="text-2xl mt-0.5">{emoji}</span>
+              <IconoIntro emoji={emoji} />
               <div>
                 <p className="font-bold text-white text-sm">{title}</p>
                 <p className="text-white/50 text-xs mt-0.5">{desc}</p>
@@ -178,8 +175,9 @@ function Intro({ onStart, l }) {
         </button>
         <Link to={localPath('/juegos/portero')}
           className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {T('← Volver al modo partido', '← Back to match mode', '← Tornar al mode partit')}
+          {T('Jugar al modo partido', 'Play match mode', 'Jugar al mode partit')}
         </Link>
+        <PruebaEjemplos id="portero-examen" />
       </div>
     </div>
   )

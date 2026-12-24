@@ -5,14 +5,14 @@ import { useLang } from '../context/LangContext'
 import { relacionados } from '../lib/descubre'
 import BreadcrumbSchema from './BreadcrumbSchema'
 
-export default function MigasExamen({ id, titulo, path }) {
+export default function MigasExamen({ id, titulo, path, soloMateria }) {
   const { tr, lang, localPath } = useLang()
   const rel = relacionados(id, lang)
   if (!path) return null
   const pasos = [
     { name: tr({ es: 'Estudiar', en: 'Study', ca: 'Estudiar' }), path: '/estudiar' },
     ...(rel?.hub ? [{ name: rel.materia, path: rel.hub }] : []),
-    ...(rel?.pagina ? [{ name: rel.tema, path: rel.pagina }] : []),
+    ...(rel?.pagina && !soloMateria ? [{ name: rel.tema, path: rel.pagina }] : []),
   ]
   return (
     <nav aria-label={tr({ es: 'Dónde estás', en: 'Breadcrumb', ca: 'On ets' })} className="text-white/45 text-xs mb-5 text-center">

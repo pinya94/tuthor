@@ -148,7 +148,7 @@ export default function GeoRushExamen() {
       <SEOHead title={tr({ es: 'Examen de países por pistas — GeoRush', en: 'Guess the country from clues — GeoRush exam', ca: 'Examen de països per pistes — GeoRush' })}
         description={tr({ es: 'Adivina el país con pistas: hemisferio, superficie, población, guerras mundiales, y después un río, una montaña o su idioma. Elige continente: 10 países.', en: 'Guess the country from clues: hemisphere, area, population, world wars, then a river, a mountain or its language. Pick a continent: 10 countries.', ca: 'Endevina el país amb pistes: hemisferi, superfície, població, guerres mundials, i després un riu, una muntanya o el seu idioma. Tria continent: 10 països.' })}
         path="/examen/geografia" />
-      <SelectorExamen emoji="🌍"
+      <SelectorExamen id="geografia-examen" path="/examen/geografia" arte="georush" datos={[{ es: "10 países", en: "10 countries", ca: "10 països" }, { es: "Con pistas", en: "With clues", ca: "Amb pistes" }]}
         titulo={{ es: 'Adivina el país por pistas', en: 'Guess the country from clues', ca: 'Endevina el país per pistes' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
         opciones={REGIONES.filter(r => PAISES.filter(REGION_FILTER[r.id]).length >= TOTAL).map(r => ({ ...r, sub: { es: PAISES.filter(REGION_FILTER[r.id]).length + ' países', en: PAISES.filter(REGION_FILTER[r.id]).length + ' countries', ca: PAISES.filter(REGION_FILTER[r.id]).length + ' països' } }))}

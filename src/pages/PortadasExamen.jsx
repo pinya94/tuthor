@@ -99,7 +99,7 @@ export default function PortadasExamen() {
       <SEOHead title={tr({ es: 'Examen de portadas históricas: ¿real o inventada?', en: 'Historical front pages exam: real or fake?', ca: 'Examen de portades històriques: real o inventada?' })}
         description={tr({ es: 'Titulares de periódico de momentos históricos: decide si la portada es real o si tiene un dato cambiado. Por temas: Guerra Civil, Segunda Guerra Mundial, Transición…', en: 'Newspaper headlines from historic moments: decide whether the front page is real or has a detail changed. By topic: Spanish Civil War, WWII, Transition…', ca: 'Titulars de diari de moments històrics: decideix si la portada és real o si té una dada canviada. Per temes: Guerra Civil, Segona Guerra Mundial, Transició…' })}
         path="/examen/portadas" />
-      <SelectorExamen emoji="📰"
+      <SelectorExamen id="portadas-examen" path="/examen/portadas" arte="portadas" datos={[{ es: "10 portadas", en: "10 front pages", ca: "10 portades" }, { es: "Con explicación", en: "With explanations", ca: "Amb explicació" }]}
         titulo={{ es: 'Portadas históricas: ¿real o inventada?', en: 'Historical front pages: real or fake?', ca: 'Portades històriques: real o inventada?' }}
         intro={{ es: 'Elige un tema para empezar', en: 'Choose a topic to start', ca: 'Tria un tema per començar' }}
         opciones={TEMAS_PORTADAS.filter(t => n(t.id) >= TOTAL).map(t => ({ ...t, sub: { es: n(t.id) + ' portadas', en: n(t.id) + ' front pages', ca: n(t.id) + ' portades' } }))}

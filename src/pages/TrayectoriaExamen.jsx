@@ -1,6 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
+import { PruebaEjemplos } from '../components/EjemplosExamen'
+import { IconoIntro } from '../components/IntroJuego'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
@@ -31,9 +34,6 @@ function buildExam() {
 function Intro({ onStart, l }) {
   const { localPath } = useLang()
   const copy = {
-    badge:  { es: 'Matemáticas · Funciones', en: 'Maths · Functions', ca: 'Matemàtiques · Funcions' },
-    title:  { es: '⚽ Examen Trayectoria', en: '⚽ Trajectory Exam', ca: '⚽ Examen Trajectòria' },
-    sub:    { es: '10 tiros · Elige la función que mete gol', en: '10 shots · Pick the function that scores', ca: '10 tirs · Tria la funció que marca gol' },
     r1t:    { es: '10 preguntas', en: '10 questions', ca: '10 preguntes' },
     r1d:    { es: '3 fáciles, 3 medias y 4 difíciles. Sin tiempo límite.', en: '3 easy, 3 medium and 4 hard. No time limit.', ca: '3 fàcils, 3 mitjanes i 4 difícils. Sense límit de temps.' },
     r2t:    { es: 'Información tras cada tiro', en: 'Feedback after each shot', ca: 'Informació després de cada tir' },
@@ -41,19 +41,19 @@ function Intro({ onStart, l }) {
     r3t:    { es: 'Puntuación final', en: 'Final score', ca: 'Puntuació final' },
     r3d:    { es: 'Cuántos goles has marcado sobre 10.', en: 'How many goals you scored out of 10.', ca: 'Quants gols has marcat sobre 10.' },
     start:  { es: 'Empezar examen →', en: 'Start exam →', ca: 'Començar examen →' },
-    back:   { es: '← Volver al juego', en: '← Back to game', ca: '← Tornar al joc' },
+    back:   { es: 'Jugar al juego', en: 'Play the game', ca: 'Jugar al joc' },
   }
   const t = k => copy[k][l] ?? copy[k].es
   return (
     <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full">
-        <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-2">{t('badge')}</p>
-        <h1 className="text-3xl font-black text-white text-center mb-1">{t('title')}</h1>
-        <p className="text-white/40 text-sm text-center mb-8">{t('sub')}</p>
+        <PortadaExamen id="trayectoria-examen" path="/examen/trayectoria" arte="trayectoria"
+          titulo={{ es: "Examen Trayectoria", en: "Trajectory Exam", ca: "Examen Trajectòria" }}
+          sub={{ es: "Elige la función que mete gol", en: "Pick the function that scores", ca: "Tria la funció que marca gol" }} datos={[{ es: "10 tiros", en: "10 shots", ca: "10 tirs" }, { es: "Sin reloj", en: "No timer", ca: "Sense rellotge" }, { es: "Con explicación", en: "With explanations", ca: "Amb explicació" }]} />
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-5">
           {[['📋', 'r1t', 'r1d'], ['💡', 'r2t', 'r2d'], ['🏆', 'r3t', 'r3d']].map(([emoji, tk, dk]) => (
             <div key={tk} className="flex items-start gap-4">
-              <span className="text-2xl mt-0.5">{emoji}</span>
+              <IconoIntro emoji={emoji} />
               <div>
                 <p className="font-bold text-white text-sm">{t(tk)}</p>
                 <p className="text-white/50 text-xs mt-0.5">{t(dk)}</p>
@@ -62,13 +62,14 @@ function Intro({ onStart, l }) {
           ))}
         </div>
         <button onClick={onStart}
-          className="w-full bg-green-600 hover:bg-green-500 text-white font-black py-4 rounded-xl transition-colors text-lg mb-3">
+          className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 rounded-xl transition-colors text-lg mb-3">
           {t('start')}
         </button>
         <Link to={localPath('/juegos/trayectoria')}
           className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
           {t('back')}
         </Link>
+        <PruebaEjemplos id="trayectoria-examen" />
       </div>
     </div>
   )

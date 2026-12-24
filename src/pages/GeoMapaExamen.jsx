@@ -124,7 +124,7 @@ export default function GeoMapaExamen() {
       <SEOHead title={tr({ es: 'Examen de mapa: países del mundo', en: 'Map exam: countries of the world', ca: 'Examen de mapa: països del món' })}
         description={tr({ es: 'Se ilumina un país en el mapa y hay que escribir cuál es. Elige continente: 10 países, tres intentos por país y la capital como ayuda.', en: 'A country lights up on the map and you type which one it is. Pick a continent: 10 countries, three tries each and the capital as a hint.', ca: 'S’il·lumina un país al mapa i cal escriure quin és. Tria continent: 10 països, tres intents per país i la capital com a ajuda.' })}
         path="/examen/geomapa" />
-      <SelectorExamen emoji="🗺️"
+      <SelectorExamen id="geomapa-examen" path="/examen/geomapa" arte="geomapa" datos={[{ es: "10 países", en: "10 countries", ca: "10 països" }, { es: "Con pista si fallas", en: "A clue if you miss", ca: "Amb pista si falles" }]}
         titulo={{ es: 'Examen de mapa: ¿qué país es?', en: 'Map exam: which country is it?', ca: 'Examen de mapa: quin país és?' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
         opciones={REGIONES.filter(r => PAISES.filter(p => REGION_FILTER[r.id](p) && p.area >= MIN_AREA).length >= TOTAL)}

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { ArteJuego } from '../components/arte'
 import { IconoIntro } from '../components/IntroJuego'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { getEventosPorCategoria, calcularMargen, EXAMENES_HISTORIA } from '../data/historiaEvents'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
+import PortadaExamen from '../components/PortadaExamen'
 import { saveActivity } from '../lib/activity'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
@@ -12,38 +12,36 @@ import { skillsFor } from '../data/exerciseSkills'
 import CoinsAnimation from '../components/CoinsAnimation'
 
 // ── PANTALLA INTRO ─────────────────────────────────────────────────────────
-function Intro({ examen, eventos, margen, onStart, en }) {
+function Intro({ examen, eventos, margen, onStart }) {
+  const { tr, lt } = useLang()
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-lg w-full">
         {/* Header */}
-        <div className="text-center mb-8">
-          <ArteJuego slug="tuthor-time" className="w-full max-w-[240px] mx-auto aspect-video block mb-3" />
-          <h1 className="text-3xl font-black text-white mb-2">{examen.titulo || examen.nombre}</h1>
-          <p className="text-white/50 text-sm">{examen.descripcion}</p>
-        </div>
+        <PortadaExamen id="linea-temporal" path="/examen/historia" arte="tuthor-time" soloMateria titulo={examen.titulo || lt(examen, 'nombre')} sub={lt(examen, 'descripcion')}
+          datos={[{ es: `${eventos.length} fechas`, en: `${eventos.length} dates`, ca: `${eventos.length} dates` }]} />
 
         {/* Reglas */}
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-4">
           <div className="flex items-start gap-4">
             <IconoIntro emoji="❤️" className="w-6 h-6" />
             <div>
-              <p className="font-bold text-white text-sm">{en ? 'One life' : 'Una sola vida'}</p>
-              <p className="text-white/50 text-xs mt-0.5">{en ? 'If you miss by more than the margin on any question, the exam ends. You can keep viewing the rest, but without scoring.' : 'Si te equivocas más del margen en una pregunta, el examen acaba. Puedes seguir viendo el resto, pero sin puntuación.'}</p>
+              <p className="font-bold text-white text-sm">{tr({ es: 'Una sola vida', en: 'One life', ca: 'Una sola vida' })}</p>
+              <p className="text-white/50 text-xs mt-0.5">{tr({ es: 'Si te equivocas más del margen en una pregunta, el examen acaba. Puedes seguir viendo el resto, pero sin puntuación.', en: 'If you miss by more than the margin on any question, the exam ends. You can keep viewing the rest, but without scoring.', ca: 'Si t’equivoques més del marge en una pregunta, l’examen s’acaba. Pots continuar veient la resta, però sense puntuació.' })}</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
             <IconoIntro emoji="🎯" className="w-6 h-6" />
             <div>
-              <p className="font-bold text-white text-sm">{en ? 'Margin for this exam' : 'Margen de este examen'}: <span className="text-amber-300">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
-              <p className="text-white/50 text-xs mt-0.5">{en ? `Calculated from the historical range of the ${eventos.length} events. The more compressed the era, the less margin.` : `Calculado según el rango histórico de los ${eventos.length} eventos. Cuanto más comprimida la época, menos margen.`}</p>
+              <p className="font-bold text-white text-sm">{tr({ es: 'Margen de este examen', en: 'Margin for this exam', ca: 'Marge d’aquest examen' })}: <span className="text-amber-300">±{margen} {margen === 1 ? (tr({ es: 'año', en: 'year', ca: 'any' })) : (tr({ es: 'años', en: 'years', ca: 'anys' }))}</span></p>
+              <p className="text-white/50 text-xs mt-0.5">{tr({ es: `Calculado según el rango histórico de los ${eventos.length} eventos. Cuanto más comprimida la época, menos margen.`, en: `Calculated from the historical range of the ${eventos.length} events. The more compressed the era, the less margin.`, ca: `Calculat segons el rang històric dels ${eventos.length} esdeveniments. Com més comprimida és l’època, menys marge.` })}</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
             <IconoIntro emoji="🏆" className="w-6 h-6" />
             <div>
-              <p className="font-bold text-white text-sm">{en ? 'Reach the end = pass' : 'Llegar al final = aprobar'}</p>
-              <p className="text-white/50 text-xs mt-0.5">{en ? 'The closer to the exact year, the more points. The exact year gives a bonus.' : 'Cuanto más cerca del año exacto, más puntos. El año exacto da bonus.'}</p>
+              <p className="font-bold text-white text-sm">{tr({ es: 'Llegar al final = aprobar', en: 'Reach the end = pass', ca: 'Arribar al final = aprovar' })}</p>
+              <p className="text-white/50 text-xs mt-0.5">{tr({ es: 'Cuanto más cerca del año exacto, más puntos. El año exacto da bonus.', en: 'The closer to the exact year, the more points. The exact year gives a bonus.', ca: 'Com més a prop de l’any exacte, més punts. L’any exacte dona bonus.' })}</p>
             </div>
           </div>
         </div>
@@ -52,7 +50,7 @@ function Intro({ examen, eventos, margen, onStart, en }) {
           onClick={onStart}
           className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-4 rounded-xl transition-colors text-lg"
         >
-          {en ? 'Start exam →' : 'Empezar examen →'}
+          {tr({ es: 'Empezar examen →', en: 'Start exam →', ca: 'Començar l’examen →' })}
         </button>
       </div>
     </div>
@@ -60,7 +58,8 @@ function Intro({ examen, eventos, margen, onStart, en }) {
 }
 
 // ── BARRA DE VIDA ──────────────────────────────────────────────────────────
-function VidaBar({ vivo, en }) {
+function VidaBar({ vivo }) {
+  const { tr } = useLang()
   return (
     <div className={`flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold transition-all ${
       vivo
@@ -68,13 +67,14 @@ function VidaBar({ vivo, en }) {
         : 'bg-white/5 border-white/10 text-white/30 line-through'
     }`}>
       <span>{vivo ? '❤️' : '💀'}</span>
-      <span>{vivo ? (en ? 'One life' : 'Una vida') : (en ? 'Dead — spectator mode' : 'Muerto — modo espectador')}</span>
+      <span>{vivo ? (tr({ es: 'Una vida', en: 'One life', ca: 'Una vida' })) : (tr({ es: 'Muerto — modo espectador', en: 'Dead — spectator mode', ca: 'Mort — mode espectador' }))}</span>
     </div>
   )
 }
 
 // ── PREGUNTA ───────────────────────────────────────────────────────────────
-function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
+function Pregunta({ evento, margen, idx, total, vivo, onResponder, lt }) {
+  const { tr } = useLang()
   const [input, setInput] = useState('')
   const [respondido, setRespondido] = useState(false)
   const [resultado, setResultado] = useState(null)
@@ -105,7 +105,7 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
     <div className="max-w-lg w-full mx-auto">
       {/* Progreso */}
       <div className="flex items-center justify-between mb-4 text-sm text-white/40">
-        <span>{en ? 'Question' : 'Pregunta'} {idx + 1} {en ? 'of' : 'de'} {total}</span>
+        <span>{tr({ es: 'Pregunta', en: 'Question', ca: 'Pregunta' })} {idx + 1} {tr({ es: 'de', en: 'of', ca: 'de' })} {total}</span>
         <span className="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden"><span className="block h-full rounded-full bg-[#EDAE49] transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} /></span>
       </div>
 
@@ -118,14 +118,14 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
         <div className="flex items-start justify-between gap-3 mb-3">
           <h2 className="font-black text-white text-xl leading-tight">{lt(evento, 'nombre')}</h2>
           <span className={`text-xs font-bold px-2 py-1 rounded-full border shrink-0 ${difColor[evento.dificultad]}`}>
-            {en ? ({ fácil: 'easy', medio: 'medium', difícil: 'hard' }[evento.dificultad] || evento.dificultad) : evento.dificultad}
+            {tr({ es: evento.dificultad, en: { fácil: 'easy', medio: 'medium', difícil: 'hard' }[evento.dificultad] ?? evento.dificultad, ca: { fácil: 'fàcil', medio: 'mitjà', difícil: 'difícil' }[evento.dificultad] ?? evento.dificultad })}
           </span>
         </div>
         <p className="text-white/50 text-sm leading-relaxed">{lt(evento, 'descripcion')}</p>
       </div>
 
       {/* Margen visible */}
-      <p className="text-center text-white/30 text-xs mb-3">{en ? 'Allowed margin' : 'Margen permitido'}: <span className="text-amber-300 font-bold">±{margen} {margen === 1 ? (en ? 'year' : 'año') : (en ? 'years' : 'años')}</span></p>
+      <p className="text-center text-white/30 text-xs mb-3">{tr({ es: 'Margen permitido', en: 'Allowed margin', ca: 'Marge permès' })}: <span className="text-amber-300 font-bold">±{margen} {margen === 1 ? (tr({ es: 'año', en: 'year', ca: 'any' })) : (tr({ es: 'años', en: 'years', ca: 'anys' }))}</span></p>
 
       {/* Input */}
       {!respondido ? (
@@ -136,13 +136,13 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && enviar()}
-            placeholder={en ? "What year?" : "¿En qué año?"}
+            placeholder={tr({ es: "¿En qué año?", en: "What year?", ca: 'En quin any?' })}
             className="flex-1 min-w-0 bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-amber-500 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
           <button
             onClick={enviar}
             disabled={!input}
-            aria-label={en ? 'Submit' : 'Enviar'}
+            aria-label={tr({ es: 'Enviar', en: 'Submit', ca: 'Enviar' })}
             className="shrink-0 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-bold px-6 rounded-xl transition-colors"
           >
             →
@@ -155,10 +155,10 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
           : 'bg-red-500/20 border border-red-500/40 text-red-400'
         }`}>
           {resultado.exacto
-            ? `⭐ ${en ? 'Exact year!' : '¡Año exacto!'} +${resultado.puntos} pts`
+            ? `⭐ ${tr({ es: '¡Año exacto!', en: 'Exact year!', ca: 'Any exacte!' })} +${resultado.puntos} pts`
             : resultado.dentro
-              ? `✓ ${en ? 'Close' : 'Cerca'} — ${en ? `off by ${resultado.diff} ${resultado.diff === 1 ? 'year' : 'years'}. The year was ${evento.año}.` : `te has desviado ${resultado.diff} ${resultado.diff === 1 ? 'año' : 'años'}. El año era ${evento.año}.`} +${resultado.puntos} pts`
-              : `✕ ${en ? `Too far — off by ${resultado.diff} years. The year was ${evento.año}.` : `Demasiado lejos — te has desviado ${resultado.diff} años. El año era ${evento.año}.`}`
+              ? `✓ ${tr({ es: 'Cerca', en: 'Close', ca: 'A prop' })} — ${tr({ es: `te has desviado ${resultado.diff} ${resultado.diff === 1 ? 'año' : 'años'}. El año era ${evento.año}.`, en: `off by ${resultado.diff} ${resultado.diff === 1 ? 'year' : 'years'}. The year was ${evento.año}.`, ca: `t’has desviat ${resultado.diff} ${resultado.diff === 1 ? 'any' : 'anys'}. L’any era ${evento.año}.` })} +${resultado.puntos} pts`
+              : `✕ ${tr({ es: `Demasiado lejos — te has desviado ${resultado.diff} años. El año era ${evento.año}.`, en: `Too far — off by ${resultado.diff} years. The year was ${evento.año}.`, ca: `Massa lluny — t’has desviat ${resultado.diff} anys. L’any era ${evento.año}.` })}`
           }
         </div>
       )}
@@ -167,37 +167,38 @@ function Pregunta({ evento, margen, idx, total, vivo, onResponder, en, lt }) {
 }
 
 // ── RESULTADO FINAL ────────────────────────────────────────────────────────
-function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRepetir, onSalir, en, lt }) {
+function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRepetir, onSalir, lt }) {
+  const { tr } = useLang()
   const puntos = historial.reduce((s, h) => s + h.puntos, 0)
   const aciertos = historial.filter(h => h.dentro).length
   const exactos = historial.filter(h => h.exacto).length
 
   let nota, notaColor
-  if (!aprobado) { nota = en ? 'FAILED' : 'SUSPENDIDO'; notaColor = 'text-red-400' }
+  if (!aprobado) { nota = tr({ es: 'SUSPENDIDO', en: 'FAILED', ca: 'SUSPÈS' }); notaColor = 'text-red-400' }
   else {
     const pct = aciertos / eventos.length
-    if (pct >= 0.9) { nota = en ? 'OUTSTANDING' : 'SOBRESALIENTE'; notaColor = 'text-amber-300' }
-    else if (pct >= 0.7) { nota = en ? 'GOOD' : 'NOTABLE'; notaColor = 'text-blue-400' }
-    else { nota = en ? 'PASSED' : 'APROBADO'; notaColor = 'text-green-400' }
+    if (pct >= 0.9) { nota = tr({ es: 'SOBRESALIENTE', en: 'OUTSTANDING', ca: 'EXCEL·LENT' }); notaColor = 'text-amber-300' }
+    else if (pct >= 0.7) { nota = tr({ es: 'NOTABLE', en: 'GOOD', ca: 'NOTABLE' }); notaColor = 'text-blue-400' }
+    else { nota = tr({ es: 'APROBADO', en: 'PASSED', ca: 'APROVAT' }); notaColor = 'text-green-400' }
   }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-lg w-full">
         <div className="text-center mb-6">
-          <p className="text-white/40 text-xs uppercase tracking-widest mb-2">{en ? 'Final result' : 'Resultado final'}</p>
+          <p className="text-white/40 text-xs uppercase tracking-widest mb-2">{tr({ es: 'Resultado final', en: 'Final result', ca: 'Resultat final' })}</p>
           <h1 className={`text-4xl font-black mb-1 ${notaColor}`}>{nota}</h1>
           {!aprobado && (
-            <p className="text-white/50 text-sm">{en ? `Failed on question ${preguntaMuerte + 1} of ${eventos.length}` : `Fallaste en la pregunta ${preguntaMuerte + 1} de ${eventos.length}`}</p>
+            <p className="text-white/50 text-sm">{tr({ es: `Fallaste en la pregunta ${preguntaMuerte + 1} de ${eventos.length}`, en: `Failed on question ${preguntaMuerte + 1} of ${eventos.length}`, ca: `Has fallat a la pregunta ${preguntaMuerte + 1} de ${eventos.length}` })}</p>
           )}
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           {[
-            { val: puntos, label: en ? 'Points' : 'Puntos' },
-            { val: `${aciertos}/${historial.length}`, label: en ? 'Within margin' : 'Dentro del margen' },
-            { val: exactos, label: en ? 'Exact years ⭐' : 'Años exactos ⭐' },
+            { val: puntos, label: tr({ es: 'Puntos', en: 'Points', ca: 'Punts' }) },
+            { val: `${aciertos}/${historial.length}`, label: tr({ es: 'Dentro del margen', en: 'Within margin', ca: 'Dins del marge' }) },
+            { val: exactos, label: tr({ es: 'Años exactos ⭐', en: 'Exact years ⭐', ca: 'Anys exactes ⭐' }) },
           ].map(s => (
             <div key={s.label} className="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
               <p className="text-xl font-black text-white">{s.val}</p>
@@ -213,7 +214,7 @@ function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRep
             if (!h) return (
               <div key={ev.id} className="flex items-center justify-between text-sm py-1 opacity-30">
                 <span className="text-white/50 truncate mr-2">{i + 1}. {lt(ev, 'nombre')}</span>
-                <span className="text-white/30 shrink-0">— {en ? 'unanswered' : 'sin responder'}</span>
+                <span className="text-white/30 shrink-0">— {tr({ es: 'sin responder', en: 'unanswered', ca: 'sense respondre' })}</span>
               </div>
             )
             return (
@@ -231,10 +232,10 @@ function Resultado({ historial, eventos, margen, aprobado, preguntaMuerte, onRep
 
         <div className="flex flex-col gap-3">
           <button onClick={onRepetir} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-colors">
-            {en ? 'Retake exam ↺' : 'Repetir examen ↺'}
+            {tr({ es: 'Repetir examen ↺', en: 'Retake exam ↺', ca: 'Repetir l’examen ↺' })}
           </button>
           <button onClick={onSalir} className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-medium py-3 rounded-xl transition-colors">
-            {en ? 'Back to History' : 'Volver a Historia'}
+            {tr({ es: 'Volver a Historia', en: 'Back to History', ca: 'Tornar a Història' })}
           </button>
         </div>
       </div>
@@ -335,7 +336,7 @@ export default function ExamenJuego() {
     return (
       <div className="relative z-10">
         {pageMeta}{quizSchema}
-        <Intro examen={examen} eventos={eventos} margen={margen} onStart={iniciar} en={en} />
+        <Intro examen={examen} eventos={eventos} margen={margen} onStart={iniciar} />
       </div>
     )
   }
@@ -352,7 +353,6 @@ export default function ExamenJuego() {
           preguntaMuerte={preguntaMuerte}
           onRepetir={() => { iniciar(); setFase('jugando') }}
           onSalir={() => navigate(localPath(backPath))}
-          en={en}
           lt={lt}
         />
         {coinsToShow > 0 && <CoinsAnimation coins={coinsToShow} />}
@@ -378,7 +378,6 @@ export default function ExamenJuego() {
           total={eventos.length}
           vivo={vivo}
           onResponder={onResponder}
-          en={en}
           lt={lt}
         />
       )}
