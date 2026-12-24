@@ -734,12 +734,12 @@ function hitosDelAño(p, log) {
   // A los 20 se abre el mundo de la inversión — con aviso, no en silencio
   if (p.edad === 20 && !p.flags.includes('sabe-invertir')) {
     p.flags.push('sabe-invertir')
-    log.push({ tipo: 'hito', importante: true, texto: { es: '📈 Ya tienes edad (y cabeza) para invertir: se desbloquea el botón Invertir. Fondo indexado, acciones, cripto, depósito… cada uno con sus señales de riesgo. Nadie te obliga — pero el tiempo es tu mejor aliado.', en: '📈 You\'re old (and wise) enough to invest: the Invest button unlocks. Index fund, stocks, crypto, deposit… each with its risk signals. Nobody forces you — but time is your best ally.', ca: '📈 Ja tens edat (i cap) per invertir: es desbloqueja el botó Invertir. Fons indexat, accions, cripto, dipòsit… cadascun amb els seus senyals de risc. Ningú t\'obliga — però el temps és el teu millor aliat.' } })
+    log.push({ tipo: 'hito', importante: true, panel: 'dinero', texto: { es: '📈 Ya tienes edad (y cabeza) para invertir: ya puedes hacerlo en «Mi dinero». Fondo indexado, acciones, cripto, depósito… cada uno con sus señales de riesgo. Nadie te obliga — pero el tiempo es tu mejor aliado.', en: '📈 You\'re old (and wise) enough to invest: you can now do it in “My money”. Index fund, stocks, crypto, deposit… each with its risk signals. Nobody forces you — but time is your best ally.', ca: '📈 Ja tens edat (i cap) per invertir: ja ho pots fer a «Els meus diners». Fons indexat, accions, cripto, dipòsit… cadascun amb els seus senyals de risc. Ningú t\'obliga — però el temps és el teu millor aliat.' } })
   }
   // Al superar 50.000 € líquidos (de hoy), aviso único: la segunda vivienda es alcanzable
   if (p.edad >= 25 && !p.flags.includes('aviso-casa2') && p.dinero > escala(p, 50000) && !p.activos.some(a => a.tipo === 'casa2' && a.estado === 'vivo')) {
     p.flags.push('aviso-casa2')
-    log.push({ tipo: 'hito', importante: true, texto: { es: `🏡 Tienes ${fmt(p.dinero)} en la cuenta: una segunda vivienda ya está a tu alcance (botón Segunda vivienda). Alquilarla da renta; también trae inquilinos, okupas y arreglos. Tú decides si el ladrillo es tu juego.`, en: `🏡 You have ${fmt(p.dinero)} in the bank: a second home is within reach (Second home button). Renting it out brings income; it also brings tenants, squatters and repairs. You decide if bricks are your game.`, ca: `🏡 Tens ${fmt(p.dinero)} al compte: una segona vivenda ja és al teu abast (botó Segona vivenda). Llogar-la dona renda; també porta inquilins, okupes i arranjaments. Tu decideixes si el totxo és el teu joc.` } })
+    log.push({ tipo: 'hito', importante: true, panel: 'vida', texto: { es: `🏡 Tienes ${fmt(p.dinero)} en la cuenta: una segunda vivienda ya está a tu alcance (en «Mi vida»). Alquilarla da renta; también trae inquilinos, okupas y arreglos. Tú decides si el ladrillo es tu juego.`, en: `🏡 You have ${fmt(p.dinero)} in the bank: a second home is within reach (in “My life”). Renting it out brings income; it also brings tenants, squatters and repairs. You decide if bricks are your game.`, ca: `🏡 Tens ${fmt(p.dinero)} al compte: una segona vivenda ja és al teu abast (a «La meva vida»). Llogar-la dona renda; també porta inquilins, okupes i arranjaments. Tu decideixes si el totxo és el teu joc.` } })
   }
   // La experiencia también sube sueldos — sin título, con techo más bajo. Avisa siempre.
   if (!p.estudios && p.ingresos > 0 && !p.flags.includes('jubilado')) {
@@ -1419,6 +1419,7 @@ export function avanzarMes(p) {
   if (p.flags.includes('arruinado')) {
     p.dinero = Math.max(p.dinero, -escala(p, 8000))
   }
+  if (p.dinero >= 0) p.avisadoRojos = false
   if (p.dinero < 0) {
     // Sin redondear: el 1% mensual muerde también a las deudas pequeñas
     p.dinero = p.dinero * 1.01
@@ -1426,7 +1427,9 @@ export function avanzarMes(p) {
     // de supervivencia): vivir apretado desgasta, pero no como ahogarse en deudas.
     if (p.mes % 4 === 0 && p.dinero < -escala(p, 3000)) {
       p.bienestar = clampB(p.bienestar - 2)
-      log.push({ tipo: 'malo', texto: { es: `🔴 Números rojos (${fmt(p.dinero)}): el descubierto cobra intereses y quita el sueño.`, en: `🔴 In the red (${fmt(p.dinero)}): the overdraft charges interest and steals sleep.`, ca: `🔴 Números vermells (${fmt(p.dinero)}): el descobert cobra interessos i treu la son.` } })
+      // Se avisa al entrar, no cada cuatro meses: mientras dure, la pantalla lo recuerda.
+      if (!p.avisadoRojos) log.push({ tipo: 'malo', texto: { es: `🔴 Números rojos (${fmt(p.dinero)}): el descubierto cobra intereses y quita el sueño.`, en: `🔴 In the red (${fmt(p.dinero)}): the overdraft charges interest and steals sleep.`, ca: `🔴 Números vermells (${fmt(p.dinero)}): el descobert cobra interessos i treu la son.` } })
+      p.avisadoRojos = true
     }
   }
 
