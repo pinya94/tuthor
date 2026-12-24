@@ -2,6 +2,8 @@ import sharp from 'sharp'
 import { statSync } from 'fs'
 import { join } from 'path'
 
+// Los PNG de origen se borraron el 24-dic-2026 (14 MB sin uso en la web). Para
+// volver a convertir: git show 'c85b615:public/estudio.png' > public/estudio.png
 const publicDir = './public'
 
 const tasks = [
