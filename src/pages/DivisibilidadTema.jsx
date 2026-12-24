@@ -87,7 +87,7 @@ export default function DivisibilidadTema() {
       <ContenidoTema tema="divisibilidad" lang={lang} />
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
-        <h2 className="text-white font-black text-xl">{tr({ es: 'Modos disponibles', en: 'Available modes', ca: 'Modes disponibles' })}</h2>
+        <h2 className="text-white font-black text-xl">{tr({ es: 'Ponte a prueba', en: 'Test yourself', ca: 'Posa’t a prova' })}</h2>
         {opciones.map(o => (
           <TarjetaPractica key={o.to} to={localPath(o.to)} titulo={o.titulo} desc={o.descripcion} detalles={o.detalles} />
         ))}

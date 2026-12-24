@@ -150,7 +150,7 @@ export default function FuncionesTema() {
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
         <h2 className="text-white font-black text-xl">
-          {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
+          {ca ? 'Posa’t a prova' : en ? 'Test yourself' : 'Ponte a prueba'}
         </h2>
         {juegos.map(j => (
           <TarjetaPractica key={j.id} to={j.to} state={j.state} titulo={j.titulo} desc={j.descripcion} detalles={j.detalles} />

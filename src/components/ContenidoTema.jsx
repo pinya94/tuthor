@@ -89,8 +89,8 @@ export default function ContenidoTema({ tema, lang = 'es', className = '', pract
         </ul>
       </section>
 
-      {/* Con práctica dentro de la página, la captura del juego sobraría */}
-      {!practica && <AsiSePractica className={BLOQUE} />}
+      {/* Con práctica dentro de la página, solo los demás juegos */}
+      <AsiSePractica className={BLOQUE} sinPrincipal={!!practica} />
 
       {practica && <div id="practica" className="scroll-mt-20">{practica}</div>}
 

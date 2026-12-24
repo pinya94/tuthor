@@ -1,9 +1,10 @@
-// Lo que se puede practicar en una página de estudio: el primer juego (o, si no
-// hay, el primer examen) que la propia página enlaza DESPUÉS del contenido.
-import { useEffect, useState } from 'react'
+// Lo que se practica en una página de estudio: los juegos del tema (del catálogo
+// y de data/juegosDeTema.js) o, si no tiene, el primer juego o examen que la
+// propia página enlaza DESPUÉS del contenido.
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { juegoDePagina } from './descubre'
+import { juegosDelTema } from './juegosDelTema'
 
 const ES_PRACTICA = /\/(juegos|examen)\//
 
@@ -22,19 +23,24 @@ function buscarPractica() {
   return { href: a.getAttribute('href'), titulo: completo.slice(0, 80), juego: /\/juegos\//.test(a.getAttribute('href')) }
 }
 
+// Los juegos de la página abierta, el mejor primero.
+export function useJuegosDelTema() {
+  const { lang } = useLang()
+  const { pathname } = useLocation()
+  return useMemo(() => juegosDelTema(pathname.replace(/^\/(en|ca)(?=\/)/, '').replace(/\/$/, ''), lang), [pathname, lang])
+}
+
 export function usePracticaDelTema() {
   const { lang, localPath } = useLang()
   const { pathname } = useLocation()
+  const [propio] = useJuegosDelTema()
   const [p, setP] = useState(null)
   useEffect(() => {
     // Una vuelta de pintado para que la página haya puesto sus tarjetas
     const id = requestAnimationFrame(() => {
-      const enlazado = buscarPractica()
-      // Si la página solo enlaza el examen pero el tema tiene juego, el juego
-      const juego = !enlazado?.juego && juegoDePagina(pathname.replace(/^\/(en|ca)(?=\/)/, '').replace(/\/$/, ''), lang)
-      setP(juego ? { href: localPath(juego.ruta), titulo: juego.titulo, juego: true } : enlazado)
+      setP(buscarPractica())
     })
     return () => cancelAnimationFrame(id)
-  }, [pathname, lang]) // eslint-disable-line react-hooks/exhaustive-deps
-  return p
+  }, [pathname, lang])  
+  return propio ? { href: localPath(propio.ruta), state: propio.state, titulo: propio.titulo, sub: propio.sub, juego: true } : p
 }

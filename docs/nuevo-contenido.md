@@ -209,3 +209,7 @@ Juega una ronda en cada idioma del juego, guarda `public/capturas/<idioma>/juego
 actualiza `src/data/capturas.js` y la anuncia en el sitemap. Mirar la imagen antes de subirla.
 `capturas.test.js` falla si un juego con ficha no tiene la suya. Los enlaces de vuelta llevan
 `<DondeVuelve to={…} />`, que dice adónde van; nunca «← Volver» a secas en una portada.
+
+## Juegos en las páginas de estudio
+
+Cada página de tema ofrece TODOS los juegos que lo trabajan, el mejor primero (`src/lib/juegosDelTema.js`). Los del catálogo salen solos; el orden y los juegos de otro tema que también sirven se apuntan en `src/data/juegosDeTema.js`. Juego nuevo: mirar si sirve para más páginas que la suya.

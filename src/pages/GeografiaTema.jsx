@@ -49,7 +49,8 @@ const TEMAS_META = {
   },
 }
 
-export default function GeografiaTema() {  const { lang, localPath } = useLang()
+export default function GeografiaTema() {
+  const { tr, lang, localPath } = useLang()
   const en = lang === 'en'
   const ca = lang === 'ca'
   const { region }  = useParams()
@@ -168,7 +169,7 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
 
       <div className="max-w-2xl mx-auto w-full space-y-4">
         <h2 className="text-white font-black text-xl">
-          {ca ? 'Modes disponibles' : en ? 'Available modes' : 'Modos disponibles'}
+          {tr({ es: 'Exámenes para ponerte a prueba', en: 'Exams to test yourself', ca: 'Exàmens per posar-te a prova' })}
         </h2>
 
         {modos.map(modo => (
