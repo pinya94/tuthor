@@ -793,8 +793,9 @@ function barajar(arr, rand) {
 // `evitar` son los ids de las últimas frases jugadas: se saltan mientras
 // queden otras. Sin esto, con 14 frases por tema, repetir dentro de la misma
 // partida es constante y deja de enseñar nada nuevo.
-export function genRound(tema, { rand = Math.random, evitar = [] } = {}) {
-  const pool = frasesDe(tema)
+// `banco`: frases de fuera del juego (las de las páginas de estudio).
+export function genRound(tema, { rand = Math.random, evitar = [], banco = null } = {}) {
+  const pool = banco ?? frasesDe(tema)
   if (pool.length === 0) return null
   const frescas = pool.filter(fr => !evitar.includes(fr.id))
   const elegibles = frescas.length > 0 ? frescas : pool
