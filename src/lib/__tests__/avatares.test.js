@@ -10,6 +10,12 @@ describe('avatares', () => {
     expect(sinDibujo).toEqual([])
   })
 
+  it('hay diez míticos a 50.000 y los demás no pasan de 35.000', () => {
+    const miticos = AVATARS.filter(a => a.id.startsWith('av_myth_'))
+    expect(miticos.map(a => a.price)).toEqual(Array(10).fill(50000))
+    expect(Math.max(...AVATARS.filter(a => !miticos.includes(a)).map(a => a.price))).toBe(35000)
+  })
+
   it('ids y emojis únicos (el emoji es la clave que se guarda)', () => {
     expect(new Set(AVATARS.map(a => a.id)).size).toBe(AVATARS.length)
     expect(new Set(AVATARS.map(a => a.emoji)).size).toBe(AVATARS.length)

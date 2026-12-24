@@ -1,3 +1,5 @@
+import { MITICO_SVG } from './Miticos'
+
 // Avatares dibujados. En la cuenta y en los rankings el avatar se guarda como
 // su emoji (equippedAvatar / avatarEmoji); aquí cada emoji tiene su dibujo, así
 // que todo avatar ya comprado se ve dibujado sin migrar ningún dato. Un emoji
@@ -353,12 +355,12 @@ const Astronauta = p => (
 )
 
 // Clave = el emoji del avatar (data/cosmetics.js AVATARS), que es lo que se guarda.
-// eslint-disable-next-line react-refresh/only-export-components -- el mapa vive junto a sus dibujos
 export const AVATAR_SVG = {
   '🦉': Buho, '🐱': Gato, '🐶': Perro, '🦊': Zorro, '🐻': Oso, '🐼': Panda, '🦁': Leon,
   '🐸': Rana, '🐧': Pinguino, '🐲': Dragon, '🦄': Unicornio, '🦈': Tiburon, '🤖': Robot,
   '👻': Fantasma, '👽': Alien, '🧙': Mago, '🐺': Lobo, '🔥': Fuego, '⭐': EstrellaAv, '💎': Diamante,
   '🐢': Tortuga, '🐝': Abeja, '🐨': Koala, '🐯': Tigre, '🐙': Pulpo, '🦜': Loro, '🦖': Dino, '🚀': Astronauta,
+  ...MITICO_SVG,
 }
 
 // El avatar dibujado de un emoji guardado; sin dibujo, el propio emoji.

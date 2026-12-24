@@ -1,34 +1,26 @@
-import { FRAME_BY_ID, DEFAULT_AVATAR_EMOJI } from '../data/cosmetics'
+import { DEFAULT_AVATAR_EMOJI } from '../data/cosmetics'
 import AvatarDibujo from './avatares/AvatarDibujo'
+import MarcoDibujo from './cosmeticos/MarcoDibujo'
+
+const TAMANO = { xs: 24, sm: 40, md: 56, lg: 72, xl: 112 }
 
 /**
- * Avatar circular con el marco equipado.
- * size: 'sm' (40px) | 'md' (56px) | 'lg' (72px)
+ * Avatar circular con el marco equipado. El adorno del marco sobresale un 14 %
+ * por cada lado: dejarle ese aire alrededor.
+ * size: 'xs' (24px) | 'sm' (40px) | 'md' (56px) | 'lg' (72px) | 'xl' (112px)
  */
 export default function AvatarFrame({ user, frameId = 'default', avatarEmoji = null, size = 'lg', hidePhoto = false }) {
-  const frame = FRAME_BY_ID[frameId] ?? FRAME_BY_ID['default']
-  const px = size === 'sm' ? 40 : size === 'md' ? 56 : 72
-  const pad = 3
-  const inner = px - pad * 2
+  const px = TAMANO[size] ?? TAMANO.lg
   const showPhoto = !hidePhoto && user?.photoURL
 
   return (
-    <div
-      className={frame.animated ? 'frame-animated' : ''}
-      style={{ ...frame.style, padding: pad, borderRadius: '50%', width: px, height: px, flexShrink: 0 }}
-    >
-      {showPhoto
-        ? <img
-            src={user.photoURL}
-            alt=""
-            style={{ width: inner, height: inner, borderRadius: '50%', display: 'block', objectFit: 'cover' }}
-          />
-        : <div
-            style={{ width: inner, height: inner, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#7c3aed' }}
-          >
-            <AvatarDibujo emoji={avatarEmoji ?? DEFAULT_AVATAR_EMOJI} fallbackSize={inner / 1.8} />
-          </div>
-      }
+    <div className="relative shrink-0" style={{ width: px, height: px }}>
+      <div className="absolute rounded-full overflow-hidden bg-violet-600 flex items-center justify-center" style={{ inset: px * 0.03 }}>
+        {showPhoto
+          ? <img src={user.photoURL} alt="" className="w-full h-full object-cover" />
+          : <AvatarDibujo emoji={avatarEmoji ?? DEFAULT_AVATAR_EMOJI} fallbackSize={px / 1.9} />}
+      </div>
+      <MarcoDibujo id={frameId} className="absolute pointer-events-none max-w-none" style={{ width: px * 1.28, height: px * 1.28, left: -px * 0.14, top: -px * 0.14 }} />
     </div>
   )
 }
