@@ -10,5 +10,13 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
     }
   ],
+  "redirects": [
+    { "source": "/info/juegos/el-gancho", "destination": "/examen/el-gancho-tags-test", "permanent": true },
+    { "source": "/en/info/juegos/el-gancho", "destination": "/en/examen/el-gancho-tags-test", "permanent": true },
+    { "source": "/ca/info/juegos/el-gancho", "destination": "/ca/examen/el-gancho-tags-test", "permanent": true },
+    { "source": "/juegos/el-gancho", "destination": "/examen/el-gancho-tags-test", "permanent": true },
+    { "source": "/en/juegos/el-gancho", "destination": "/en/examen/el-gancho-tags-test", "permanent": true },
+    { "source": "/ca/juegos/el-gancho", "destination": "/ca/examen/el-gancho-tags-test", "permanent": true }
+  ],
   "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
 }
