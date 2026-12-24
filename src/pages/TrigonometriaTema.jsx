@@ -2,6 +2,7 @@
 // Ángulo Recto, su examen y el examen de teoría) y una explicación breve de
 // las razones trigonométricas con ejemplos. Antes la ficha del temario
 // llevaba directa al examen porque solo había uno.
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -63,7 +64,7 @@ export default function TrigonometriaTema() {
           {' '}/{' '}<span className="text-white/50">{titulo}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">📐</span>
+          <ArteCabecera emoji="📐" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{tr({ es: 'Seno, coseno, tangente y resolución de triángulos', en: 'Sine, cosine, tangent and solving triangles', ca: 'Sinus, cosinus, tangent i resolució de triangles' })}</p>

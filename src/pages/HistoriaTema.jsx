@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { NivelBarras } from '../components/IntroJuego'
 import { Navigate, useParams, useLocation, Link } from 'react-router-dom'
@@ -223,7 +224,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       {/* Cabecera del tema */}
       <div className="max-w-2xl mx-auto w-full mb-6">
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{meta.emoji}</span>
+          <ArteCabecera emoji={meta.emoji} />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta.titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{meta.descripcion}</p>

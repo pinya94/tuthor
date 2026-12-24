@@ -2,6 +2,7 @@
 // (el juego Rebajas, su examen y el examen de teoría) y una explicación breve
 // del método del multiplicador, que es lo que resuelve todos los casos. Antes
 // la ficha del temario llevaba directa al examen porque solo había uno.
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -69,7 +70,7 @@ export default function PorcentajesTema() {
           {' '}/{' '}<span className="text-white/50">{titulo}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">💯</span>
+          <ArteCabecera emoji="💯" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{tr({ es: 'Descuentos, IVA, aumentos y regla de tres', en: 'Discounts, VAT, increases and the rule of three', ca: 'Descomptes, IVA, augments i regla de tres' })}</p>

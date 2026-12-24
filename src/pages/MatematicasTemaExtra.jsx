@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
@@ -89,7 +90,7 @@ export default function MatematicasTemaExtra({ slug }) {
           <span className="text-white/50">{tr(tema.nombre)}</span>
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{tema.emoji}</span>
+          <ArteCabecera emoji={tema.emoji} />
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{tituloVisible(meta?.title)}</h1>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
@@ -155,7 +156,7 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
         </p>
 
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{meta.emoji}</span>
+          <ArteCabecera emoji={meta.emoji} />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta.titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{meta.descripcion}</p>
@@ -172,29 +173,6 @@ export default function GeografiaTema() {  const { lang, localPath } = useLang(
 
         {modos.map(modo => (
           <TarjetaPractica key={modo.id} to={modo.to} state={modo.state} titulo={modo.titulo} desc={modo.descripcion} detalles={modo.detalles} />
-        ))}
-
-        {/* Próximamente — only for continent regions, not espana/eeuu */}
-        {region !== 'espana' && region !== 'eeuu' && (ca ? [
-          { id: 'capitales', titulo: 'Capitals del Món', emoji: '🏙️', desc: 'Identifica la capital de cada país.' },
-          { id: 'banderas', titulo: 'Banderes', emoji: '🏳️', desc: 'Reconeix els països per la seva bandera.' },
-        ] : en ? [
-          { id: 'capitales', titulo: 'World Capitals', emoji: '🏙️', desc: 'Identify the capital of each country.' },
-          { id: 'banderas', titulo: 'Flags', emoji: '🏳️', desc: 'Recognise countries by their flag.' },
-        ] : [
-          { id: 'capitales', titulo: 'Capitales del Mundo', emoji: '🏙️', desc: 'Identifica la capital de cada país.' },
-          { id: 'banderas', titulo: 'Banderas', emoji: '🏳️', desc: 'Reconoce los países por su bandera.' },
-        ]).map(m => (
-          <div key={m.id} className="w-full rounded-2xl bg-white/3 border border-white/8 p-5 opacity-50">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{m.emoji}</span>
-              <div>
-                <h3 className="font-bold text-white/60 text-base">{m.titulo}</h3>
-                <p className="text-white/30 text-xs mt-0.5">{m.desc}</p>
-              </div>
-              <span className="ml-auto text-xs font-bold text-white/30 border border-white/15 px-2 py-0.5 rounded-full">{ca ? 'Aviat' : en ? 'Soon' : 'Pronto'}</span>
-            </div>
-          </div>
         ))}
       </div>
     </div>

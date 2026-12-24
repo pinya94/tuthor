@@ -1,4 +1,5 @@
 import { Navigate, useParams, Link } from 'react-router-dom'
+import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import { ciclosPorTema } from '../data/ciclosCientificos'
@@ -752,7 +753,7 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
         </p>
 
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{meta.emoji}</span>
+          <ArteCabecera emoji={meta.emoji} />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{meta.titulo}</h1>
             <p className="text-white/40 text-sm mt-0.5">{meta.descripcion}</p>

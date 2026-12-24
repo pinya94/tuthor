@@ -178,7 +178,7 @@ export default function Recursos() {
           </p>
         </div>
         <Link to={localPath('/profesores')}
-          className="shrink-0 text-center px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm transition-colors">
+          className="shrink-0 text-center px-5 py-3 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-sm transition-colors">
           {tr({ es: 'Ver Tuthor para profesores →', en: 'See Tuthor for teachers →', ca: 'Veure Tuthor per a professors →' })}
         </Link>
       </aside>

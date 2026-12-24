@@ -243,8 +243,8 @@ export default function RecursoGlobo() {
       <div className="mt-10 pt-6 border-t border-white/10">
         <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{tr(TX.practica)}</p>
         <div className="flex flex-wrap gap-2">
-          <Link to={localPath('/juegos/coordenadas')} className="text-sm font-bold px-4 py-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-600 text-white">{tr(TX.coordenadas)}</Link>
-          <Link to={localPath('/juegos/geomapa')} className="text-sm font-bold px-4 py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-white">{tr(TX.geomapa)}</Link>
+          <Link to={localPath('/juegos/coordenadas')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-amber-400/60 hover:text-amber-200 text-white transition-colors">{tr(TX.coordenadas)}</Link>
+          <Link to={localPath('/juegos/geomapa')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-amber-400/60 hover:text-amber-200 text-white transition-colors">{tr(TX.geomapa)}</Link>
           <Link to={localPath('/recursos')} className="text-sm font-bold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">{tr(TX.mas)}</Link>
         </div>
       </div>
