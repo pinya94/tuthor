@@ -30,21 +30,6 @@ button, [role="button"] {
   cursor: pointer;
 }
 
-@keyframes frameRotate {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.frame-animated {
-  animation: frameRotate 3s ease infinite;
-  background-size: 300% 300%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frame-animated { animation: none; }
-}
-
 /* "Imprimir solo esto": al imprimir (o "Guardar como PDF", que en el
    navegador pasa por aquí), oculta toda la página salvo el elemento marcado
    con .imprimir-solo-esto y lo que hay dentro. Sin esto se imprimiría
@@ -112,4 +97,21 @@ button, [role="button"] {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Marcos y banners de la tienda (components/cosmeticos): solo los legendarios
+   y algún detalle se mueven, y poco. */
+@keyframes cosGira { to { transform: rotate(360deg); } }
+@keyframes cosParpadea { 50% { opacity: .25; } }
+@keyframes cosFlota { 50% { transform: translateX(5px); } }
+@keyframes cosLlama { 50% { transform: scale(.94); } }
+@keyframes cosLlamaB { 50% { transform: scaleY(.82); } }
+.cos-gira { animation: cosGira 14s linear infinite; }
+.cos-gira-atras { animation: cosGira 9s linear infinite reverse; }
+.cos-parpadea { animation: cosParpadea 2.2s ease-in-out infinite; }
+.cos-flota { animation: cosFlota 6s ease-in-out infinite; }
+.cos-llama { animation: cosLlama 1s ease-in-out infinite; }
+.cos-llama-b { animation: cosLlamaB 1.2s ease-in-out infinite; transform-origin: 0 40px; }
+@media (prefers-reduced-motion: reduce) {
+  .cos-gira, .cos-gira-atras, .cos-parpadea, .cos-flota, .cos-llama, .cos-llama-b { animation: none; }
 }

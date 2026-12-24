@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { getLeaderboard } from '../lib/activity'
-import { BANNER_BY_ID, FRAME_BY_ID, DEFAULT_AVATAR_EMOJI } from '../data/cosmetics'
+import { BANNER_BY_ID } from '../data/cosmetics'
 import { enRanking } from '../lib/apodoAuto'
-import AvatarDibujo from './avatares/AvatarDibujo'
+import AvatarFrame from './AvatarFrame'
+import BannerDibujo from './cosmeticos/BannerDibujo'
 import { Medalla, Trofeo, Estrella } from './Iconos'
 
 const _cache = {}
@@ -18,33 +19,24 @@ function LeaderboardRow({ entry, i, currentUid, youLabel, lang }) {
   const isMe = entry.uid === currentUid
   const nombre = enRanking(entry.uid ?? '', entry.name, lang).texto
   const banner = entry.bannerId ? BANNER_BY_ID[entry.bannerId] : null
-  const hasBanner = banner && banner.bg
+  const hasBanner = !!banner?.border
   return (
     <div
       className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm overflow-hidden ${isMe ? 'ring-1 ring-violet-500/40' : ''}`}
       style={{
-        background: hasBanner ? banner.bg : isMe ? 'rgba(139,92,246,0.15)' : 'rgba(255,255,255,0.04)',
+        background: isMe ? 'rgba(139,92,246,0.15)' : 'rgba(255,255,255,0.04)',
         borderLeft: hasBanner ? `3px solid ${banner.border}` : isMe ? '3px solid rgba(139,92,246,0.5)' : '3px solid transparent',
-        backgroundSize: banner?.animated ? '300% 300%' : undefined,
-        animation: banner?.animated ? 'frameRotate 3s ease infinite' : undefined,
       }}
     >
-      <span className="w-5 flex justify-center shrink-0 leading-none">
-        {i < 3 ? <Medalla puesto={i + 1} className="w-5 h-5" /> : <span className="text-white/30 font-bold text-xs">{i + 1}</span>}
+      {hasBanner && <BannerDibujo id={banner.id} />}
+      <span className="relative w-5 flex justify-center shrink-0 leading-none">
+        {i < 3 ? <Medalla puesto={i + 1} className="w-5 h-5" /> : <span className={`font-bold text-xs ${hasBanner ? 'text-white/80' : 'text-white/30'}`}>{i + 1}</span>}
       </span>
-      {(() => {
-        const frameColor = entry.frameId ? (FRAME_BY_ID[entry.frameId]?.color ?? '#7c3aed') : null
-        const ring = frameColor ? { outline: `2px solid ${frameColor}`, outlineOffset: 1 } : {}
-        return (
-          <div className="w-6 h-6 rounded-full bg-violet-600 shrink-0 flex items-center justify-center font-bold text-white overflow-hidden" style={{ fontSize: 14, ...ring }}>
-            <AvatarDibujo emoji={entry.avatarEmoji ?? DEFAULT_AVATAR_EMOJI} />
-          </div>
-        )
-      })()}
-      <span className={`flex-1 truncate font-medium ${isMe ? 'text-violet-200' : 'text-white/70'}`}>
+      <AvatarFrame frameId={entry.frameId ?? 'default'} avatarEmoji={entry.avatarEmoji} size="xs" hidePhoto />
+      <span className={`relative flex-1 truncate font-medium ${hasBanner ? 'text-white font-bold [text-shadow:0_1px_3px_#000]' : isMe ? 'text-violet-200' : 'text-white/70'}`}>
         {isMe ? `${nombre} (${youLabel})` : nombre}
       </span>
-      <span className="text-white font-black tabular-nums text-xs">{entry.score.toLocaleString()}</span>
+      <span className={`relative text-white font-black tabular-nums text-xs ${hasBanner ? 'rounded-md bg-black/55 px-1.5 py-0.5' : ''}`}>{entry.score.toLocaleString()}</span>
     </div>
   )
 }
