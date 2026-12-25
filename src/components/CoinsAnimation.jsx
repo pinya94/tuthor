@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLang } from '../context/LangContext'
 import { Moneda } from './Iconos'
 
@@ -15,27 +15,41 @@ export function CoinsEarnedBadge({ coins, lang = 'es' }) {
   )
 }
 
+// Tapa la pantalla un momento, y un toque la quita. Lo que lleve `data-bajo-monedas`
+// (la caja sorpresa y «Regístrate») se ve debajo y se pulsa a la primera: antes
+// este dibujo se comía el toque y había que abrir la caja dos veces. Lo demás no,
+// que tocar para quitar las monedas no puede sacar a nadie de la pantalla final.
 export default function CoinsAnimation({ points, coins: explicitCoins, onDone }) {
   const { tr } = useLang()
   const coins = explicitCoins !== undefined
     ? Math.max(0, Math.round(explicitCoins))
     : Math.min(Math.floor((points || 0) / 10), 200)
-  const [phase, setPhase] = useState('in') // 'in' | 'out' | 'gone'
+  const [phase, setPhase] = useState('in') // 'in' | 'out' (se va sola) | 'quitada' (de un toque) | 'gone'
+  const desde = useRef(0)
 
   useEffect(() => {
     if (coins <= 0) { setPhase('gone'); onDone?.(); return }
-    const t1 = setTimeout(() => setPhase('out'), 2000)
+    desde.current = Date.now()
+    const t1 = setTimeout(() => setPhase(p => (p === 'in' ? 'out' : p)), 2000)
     const t2 = setTimeout(() => { setPhase('gone'); onDone?.() }, 2600)
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [])
+
+  function quita(e) {
+    // Los primeros toques son los últimos de la partida, que aún iban en camino
+    if (Date.now() - desde.current < 450) return
+    const debajo = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('[data-bajo-monedas]')).find(Boolean)
+    if (phase === 'in') { setPhase('quitada'); setTimeout(() => { setPhase('gone'); onDone?.() }, 500) }
+    debajo?.click()
+  }
 
   if (phase === 'gone' || coins <= 0) return null
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-500 ${phase === 'out' ? 'opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-500 ${phase === 'in' ? 'opacity-100' : 'opacity-0'} ${phase === 'out' ? 'pointer-events-none' : ''}`}
       style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)' }}
-      onClick={() => { setPhase('out'); setTimeout(() => { setPhase('gone'); onDone?.() }, 500) }}
+      onClick={quita}
     >
       <div className="text-center select-none">
         <Moneda className="w-24 h-24 mx-auto mb-4" style={{ animation: 'bounce 0.5s infinite alternate' }} />

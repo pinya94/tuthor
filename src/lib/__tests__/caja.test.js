@@ -1,5 +1,6 @@
 // Caja sorpresa: el premio es fijo por persona, sale con las probabilidades que
 // se anuncian, no se repite y nunca es un mítico.
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { PROBABILIDADES, PREMIOS, premioDe, claveDe, premioDeClave, textoProbabilidades } from '../caja'
 import { RAREZAS, CATEGORIAS, rarezaDe } from '../../data/cosmetics'
@@ -47,6 +48,14 @@ describe('caja sorpresa', () => {
     expect(textoProbabilidades(o => o.en)).toBe('60% basic · 30% rare · 10% legendary')
     expect(textoProbabilidades(o => o.ca)).toBe('60 % bàsic · 30 % rar · 10 % llegendari')
   })
+})
+
+// Al acabar una partida, las monedas tapan la pantalla un momento y la caja se ve
+// debajo. Playwright no lo pilla: su click() espera a que el botón esté libre.
+it('la caja y «Regístrate» se abren al primer toque aunque estén las monedas delante', () => {
+  const lee = f => readFileSync(new URL(`../../components/${f}`, import.meta.url), 'utf8')
+  expect(lee('CoinsAnimation.jsx')).toContain("closest('[data-bajo-monedas]')")
+  for (const f of ['caja/TarjetaCaja.jsx', 'InvitaRegistro.jsx']) expect(lee(f), f).toContain(' data-bajo-monedas ')
 })
 
 describe('rarezas', () => {
