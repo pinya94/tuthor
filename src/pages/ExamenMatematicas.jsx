@@ -27,28 +27,40 @@ function generarPregunta(ops, grado) {
   return { a, b, op: opLabel, resp }
 }
 
-function calificacion(aciertos, en) {
-  if (aciertos === 10) return { label: en ? 'Outstanding' : 'Sobresaliente', nota: 10, color: 'text-green-400' }
-  if (aciertos === 9)  return { label: en ? 'Outstanding' : 'Sobresaliente', nota: 9,  color: 'text-green-400' }
-  if (aciertos === 8)  return { label: en ? 'Good' : 'Notable',              nota: 8,  color: 'text-blue-400'  }
-  if (aciertos === 7)  return { label: en ? 'Good' : 'Notable',              nota: 7,  color: 'text-blue-400'  }
-  if (aciertos === 6)  return { label: en ? 'Fair' : 'Bien',         nota: 6,  color: 'text-yellow-300'}
-  if (aciertos === 5)  return { label: en ? 'Pass' : 'Suficiente',  nota: 5,  color: 'text-orange-400'}
-  return { label: en ? 'Fail' : 'Insuficiente', nota: Math.max(1, aciertos), color: 'text-red-400' }
+function calificacion(aciertos, tr) {
+  if (aciertos === 10) return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), nota: 10, color: 'text-green-400' }
+  if (aciertos === 9)  return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), nota: 9,  color: 'text-green-400' }
+  if (aciertos === 8)  return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }),                 nota: 8,  color: 'text-blue-400'  }
+  if (aciertos === 7)  return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }),                 nota: 7,  color: 'text-blue-400'  }
+  if (aciertos === 6)  return { label: tr({ es: 'Bien', en: 'Fair', ca: 'Bé' }),                         nota: 6,  color: 'text-yellow-300'}
+  if (aciertos === 5)  return { label: tr({ es: 'Suficiente', en: 'Pass', ca: 'Suficient' }),            nota: 5,  color: 'text-orange-400'}
+  return { label: tr({ es: 'Insuficiente', en: 'Fail', ca: 'Insuficient' }), nota: Math.max(1, aciertos), color: 'text-red-400' }
 }
 
+// Cada intento es un examen nuevo: con otra `key`, React lo monta de cero (otras
+// preguntas, el tiempo a cero y su propio guardado). Un enlace a esta misma
+// página no reinicia nada.
 export default function ExamenMatematicas() {
-  const { lang, localPath } = useLang()
-  const en = lang === 'en'
+  const [intento, setIntento] = useState(1)
+  return <Examen key={intento} onRepetir={() => setIntento(n => n + 1)} />
+}
+
+function Examen({ onRepetir }) {
+  const { lang, localPath, tr } = useLang()
   const location   = useLocation()
   const { modo }   = useParams()
   const modoCfg    = MODOS[modo] || MODOS.combinado
   const gradoId    = location.state?.nivel || 'primaria'
   const grado      = GRADOS[gradoId] || GRADOS.primaria
 
+  const titulo = tr({ es: modoCfg.titulo, en: modoCfg.tituloEn, ca: modoCfg.tituloCa })
   const pageMeta = <PageMeta
-    title={en ? `Maths Exam — ${modoCfg.tituloEn || modoCfg.titulo}` : `Examen Matemáticas — ${modoCfg.titulo}`}
-    description={en ? `Practice ${modoCfg.tituloEn || modoCfg.titulo} with 10 questions and instant feedback on Tuthor.` : `Practica ${modoCfg.titulo} con 10 preguntas y feedback inmediato en Tuthor.`}
+    title={tr({ es: `Examen Matemáticas — ${titulo}`, en: `Maths Exam — ${titulo}`, ca: `Examen Matemàtiques — ${titulo}` })}
+    description={tr({
+      es: `Practica ${titulo} con 10 preguntas y feedback inmediato en Tuthor.`,
+      en: `Practice ${titulo} with 10 questions and instant feedback on Tuthor.`,
+      ca: `Practica ${titulo} amb 10 preguntes i correcció immediata a Tuthor.`,
+    })}
     path={`/examen/matematicas/${modo || 'combinado'}`} lang={lang} />
 
   const [preguntas]   = useState(() =>
@@ -99,7 +111,7 @@ export default function ExamenMatematicas() {
 
   if (fase === 'resultado') {
     const aciertos = historial.filter(h => h.correcto).length
-    const cal = calificacion(aciertos, en)
+    const cal = calificacion(aciertos, tr)
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         {pageMeta}
@@ -108,11 +120,11 @@ export default function ExamenMatematicas() {
             <div className="text-5xl mb-3">{aciertos >= 5 ? '🎉' : '😬'}</div>
             <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
             <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{TOTAL}</p>
-            <p className="text-white/40 text-sm mb-3">{en ? 'Grade' : 'Nota'}: {cal.nota}</p>
+            <p className="text-white/40 text-sm mb-3">{tr({ es: 'Nota', en: 'Grade', ca: 'Nota' })}: {cal.nota}</p>
             <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
               <span className="text-amber-400 text-sm">💰</span>
               <span className="text-amber-400 font-black text-sm">+{Math.min(aciertos * 20, 200)}</span>
-              <span className="text-amber-400/60 text-xs">{en ? 'coins' : 'monedas'}</span>
+              <span className="text-amber-400/60 text-xs">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</span>
             </div>
           </div>
 
@@ -127,17 +139,17 @@ export default function ExamenMatematicas() {
             ))}
           </div>
 
-          <Link
-            to={localPath(`/estudiar/matematicas/${modo}/examen`)} state={{ nivel: gradoId }} replace
-            className="block text-center w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
+          <button
+            type="button" onClick={onRepetir}
+            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
           >
-            {en ? 'Retake exam' : 'Repetir examen'}
-          </Link>
+            {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
+          </button>
           <Link
             to={localPath(`/estudiar/matematicas/${modo}`)}
             className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors"
           >
-            {en ? '← Back to topic' : '← Volver al tema'}
+            {tr({ es: '← Volver al tema', en: '← Back to topic', ca: '← Tornar al tema' })}
           </Link>
         </div>
       </div>
@@ -155,9 +167,9 @@ export default function ExamenMatematicas() {
       <div className="max-w-md w-full">
         <p className="text-white/30 text-xs mb-6 text-center">
           <Link to={localPath(`/estudiar/matematicas/${modo}`)} className="inline-block text-center hover:text-white/60 transition-colors">
-            {en ? (modoCfg.tituloEn || modoCfg.titulo) : modoCfg.titulo}
+            {titulo}
           </Link>
-          {'  /  '}<span className="text-white/50">{en ? 'Exam' : 'Examen'}</span>
+          {'  /  '}<span className="text-white/50">{tr({ es: 'Examen', en: 'Exam', ca: 'Examen' })}</span>
         </p>
 
         {/* Progreso */}
@@ -173,14 +185,14 @@ export default function ExamenMatematicas() {
 
         {/* Pregunta */}
         <div className={`border rounded-2xl p-8 text-center mb-4 transition-all duration-200 ${bgFb}`}>
-          <p className="text-white/40 text-xs mb-4 uppercase tracking-widest">{en ? 'What is it?' : '¿Cuánto es?'}</p>
+          <p className="text-white/40 text-xs mb-4 uppercase tracking-widest">{tr({ es: '¿Cuánto es?', en: 'What is it?', ca: 'Quant és?' })}</p>
           <p className="text-5xl font-black text-white mb-6 font-mono">
             {p.a} {p.op} {p.b} = ?
           </p>
 
           {feedback ? (
             <div className={`text-3xl font-black ${feedback === 'correcto' ? 'text-green-400' : 'text-red-400'}`}>
-              {feedback === 'correcto' ? `✓ ${p.resp}` : `✗ Era ${p.resp}`}
+              {feedback === 'correcto' ? `✓ ${p.resp}` : `✗ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${p.resp}`}
             </div>
           ) : (
             <div className="flex gap-2">
@@ -190,8 +202,8 @@ export default function ExamenMatematicas() {
                 value={respuesta}
                 onChange={e => setResp(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && confirmar()}
-                placeholder={en ? 'Answer' : 'Respuesta'}
-                className="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-white/50"
+                placeholder={tr({ es: 'Respuesta', en: 'Answer', ca: 'Resposta' })}
+                className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-white/50"
               />
               <button
                 onClick={confirmar}
