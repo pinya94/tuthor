@@ -101,6 +101,7 @@ button, [role="button"] {
 
 /* Marcos y banners de la tienda (components/cosmeticos): solo los legendarios
    y algún detalle se mueven, y poco. */
+@keyframes tiembla { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @keyframes cosGira { to { transform: rotate(360deg); } }
 @keyframes cosParpadea { 50% { opacity: .25; } }
 @keyframes cosFlota { 50% { transform: translateX(5px); } }

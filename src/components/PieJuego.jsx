@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { GAMES, disponibleEn } from '../lib/games'
+import { GAMES, VARIANTES, disponibleEn } from '../lib/games'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
 import EnviarClase from './EnviarClase'
 import { RETOS_EXAMENES, examenDeReto } from '../data/retosExamenes'
@@ -76,7 +76,8 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
       setTimeout(() => {
         if (MONTADOS[slug] > 0 || window.location.pathname !== ruta) return
         const idioma = ruta.startsWith('/en') ? 'en' : ruta.startsWith('/ca') ? 'ca' : 'es'
-        import('../lib/estadisticasInternas').then(m => m.registrarEmpezada(slug, idioma)).catch(() => {})
+        const variante = Object.keys(VARIANTES).find(v => ruta.endsWith(`/juegos/${v}`))
+        import('../lib/estadisticasInternas').then(m => m.registrarEmpezada(variante ?? slug, idioma)).catch(() => {})
       }, 50)
     }
   }, [slug])

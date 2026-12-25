@@ -20,6 +20,25 @@ function PeloDetras({ pelo, c }) {
     case 'peluca': return <path d="M31.5 46Q28.5 21 50 20.5Q71.5 21 68.5 46L67.5 55H32.5Z" fill={c} />
     case 'peluca_larga': return <path d="M30 36 Q28 18 50 18 Q72 18 70 36 L76 80 Q72 86 66 82 L60 70 L40 70 L34 82 Q28 86 24 80 Z" fill={c} />
     case 'alborotado': return <path d="M30 44 Q20 38 26 30 Q22 20 34 20 Q38 12 48 16 Q56 10 64 17 Q76 16 74 28 Q82 34 72 44 Z" fill={c} />
+    case 'ondas': return <path d="M31.5 42Q29 23 50 22.500Q71 23 68.5 42Q74.5 47 71.5 54Q76.500 60 72.5 66Q75.500 73 68.5 76.500Q62 74 61 66L39 66Q38 74 31.5 76.500Q24.500 73 27.5 66Q23.500 60 28.5 54Q25.500 47 31.5 42Z" fill={c} />
+    case 'coleta': return <path d="M62 34Q73 36 73.500 50Q79 62 76 75Q74 85 67 89Q62.500 80 64.500 70Q66 58 62 48Z" fill={c} />
+    case 'rizos': return (
+      <g fill={c}>
+        {[[50, 24], [41, 25.5], [59, 25.5], [34.5, 31], [65.5, 31], [31, 39], [69, 39], [31, 47.5], [69, 47.5], [33.5, 55], [66.5, 55]].map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="6" />)}
+      </g>
+    )
+    case 'empolvado': return (
+      <g fill={c}>
+        <path d="M32 42Q27 12 50 11Q73 12 68 42Z" />
+        <path d="M63.500 52Q71 55 70 63Q73.500 69 69 76Q64 73 65 66Q61 60 63.500 52Z" />
+      </g>
+    )
+    case 'bucles': return (
+      <g fill={c}>
+        <path d="M32.500 40Q31 24 50 23Q69 24 67.500 40Z" />
+        {[[31.5, 46], [30.5, 53], [31.5, 60], [68.5, 46], [69.5, 53], [68.5, 60]].map(([x, y]) => <ellipse key={x + '-' + y} cx={x} cy={y} rx="4.2" ry="4.600" />)}
+      </g>
+    )
     case 'moño': return <circle cx="50" cy="20" r="8" fill={c} />
     default: return null
   }
@@ -48,6 +67,24 @@ function PeloDelante({ pelo, c }) {
     )
     case 'peluca_larga': return <path d="M33 42 Q33 26 50 25 Q67 26 67 42 Q63 31 50 30 Q37 31 33 42 Z" fill={c} />
     case 'alborotado': return <path d="M33 40 Q34 27 42 28 Q46 24 50 28 Q55 24 58 29 Q66 27 67 40 Q62 33 50 33 Q38 33 33 40 Z" fill={c} />
+    case 'ondas': case 'bucles': return (
+      <g>
+        <path d="M32.500 45Q31 25 50 24.500Q69 25 67.500 45Q66.500 34 57.500 30.500Q52.500 29 50 26.500Q47.500 29 42.5 30.500Q33.500 34 32.500 45Z" fill={c} />
+        {pelo === 'ondas' && <path d="M32.500 45Q30.500 52 33.5 57Q30.500 62 33 68M67.500 45Q69.500 52 66.500 57Q69.500 62 67 68" stroke={c} strokeWidth="4.500" fill="none" strokeLinecap="round" />}
+      </g>
+    )
+    case 'coleta': return <path d="M33.500 41Q32 24.500 50 24.500Q68 24.500 66.500 41Q64.500 32 57 30Q49 28.500 42 31.500Q35.500 34 33.500 41Z" fill={c} />
+    case 'rizos': return (
+      <g fill={c}>
+        {[[36, 33], [41.500, 28.500], [48, 27], [54.500, 27.500], [60.500, 30], [64.500, 35]].map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="4.600" />)}
+      </g>
+    )
+    case 'empolvado': return (
+      <g>
+        <path d="M33 41Q32 26 50 25.500Q68 26 67 41Q65 31.500 50 30.500Q35 31.500 33 41Z" fill={c} />
+        <path d="M36 24Q43 17 50 17Q57 17 64 24M39.500 18Q50 11.500 60.500 18" stroke="rgba(0,0,0,0.16)" strokeWidth="1.300" fill="none" strokeLinecap="round" />
+      </g>
+    )
     case 'melena': case 'largo': case 'corto_m': case 'largo_h': return <path d="M33 42 Q32 25 50 25 Q68 25 67 42 Q62 31 52 30 Q49 34 40 33 Q35 35 33 42 Z" fill={c} />
     case 'moño': case 'recogido': return (
       <g>
@@ -80,6 +117,11 @@ function Gafas({ gafas }) {
       <circle cx="43" cy="45.3" r="5.6" /><circle cx="57" cy="45.3" r="5.6" /><path d="M48.6 44.8Q50 43.6 51.4 44.8M37.4 44.5L34.5 43.8M62.6 44.5L65.5 43.8" fill="none" />
     </g>
   )
+  if (gafas === 'gato') return (
+    <g fill="rgba(255,255,255,0.15)" stroke={LINEA} strokeWidth="1.900" strokeLinejoin="round">
+      <path d="M48 42.500L36 40Q36.500 50.500 42.500 50.500Q48 50.500 48 42.500ZM52 42.500L64 40Q63.500 50.500 57.500 50.500Q52 50.500 52 42.500Z" /><path d="M48 43.800Q50 42.800 52 43.800" fill="none" />
+    </g>
+  )
   if (gafas === 'pasta') return (
     <g fill="rgba(255,255,255,0.15)" stroke={LINEA} strokeWidth="2.4">
       <rect x="37" y="40.8" width="11.4" height="9" rx="2.4" /><rect x="51.6" y="40.8" width="11.4" height="9" rx="2.4" /><path d="M48.4 44L51.6 44" />
@@ -88,7 +130,7 @@ function Gafas({ gafas }) {
   return null
 }
 
-function Sombrero({ som }) {
+function Sombrero({ som, cinta }) {
   switch (som) {
     case 'gorra': return (
       <g>
@@ -173,6 +215,45 @@ function Sombrero({ som }) {
       <g>
         <path d="M30 46 Q28 20 50 19 Q72 20 70 46 L74 70 L64 70 L66 46 Q64 30 50 29 Q36 30 34 46 L36 70 L26 70 Z" fill="#111827" />
         <path d="M33 42 Q33 27 50 26 Q67 27 67 42" stroke={ORO} strokeWidth="1.8" fill="none" />
+      </g>
+    )
+    case 'cofia': return (
+      <g>
+        <path d="M31 43Q27 15 50 14.500Q73 15 69 43Q66 30 50 28.500Q34 30 31 43Z" fill="#F5F5F4" />
+        <path d="M31 43Q33.500 38 33.500 35.500Q37 34 38 31Q42 31.500 44 29Q47.500 30.500 50 28.200Q52.500 30.500 56 29Q58 31.500 62 31Q63 34 66.500 35.500Q66.500 38 69 43Q66 30 50 27Q34 30 31 43Z" fill="#fff" stroke="#D6D3D1" strokeWidth="0.800" strokeLinejoin="round" />
+        <path d="M31.500 28.500Q50 19.500 68.500 28.500" stroke={cinta ?? '#93C5FD'} strokeWidth="2.600" fill="none" />
+      </g>
+    )
+    case 'capota': return (
+      <g>
+        <path d="M27 50Q20 12 50 11Q80 12 73 50Q71.500 55 68 58Q70 34 50 28Q30 34 32 58Q28.500 55 27 50Z" fill="#E3C27A" />
+        <path d="M32 58Q30 34 50 28Q70 34 68 58" stroke="#B98F3D" strokeWidth="1.400" fill="none" />
+        <path d="M27.500 40Q31 17 50 16.500Q69 17 72.500 40" stroke={cinta ?? '#166534'} strokeWidth="3" fill="none" />
+        <path d="M31 56Q36 66 47 72M69 56Q64 66 53 72" stroke={cinta ?? '#166534'} strokeWidth="2" fill="none" />
+        <path d="M50 73L41.500 69.500V77.500ZM50 73L58.500 69.500V77.500Z" fill={cinta ?? '#166534'} />
+      </g>
+    )
+    case 'marina': return (
+      <g>
+        <path d="M30 27Q31 13.500 50 12.500Q69 13.500 70 27Q60 23.500 50 23.500Q40 23.500 30 27Z" fill="#F8FAFC" />
+        <path d="M31.500 26Q50 20.500 68.500 26V31.500Q50 26 31.500 31.500Z" fill="#111827" />
+        <path d="M30 31Q50 23.500 70 31Q72 35.500 66 35.500Q50 29.500 34 35.500Q28 35.500 30 31Z" fill="#111827" />
+        <path d="M32 31.500Q50 25 68 31.500" stroke={ORO} strokeWidth="1.200" fill="none" />
+        <path d="M50 15.500L52 19.500H48ZM45.500 20.500Q50 24 54.500 20.500" fill={ORO} stroke={ORO} strokeWidth="1.300" strokeLinejoin="round" />
+      </g>
+    )
+    case 'panuelo': return (
+      <g>
+        <path d="M31.500 37Q28 13 48 12Q71 11 68.500 37Q50 27.500 31.500 37Z" fill={cinta ?? '#C2410C'} />
+        <path d="M60 17Q66 5 76 9.500Q80 17 68 22ZM64 21Q76 17 80 25Q77 32 67 27Z" fill={cinta ?? '#C2410C'} />
+        <path d="M31.500 33Q47 21.500 68.700 32M33 25Q47 15 67.500 23M61 17.500Q68 11 74 12.500M66 23Q74 21 77 25.500" stroke="#FDE68A" strokeWidth="1.700" fill="none" strokeLinecap="round" />
+      </g>
+    )
+    case 'monja': return (
+      <g>
+        <path d="M27 46Q25 13 50 12.500Q75 13 73 46L79 78H21Z" fill="#111827" />
+        <path d="M31.500 45Q29.500 21 50 20.500Q70.500 21 68.500 45Q69.500 63 62 74H38Q30.500 63 31.500 45Z" fill="#F5F5F4" />
+        <path d="M34.500 43Q34 27.500 50 27Q66 27.500 65.500 43Q65 60 50 67.500Q35 60 34.500 43Z" fill="#E7E5E4" />
       </g>
     )
     case 'gorro': return <path d="M33 34 Q30 18 50 17 Q70 18 67 34 Q50 29 33 34 Z" fill="#111827" />
@@ -271,6 +352,29 @@ function Ropa({ ropa, c, mujer }) {
           <path key={x + '-' + y} d={`M${x - 3} ${y} L${x} ${y - 3} L${x + 3} ${y} L${x} ${y + 3} Z`} fill="#FDE68A" />
         ))}
         <path d="M44 75 L50 81 L56 75" stroke="#78350F" strokeWidth="1.5" fill="none" />
+      </g>
+    )
+    case 'encaje': return (
+      <g>
+        <path d={hombros} fill={c ?? '#1F2937'} />
+        <path d="M37 77.500Q50 73 63 77.500Q66 83 61.500 86.500Q58.500 84 56 87.500Q53 84.500 50 88Q47 84.500 44 87.500Q41.500 84 38.500 86.500Q34 83 37 77.500Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="0.800" />
+        <circle cx="50" cy="82" r="1.900" fill={ORO} />
+      </g>
+    )
+    case 'mao': return (
+      <g>
+        <path d={hombros} fill={c ?? '#B91C1C'} />
+        <path d="M41.500 70.500Q50 76 58.500 70.500L59.500 79Q50 84 40.500 79Z" fill={c ?? '#B91C1C'} stroke="rgba(0,0,0,0.3)" strokeWidth="1" />
+        <path d="M50 81.500Q55 90 68 90.500" stroke={ORO} strokeWidth="1.500" fill="none" />
+        {[[50.500, 82.500], [57, 88], [66.500, 90.500]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.500" fill={ORO} />)}
+      </g>
+    )
+    case 'solapas': return (
+      <g>
+        <path d={hombros} fill={c ?? '#57534E'} />
+        <path d="M43 75L50 86L57 75Z" fill="var(--piel)" />
+        <path d="M43 74L36 80L46.500 90L50 85ZM57 74L64 80L53.500 90L50 85Z" fill="rgba(255,255,255,0.3)" />
+        <rect x="26" y="89" width="13" height="9" rx="1.200" fill="rgba(0,0,0,0.16)" /><rect x="61" y="89" width="13" height="9" rx="1.200" fill="rgba(0,0,0,0.16)" />
       </g>
     )
     case 'vestido': return (
@@ -376,16 +480,17 @@ export default function Retrato({ p, className = '' }) {
   const [dCeja, wCeja] = CEJAS[cara.cejas] ?? CEJAS.recta
   const orejas = cara.extras.includes('orejas') ? 1.450 : 1
   // El casco y los tocados tapan también los lados: debajo no asoma el pelo
-  const tapaPelo = ['casco', 'tocado', 'toca', 'toca_fr'].includes(r.som)
+  const tapaPelo = ['casco', 'tocado', 'toca', 'toca_fr', 'monja'].includes(r.som)
   const calvo = pelo.startsWith('calvo')
+  const velo = r.som === 'toca' || r.som === 'monja' // va detrás de la cara
   // Con sombrero o pelo alto el encuadre se aleja para que quepa; si no, se acerca
-  const alto = Boolean(r.som) || pelo === 'alborotado' || pelo === 'moño'
+  const alto = Boolean(r.som) || ['alborotado', 'moño', 'empolvado'].includes(pelo)
   return (
     <svg viewBox={alto ? '12 3 76 82' : '16 11.6 68 73.4'} preserveAspectRatio="xMidYMin slice" className={className} style={{ '--piel': piel }} aria-hidden="true">
       <g transform="translate(0 -5)"><Ropa ropa={r.ropa ?? (mujer ? 'vestido' : 'camisa')} c={r.cropa} mujer={mujer} /></g>
       <g transform={`translate(50 0) scale(${F.k} 1) translate(-50 0)`}>
-        {r.som !== 'toca' && <PeloDetras pelo={pelo} c={cPelo} />}
-        {r.som === 'toca' && <Sombrero som="toca" />}
+        {!velo && <PeloDetras pelo={pelo} c={cPelo} />}
+        {velo && <Sombrero som={r.som} />}
         <path d="M43.5 56H56.500V74Q50 80 43.5 74Z" fill={piel} /><path d={`M43.5 ${F.my - 4}H56.500V${F.my + 2.5}Q50 ${F.my + 7} 43.5 ${F.my + 2.5}Z`} fill={som} opacity="0.75" />
         {cara.extras.includes('papada') && <path d={`M36.5 57Q38 ${F.my + 5.5} 50 ${F.my + 5.5}T63.5 57Z`} fill={piel} stroke={som} strokeWidth="1" />}
         {[-1, 1].map(s => <g key={s} transform={`translate(${50 + s * 16.3} 47) scale(${s * orejas} ${orejas})`}><ellipse rx="3" ry="4.5" fill={piel} /><path d="M0.8 -2.300Q2 0 0.3 2.2" fill="none" stroke={som} strokeWidth="1.1" strokeLinecap="round" /></g>)}
@@ -402,13 +507,16 @@ export default function Retrato({ p, className = '' }) {
         <g transform="translate(0 1.2)"><Barba bigote={r.bigote ?? (['corta', 'larga', 'puntiaguda', 'perilla'].includes(r.barba) ? 'fino' : undefined)} c={cBarba} /></g>
         {['corta', 'larga', 'puntiaguda'].includes(r.barba) && <path d="M46.5 60.300Q50 61.5 53.5 60.3" fill="none" stroke={LABIO[tono]} strokeWidth="1.8" strokeLinecap="round" />}
         {!tapaPelo && <PeloDelante pelo={pelo} c={cPelo} />}
-        {!tapaPelo && !r.som && !calvo && pelo !== 'rizado' && pelo !== 'tonsura' && <path d="M39 29.500Q43.5 26 50 25.8" fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="1.6" strokeLinecap="round" />}
+        {!tapaPelo && !r.som && !calvo && !['rizado', 'rizos', 'tonsura'].includes(pelo) && <path d="M39 29.500Q43.5 26 50 25.8" fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="1.6" strokeLinecap="round" />}
         <Gafas gafas={r.gafas} />
         {r.ext?.includes('cigarro') && <g><rect x="54" y="59" width="13" height="3" rx="1" fill="#78350F" transform="rotate(12 54 59)" /><circle cx="67" cy="62.5" r="1.3" fill="#F97316" /></g>}
         {(mujer && !r.ext?.includes('sin_pendientes')) && <><circle cx="33.5" cy="53" r="1.7" fill={ORO} /><circle cx="66.5" cy="53" r="1.7" fill={ORO} /></>}
-        {r.som !== 'toca' && <Sombrero som={r.som} />}
+        {!velo && <Sombrero som={r.som} cinta={r.cinta} />}
+        {r.som === 'monja' && <path d={`M34.500 50Q38 ${F.my + 0.5} 50 ${F.my + 0.8}Q62 ${F.my + 0.5} 65.500 50Q67 66 64 80H36Q33 66 34.500 50Z`} fill="#F5F5F4" />}
         {r.ext?.includes('gafas_piloto') && <g><path d="M30.5 26Q50 20 69.5 26" fill="none" stroke="#44403C" strokeWidth="3" /><path d="M39 19.5H61Q63 24 60 27H53L50 25L47 27H40Q37 24 39 19.5Z" fill="#1F2937" stroke="#A8A29E" strokeWidth="1.4" strokeLinejoin="round" /><path d="M41 22L45 21M54 22L58 21" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.2" strokeLinecap="round" /></g>}
       </g>
+      {r.ext?.includes('lazo_cuello') && <g fill="#111827"><path d="M43.300 68.500Q50 73.500 56.700 68.500V71Q50 76 43.300 71Z" /><path d="M50 73.500L45 71V76.500ZM50 73.500L55 71V76.500Z" /></g>}
+      {r.ext?.includes('lazo_pelo') && <path d="M33.200 36Q36.500 25.500 50 25.200Q63.500 25.500 66.800 36" fill="none" stroke="#F1D9A7" strokeWidth="2.800" strokeLinecap="round" />}
       {r.ext?.includes('perlas') && [38, 43, 50, 57, 62].map(x => <circle key={x} cx={x} cy={x === 50 ? 79 : x === 43 || x === 57 ? 78 : 75.5} r="1.6" fill="#F8FAFC" />)}
       {r.ext?.includes('collar_egipcio') && <path d="M34 73Q50 90 66 73L60 73Q50 82 40 73Z" fill={ORO} stroke="#0EA5E9" strokeWidth="1.2" />}
     </svg>

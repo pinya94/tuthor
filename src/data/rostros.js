@@ -6,16 +6,20 @@
 //   piel    0 clara … 4 oscura
 //   pelo    corto · raya · atras · entradas · flequillo · rizado · alborotado ·
 //           calvo · calvo_lados · calvo_largo · tonsura · largo_h · peluca ·
-//           peluca_larga · melena · largo · corto_m · moño · recogido
+//           peluca_larga · melena · largo · corto_m · moño · recogido · ondas ·
+//           coleta · rizos · empolvado · bucles
 //   cpelo   negro · castano · rubio · pelirrojo · canoso · blanco (cbarba si difiere)
 //   bigote  fino · cepillo · grueso · poblado
 //   barba   corta · larga · puntiaguda · perilla · collar (sin bigote)
-//   gafas   redondas · pasta
+//   gafas   redondas · pasta · gato
 //   som     gorra · kepi · boina · bicornio · tricornio · chistera · fedora ·
-//           corona · laurel · casco · tocado · toca · toca_fr · gorro · pluma
+//           corona · laurel · casco · tocado · toca · toca_fr · gorro · pluma ·
+//           cofia · capota · marina · panuelo · monja (cinta = color de la cinta)
 //   ropa    traje · pajarita · uniforme · casaca · gorguera · armadura · toga ·
-//           manto · habito · bata · estampada · vestido · camisa (cropa = color)
-//   ext     cigarro · perlas · collar_egipcio · gafas_piloto · sin_pendientes
+//           manto · habito · bata · estampada · vestido · camisa · encaje · mao ·
+//           solapas (cropa = color)
+//   ext     cigarro · perlas · collar_egipcio · gafas_piloto · sin_pendientes ·
+//           lazo_cuello · lazo_pelo
 //   cejas, sonrisa
 
 const KAKI = '#6B6A4A', GRIS_CAMPO = '#5B6670', AZUL = '#1E3A8A', NEGRO = '#111827', ROJO = '#7F1D1D'
@@ -145,4 +149,25 @@ export const RASGOS = {
   mendel: { pelo: 'corto', cpelo: 'canoso', gafas: 'redondas', ropa: 'habito', cropa: NEGRO },
   mendeleiev: { pelo: 'largo_h', cpelo: 'blanco', barba: 'larga', ropa: 'traje', cropa: '#44403C' },
   levi_montalcini: { pelo: 'recogido', cpelo: 'blanco', ropa: 'vestido', cropa: '#0F766E', ext: ['perlas'] },
+
+  // Las científicas del 11 de febrero (src/data/cientificas.js); las otras
+  // siete ya están arriba. De Hipatia y de Casamayor no se conoce ningún
+  // retrato: su cara es imaginada (la página lo dice).
+  hildegarda: { som: 'monja', ropa: 'habito', cropa: NEGRO, ext: ['sin_pendientes'] },
+  merian: { pelo: 'atras', cpelo: 'castano', som: 'cofia', cinta: '#F472B6', ropa: 'encaje', cropa: '#3F1D38' },
+  chatelet: { pelo: 'empolvado', cpelo: 'blanco', ropa: 'vestido', cropa: '#1D4ED8', ext: ['lazo_cuello'] },
+  casamayor: { piel: 1, pelo: 'bucles', cpelo: 'negro', ropa: 'encaje', cropa: '#7C2D12', ext: ['lazo_pelo'] },
+  herschel: { pelo: 'corto_m', cpelo: 'blanco', som: 'cofia', cinta: '#60A5FA', ropa: 'encaje', cropa: '#1E293B' },
+  anning: { pelo: 'bucles', cpelo: 'castano', som: 'capota', cinta: '#166534', ropa: 'encaje', cropa: '#3F6212', ext: ['sin_pendientes'] },
+  aleu: { piel: 1, pelo: 'moño', cpelo: 'castano', ropa: 'encaje', cropa: '#134E4A' },
+  meitner: { pelo: 'atras', cpelo: 'canoso', ropa: 'encaje', cropa: '#475569', ext: ['sin_pendientes'] },
+  noether: { pelo: 'moño', cpelo: 'castano', gafas: 'redondas', ropa: 'solapas', cropa: '#57534E', ext: ['sin_pendientes'] },
+  ruiz_robles: { piel: 1, pelo: 'corto_m', cpelo: 'negro', ropa: 'solapas', cropa: '#9D174D', ext: ['perlas'] },
+  hopper: { pelo: 'corto_m', cpelo: 'blanco', som: 'marina', gafas: 'pasta', ropa: 'uniforme', cropa: '#14213D', ext: ['sin_pendientes'] },
+  wu: { piel: 1, pelo: 'recogido', cpelo: 'negro', ropa: 'mao', cropa: '#B91C1C' },
+  lamarr: { pelo: 'ondas', cpelo: 'negro', ropa: 'vestido', cropa: '#7F1D1D', ext: ['perlas'] },
+  johnson: { piel: 3, pelo: 'rizos', cpelo: 'negro', gafas: 'gato', ropa: 'solapas', cropa: '#1D4ED8', ext: ['perlas'] },
+  rubin: { pelo: 'corto_m', cpelo: 'canoso', gafas: 'pasta', ropa: 'solapas', cropa: '#3730A3' },
+  goodall: { pelo: 'coleta', cpelo: 'rubio', ropa: 'solapas', cropa: '#7A6A3A', ext: ['sin_pendientes'] },
+  maathai: { piel: 4, pelo: 'rizos', cpelo: 'negro', som: 'panuelo', cinta: '#C2410C', ropa: 'estampada', cropa: '#15803D' },
 }

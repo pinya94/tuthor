@@ -57,6 +57,8 @@ const Novedades          = lazy(() => import('./pages/Novedades'))
 const Tienda             = lazy(() => import('./pages/Tienda'))
 const MiPlan             = lazy(() => import('./pages/MiPlan'))
 const QuienEsQuien       = lazy(() => import('./pages/QuienEsQuien'))
+const QuienEsQuienCientificas = lazy(() => import('./pages/QuienEsQuienCientificas'))
+const RecursoCientificas = lazy(() => import('./pages/RecursoCientificas'))
 const Acercate           = lazy(() => import('./pages/Acercate'))
 const AcercateRoguelike  = lazy(() => import('./pages/AcercateRoguelike'))
 const Portadas           = lazy(() => import('./pages/Portadas'))
@@ -364,6 +366,7 @@ function AppRoutes() {
       <Route path="juegos/redondeo" element={<Redondeo />} />
       <Route path="juegos/tablas-multiplicar" element={<TablasMultiplicar />} />
       <Route path="juegos/quien-es-quien" element={<QuienEsQuien />} />
+      <Route path="juegos/quien-es-quien/cientificas" element={<QuienEsQuienCientificas />} />
       <Route path="juegos/acercate" element={<AcercateRoguelike />} />
       <Route path="juegos/acercate/clasico" element={<Acercate />} />
       <Route path="juegos/portadas" element={<Portadas />} />
@@ -526,6 +529,7 @@ function AppRoutes() {
       <Route path="recursos" element={<Recursos />} />
       <Route path="recursos/funciones" element={<RecursoFunciones />} />
       <Route path="recursos/ensayo-orquesta" element={<RecursoEnsayo />} />
+      <Route path="recursos/cientificas" element={<RecursoCientificas />} />
       <Route path="recursos/funciones/:tipo" element={<RecursoFunciones />} />
       <Route path="recursos/ecuaciones" element={<RecursoEcuaciones />} />
       <Route path="recursos/ecuaciones/:tipo" element={<RecursoEcuaciones />} />
