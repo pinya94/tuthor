@@ -1,16 +1,19 @@
+import { lazy } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import PracticaFrase from '../components/PracticaFrase'
 import PracticaPieza from '../components/PracticaPieza'
 import { TEMA_IDS } from '../lib/piezaQueFalta'
 import { FRASES_PAGINA } from '../data/frasesPiezaPagina'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 // Página de estudio de un tema de gramática inglesa
 // (/estudiar/idiomas/ingles/grammar/<slug>): reglas, tablas y ejercicios
@@ -56,8 +59,8 @@ export default function InglesGrammarTema() {
   const { tema: slug } = useParams()
   const base = '/estudiar/idiomas/ingles/grammar'
   const tema = TEMAS[slug]
+  const meta = useContenidoMeta(slug, lang)
   if (!tema) return <PaginaPerdida />
-  const meta = contenidoMeta(slug, lang)
   const juego = tema.modos.find(m => m.to === '/juegos/analiza-frases')
   const piezasDentro = TEMA_IDS.includes(slug) || !!FRASES_PAGINA[slug]
   const practica = juego

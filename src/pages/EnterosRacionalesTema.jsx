@@ -3,7 +3,8 @@ import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 
@@ -12,7 +13,7 @@ export default function EnterosRacionalesTema() {
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  const metaTitle = contenidoMeta('enteros-racionales', lang)?.title ?? (en ? 'Integers and Rationals' : ca ? 'Enters i Racionals' : 'Enteros y Racionales')
+  const metaTitle = useContenidoMeta('enteros-racionales', lang)?.title ?? (en ? 'Integers and Rationals' : ca ? 'Enters i Racionals' : 'Enteros y Racionales')
   const metaDesc = en
     ? 'Study Integers and Rational Numbers on Tuthor: operations, number line, fractions and decimals. Interactive practice for Primary and Secondary.'
     : ca

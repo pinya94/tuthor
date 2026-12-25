@@ -4,7 +4,8 @@ import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 
 // Páginas de estudio de matemáticas fuera del motor de MODOS (no son una
 // operación con niveles): /estudiar/matematicas/<slug>. El contenido está en
@@ -77,7 +78,7 @@ const TEMAS = {
 export default function MatematicasTemaExtra({ slug }) {
   const { lang, tr, localPath } = useLang()
   const tema = TEMAS[slug]
-  const meta = contenidoMeta(slug, lang)
+  const meta = useContenidoMeta(slug, lang)
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">
       <PageMeta title={meta?.title} description={meta?.desc} path={`${BASE}/${slug}`} lang={lang} />

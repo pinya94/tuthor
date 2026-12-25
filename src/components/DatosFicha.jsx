@@ -9,17 +9,16 @@ import { useLang } from '../context/LangContext'
 import { idDeRuta, temasDelJuego } from '../lib/descubre'
 import { EXAMS, examRoute } from '../lib/exams'
 import { examenDeReto } from '../data/retosExamenes'
-import { FICHAS_CA, FICHAS_EN } from '../data/infoJuegosFichas'
 import { WEB } from '../lib/insertado'
 
-export default function DatosFicha({ slug, ficha }) {
+// `en`, `ca`: si el juego está también en inglés y en catalán
+export default function DatosFicha({ ficha, en, ca }) {
   const { lang, tr, localPath } = useLang()
   const id = idDeRuta(ficha.path)
   const temas = temasDelJuego(id, lang)
   const test = EXAMS[`${id}-test`]
   const examen = test && !test.retired ? examRoute(`${id}-test`) : ficha.examPath
   const directo = examenDeReto(id)
-  const en = !!FICHAS_EN[slug], ca = !!FICHAS_CA[slug]
 
   const enlace = (texto, ruta) => (
     <Link key={texto} to={localPath(ruta)} className="underline decoration-white/25 underline-offset-4 hover:decoration-white">{texto}</Link>

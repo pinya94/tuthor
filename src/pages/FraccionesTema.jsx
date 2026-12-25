@@ -5,14 +5,15 @@ import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 
 export default function FraccionesTema() {
   const { lang, localPath, tr } = useLang()
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  const metaTitle = contenidoMeta('fracciones', lang)?.title ?? (en ? 'Fractions' : ca ? 'Fraccions' : 'Fracciones')
+  const metaTitle = useContenidoMeta('fracciones', lang)?.title ?? (en ? 'Fractions' : ca ? 'Fraccions' : 'Fracciones')
   const metaDesc = en
     ? 'Study Fractions on Tuthor: equivalent fractions, operations, decimals and percentages. Interactive practice for Primary and Secondary.'
     : ca

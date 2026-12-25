@@ -9,13 +9,15 @@ import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 
 const PATH = '/estudiar/matematicas/potencias'
 
 export default function PotenciasTema() {
   const { lang, localPath, tr } = useLang()
   const titulo = tr({ es: 'Potencias y Notación Científica', en: 'Powers and Scientific Notation', ca: 'Potències i Notació Científica' })
+  const metaTitle = useContenidoMeta('potencias', lang)?.title ?? titulo
   const desc = tr({
     es: 'Potencias y notación científica para la ESO: propiedades de las potencias, exponente cero y negativo, escribir, comparar y operar en notación científica. Juego Escala del Universo, examen con el juego y examen de teoría.',
     en: 'Powers and scientific notation for secondary: laws of indices, zero and negative exponents, writing, comparing and calculating in scientific notation. The Universe Scale game, an exam with the game and a theory exam.',
@@ -52,7 +54,7 @@ export default function PotenciasTema() {
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">
-      <SEOHead title={contenidoMeta('potencias', lang)?.title ?? titulo} description={desc} path={PATH} />
+      <SEOHead title={metaTitle} description={desc} path={PATH} />
       <CourseSchema name={titulo} description={desc} path={PATH} lang={lang} subject={tr({ es: 'Matemáticas', en: 'Mathematics', ca: 'Matemàtiques' })} />
       <BreadcrumbSchema lang={lang} items={[
         { name: tr({ es: 'Estudiar', en: 'Study', ca: 'Estudiar' }), path: '/estudiar' },

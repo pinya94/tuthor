@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import ArteCabecera from '../components/ArteCabecera'
 import BotonPractica from '../components/BotonPractica'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import PracticaCuentas from '../components/PracticaCuentas'
 import SEOHead from '../components/SEOHead'
 import TarjetaPractica from '../components/TarjetaPractica'
-import PaginaPerdida from './PaginaPerdida'
 import { MODOS, GRADOS } from '../lib/mathEngine'
 import { NIVELES_CUENTA } from '../lib/cuentas'
 import { tituloVisible } from '../lib/lectura'
 import { topicFormats, formatLevels, defaultLevel } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 // Páginas de las cuatro operaciones. Sumas y restas, multiplicaciones y
 // divisiones llevan su explicación (temaBasicos.js) y cuentas para practicar
@@ -21,13 +23,13 @@ export default function MatematicasTema() {
   const { lang, tr, localPath } = useLang()
   const { modo: modoId } = useParams()
   const modo = MODOS[modoId]
+  const meta = useContenidoMeta(modoId, lang)
   const [nivel, setNivel] = useState(location.state?.nivel || defaultLevel('matematicas', modoId) || 'primaria')
 
   if (!modo) return <PaginaPerdida />
 
   const base = `/estudiar/matematicas/${modoId}`
   const nombre = tr({ es: modo.titulo, en: modo.tituloEn, ca: modo.tituloCa })
-  const meta = contenidoMeta(modoId, lang)
   const grado = GRADOS[nivel]
   const nombreGrado = g => tr({ es: g.label, en: g.labelEn, ca: g.labelCa })
 

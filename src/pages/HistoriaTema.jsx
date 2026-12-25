@@ -1,19 +1,19 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { NivelBarras } from '../components/IntroJuego'
 import { useParams, useLocation, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
-import { EVENTOS_HISTORIA, calcularMargen } from '../data/historiaEvents'
-import { PORTADAS } from '../data/portadas'
 import { topicFormats, formatLevels, defaultLevel, resolveFormat, TOPIC_CATALOG } from '../lib/topicCatalog'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import RecursosDelTema from '../components/RecursosDelTema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
-import TarjetaVideo from '../components/TarjetaVideo'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
+const TarjetaVideo = lazy(() => import('../components/TarjetaVideo')) // solo un tema tiene vídeo
 
 const NIVELES = {
   es: [
@@ -103,6 +103,8 @@ export default function HistoriaTema() {  const location       = useLocation()
   const temasMeta      = TEMAS_META[lang] || TEMAS_META.es
   const nivelesArr     = NIVELES[lang] || NIVELES.es
   const meta           = temasMeta[categoria]
+  const cMeta          = useContenidoMeta(categoria, lang)
+  const datos          = useTextoTema(categoria)?.historia // eventos y titulares de sus juegos
   const [nivel, setNivel] = useState(location.state?.nivel || defaultLevel('historia', categoria) || 'primaria')
 
   const en = lang === 'en'
@@ -110,7 +112,6 @@ export default function HistoriaTema() {  const location       = useLocation()
 
   if (!meta) return <PaginaPerdida />
 
-  const cMeta = contenidoMeta(categoria, lang)
   const metaDesc = cMeta?.desc || meta.descripcion
   const pageMeta = <PageMeta title={cMeta?.title || meta.titulo} description={metaDesc} path={`/estudiar/historia/${categoria}`} lang={lang} />
   const courseSchema = <CourseSchema name={meta.titulo} description={metaDesc} path={`/estudiar/historia/${categoria}`} lang={lang} subject={en ? 'History' : ca ? 'Història' : 'Historia'} />
@@ -127,16 +128,12 @@ export default function HistoriaTema() {  const location       = useLocation()
   const disponible = id => formatosDisponibles.has(id) &&
     (formatLevels('historia', categoria, id).length === 0 || formatLevels('historia', categoria, id).includes(nivel))
 
-  const eventos = EVENTOS_HISTORIA.filter(e =>
-    e.categoria === categoria && (!e.nivel || e.nivel.includes(nivel))
-  )
-  const margen  = calcularMargen(categoria, nivel)
+  const nEventos = datos?.eventos[nivel] ?? 0
+  const margen   = datos?.margen[nivel] ?? 1
 
   const ltConfig = nivel === 'primaria'
-    ? { lives: 5, winAt: Math.min(10, eventos.length), livesLabel: ca ? '5 vides' : en ? '5 lives' : '5 vidas', winLabel: ca ? `Col·loca ${Math.min(10, eventos.length)} → Aprovat` : en ? `Place ${Math.min(10, eventos.length)} → Pass` : `Coloca ${Math.min(10, eventos.length)} → Apruebas` }
-    : { lives: 3, winAt: null, livesLabel: ca ? '3 vides' : en ? '3 lives' : '3 vidas', winLabel: ca ? `Col·loca ${eventos.length} → Aprovat` : en ? `Place ${eventos.length} → Pass` : `Coloca ${eventos.length} → Apruebas` }
-
-  const portadasDelTema = PORTADAS.filter(p => p.temas?.includes(categoria))
+    ? { lives: 5, winAt: Math.min(10, nEventos), livesLabel: ca ? '5 vides' : en ? '5 lives' : '5 vidas', winLabel: ca ? `Col·loca ${Math.min(10, nEventos)} → Aprovat` : en ? `Place ${Math.min(10, nEventos)} → Pass` : `Coloca ${Math.min(10, nEventos)} → Apruebas` }
+    : { lives: 3, winAt: null, livesLabel: ca ? '3 vides' : en ? '3 lives' : '3 vidas', winLabel: ca ? `Col·loca ${nEventos} → Aprovat` : en ? `Place ${nEventos} → Pass` : `Coloca ${nEventos} → Apruebas` }
 
   const modos = [
     // Hasta ahora TODOS los temas de historia tenían Línea del Tiempo, así que
@@ -148,7 +145,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Línia del Temps' : en ? 'Timeline' : 'Línea del Tiempo',
       descripcion: ca ? 'Col·loca els esdeveniments en ordre cronològic sense veure l\'any. Pura intuïció històrica.' : en ? 'Place events in chronological order without seeing the year. Pure historical intuition.' : 'Coloca los eventos en orden cronológico sin ver el año. Solo intuición histórica.',
       emoji: '📜',
-      detalles: [ltConfig.livesLabel, ltConfig.winLabel, `${eventos.length} ${ca ? 'esdeveniments' : en ? 'events' : 'eventos'}`],
+      detalles: [ltConfig.livesLabel, ltConfig.winLabel, `${nEventos} ${ca ? 'esdeveniments' : en ? 'events' : 'eventos'}`],
       to: localPath('/examen/linea-temporal'), state: { categoria, nivel, backPath: `/estudiar/historia/${categoria}` },
     },
     disponible('quien-es-quien') && {
@@ -164,7 +161,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Portades' : en ? 'Headlines' : 'Portadas',
       descripcion: ca ? 'Llegeix titulars reals de diaris històrics i decideix si són veritat o mentida. 10 portades, nota al final.' : en ? 'Read real historical newspaper headlines and decide if they are true or false. 10 headlines, graded.' : 'Lee titulares reales de periódicos históricos y decide si son verdad o mentira. 10 portadas, nota al final.',
       emoji: '📰',
-      detalles: [`${portadasDelTema.length} ${ca ? 'titulars' : en ? 'headlines' : 'titulares'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Veritat o mentida' : en ? 'True or false' : 'Verdad o mentira'],
+      detalles: [`${(datos?.portadas ?? 0)} ${ca ? 'titulars' : en ? 'headlines' : 'titulares'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Veritat o mentida' : en ? 'True or false' : 'Verdad o mentira'],
       to: localPath('/examen/portadas'), state: { categoria, backPath: `/estudiar/historia/${categoria}` },
     },
     disponible('juego-fechas') && {
@@ -172,7 +169,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       titulo: ca ? 'Joc de Dates' : en ? 'Date Game' : 'Juego de Fechas',
       descripcion: ca ? `Escriu l'any exacte de cada esdeveniment. Marge de ±${margen} anys. Una vida.` : en ? `Write the exact year of each event. Margin of ±${margen} years. One life.` : `Escribe el año exacto de cada evento. Margen de ±${margen} años. Una vida.`,
       emoji: '📅',
-      detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', `±${margen} ${ca ? 'anys de marge' : en ? 'years margin' : 'años de margen'}`, `${eventos.length} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
+      detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', `±${margen} ${ca ? 'anys de marge' : en ? 'years margin' : 'años de margen'}`, `${nEventos} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
       to: localPath('/examen/historia'), state: {
           examen: { id: categoria, ...meta },
           nivel,

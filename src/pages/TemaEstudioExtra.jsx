@@ -4,7 +4,8 @@ import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import { disponibleEn } from '../lib/games'
 
 // Páginas de estudio sueltas (temaEstudioExtra.js y temaBasicos.js): las que no
@@ -144,7 +145,7 @@ const TEMAS = {
 export default function TemaEstudioExtra({ slug }) {
   const { lang, tr, localPath } = useLang()
   const tema = TEMAS[slug]
-  const meta = contenidoMeta(slug, lang)
+  const meta = useContenidoMeta(slug, lang)
   const modos = tema.modos.filter(m => !m.juego || disponibleEn(m.juego, lang))
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">

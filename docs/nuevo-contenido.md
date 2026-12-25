@@ -209,6 +209,20 @@ actualiza `src/data/capturas.js` y la anuncia en el sitemap. Mirar la imagen ant
 `capturas.test.js` falla si un juego con ficha no tiene la suya. Los enlaces de vuelta llevan
 `<DondeVuelve to={…} />`, que dice adónde van; nunca «← Volver» a secas en una portada.
 
+## Los textos viajan de uno en uno
+
+Los textos se escriben en los archivos grandes (`estudioTemaContenido.js`, `comoAprender.js`,
+`infoJuegosFichas.js`), pero **ninguna página los importa**: al compilar,
+`scripts/vite-textos.mjs` hace un archivo por tema y por ficha, y cada página baja solo el suyo
+(un tema pasó de 945 a 510 KB en dic-2026). Desde una página o un componente:
+
+- tema de estudio: `useTextoTema(tema)` / `useContenidoMeta(tema, lang)` (`src/lib/textoTema.js`), antes de cualquier `return`;
+- ficha de un juego: `useFichas(slug)` (`src/lib/textoFicha.js`).
+
+Si una página necesita solo un dato de un archivo grande (cuántos países, cuántas tarjetas), se
+calcula en `src/data/textosPorPagina.js` y viaja con el tema. `textosPorPagina.test.js` falla si
+alguien importa el archivo entero.
+
 ## Juegos en las páginas de estudio
 
 Cada página de tema ofrece TODOS los juegos que lo trabajan, el mejor primero (`src/lib/juegosDelTema.js`). Los del catálogo salen solos; el orden y los juegos de otro tema que también sirven se apuntan en `src/data/juegosDeTema.js`. Juego nuevo: mirar si sirve para más páginas que la suya.

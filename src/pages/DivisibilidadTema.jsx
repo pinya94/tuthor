@@ -10,13 +10,15 @@ import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 
 const PATH = '/estudiar/matematicas/divisibilidad'
 
 export default function DivisibilidadTema() {
   const { lang, localPath, tr } = useLang()
   const titulo = tr({ es: 'Divisibilidad', en: 'Divisibility', ca: 'Divisibilitat' })
+  const metaTitle = useContenidoMeta('divisibilidad', lang)?.title ?? titulo
   const desc = tr({
     es: 'Divisibilidad para Primaria y ESO: múltiplos y divisores, criterios de divisibilidad, números primos, descomposición factorial, mcd y mcm. Juego Bloques Primos, examen con el juego y examen de teoría.',
     en: 'Divisibility for primary and secondary: multiples and factors, divisibility rules, prime numbers, prime factorisation, HCF and LCM. The Prime Blocks game, an exam with the game and a theory exam.',
@@ -62,7 +64,7 @@ export default function DivisibilidadTema() {
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">
-      <SEOHead title={contenidoMeta('divisibilidad', lang)?.title ?? titulo} description={desc} path={PATH} />
+      <SEOHead title={metaTitle} description={desc} path={PATH} />
       <CourseSchema name={titulo} description={desc} path={PATH} lang={lang} subject={tr({ es: 'Matemáticas', en: 'Mathematics', ca: 'Matemàtiques' })} />
       <BreadcrumbSchema lang={lang} items={[
         { name: tr({ es: 'Estudiar', en: 'Study', ca: 'Estudiar' }), path: '/estudiar' },

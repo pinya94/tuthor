@@ -18,7 +18,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { LangProvider } from './context/LangContext'
 import { applyConsent } from './lib/consent'
 import { routableExams } from './lib/exams'
-import { CURSOS_LANDING } from './data/landingsCurso'
+import { CURSOS } from './data/cursos'
 
 // Lazy-loaded pages — only downloaded when the user navigates to them
 const Landing            = lazy(() => import('./pages/Landing'))
@@ -347,7 +347,7 @@ function AppRoutes() {
       {/* ── JUEGOS ── */}
       <Route path="juegos" element={<Juegos />} />
       {/* Páginas de entrada por curso (data/landingsCurso.js) */}
-      {Object.keys(CURSOS_LANDING).flatMap(curso => [
+      {Object.keys(CURSOS).flatMap(curso => [
         <Route key={curso} path={`juegos/${curso}`} element={<JuegosCurso curso={curso} />} />,
         <Route key={`${curso}-m`} path={`juegos/${curso}/:materia`} element={<JuegosCurso curso={curso} />} />,
       ])}

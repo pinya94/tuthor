@@ -1,24 +1,15 @@
+import { lazy } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
-import { PAISES } from '../data/paises'
-import { paisesDeRegion } from '../lib/coordenadas'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
 
-const REGION_FILTER = {
-  europa:  p => p.continente === 'Europa' || p.continente === 'Europa/Asia',
-  america: p => p.continente === 'América',
-  asia:    p => p.continente === 'Asia' || p.continente === 'Europa/Asia',
-  africa:  p => p.continente === 'África',
-  oceania: p => p.continente === 'Oceanía',
-  espana:  () => false,
-  eeuu:    () => false,
-}
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 const TEMAS_META = {
   es: {
@@ -57,10 +48,11 @@ export default function GeografiaTema() {
   const { region }  = useParams()
   const temasMeta   = TEMAS_META[lang] || TEMAS_META.es
   const meta        = temasMeta[region]
+  const cMeta       = useContenidoMeta(region, lang)
+  const paises      = useTextoTema(region)?.paises // cuántos entran en cada juego
 
   if (!meta) return <PaginaPerdida />
 
-  const cMeta = contenidoMeta(region, lang)
   const metaDesc = cMeta?.desc || meta.descripcion
   const pageMeta = <PageMeta title={cMeta?.title || meta.titulo} description={metaDesc} path={`/estudiar/geografia/${region}`} lang={lang} />
   const courseSchema = <CourseSchema name={meta.titulo} description={metaDesc} path={`/estudiar/geografia/${region}`} lang={lang} subject={en ? 'Geography' : ca ? 'Geografia' : 'Geografía'} />
@@ -70,15 +62,7 @@ export default function GeografiaTema() {
     { name: meta.titulo, path: `/estudiar/geografia/${region}` },
   ]} />
 
-  const filter      = REGION_FILTER[region]
-  const paisesCount = filter ? PAISES.filter(filter).length : 0
-  const paisesMapaCount = filter ? PAISES.filter(p => filter(p) && p.area >= 30000).length : 0
-  // Coordenadas usa su propio pool curado (coordenadasPaises.js, más
-  // pequeño que PAISES.js), así que se cuenta aparte y con un mínimo más
-  // bajo — no necesita 10 países distintos porque el examen puede repetir.
-  const coordenadasCount = (region === 'espana' || region === 'eeuu') ? 0 : paisesDeRegion(region).length
-
-  let modos = []
+  let modos
   if (region === 'espana') {
     modos = [{
       id: 'geomapa-espana',
@@ -107,7 +91,7 @@ export default function GeografiaTema() {
     }]
   } else {
     modos = [
-      paisesCount >= 10 && {
+      paises?.georush >= 10 && {
         id: 'georush',
         titulo: 'GeoRush',
         descripcion: ca
@@ -116,10 +100,10 @@ export default function GeografiaTema() {
           ? 'Guess the country from geographical, demographic and historical clues. 10 countries per exam.'
           : 'Adivina el país a partir de pistas geográficas, demográficas e históricas. 10 países por examen.',
         emoji: '🌍',
-        detalles: [`${paisesCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `5 ${ca ? 'pistes mixtes' : en ? 'mixed clues' : 'pistas mixtas'} (3🔒 + 2🎁)`],
+        detalles: [`${paises.georush} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `5 ${ca ? 'pistes mixtes' : en ? 'mixed clues' : 'pistas mixtas'} (3🔒 + 2🎁)`],
         to: localPath('/examen/geografia'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
-      paisesMapaCount >= 10 && {
+      paises?.geomapa >= 10 && {
         id: 'geomapa',
         titulo: 'GeoMapa',
         descripcion: ca
@@ -128,10 +112,11 @@ export default function GeografiaTema() {
           ? 'Identify the highlighted country on the world map. If you miss, you get hints: flag and capital.'
           : 'Identifica el país iluminado en el mapa mundial. Si fallas, recibes pistas: bandera y capital.',
         emoji: '🗺️',
-        detalles: [`${paisesMapaCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `3 ${ca ? 'intents per país' : en ? 'attempts per country' : 'intentos por país'}`],
+        detalles: [`${paises.geomapa} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `3 ${ca ? 'intents per país' : en ? 'attempts per country' : 'intentos por país'}`],
         to: localPath('/examen/geomapa'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
-      coordenadasCount >= 3 && {
+      // Con 3 basta: este examen puede repetir país
+      paises?.coordenadas >= 3 && {
         id: 'coordenadas',
         titulo: 'Coordenadas',
         descripcion: ca
@@ -140,7 +125,7 @@ export default function GeografiaTema() {
           ? 'Move latitude and longitude to mark each country on the map. No clock — the challenge is knowing, not being fast.'
           : 'Mueve la latitud y la longitud hasta marcar cada país en el mapa. Sin reloj — el reto es saber, no ser rápido.',
         emoji: '🌐',
-        detalles: [`${coordenadasCount} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Sense temps' : en ? 'No timer' : 'Sin tiempo'],
+        detalles: [`${paises.coordenadas} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Sense temps' : en ? 'No timer' : 'Sin tiempo'],
         to: localPath('/examen/coordenadas-test'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
       },
     ].filter(Boolean)

@@ -5,14 +5,15 @@ import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 
 export default function GeometriaTema() {
   const { lang, localPath } = useLang()
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  const metaTitle = contenidoMeta('geometria', lang)?.title ?? (en ? 'Geometry' : ca ? 'Geometria' : 'Geometría')
+  const metaTitle = useContenidoMeta('geometria', lang)?.title ?? (en ? 'Geometry' : ca ? 'Geometria' : 'Geometría')
   const metaDesc = en
     ? 'Study Geometry on Tuthor: areas, perimeters, Pythagorean theorem, angles and volumes. Interactive practice for Primary and Secondary.'
     : ca

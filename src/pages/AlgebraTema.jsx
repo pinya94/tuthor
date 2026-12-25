@@ -4,7 +4,8 @@ import TarjetaPractica from '../components/TarjetaPractica'
 import TarjetaVideo from '../components/TarjetaVideo'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 
@@ -13,7 +14,7 @@ export default function AlgebraTema() {
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  const metaTitle = contenidoMeta('algebra', lang)?.title ?? (en ? 'Algebra' : ca ? 'Àlgebra' : 'Álgebra')
+  const metaTitle = useContenidoMeta('algebra', lang)?.title ?? (en ? 'Algebra' : ca ? 'Àlgebra' : 'Álgebra')
   const metaDesc = en
     ? 'Study Algebra on Tuthor: equations, expressions, polynomials and systems. Interactive practice for Secondary.'
     : ca

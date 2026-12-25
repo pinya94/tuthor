@@ -1,13 +1,16 @@
+import { lazy } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import { TEMAS_ORTOGRAFIA } from '../data/temasEspanol'
 import { disponibleEn } from '../lib/games'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 // Página de estudio de un tema de ortografía (/estudiar/idiomas/espanol/
 // ortografia/<slug>): reglas, tablas y ejercicios resueltos (temaOrtografia.js)
@@ -26,9 +29,9 @@ export default function EspanolOrtografiaTema() {
   const { tema: slug } = useParams()
   const base = '/estudiar/idiomas/espanol/ortografia'
   const tema = TEMAS_ORTOGRAFIA.find(t => t.slug === slug)
+  const meta = useContenidoMeta(slug, lang)
   if (!tema) return <PaginaPerdida />
 
-  const meta = contenidoMeta(slug, lang)
   const juego = JUEGO_DE[tema.id]
   const modos = [
     {

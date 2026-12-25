@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import textosPorPagina from './scripts/vite-textos.mjs'
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    textosPorPagina(),
   ],
   build: {
     rolldownOptions: {

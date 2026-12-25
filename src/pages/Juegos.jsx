@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import CatalogoJuegos from '../components/CatalogoJuegos'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
-import { CURSOS_LANDING } from '../data/landingsCurso'
+import { CURSOS } from '../data/cursos'
 import { ARTE_CURSOS } from '../components/arte/cursos'
 
 export default function Juegos() {
@@ -25,7 +25,7 @@ export default function Juegos() {
       {/* Por curso: enlaces reales a las páginas de entrada (data/landingsCurso.js),
           que agrupan los juegos por asignatura de ese curso. */}
       <div className="max-w-5xl mx-auto w-full mb-6 flex flex-wrap gap-3">
-        {Object.entries(CURSOS_LANDING).map(([curso, c]) => {
+        {Object.entries(CURSOS).map(([curso, c]) => {
           const ArteCurso = ARTE_CURSOS[curso]
           return (
             <Link key={curso} to={localPath(`/juegos/${curso}`)}

@@ -1,13 +1,16 @@
+import { lazy } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import BotonPractica from '../components/BotonPractica'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import PracticaFrase from '../components/PracticaFrase'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 // Cada tema de gramática ofrece varias formas de estudiar el mismo contenido:
 // el examen tipo test de siempre y la mecánica de "Analiza la Frase" enfocada.
@@ -185,10 +188,10 @@ export default function EspanolGramaticaTema() {  const { lang, localPath } = u
   const l = obj => (en ? obj.en : ca ? obj.ca : obj.es)
 
   const data = TEMAS[tema]
+  const cMeta = useContenidoMeta(tema, lang)
   const gramaticaPath = '/estudiar/idiomas/espanol/gramatica'
   if (!data) return <PaginaPerdida />
 
-  const cMeta = contenidoMeta(tema, lang)
   // El juego del tema, también como ejercicio dentro de la página
   const juego = data.modos.find(m => m.to === '/juegos/analiza-frases')
   const pageMeta = (
