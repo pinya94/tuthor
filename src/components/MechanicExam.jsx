@@ -282,7 +282,7 @@ export default function MechanicExam({
     if (idx + 1 >= TOTAL) {
       setAcabado({
         type: 'examen', game: gameId, category: gameId,
-        score: Math.round((score / TOTAL) * 100), passed: score >= 5, coinsEarned: Math.round((score / TOTAL) * 200),
+        score: Math.round((score / TOTAL) * 100), aciertos: score, total: TOTAL, passed: score >= 5, coinsEarned: Math.round((score / TOTAL) * 200),
         timeSpent: startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0,
       })
       setScreen('end'); return

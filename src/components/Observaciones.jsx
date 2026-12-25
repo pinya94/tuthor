@@ -130,6 +130,7 @@ export default function Observaciones({ classId, students, lang, tr }) {
   }
 
   async function borrar(obsId) {
+    if (!window.confirm(tr({ es: '¿Borrar esta anotación? No se puede deshacer.', en: 'Delete this note? This can’t be undone.', ca: 'Vols esborrar aquesta anotació? No es pot desfer.' }))) return
     const previas = observaciones
     setObservaciones(os => os.filter(o => o.id !== obsId))
     try {

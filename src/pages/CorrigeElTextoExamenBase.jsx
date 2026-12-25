@@ -150,7 +150,7 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
     if (user) {
       saveActivity(user.uid, {
         type: 'examen', game: examId, category: examId,
-        score: Math.round(nota * 10), passed: nota >= 5,
+        score: Math.round(nota * 10), aciertos: nota, total: 10, passed: nota >= 5, // ya viene sobre 10
         coinsEarned: Math.round((nota / 10) * MONEDAS_MAX),
         timeSpent: Math.round((ahora() - inicioRef.current) / 1000),
         userName: user.displayName, userPhoto: user.photoURL,

@@ -31,7 +31,7 @@ export default function TareaExamen() {
   useEffect(() => {
     if (user === undefined) return
     if (!user) { navigate(localPath('/'), { replace: true }); return }
-    getAssignment(taskId).then(t => {
+    getAssignment(taskId, user.uid).then(t => {
       // No autorizada, no es un examen propio, o ya reventó: mismo trato que
       // "no encontrada" — no hay nada más específico que decirle al alumno.
       if (!t || t.kind !== 'quiz' || !t.studentIds?.includes(user.uid)) { setTask(null); return }
@@ -47,7 +47,7 @@ export default function TareaExamen() {
     if (respuestas.some(r => r === null)) return
     setEnviando(true); setError('')
     try {
-      const r = await submitQuiz(taskId, user.uid, task.quiz, respuestas)
+      const r = await submitQuiz(task, user.uid, respuestas)
       setResultado(r)
     } catch {
       setError(tr({ es: 'No se pudo enviar. Inténtalo de nuevo.', en: 'Could not submit. Please try again.', ca: 'No s\'ha pogut enviar. Torna-ho a intentar.' }))

@@ -19,6 +19,8 @@
 //   assignments/{id}/privado/soluciones
 //                          las soluciones de esa copia. El profesor la lee
 //                          siempre; el alumno, solo cuando ya ha entregado.
+//   entregas/{id} y users/{uid}/entregas/{id}
+//                          lo que entrega cada alumno (ver entregas.js).
 //
 // El alumno escribe solo { done, respuestas, completedAt } (lo exigen las
 // reglas). La nota la calcula y la guarda el panel del profesor: al abrir la
@@ -28,6 +30,7 @@ import {
   doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, writeBatch,
 } from 'firebase/firestore'
 import { limpiarExamen, cursoSiguiente, separarSoluciones, unirSoluciones, calificar, sinCalificar } from './examenModelo'
+import { guardaEntregas } from './entregas'
 
 // ── Biblioteca ─────────────────────────────────────────────────────────────
 export async function listarExamenes(uid) {
@@ -125,9 +128,9 @@ export async function preguntasCompletas(task) {
 // Solo las respuestas: la nota no la escribe el alumno (las reglas no le
 // dejan). Su pantalla de resultado la calcula leyendo las soluciones, que ya
 // puede ver porque ha entregado.
-export async function entregarExamen(taskId, uid, respuestas) {
+export async function entregarExamen(task, uid, respuestas) {
   const entrada = { done: true, respuestas, completedAt: serverTimestamp() }
-  await updateDoc(doc(db, 'assignments', taskId), { [`completions.${uid}`]: entrada })
+  await guardaEntregas(task, { [uid]: entrada })
   return entrada
 }
 
@@ -140,9 +143,7 @@ export async function autocorregir(task, preguntas) {
   for (const [uid, c] of Object.entries(task.completions ?? {})) {
     if (sinCalificar(c)) nuevas[uid] = { ...c, ...calificar(preguntas, c.respuestas ?? {}, c.manual ?? {}) }
   }
-  if (!Object.keys(nuevas).length) return nuevas
-  await updateDoc(doc(db, 'assignments', task.id),
-    Object.fromEntries(Object.entries(nuevas).map(([uid, e]) => [`completions.${uid}`, e])))
+  await guardaEntregas(task, nuevas)
   return nuevas
 }
 
@@ -150,13 +151,13 @@ export async function autocorregir(task, preguntas) {
 // `manual`: puntos que pone el profesor por pregunta (desarrollo, o ajustes
 // de una automática); `comentarios`: una nota por pregunta para el alumno.
 // `preguntas`: las completas, con soluciones.
-export async function guardarCorreccion(taskId, uid, preguntas, completion, { manual, comentarios, comentarioGeneral }) {
+export async function guardarCorreccion(task, uid, preguntas, completion, { manual, comentarios, comentarioGeneral }) {
   const entrada = {
     ...completion,
     manual, comentarios, comentarioGeneral: comentarioGeneral ?? '',
     ...calificar(preguntas, completion.respuestas ?? {}, manual),
     revisadoAt: serverTimestamp(),
   }
-  await updateDoc(doc(db, 'assignments', taskId), { [`completions.${uid}`]: entrada })
+  await guardaEntregas(task, { [uid]: entrada })
   return entrada
 }

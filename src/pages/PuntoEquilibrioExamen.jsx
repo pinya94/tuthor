@@ -210,7 +210,7 @@ export default function PuntoEquilibrioExamen() {
     const passed = aciertos >= 5
     saveActivity(user.uid, {
       type: 'examen', game: 'punto-equilibrio', category: 'punto-equilibrio',
-      score, passed, timeSpent: 0, coinsEarned: Math.min(aciertos * 20, 200),
+      score, aciertos, total: EXAM_TOTAL, passed, timeSpent: 0, coinsEarned: Math.min(aciertos * 20, 200),
       userName: user.displayName, userPhoto: user.photoURL,
     }).catch(() => {})
   }

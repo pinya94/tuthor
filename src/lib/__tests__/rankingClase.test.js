@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { validaApodo, claveApodo, generaCodigo, codigoValido, normalizaCodigo } from '../apodo'
-import { porJuego, posiciones } from '../rankingClase'
+import { porJuego, posiciones, notaDe, preguntasJugadas, csvResultados } from '../rankingClase'
 
 // ── Firestore falsa en memoria, lo justo para api/ranking-clase.js ──────────
 const datos = new Map()
@@ -83,6 +83,53 @@ describe('apodos y códigos', () => {
     const g = porJuego([{ juego: 'b', puntos: 1 }, { juego: 'a', puntos: 5 }, { juego: 'a', puntos: 9 }])
     expect(g[0].juego).toBe('a')
     expect(g[0].filas.map(f => f.puntos)).toEqual([9, 5])
+  })
+})
+
+// La nota de una partida en directo es sobre lo que se jugó: con las previstas,
+// a quien llevaba dos de dos cuando sonó el timbre le salía un 2.
+describe('la nota de una partida en directo', () => {
+  const reto = (estado, i, extra) => ({ modo: 'directo', nPreguntas: 10, directo: { estado, i, ...extra } })
+  const nota = (r, m) => notaDe(r, 'p1', [], [{ pid: 'p1', apodo: 'Luna', puntos: 1, ...m }])
+
+  it('cuenta las preguntas que ya tienen la solución dada', () => {
+    expect(preguntasJugadas(reto('sala', -1))).toBe(0)
+    expect(preguntasJugadas(reto('pregunta', 0))).toBe(0)
+    expect(preguntasJugadas(reto('solucion', 1))).toBe(2)
+    expect(preguntasJugadas(reto('pregunta', 2))).toBe(2)
+    expect(preguntasJugadas(reto('fin', 9))).toBe(10)
+    expect(preguntasJugadas(reto('fin', 2, { jugadas: 2 }))).toBe(2)
+    expect(preguntasJugadas({ modo: 'directo' })).toBe(0)
+  })
+
+  it('cortada en la segunda con las dos bien es un 10; con una, un 5', () => {
+    for (const r of [reto('solucion', 1), reto('fin', 1, { jugadas: 2 }), reto('pregunta', 2)]) {
+      expect(nota(r, { aciertos: 2 })).toBe(10)
+      expect(nota(r, { aciertos: 1 })).toBe(5)
+      expect(nota(r, { aciertos: 0 })).toBe(0)
+    }
+  })
+
+  it('la que se corta a medias no cuenta para nadie, ni para quien ya la tenía bien', () => {
+    const r = reto('fin', 2, { jugadas: 2 })
+    expect(nota(r, { aciertos: 2, ultima: { i: 2, correcta: true } })).toBe(5)   // una de las dos, y la tercera a medias
+    expect(nota(r, { aciertos: 1, ultima: { i: 2, correcta: false } })).toBe(5)
+    expect(nota(r, { aciertos: 2, ultima: { i: 1, correcta: true } })).toBe(10)
+    expect(nota(r, { aciertos: 3 })).toBe(10)                                    // partida de antes: nunca más de un 10
+  })
+
+  it('una partida entera da lo mismo que siempre', () => {
+    for (const aciertos of [0, 3, 7, 10]) expect(nota(reto('fin', 9), { aciertos })).toBe(aciertos)
+  })
+
+  it('sin ninguna pregunta jugada no hay nota, que no es un 0', () => {
+    expect(nota(reto('sala', -1), { aciertos: 0 })).toBe(null)
+    expect(nota(reto('fin', 0, { jugadas: 0 }), { aciertos: 1, ultima: { i: 0, correcta: true } })).toBe(null)
+  })
+
+  it('el CSV lleva la misma nota, con coma', () => {
+    const csv = csvResultados(reto('solucion', 2), [], [{ pid: 'p1', apodo: 'Luna', puntos: 900, aciertos: 2 }], o => o.es)
+    expect(csv.split('\r\n')[1]).toBe('"Luna";"900";"2";"6,7"')
   })
 })
 
@@ -186,6 +233,9 @@ describe('api/ranking-clase · retos', () => {
     const ma = datos.get(`rankingsClase/DRT234/marcador/${a.pid}`), mb = datos.get(`rankingsClase/DRT234/marcador/${b.pid}`)
     expect(ma).toMatchObject({ apodo: 'Rayo', aciertos: 1, puntos: r1.puntos })
     expect(mb).toMatchObject({ apodo: 'Trueno', aciertos: 1, puntos: 500 })
+    // y cuál fue su última respuesta, por si la partida se corta en esa pregunta
+    expect(ma.ultima).toEqual({ i: 0, correcta: true })
+    expect(mb.ultima).toEqual({ i: 1, correcta: true })
     expect(JSON.stringify([...datos.entries()].filter(([p]) => /marcador|respuestas/.test(p)))).not.toContain(D1)
     // Con la solución en pantalla ya no se acepta nada
     datos.get('rankingsClase/DRT234').directo = { estado: 'solucion', i: 1, inicio: ahora() }

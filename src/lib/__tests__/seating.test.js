@@ -116,6 +116,15 @@ describe('redimensionar', () => {
     expect(p.spots).toEqual({ a: 0 })
     expect([p.rows, p.cols]).toEqual([2, 2])
   })
+
+  it('poner o quitar una columna no mueve a nadie de su fila ni de su columna', () => {
+    // a: fila 1, columna 1 · b: fila 2, columna 1 · c: fila 2, columna 2
+    const antes = plano({ a: 0, b: 3, c: 4 })
+    const donde = p => Object.fromEntries(mesas(p).filter(m => m.uid).map(m => [m.uid, [m.fila, m.columna]]))
+    for (const [filas, columnas] of [[2, 4], [2, 2], [3, 3], [5, 7]]) {
+      expect(donde(redimensionar(antes, filas, columnas)), `${filas}×${columnas}`).toEqual(donde(antes))
+    }
+  })
 })
 
 describe('alAzar', () => {

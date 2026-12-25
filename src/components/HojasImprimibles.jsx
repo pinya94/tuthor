@@ -166,3 +166,12 @@ export function VisorHoja({ onClose, tr, children, ancho = 'max-w-2xl', controle
     document.body,
   )
 }
+
+// La misma hoja, solo para el papel: en pantalla no se ve. Es para quien ya la
+// enseña dentro de la página (el boletín) y la imprime de un toque, sin visor.
+// Va a <body> por lo mismo que VisorHoja: la regla de impresión se queda con la
+// hija de body que lleva la hoja. Montada dentro de la página, heredaba su hueco
+// y el boletín empezaba a 12 cm del borde y ocupaba dos folios.
+export function SoloEnPapel({ children }) {
+  return createPortal(<div className="hidden print:block">{children}</div>, document.body)
+}

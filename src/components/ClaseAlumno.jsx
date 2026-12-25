@@ -1,6 +1,8 @@
 // "Mi clase" del alumno, solo la parte visual (Clase.jsx carga los datos).
 // Separada para poder pintarla con datos de ejemplo al revisarla.
 import { tareaVencida, fechaCortaDeTarea } from '../lib/assignments'
+import { notaDeCompletion } from '../lib/grades'
+import { decimal } from '../lib/numeros'
 import { GAMES } from '../lib/games'
 import { EXAMS } from '../lib/exams'
 import { SUBJECTS } from '../lib/statsAggregation'
@@ -47,6 +49,7 @@ function Miniatura({ task }) {
 function Tarea({ task, uid, lang, tr, onAbrir }) {
   const c = task.completions?.[uid]
   const hecha = !!c?.done
+  const nota = notaDeCompletion(c, task)
   const vencida = !hecha && tareaVencida(task.dueDate)
   // Un examen del profesor se puede reabrir ya hecho: ahí están la nota y sus comentarios.
   const ruta = !hecha || task.quizV === 2 ? rutaTarea(task) : null
@@ -59,8 +62,9 @@ function Tarea({ task, uid, lang, tr, onAbrir }) {
         : c.passed === true ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : tr({ es: 'Hecha', en: 'Done', ca: 'Feta' })}
       {task.quizV === 2
         ? <span className="text-white/45 font-semibold tabular-nums">· {typeof c.nota === 'number' && c.revisado
-            ? `${String(c.nota).replace('.', ',')}/10`
+            ? `${decimal(c.nota, lang)}/10`
             : tr({ es: 'pendiente de nota', en: 'awaiting mark', ca: 'pendent de nota' })}</span>
+        : nota !== null ? <span className="text-white/45 font-semibold tabular-nums">· {decimal(nota, lang)}/10</span>
         : c.score != null && <span className="text-white/45 font-semibold tabular-nums">· {c.score} pts</span>}
     </span>
   ) : ruta ? (

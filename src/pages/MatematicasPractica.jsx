@@ -58,7 +58,7 @@ export default function MatematicasPractica() {
         if (user) {
           saveActivity(user.uid, {
             type: 'examen', game: 'matematicas', category: `${modo}-${gradoId}`,
-            score: nuevosAciertos * 100, passed: nuevosAciertos >= 5,
+            score: nuevosAciertos * 100, aciertos: nuevosAciertos, total: TOTAL_RONDAS, passed: nuevosAciertos >= 5,
             timeSpent, coinsEarned,
           }).catch(() => {})
         }

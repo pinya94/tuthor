@@ -244,7 +244,9 @@ export default function CicloOrdenExamen() {
         setCoinsToShow(coins)
         if (user) saveActivity(user.uid, {
           type: 'examen', game: 'ciclo-cientifico', category: categoria,
-          score: newPlaced * 10, coinsEarned: coins, passed, timeSpent,
+          // La primera carta ya sale puesta: no cuenta como acierto
+          score: newPlaced * 10, aciertos: newPlaced - 1, total: total - 1, paraAprobar: total - 1,
+          coinsEarned: coins, passed, timeSpent,
         }).catch(() => {})
         setFase('resultado'); return
       }

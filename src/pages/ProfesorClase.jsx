@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
@@ -10,6 +10,7 @@ import { TEACHER_MODULES, MODULE_IDS, enabledModuleIds, moduleEnabled } from '..
 import { getStatsAndCosmetics, formatTime } from '../lib/activity'
 import { aggregateStudentStats, SUBJECTS } from '../lib/statsAggregation'
 import { getClassAssignments, createAssignment, markManualCompletion, markMissed, markMissedBulk, tareaVencida, fechaCortaDeTarea } from '../lib/assignments'
+import { moverLasDeClase } from '../lib/entregas'
 import { GAMES } from '../lib/games'
 import StudentSubjects from '../components/StudentSubjects'
 import AulaPupitres from '../components/AulaPupitres'
@@ -17,6 +18,8 @@ import Asistencia from '../components/Asistencia'
 import Agenda from '../components/Agenda'
 import { desdeDiaISO } from '../lib/attendance'
 import Notas from '../components/Notas'
+import { notaDeCompletion } from '../lib/grades'
+import { decimal } from '../lib/numeros'
 import Observaciones from '../components/Observaciones'
 import BoletinFamilias from '../components/BoletinFamilias'
 import { CrearReto, FilaReto } from '../components/reto/RetosPanel'
@@ -149,7 +152,7 @@ function TaskCard({ task, studentsByUid, lang, tr, onToggleManual, onToggleFalta
               <p className="text-amber-400/80 text-[11.5px]">
                 {tr({ es: `Vencida con ${pendientes.length} sin hacer.`, en: `Overdue with ${pendientes.length} not done.`, ca: `Vençuda amb ${pendientes.length} sense fer.` })}
               </p>
-              <button type="button" onClick={() => onMarkFaltaBulk(task.id, pendientes)}
+              <button type="button" onClick={() => onMarkFaltaBulk(task, pendientes)}
                 className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors">
                 {tr({ es: 'Marcar todos falta', en: 'Mark all missed', ca: 'Marcar tots falta' })}
               </button>
@@ -158,6 +161,7 @@ function TaskCard({ task, studentsByUid, lang, tr, onToggleManual, onToggleFalta
           <div className="divide-y divide-white/5">
             {task.studentIds.map(uid => {
               const c = completions[uid]
+              const nota = notaDeCompletion(c, task)
               const name = studentsByUid[uid]?.name || uid
               return (
                 <div key={uid} className="flex items-center justify-between gap-3 px-4 py-2 pl-11">
@@ -173,7 +177,7 @@ function TaskCard({ task, studentsByUid, lang, tr, onToggleManual, onToggleFalta
                     <span className="text-[12px] font-semibold">
                       {esV2 ? (
                         <span className="inline-flex items-center gap-2">
-                          <span className={c.revisado ? 'text-white/70' : 'text-amber-300'}>{typeof c.nota === 'number' ? `${String(c.nota).replace('.', ',')}/10${c.revisado ? '' : '*'}` : '—'}</span>
+                          <span className={c.revisado ? 'text-white/70' : 'text-amber-300'}>{typeof c.nota === 'number' ? `${decimal(c.nota, lang)}/10${c.revisado ? '' : '*'}` : '—'}</span>
                           <button type="button" onClick={() => onCorregir(task, uid)}
                             className={`text-[11.5px] font-bold px-2 py-1 rounded-lg border transition-colors ${c.pendientes > 0 ? 'border-amber-500/50 text-amber-300 bg-amber-500/10 hover:bg-amber-500/20' : 'border-white/15 text-white/60 hover:bg-white/5'}`}>
                             {c.pendientes > 0 ? tr({ es: 'Corregir', en: 'Mark', ca: 'Corregir' }) : tr({ es: 'Revisar', en: 'Review', ca: 'Revisar' })}
@@ -181,30 +185,33 @@ function TaskCard({ task, studentsByUid, lang, tr, onToggleManual, onToggleFalta
                         </span>
                       ) : task.kind === 'catalog' || task.kind === 'quiz' ? (
                         <>
-                          <span className="inline-flex items-center gap-1 text-green-400"><Acierto className="w-3.5 h-3.5" />{c.passed === true ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : c.passed === false ? tr({ es: 'Suspenso', en: 'Failed', ca: 'Suspès' }) : ''}</span>
-                          {c.score != null && <span className="text-white/40 ml-1.5">{c.score} pts</span>}
+                          <span className={`inline-flex items-center gap-1 ${c.passed === false ? 'text-rose-300' : 'text-green-400'}`}>{c.passed === false ? <Fallo className="w-3.5 h-3.5" /> : <Acierto className="w-3.5 h-3.5" />}{c.passed === true ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : c.passed === false ? tr({ es: 'Suspenso', en: 'Failed', ca: 'Suspès' }) : ''}</span>
+                          {/* Los exámenes, con su nota; los juegos, con sus puntos */}
+                          {nota !== null
+                            ? <span className="text-white/70 ml-1.5 tabular-nums">{decimal(nota, lang)}/10</span>
+                            : c.score != null && <span className="text-white/40 ml-1.5">{c.score} pts</span>}
                         </>
                       ) : (
-                        <button type="button" onClick={() => onToggleManual(task.id, uid, false)}
+                        <button type="button" onClick={() => onToggleManual(task, uid, false)}
                           className="inline-flex items-center gap-1 text-[11.5px] font-bold px-2 py-1 rounded-lg border text-green-400 border-green-500/30 bg-green-500/10 hover:bg-green-500/20 transition-colors">
                           <Acierto className="w-3.5 h-3.5" />{tr({ es: 'Hecha', en: 'Done', ca: 'Feta' })}
                         </button>
                       )}
                     </span>
                   ) : c?.falta ? (
-                    <button type="button" onClick={() => onToggleFalta(task.id, uid, false)}
+                    <button type="button" onClick={() => onToggleFalta(task, uid, false)}
                       className="inline-flex items-center gap-1 text-[11.5px] font-bold px-2 py-1 rounded-lg border text-red-400 border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition-colors">
                       <Fallo className="w-3.5 h-3.5" />{tr({ es: 'Falta', en: 'Missed', ca: 'Falta' })}
                     </button>
                   ) : (
                     <div className="flex items-center gap-1.5">
                       {task.kind === 'text' && (
-                        <button type="button" onClick={() => onToggleManual(task.id, uid, true)}
+                        <button type="button" onClick={() => onToggleManual(task, uid, true)}
                           className="text-[11.5px] font-bold px-2 py-1 rounded-lg border text-white/40 border-white/10 hover:border-white/25 transition-colors">
                           {tr({ es: 'Marcar hecha', en: 'Mark done', ca: 'Marcar feta' })}
                         </button>
                       )}
-                      <button type="button" onClick={() => onToggleFalta(task.id, uid, true)}
+                      <button type="button" onClick={() => onToggleFalta(task, uid, true)}
                         className="text-[11.5px] font-bold px-2 py-1 rounded-lg border text-white/30 border-white/10 hover:border-red-500/40 hover:text-red-400 transition-colors">
                         {tr({ es: 'Marcar falta', en: 'Mark missed', ca: 'Marcar falta' })}
                       </button>
@@ -216,6 +223,23 @@ function TaskCard({ task, studentsByUid, lang, tr, onToggleManual, onToggleFalta
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+// Si no se ha podido leer lo que se ha mandado (tareas, o juegos y tests), se
+// dice. Con la lista vacía a secas ponía «Todavía no has mandado nada», y el
+// profesor lo daba por perdido.
+function AvisoTareas({ onReintentar, tr }) {
+  return (
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/[0.06] px-4 py-2.5 mb-4">
+      <p className="text-red-300 text-[12.5px]">
+        {tr({ es: 'No se ha podido cargar todo lo que has mandado a esta clase.', en: 'Could not load everything you have sent to this class.', ca: "No s'ha pogut carregar tot el que has enviat a aquesta classe." })}
+      </p>
+      <button type="button" onClick={onReintentar}
+        className="shrink-0 text-[12px] font-bold px-3 py-1.5 rounded-lg border border-white/15 text-white/80 hover:bg-white/10 transition-colors">
+        {tr({ es: 'Reintentar', en: 'Try again', ca: 'Torna-ho a provar' })}
+      </button>
     </div>
   )
 }
@@ -354,12 +378,14 @@ export default function ProfesorClase() {
   const [error, setError] = useState('')
 
   const [assignments, setAssignments] = useState([])
+  const [fallanTareas, setFallanTareas] = useState(false)
   const [showForm, setShowForm] = useState(false)
   // «＋ Mandar a la clase»: qué se está mandando (null = el menú cerrado)
   //   directo | casa → un reto (juego o test de Tuthor; con o sin cuenta, da igual)
   //   quiz | text    → una tarea de las de siempre (examen tuyo / tarea de fuera)
   const [mandar, setMandar] = useState(null)
-  const [retosClase, setRetosClase] = useState(null)
+  const [retosClase, setRetosClase] = useState(null) // null = aún sin leer
+  const [fallanRetos, setFallanRetos] = useState(false)
   const [taskKind, setTaskKind] = useState('game') // 'game' | 'exam' | 'text' | 'quiz'
   const [taskGameId, setTaskGameId] = useState('') // kind 'game': id de GAMES
   const [taskExamSubject, setTaskExamSubject] = useState('') // kind 'exam': materia elegida
@@ -385,12 +411,10 @@ export default function ProfesorClase() {
   // entonces no se sabe qué módulos tiene activos.
   const [tab, setTab] = useState(() => { const t = new URLSearchParams(window.location.search).get('tab'); return t === 'retos' ? 'deberes' : t })
   // Actividades: los retos de la clase, para la lista junto a las tareas
-  useEffect(() => {
-    if (tab !== 'deberes' || !classId) return
-    let vivo = true
-    retosDeClase(classId).then(r => { if (vivo) setRetosClase(r) }).catch(() => { if (vivo) setRetosClase([]) })
-    return () => { vivo = false }
-  }, [tab, classId])
+  const uid = user?.uid
+  const cargarRetos = useCallback(() => retosDeClase(classId, uid)
+    .then(r => { setRetosClase(r); setFallanRetos(false) }, () => setFallanRetos(true)), [classId, uid])
+  useEffect(() => { if (tab === 'deberes' && uid) cargarRetos() }, [tab, uid, cargarRetos])
 
   useEffect(() => {
     if (user === undefined) return
@@ -444,6 +468,12 @@ export default function ProfesorClase() {
   }
 
   async function quitarFicha(id) {
+    const nombre = clase.roster?.[id]?.name ?? ''
+    if (!window.confirm(tr({
+      es: `¿Quitar a «${nombre}» de la clase? Sus faltas, sus notas y su sitio dejan de verse y no se pueden recuperar. Si ya tiene cuenta, usa «Vincular con…» y pasan a ella.`,
+      en: `Remove “${nombre}” from the class? Their absences, grades and seat disappear and can’t be recovered. If they already have an account, use “Link to…” and everything moves there.`,
+      ca: `Vols treure «${nombre}» de la classe? Les seves faltes, notes i lloc deixen de veure’s i no es poden recuperar. Si ja té compte, fes servir «Vincular amb…» i hi passen.`,
+    }))) return
     const previa = clase.roster
     setClase(c => {
       const roster = { ...c.roster }
@@ -481,9 +511,10 @@ export default function ProfesorClase() {
   async function loadAssignments() {
     let lista
     try {
-      lista = await getClassAssignments(classId)
+      lista = await getClassAssignments(classId, user.uid)
       setAssignments(lista)
-    } catch { return /* no crítico: si falla, simplemente no se muestran tareas */ }
+      setFallanTareas(false)
+    } catch { setFallanTareas(true); return }
     // Exámenes v2: el alumno solo entrega respuestas, y la nota la pone este
     // panel. Las entregas que aún no la tienen se califican ahora.
     for (const t of lista.filter(t => t.kind === 'quiz' && t.quizV === 2 && Object.values(t.completions ?? {}).some(sinCalificar))) {
@@ -495,6 +526,8 @@ export default function ProfesorClase() {
         }
       } catch { /* se reintenta la próxima vez que se abra la clase */ }
     }
+    // De fondo y lo último: a la vez que las notas, se pisarían la escritura
+    moverLasDeClase(lista)
   }
 
   async function cargarCompletas(t) {
@@ -563,27 +596,27 @@ export default function ProfesorClase() {
     setCreatingTask(false)
   }
 
-  async function handleToggleManual(taskId, uid, done) {
+  async function handleToggleManual(task, uid, done) {
     try {
-      await markManualCompletion(taskId, uid, done)
+      await markManualCompletion(task, uid, done)
       await loadAssignments()
     } catch {
       setTaskError(tr({ es: 'No se pudo actualizar la tarea. Inténtalo de nuevo.', en: 'Could not update the task. Please try again.', ca: 'No s\'ha pogut actualitzar la tasca. Torna-ho a intentar.' }))
     }
   }
 
-  async function handleToggleFalta(taskId, uid, missed) {
+  async function handleToggleFalta(task, uid, missed) {
     try {
-      await markMissed(taskId, uid, missed)
+      await markMissed(task, uid, missed)
       await loadAssignments()
     } catch {
       setTaskError(tr({ es: 'No se pudo actualizar la tarea. Inténtalo de nuevo.', en: 'Could not update the task. Please try again.', ca: 'No s\'ha pogut actualitzar la tasca. Torna-ho a intentar.' }))
     }
   }
 
-  async function handleMarkFaltaBulk(taskId, uids) {
+  async function handleMarkFaltaBulk(task, uids) {
     try {
-      await markMissedBulk(taskId, uids)
+      await markMissedBulk(task, uids)
       await loadAssignments()
     } catch {
       setTaskError(tr({ es: 'No se pudo actualizar la tarea. Inténtalo de nuevo.', en: 'Could not update the task. Please try again.', ca: 'No s\'ha pogut actualitzar la tasca. Torna-ho a intentar.' }))
@@ -669,12 +702,16 @@ export default function ProfesorClase() {
               ca: `${students.length} amb compte · ${fichas.length} sense compte`,
             })
             : null} />
-        <StatTile Icono={Libro} fondo="bg-blue-500/12" label={tr({ es: 'Tareas', en: 'Tasks', ca: 'Tasques' })} value={totalTasks} />
+        <StatTile Icono={Libro} fondo="bg-blue-500/12" label={tr({ es: 'Tareas', en: 'Tasks', ca: 'Tasques' })} value={fallanTareas && !totalTasks ? '—' : totalTasks} />
         <StatTile Icono={Acierto} fondo="bg-green-500/12" label={tr({ es: 'Completado medio', en: 'Avg. completion', ca: 'Completat mitjà' })} value={avgCompletion == null ? '—' : `${avgCompletion}%`} />
         <StatTile Icono={Moneda} fondo="bg-amber-500/12" label={tr({ es: 'Monedas totales', en: 'Total coins', ca: 'Monedes totals' })} value={totalCoins.toLocaleString()} />
       </div>
 
       <BarraModulos ids={enabledModuleIds(clase)} tab={tab} onTab={setTab} lang={lang} />
+
+      {((fallanTareas && (tab === 'deberes' || tab === 'agenda')) || (fallanRetos && tab === 'deberes')) && (
+        <AvisoTareas tr={tr} onReintentar={() => { if (fallanTareas) loadAssignments(); if (fallanRetos) cargarRetos() }} />
+      )}
 
       {tab === 'aula' && (
         <AulaPupitres clase={clase} students={alumnosYFichas} onSave={guardarPlano} lang={lang} tr={tr} />
@@ -690,7 +727,7 @@ export default function ProfesorClase() {
       )}
 
       {tab === 'notas' && (
-        <Notas classId={classId} students={alumnosYFichas} claseName={clase.name} lang={lang} tr={tr} />
+        <Notas classId={classId} teacherId={user.uid} students={alumnosYFichas} claseName={clase.name} lang={lang} tr={tr} />
       )}
 
       {tab === 'observaciones' && (
@@ -935,7 +972,8 @@ export default function ProfesorClase() {
             ...(retosClase ?? []).map(r => ({ key: `r-${r.codigo}`, t: ms(r.createdAt), r })),
             ...assignments.map(a => ({ key: `a-${a.id}`, t: ms(a.createdAt), a })),
           ].sort((x, y) => y.t - x.t)
-          if (!items.length) return <p className="text-white/30 text-sm">{tr({ es: 'Todavía no has mandado nada a esta clase. Empieza con «＋ Mandar a la clase».', en: 'You haven’t sent anything to this class yet. Start with “＋ Send to the class”.', ca: 'Encara no has enviat res a aquesta classe. Comença amb «＋ Enviar a la classe».' })}</p>
+          // «No has mandado nada» solo se dice cuando se ha podido leer todo
+          if (!items.length) return fallanTareas || fallanRetos || !retosClase ? null : <p className="text-white/30 text-sm">{tr({ es: 'Todavía no has mandado nada a esta clase. Empieza con «＋ Mandar a la clase».', en: 'You haven’t sent anything to this class yet. Start with “＋ Send to the class”.', ca: 'Encara no has enviat res a aquesta classe. Comença amb «＋ Enviar a la classe».' })}</p>
           return (
             <div className="space-y-2">
               {items.map(it => (it.r ? <FilaReto key={it.key} r={it.r} /> : (

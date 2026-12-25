@@ -168,8 +168,9 @@ export const escuchaColeccion = (codigo, col, cb, filtro) =>
 //
 // Cada paso comprueba de dónde viene (en una transacción): la pregunta i solo
 // sale desde la sala (i = 0) o desde la solución de la i-1; la solución, solo
-// desde su pregunta; el podio, solo desde la última solución. Así un doble
-// clic o un temporizador que llega tarde no salta preguntas ni vuelve atrás.
+// desde su pregunta; el podio, solo desde la pregunta o la solución que hay en
+// pantalla. Así un doble clic o un temporizador que llega tarde no salta
+// preguntas ni vuelve atrás.
 function paso(codigo, puede, nuevo) {
   const ref = doc(db, 'rankingsClase', codigo)
   return runTransaction(db, async tx => {
@@ -189,11 +190,20 @@ export function lanzaPregunta(codigo, i, ronda) {
 export const muestraSolucion = (codigo, i) => paso(codigo,
   d => d.estado === 'pregunta' && d.i === i,
   d => ({ ...d, estado: 'solucion' }))
+// Al podio: tras la última pregunta o antes, si suena el timbre. `jugadas` son
+// las que ya tienen la solución dada: la que se corta a medias no cuenta.
 export function terminaDirecto(codigo, i) {
   cuenta('reto_live_end', { preguntas: i + 1 })
   return paso(codigo,
-    d => d.estado === 'solucion' && d.i === i,
-    d => ({ ...d, estado: 'fin' }))
+    d => (d.estado === 'solucion' || d.estado === 'pregunta') && d.i === i,
+    d => ({ ...d, estado: 'fin', jugadas: preguntasJugadas({ directo: d }) }))
+}
+// Cuántas preguntas se han jugado de verdad, que no son siempre las previstas.
+// Sirve también para una partida que se quedó abierta sin darle a «Terminar».
+export function preguntasJugadas(reto) {
+  const d = reto?.directo
+  if (!d || d.estado === 'sala' || !(d.i >= 0)) return 0
+  return d.jugadas ?? (d.estado === 'pregunta' ? d.i : d.i + 1)
 }
 // Volver a jugar: borra marcador y respuestas y vuelve a la sala
 export async function reiniciaDirecto(codigo) {
@@ -316,7 +326,8 @@ export function sugiereEmparejado(participantes, lista) {
 }
 
 // La nota (0-10) de cada participante: deberes = su mejor nota; en directo =
-// aciertos sobre el número de preguntas
+// aciertos sobre las preguntas JUGADAS. Dividir entre las previstas le ponía un
+// 2 a quien llevaba dos de dos cuando sonó el timbre en una partida de diez.
 export function notaDe(reto, pid, entradas, marcador) {
   if (reto.modo === 'deberes') {
     const e = entradas.find(x => x.pid === pid && x.juego === reto.examen)
@@ -324,7 +335,12 @@ export function notaDe(reto, pid, entradas, marcador) {
   }
   if (reto.modo === 'directo') {
     const m = marcador.find(x => x.pid === pid)
-    return m ? Math.round((m.aciertos / (reto.nPreguntas ?? 10)) * 100) / 10 : null
+    const jugadas = preguntasJugadas(reto)
+    if (!m || !jugadas) return null
+    // Quien acertó la que se cortó a medias lleva ese acierto en el marcador,
+    // pero esa pregunta no cuenta para nadie.
+    const aMedias = m.ultima?.correcta && m.ultima.i >= jugadas ? 1 : 0
+    return Math.round((Math.min(m.aciertos - aMedias, jugadas) / jugadas) * 100) / 10
   }
   return null
 }
@@ -349,9 +365,12 @@ export function csvResultados(reto, entradas, marcador, tr) {
 }
 
 // Las actividades de una clase: para su profe (la lista de Actividades) y para
-// sus alumnos con cuenta («Mi clase»; las rules lo permiten a los de la clase)
-export async function retosDeClase(classId) {
-  const s = await getDocs(query(collection(db, 'rankingsClase'), where('classId', '==', classId)))
+// sus alumnos con cuenta («Mi clase»; las rules lo permiten a los de la clase).
+// El profe las pide SIEMPRE con su uid: las rules no filtran, y sin saber que
+// todas son suyas rechazan la consulta entera (igual que getClassAssignments).
+export async function retosDeClase(classId, teacherId) {
+  const filtros = [where('classId', '==', classId), ...(teacherId ? [where('teacherId', '==', teacherId)] : [])]
+  const s = await getDocs(query(collection(db, 'rankingsClase'), ...filtros))
   return s.docs.map(d => ({ codigo: d.id, ...d.data() }))
     .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))
 }

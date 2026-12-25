@@ -18,6 +18,7 @@ import { collection, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { useAuth } from './AuthContext'
 import { getTeacherProfile, hasTeacherAccess } from '../lib/classes'
+import { conMiEntrega } from '../lib/entregas'
 
 const AvisosClaseContext = createContext({ esProfe: false, enClase: null, pendientes: 0, retoDirecto: null, entregasNuevas: 0, marcarEntregasVistas: () => {} })
 
@@ -41,6 +42,7 @@ export function AvisosClaseProvider({ children }) {
   const uid = user?.uid ?? null
   const [profe, setProfe] = useState(null)       // { uid, v: bool }
   const [tareas, setTareas] = useState(null)     // { uid, v: [tarea] }
+  const [mias, setMias] = useState(null)         // { uid, v: { taskId: mi entrega } }
   const [clases, setClases] = useState(null)     // { uid, v: [{ id, name }] }
   const [retos, setRetos] = useState({})         // classId → retos en directo abiertos
   const [entregas, setEntregas] = useState(null) // { uid, v: [ms] }
@@ -58,8 +60,17 @@ export function AvisosClaseProvider({ children }) {
   useEffect(() => {
     if (!uid) return
     return onSnapshot(query(collection(db, 'assignments'), where('studentIds', 'array-contains', uid)),
-      s => setTareas({ uid, v: s.docs.map(d => d.data()) }), () => setTareas({ uid, v: [] }))
+      s => setTareas({ uid, v: s.docs.map(d => ({ id: d.id, ...d.data() })) }), () => setTareas({ uid, v: [] }))
   }, [uid])
+
+  // …y lo que lleva entregado (va aparte de la tarea, ver src/lib/entregas.js)
+  const misTareas = de(tareas, uid)
+  const hayTareas = Boolean(misTareas?.length)
+  useEffect(() => {
+    if (!uid || !hayTareas) return
+    return onSnapshot(collection(db, 'users', uid, 'entregas'),
+      s => setMias({ uid, v: Object.fromEntries(s.docs.map(d => [d.id, d.data()])) }), () => setMias({ uid, v: {} }))
+  }, [uid, hayTareas])
 
   // Alumno: sus clases, en vivo (para saber si está en alguna y escuchar sus retos)
   useEffect(() => {
@@ -90,13 +101,15 @@ export function AvisosClaseProvider({ children }) {
   // Profe: entregas a sus tareas, en vivo
   useEffect(() => {
     if (!uid || !esProfe) return
-    return onSnapshot(query(collection(db, 'assignments'), where('teacherId', '==', uid)),
+    const escucha = (coleccion, siFalla) => onSnapshot(query(collection(db, coleccion), where('teacherId', '==', uid)),
       s => {
         setVisto(v => (v && v.uid === uid ? v : { uid, v: leerVisto(uid) }))
         setEntregas({ uid, v: s.docs.flatMap(d => Object.values(d.data().completions ?? {})
           .filter(c => c?.done && c.completedAt?.toMillis).map(c => c.completedAt.toMillis())) })
-      },
-      () => setEntregas({ uid, v: [] }))
+      }, siFalla)
+    // Sin las rules nuevas publicadas, las entregas siguen dentro de la tarea
+    let baja = escucha('entregas', () => { baja = escucha('assignments', () => setEntregas({ uid, v: [] })) })
+    return () => baja()
   }, [uid, esProfe])
 
   const marcarEntregasVistas = useCallback(() => {
@@ -106,8 +119,8 @@ export function AvisosClaseProvider({ children }) {
     setVisto({ uid, v: ahora })
   }, [uid])
 
-  const misTareas = de(tareas, uid)
-  const pendientes = misTareas ? misTareas.filter(t => !t.completions?.[uid]?.done).length : 0
+  const entregadas = de(mias, uid)
+  const pendientes = hayTareas && entregadas ? misTareas.filter(t => !conMiEntrega(t, uid, entregadas[t.id]).completions[uid]?.done).length : 0
   const idsVivos = new Set(idsClases ? idsClases.split(',') : [])
   const retoDirecto = Object.entries(retos).filter(([id]) => idsVivos.has(id)).flatMap(([, rs]) => rs)
     .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))[0] ?? null

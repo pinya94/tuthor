@@ -277,7 +277,7 @@ export default function PorteroExamen() {
     if (user?.uid) {
       saveActivity(user.uid, {
         type: 'examen', game: 'portero-examen', category: 'portero-examen',
-        score: pts, coinsEarned, passed: scoreRef.current >= 5, timeSpent,
+        score: pts, aciertos: scoreRef.current, total: TOTAL, coinsEarned, passed: scoreRef.current >= 5, timeSpent,
       }).catch(() => {})
     }
   }, [screen, user])

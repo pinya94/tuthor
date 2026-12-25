@@ -64,6 +64,15 @@ describe('examenModelo · corrección automática', () => {
     expect(con.aprobado).toBe(true)
   })
 
+  it('la nota lleva dos decimales, y un suspenso no aprueba al redondear', () => {
+    const nota = (puntos, max) => { const c = corregirExamen([{ ...des, puntos: max }], {}, { f: puntos }); return [c.nota, c.aprobado] }
+    expect(nota(24.75, 50)).toEqual([4.95, false]) // con un decimal era un 5
+    expect(nota(1.75, 2)).toEqual([8.75, true])
+    expect(nota(99.9, 200)).toEqual([4.99, false])
+    // La mitad justa es un 5, valga lo que valga el examen
+    for (let max = 0.5; max <= 60; max += 0.5) expect(nota(max / 2, max), `la mitad de ${max}`).toEqual([5, true])
+  })
+
   it('el profesor puede ajustar una automática, sin pasarse del máximo', () => {
     const c = corregirExamen([num], { d: '11' }, { d: 0.5 })
     expect(c.obtenidos).toBe(0.5)

@@ -152,7 +152,7 @@ describe('Retos · con la lista de clase', () => {
     const marcador = [{ pid: 'p1', aciertos: 7 }]
     expect(notaDe({ modo: 'deberes', examen: 'rebajas-test' }, 'p1', entradas, marcador)).toBe(7)
     expect(notaDe({ modo: 'deberes', examen: 'rebajas-test' }, 'p9', entradas, marcador)).toBe(null)
-    expect(notaDe({ modo: 'directo', nPreguntas: 15 }, 'p1', entradas, marcador)).toBe(4.7)
+    expect(notaDe({ modo: 'directo', nPreguntas: 15, directo: { estado: 'fin', i: 14 } }, 'p1', entradas, marcador)).toBe(4.7)
     expect(notaDe({ modo: 'ranking' }, 'p1', entradas, marcador)).toBe(null)
   })
 })
@@ -165,7 +165,7 @@ describe('Retos · resultados en CSV', () => {
     expect(lineas).toEqual(['"Nombre";"Nota (sobre 10)";"Intentos"', '"Leo ""el rápido""";"9";"1"', '"Ana";"7,5";"2"'])
   })
   it('directo: puntos, aciertos y nota', () => {
-    const csv = csvResultados({ modo: 'directo', nPreguntas: 10 }, [], [{ pid: 'a', apodo: 'Rayo', puntos: 2840, aciertos: 3 }, { pid: 'b', apodo: 'Mar', puntos: 5000, aciertos: 6 }], tr)
+    const csv = csvResultados({ modo: 'directo', nPreguntas: 10, directo: { estado: 'fin', i: 9 } }, [], [{ pid: 'a', apodo: 'Rayo', puntos: 2840, aciertos: 3 }, { pid: 'b', apodo: 'Mar', puntos: 5000, aciertos: 6 }], tr)
     expect(csv.split('\r\n').slice(1)).toEqual(['"Mar";"5000";"6";"6"', '"Rayo";"2840";"3";"3"'])
   })
 })

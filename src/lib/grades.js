@@ -2,6 +2,8 @@ import { db } from './firebase'
 import {
   doc, collection, addDoc, deleteDoc, getDocs, updateDoc, deleteField, serverTimestamp, query, orderBy,
 } from 'firebase/firestore'
+import { EXAMS } from './exams'
+import { decimal, redondeaNota, sinPolvo } from './numeros'
 
 // El cuaderno de notas de una clase — lógica pura (este fichero) + acceso a
 // Firestore (al final).
@@ -19,29 +21,65 @@ import {
 // mezclan solas: las trae el profesor con un botón, y llegan como una columna
 // más que él puede editar o borrar. Este cuaderno sigue siendo suyo.
 //
-// Durante un tiempo no se pudo, y el motivo está registrado: los "score" no
-// estaban en la misma escala entre mecánicas (ExamenMC guardaba aciertos×100 y
-// las otras dos, porcentaje), así que convertir habría sido adivinar. Eso se
-// arregló en el origen —ahora los tres guardan porcentaje y lo marcan con
-// `escala: 100`— y por eso la conversión ya no inventa nada. Lo que no trae esa
-// marca sigue sin convertirse: ver notaDeCompletion.
+// La nota viene ya puesta en cada entrega (`nota`, sobre 10): la calcula
+// notaSobre10() al terminar el examen, con lo que el propio examen dice de sí
+// mismo. Los puntos de un juego no son una nota y se quedan fuera.
 
 export const NOTA_MIN = 0
 export const NOTA_MAX = 10
 export const APROBADO = 5
 
+// «No presentado». Se guarda y se ve como cualquier nota, pero no es un número:
+// no entra en ninguna media (notaValida lo deja fuera). Quien lo cuente como un
+// 0 tiene que poner un 0: eso lo decide el profesor, no el programa.
+export const NP = 'NP'
+
 export function notaValida(v) {
   return typeof v === 'number' && Number.isFinite(v) && v >= NOTA_MIN && v <= NOTA_MAX
 }
 
-// Del texto de un input a una nota o null. null = "bórrala", no "es cero": el
+// Lo que se guarda en una casilla: una nota o un NP
+export const hayNota = v => v === NP || notaValida(v)
+
+// Del texto de un input a lo que se guarda. null = "bórrala", no "es cero": el
 // profesor borra el campo para decir "no hay nota", nunca para decir "un 0".
+//
+// undefined = "esto no es una nota" («siete», «75», «-1»). No se guarda NADA y
+// quien llama lo tiene que decir en pantalla: antes un 75 por error se quedaba
+// en 10 y un «NP» desaparecía, y el profesor no se enteraba.
+//
+// Dos decimales, que es como se califica: con uno, un 4,95 era un 5 y aprobaba.
 export function parseNota(texto) {
-  const t = String(texto ?? '').trim().replace(',', '.')
+  const t = String(texto ?? '').trim().replace(/[,'’]/, '.') // 7,5 · 7.5 · 7'5
   if (t === '') return null
+  if (/^n[\s./]*p\.?$/i.test(t)) return NP
   const n = Number(t)
-  if (!Number.isFinite(n)) return undefined // entrada no numérica: se ignora, no se guarda
-  return Math.round(Math.min(Math.max(n, NOTA_MIN), NOTA_MAX) * 10) / 10 // un decimal
+  return notaValida(n) ? redondeaNota(n) : undefined
+}
+
+// Una nota o una media, escrita: con coma en castellano y catalán, y dos
+// decimales si hacen falta. Es la única forma de enseñarlas (cuaderno, hoja en
+// papel y boletín): con un decimal, un 4,95 suspenso salía «5.0».
+export function textoNota(v, lang) {
+  if (v === NP) return NP
+  return notaValida(v) ? decimal(redondeaNota(v), lang) : ''
+}
+
+// ── Del examen a la nota ─────────────────────────────────────────────────────
+// Cada examen manda cuántas ha acertado, de cuántas y con cuántas se aprueba.
+// El 5 cae donde ESE examen pone el aprobado: casi todos aprueban con la mitad
+// y es una regla de tres, pero «De menor a mayor» pide 7 de 10 y la línea del
+// tiempo, todas. Sin eso, 6 de 10 sería SUSPENSO en la pantalla del alumno y un
+// 6 en este cuaderno.
+const unDecimal = n => Math.round(n * 10) / 10
+
+export function notaSobre10(aciertos, total, paraAprobar = total / 2) {
+  if (![aciertos, total, paraAprobar].every(Number.isFinite) || total <= 0) return null
+  const bien = Math.min(Math.max(aciertos, 0), total)
+  // Un suspenso no puede redondear a 5: 4,96 es un 4,9
+  if (bien < paraAprobar) return Math.min(unDecimal((APROBADO * bien) / paraAprobar), APROBADO - 0.1)
+  if (paraAprobar >= total) return NOTA_MAX
+  return unDecimal(APROBADO + ((NOTA_MAX - APROBADO) * (bien - paraAprobar)) / (total - paraAprobar))
 }
 
 // ── Traer al cuaderno una tarea de Tuthor ────────────────────────────────────
@@ -51,22 +89,34 @@ export function parseNota(texto) {
 // que Tuthor SÍ puede quitar: es el único que tiene los datos, porque es el
 // único que corrige.
 //
-// La conversión es porcentaje ÷ 10. Lo único delicado es de qué se puede fiar:
-// una finalización solo se convierte si trae `escala: 100`. Las antiguas no lo
-// dicen, y ExamenMC guardaba entonces aciertos×100 —un "score: 800" podía ser
-// un 8 o un 800—, así que no se adivinan: se quedan sin nota y el profesor la
-// pone a mano. Poner un 10 donde había un 1 sería mucho peor que no poner nada.
-export const ESCALA_PORCENTAJE = 100
-
 // Un examen del profesor con desarrollo sin corregir lleva `revisado: false`:
-// su nota es provisional (el desarrollo cuenta 0) y tampoco se trae.
-export function notaDeCompletion(completion) {
-  if (!completion?.done) return null
-  if (completion.revisado === false) return null
-  if (completion.escala !== ESCALA_PORCENTAJE) return null
-  const score = completion.score
-  if (typeof score !== 'number' || !Number.isFinite(score)) return null
-  return Math.min(Math.max(Math.round(score), 0), 100) / 10
+// su nota es provisional (el desarrollo cuenta 0) y no se trae todavía.
+export function notaDeCompletion(completion, tarea) {
+  if (!completion?.done || completion.revisado === false) return null
+  if ('nota' in completion) return notaValida(completion.nota) ? completion.nota : null
+  return notaDeEntregaAntigua(completion, tarea)
+}
+
+// Entregas de antes de guardar la nota (dic-2026): solo traen `score` y una marca
+// `escala: 100` ("esto es un porcentaje") que se ponía a TODAS y solo era verdad
+// en una parte. En estos exámenes `score` eran los aciertos × 100: un 2 de 10
+// guardaba 200 y en el cuaderno entraba un 10.
+const ACIERTOS_POR_100 = new Set([
+  'geografia-examen', 'geomapa-examen', 'geomapa-espana-examen', 'geomapa-eeuu-examen',
+  'portadas-examen', 'tabla-periodica', 'punto-equilibrio', 'matematicas-examen',
+])
+
+// Donde `score` eran puntos (línea del tiempo, fechas, cálculo mental, música y
+// todos los juegos) no hay forma de saber la nota, y no se adivina: poner un 10
+// donde había un 1 es mucho peor que dejarla en blanco. Tampoco si lo que sale
+// contradice el aprobado o suspenso que vio el alumno.
+function notaDeEntregaAntigua({ escala, score, passed }, tarea) {
+  if (escala !== 100 || !Number.isFinite(score)) return null
+  const id = tarea?.gameId
+  const esPorcentaje = tarea?.kind === 'quiz' || (!!EXAMS[id] && id !== 'musica')
+  if (!esPorcentaje) return null
+  const nota = unDecimal(Math.min(Math.max(score / (ACIERTOS_POR_100.has(id) ? 100 : 10), NOTA_MIN), NOTA_MAX))
+  return typeof passed === 'boolean' && passed === suspenso(nota) ? null : nota
 }
 
 // Las notas de una tarea listas para una columna: { uid: nota }. Quien no la
@@ -74,7 +124,7 @@ export function notaDeCompletion(completion) {
 export function notasDeTarea(tarea) {
   const values = {}
   for (const [uid, completion] of Object.entries(tarea?.completions ?? {})) {
-    const nota = notaDeCompletion(completion)
+    const nota = notaDeCompletion(completion, tarea)
     if (nota !== null) values[uid] = nota
   }
   return values
@@ -116,7 +166,7 @@ export function porcentajeDeColumna(columnas, colId) {
 export function promedioColumna(columna) {
   const notas = Object.values(columna?.values ?? {}).filter(notaValida)
   if (!notas.length) return null
-  return notas.reduce((a, b) => a + b, 0) / notas.length
+  return sinPolvo(notas.reduce((a, b) => a + b, 0) / notas.length)
 }
 
 // Media ponderada del alumno. Solo entran las columnas donde tiene nota, así
@@ -135,10 +185,10 @@ export function promedioAlumno(columnas, uid) {
     suma += nota * peso
     pesos += peso
   }
-  return pesos > 0 ? suma / pesos : null
+  return pesos > 0 ? sinPolvo(suma / pesos) : null
 }
 
-export const suspenso = nota => nota != null && nota < APROBADO
+export const suspenso = nota => typeof nota === 'number' && nota < APROBADO
 
 // ── Firestore ────────────────────────────────────────────────────────────────
 const columnasRef = classId => collection(db, 'classes', classId, 'gradeColumns')

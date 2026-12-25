@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  NOTA_MAX, parseNota, notaValida, promedioColumna, promedioAlumno, suspenso,
+  NOTA_MAX, NP, parseNota, hayNota, textoNota, promedioColumna, promedioAlumno, suspenso,
   pesoDe, pesoValido, porcentajeDeColumna, PESO_POR_DEFECTO,
   notasDeTarea, cuantasNotasTiene, crearColumnaConNotas,
   getGradeColumns, createGradeColumn, setGrade, setColumnPeso, deleteGradeColumn,
@@ -31,12 +31,12 @@ import { HojaNotas } from './HojasDeClase'
 // ninguno, nunca "a los tres a la vez".
 const TRIMESTRES = trimestresDelCurso().filter(t => t.id !== 'curso')
 
-const nota1dec = n => (n == null ? '' : Number.isInteger(n) ? String(n) : n.toFixed(1))
-
-function Celda({ valor, onGuardar }) {
-  const [texto, setTexto] = useState(nota1dec(valor))
+function Celda({ valor, onGuardar, lang, tr }) {
+  const [texto, setTexto] = useState(textoNota(valor, lang))
   const [valorPrevio, setValorPrevio] = useState(valor)
   const [guardando, setGuardando] = useState(false)
+  const [noVale, setNoVale] = useState(false)
+  const [dentro, setDentro] = useState(false)
 
   // El valor de fuera manda cuando cambia por otra vía (otra pestaña del
   // profesor, o revertir un guardado fallido), salvo mientras se está
@@ -46,39 +46,63 @@ function Celda({ valor, onGuardar }) {
   // valor confirmado del servidor.
   if (valor !== valorPrevio) {
     setValorPrevio(valor)
-    setTexto(nota1dec(valor))
+    setTexto(textoNota(valor, lang))
+    setNoVale(false)
   }
 
-  async function confirmar() {
-    const n = parseNota(texto)
-    if (n === undefined) { setTexto(nota1dec(valor)); return } // no numérico: se descarta
-    if (n === valor) return
+  async function confirmar(escrito) {
+    // Pasar por la casilla sin tocarla no guarda nada. Lo que no es una nota (un
+    // 75, «siete») se queda escrito, marcado y sin guardar: ni se recorta a 10
+    // ni se borra sin decir nada.
+    const n = escrito === textoNota(valor, lang) ? valor : parseNota(escrito)
+    setNoVale(n === undefined)
+    if (n === undefined) return
+    if (n === valor) { setTexto(textoNota(valor, lang)); return }
     setGuardando(true)
     const ok = await onGuardar(n)
     setGuardando(false)
-    if (!ok) setTexto(nota1dec(valor))
+    if (!ok) setTexto(textoNota(valor, lang))
   }
 
-  const invalida = valor != null && suspenso(valor)
   return (
-    <input
-      value={texto}
-      disabled={guardando}
-      onChange={e => setTexto(e.target.value)}
-      onBlur={confirmar}
-      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-      placeholder="—"
-      inputMode="decimal"
-      className={`w-14 text-center rounded-lg border py-1.5 text-[13px] font-bold bg-black/20 focus:outline-none focus:ring-1 focus:ring-teal-400 transition-colors disabled:opacity-40 ${
-        invalida ? 'border-red-500/40 text-red-300' : 'border-white/10 text-white'
-      }`}
-    />
+    <>
+      <span className="relative inline-block">
+        <input
+          value={texto}
+          disabled={guardando}
+          onChange={e => setTexto(e.target.value)}
+          onFocus={() => setDentro(true)}
+          onBlur={() => { setDentro(false); confirmar(texto) }}
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          placeholder="—"
+          inputMode="decimal"
+          aria-invalid={noVale}
+          className={`w-14 text-center rounded-lg border py-1.5 text-[13px] font-bold bg-black/20 focus:outline-none focus:ring-1 focus:ring-teal-400 transition-colors disabled:opacity-40 ${
+            noVale ? 'border-amber-400 text-amber-200' : suspenso(valor) ? 'border-red-500/40 text-red-300' : 'border-white/10 text-white'
+          }`}
+        />
+        {/* El teclado numérico del móvil no tiene letras: sin este botón, ahí no
+            se podría poner un NP. onMouseDown: que la casilla no pierda el foco. */}
+        {dentro && !guardando && (
+          <button type="button" tabIndex={-1} onMouseDown={e => e.preventDefault()} onClick={() => confirmar(NP)}
+            title={tr({ es: 'No presentado', en: 'Did not sit it', ca: 'No presentat' })}
+            className="absolute left-full top-1/2 -translate-y-1/2 ml-1 z-10 rounded-md border border-white/25 bg-[#1b2440] px-1 py-1 text-[11.5px] font-bold text-white hover:bg-white/20">
+            NP
+          </button>
+        )}
+      </span>
+      {noVale && (
+        <span role="alert" className="block text-amber-300 text-[11.5px] leading-tight mt-1">
+          {tr({ es: `Sin guardar: de 0 a ${NOTA_MAX}, o NP`, en: `Not saved: 0 to ${NOTA_MAX}, or NP`, ca: `Sense desar: de 0 a ${NOTA_MAX}, o NP` })}
+        </span>
+      )}
+    </>
   )
 }
 
-function Media({ valor }) {
+function Media({ valor, lang }) {
   if (valor == null) return <span className="text-white/20">—</span>
-  return <span className={suspenso(valor) ? 'text-red-400' : 'text-green-400'}>{valor.toFixed(1)}</span>
+  return <span className={suspenso(valor) ? 'text-red-400' : 'text-green-400'}>{textoNota(valor, lang)}</span>
 }
 
 // El peso de una columna, editable en su propia cabecera. Mismo criterio que
@@ -122,18 +146,18 @@ function PesoCelda({ columna, columnas, onGuardar, tr }) {
 // cada cosa, para poder decidir antes de crear la columna. Solo salen las que
 // tienen al menos una nota convertible — una tarea que nadie ha hecho todavía
 // no es una columna, es una columna vacía.
-function TraerTarea({ classId, lang, tr, trimestre, onCreada, onCerrar }) {
+function TraerTarea({ classId, teacherId, lang, tr, trimestre, onCreada, onCerrar }) {
   const [tareas, setTareas] = useState(null)
   const [creando, setCreando] = useState(null)
   const [fallo, setFallo] = useState('')
 
   useEffect(() => {
     let vivo = true
-    getClassAssignments(classId)
+    getClassAssignments(classId, teacherId)
       .then(ts => { if (vivo) setTareas(ts.filter(t => cuantasNotasTiene(t) > 0)) })
       .catch(() => { if (vivo) setFallo(tr({ es: 'No se pudieron cargar las tareas.', en: 'Could not load the tasks.', ca: 'No s\'han pogut carregar les tasques.' })) })
     return () => { vivo = false }
-  }, [classId, tr])
+  }, [classId, teacherId, tr])
 
   async function traer(tarea) {
     setCreando(tarea.id); setFallo('')
@@ -198,16 +222,16 @@ function TraerTarea({ classId, lang, tr, trimestre, onCreada, onCerrar }) {
 
       <p className="text-white/25 text-[11px] mt-2 leading-relaxed">
         {tr({
-          es: `Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido${trimestre ? '' : ''}. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra.`,
-          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other.',
-          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra.',
+          es: `Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido${trimestre ? '' : ''}. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra. Los juegos dan puntos, no nota: por eso no salen aquí.`,
+          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other. Games give points, not a grade, so they are not listed here.',
+          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra. Els jocs donen punts, no nota: per això no surten aquí.',
         })}
       </p>
     </div>
   )
 }
 
-export default function Notas({ classId, students, claseName, lang, tr }) {
+export default function Notas({ classId, teacherId, students, claseName, lang, tr }) {
   const [columnas, setColumnas] = useState(null) // null = cargando
   const [enPapel, setEnPapel] = useState(false)
   const [traendo, setTraendo] = useState(false)
@@ -436,12 +460,12 @@ export default function Notas({ classId, students, claseName, lang, tr }) {
                   </td>
                   {columnasFiltradas.map(col => (
                     <td key={col.id} className="text-center py-1.5 px-1.5">
-                      <Celda valor={notaValida(col.values?.[s.uid]) ? col.values[s.uid] : null}
+                      <Celda valor={hayNota(col.values?.[s.uid]) ? col.values[s.uid] : null} lang={lang} tr={tr}
                         onGuardar={valor => guardarNota(col.id, s.uid, valor)} />
                     </td>
                   ))}
                   <td className="text-center py-1.5 px-1.5 text-[13px] font-bold">
-                    <Media valor={promedioAlumno(columnasFiltradas, s.uid)} />
+                    <Media valor={promedioAlumno(columnasFiltradas, s.uid)} lang={lang} />
                   </td>
                 </tr>
               ))}
@@ -451,7 +475,7 @@ export default function Notas({ classId, students, claseName, lang, tr }) {
                 </td>
                 {columnasFiltradas.map(col => (
                   <td key={col.id} className="text-center py-2 px-1.5 text-[13px] font-bold">
-                    <Media valor={promedioColumna(col)} />
+                    <Media valor={promedioColumna(col)} lang={lang} />
                   </td>
                 ))}
                 <td />
@@ -462,7 +486,7 @@ export default function Notas({ classId, students, claseName, lang, tr }) {
       )}
 
       {traendo && (
-        <TraerTarea classId={classId} lang={lang} tr={tr} trimestre={nuevoTrimestre}
+        <TraerTarea classId={classId} teacherId={teacherId} lang={lang} tr={tr} trimestre={nuevoTrimestre}
           onCreada={traerTarea} onCerrar={() => setTraendo(false)} />
       )}
 
@@ -488,9 +512,9 @@ export default function Notas({ classId, students, claseName, lang, tr }) {
 
       <p className="text-white/25 text-[11.5px] mt-3">
         {tr({
-          es: `Escribe una nota de 0 a ${NOTA_MAX} y pulsa Intro o haz clic fuera para guardarla. Deja el campo vacío para borrarla: no es lo mismo "sin nota" que un 0.`,
-          en: `Type a grade from 0 to ${NOTA_MAX} and press Enter or click away to save it. Leave it blank to clear it: "no grade" and a 0 are not the same thing.`,
-          ca: `Escriu una nota de 0 a ${NOTA_MAX} i prem Intro o clica fora per desar-la. Deixa el camp buit per esborrar-la: no és el mateix "sense nota" que un 0.`,
+          es: `Escribe una nota de 0 a ${NOTA_MAX}, con hasta dos decimales, y pulsa Intro o haz clic fuera para guardarla. Deja el campo vacío para borrarla: no es lo mismo "sin nota" que un 0. Si no se presentó, escribe NP: se ve, pero no cuenta para la media.`,
+          en: `Type a grade from 0 to ${NOTA_MAX}, with up to two decimals, and press Enter or click away to save it. Leave it blank to clear it: "no grade" and a 0 are not the same thing. If they did not sit it, type NP: it shows, but does not count towards the average.`,
+          ca: `Escriu una nota de 0 a ${NOTA_MAX}, amb fins a dos decimals, i prem Intro o clica fora per desar-la. Deixa el camp buit per esborrar-la: no és el mateix "sense nota" que un 0. Si no s'hi va presentar, escriu NP: es veu, però no compta per a la mitjana.`,
         })}
       </p>
 
