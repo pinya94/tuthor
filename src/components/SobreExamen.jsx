@@ -5,6 +5,7 @@
 import { useLang } from '../context/LangContext'
 import PortadaExamen from './PortadaExamen'
 import DescubreTuthor from './DescubreTuthor'
+import EnviarClase from './EnviarClase'
 
 // Bloque «Sobre este examen»: 1-3 párrafos {es,en,ca} escritos para ESA página.
 export function SobreExamen({ parrafos, titulo, className = '' }) {
@@ -39,9 +40,10 @@ export function SelectorExamen({ id, path, arte, datos, titulo, intro, opciones,
             </button>
           ))}
         </div>
+        <EnviarClase ancho className="mt-6" />
       </div>
       <SobreExamen parrafos={parrafos} />
-      <DescubreTuthor id={id} className="mt-8 max-w-md w-full" />
+      <DescubreTuthor id={id} className="mt-8 max-w-md w-full" conClase={false} />
     </div>
   )
 }

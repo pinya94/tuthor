@@ -16,6 +16,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import GameEndScreen from '../components/GameEndScreen'
@@ -282,6 +283,8 @@ export default function MusicaExamen() {
               )
             })}
           </div>
+
+          <EnviarClase ancho className="mb-6" />
 
           <Link to={localPath('/juegos/pentagrama-path')}
             className="block w-full text-left rounded-2xl border border-red-500/30 bg-gradient-to-r from-red-600/10 to-orange-600/10 p-4 mb-5 hover:from-red-600/20 hover:to-orange-600/20 transition-all">

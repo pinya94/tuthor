@@ -5,6 +5,7 @@ import { getEventosPorCategoria, calcularMargen, EXAMENES_HISTORIA } from '../da
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { saveActivity } from '../lib/activity'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
@@ -52,6 +53,7 @@ function Intro({ examen, eventos, margen, onStart }) {
         >
           {tr({ es: 'Empezar examen →', en: 'Start exam →', ca: 'Començar l’examen →' })}
         </button>
+        <EnviarClase ancho className="mt-3" />
       </div>
     </div>
   )

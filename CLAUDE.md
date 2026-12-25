@@ -44,6 +44,7 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 ## SEO
 
 - Meta única: `<SEOHead>` (src/components/SEOHead.jsx) — title, description, canonical y hreflang. `path` SIN prefijo de idioma; el idioma sale de LangContext. `PageMeta` es un wrapper legacy: no usarlo en código nuevo.
+- `/llms.txt` (lo que leen ChatGPT y similares) se completa al compilar con todos los juegos y temas (`scripts/llms.mjs`): a mano solo se toca su cabecera, `public/llms.txt`. Tras publicar, `node scripts/avisa-indexnow.mjs <patrón de rutas>` avisa a Bing de lo que ha cambiado (pedir permiso antes).
 - `npm run build` = `vite build` + `scripts/prerender.mjs`: genera un index.html estático por cada URL del sitemap con la meta correcta (crawlers y scrapers de redes no ejecutan JS). URL nueva = añadirla a public/sitemap.xml; el prerender resuelve su meta desde los registros/fichas o STATIC_META (avisa si queda genérica).
 
 ## Límites de Vercel: comprobar ANTES de proponer contenido

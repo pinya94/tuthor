@@ -1,5 +1,5 @@
 // Segunda Guerra Mundial — banco de preguntas del examen de teoría.
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-segunda-guerra-mundial.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
   return { id, nivel, pregunta, opciones, correcta, emoji, explicacion }
 }

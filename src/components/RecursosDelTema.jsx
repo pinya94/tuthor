@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { IMPRIMIBLES, imprimiblesDeTema, tarjetasDe, variantesUsables } from '../lib/materialImprimible'
-import { HojaTarjetas, VisorHoja } from './HojasImprimibles'
-import { cargarTarjetasDeExamen } from '../lib/tarjetasExamen'
+import { useTextoTema } from '../lib/textoTema'
+
+const HojaDelTema = lazy(() => import('./HojaDelTema'))
 
 // El material en papel DE ESTE TEMA, dentro de la página que lo explica.
 //
@@ -15,57 +15,16 @@ import { cargarTarjetasDeExamen } from '../lib/tarjetasExamen'
 // No se pinta nada si el tema no tiene material, así que se puede montar en
 // cualquier página de tema sin comprobar antes si le toca.
 //
-// Dos orígenes, y por eso la lista se arma aquí en vez de venir hecha:
-//   - Los imprimibles del catálogo (materialImprimible), que están cargados
-//     desde el primer render.
-//   - Las tarjetas de repaso del banco de examen del tema, que llegan por
-//     import() dinámico porque los diecisiete bancos juntos son 417 KB y esta
-//     es una página pública (ver tarjetasExamen.js). Aparecen cuando llegan;
-//     el resto de la sección no las espera.
+// Qué se ofrece (los imprimibles del catálogo y las tarjetas de repaso del
+// banco de examen) viene ya contado con el texto del tema: ver `papelDe` en
+// data/textosPorPagina.js. Las tarjetas se bajan al pulsar un botón.
 
 export default function RecursosDelTema({ materia, tema }) {
-  const { lang, tr, localPath } = useLang()
+  const { tr, localPath } = useLang()
+  const hojas = useTextoTema(tema)?.papel
   const [abierta, setAbierta] = useState(null) // { id, varianteId }
-  // Se guarda de QUÉ tema es lo cargado, no solo el resultado. Así al cambiar
-  // de tema no hace falta ponerlo a null dentro del efecto —que es una
-  // cascada de renders y la regla react-hooks/set-state-in-effect la prohíbe—:
-  // basta con no reconocer como suyo lo que sobró del tema anterior.
-  const [cargado, setCargado] = useState(null) // { clave, def }
-  const clave = materia + "/" + tema
-  const deExamen = cargado?.clave === clave ? cargado.def : null
 
-  useEffect(() => {
-    // `vivo` y no un AbortController: no hay petición que cancelar, solo hay
-    // que no escribir el resultado de un tema que ya no se está mirando (dos
-    // navegaciones seguidas podrían llegar en cualquier orden).
-    let vivo = true
-    cargarTarjetasDeExamen(materia, tema).then(def => {
-      if (vivo) setCargado({ clave: `${materia}/${tema}`, def })
-    })
-    return () => { vivo = false }
-  }, [materia, tema])
-
-  // Un solo tipo para los dos orígenes, así el resto del componente no tiene
-  // que saber de dónde salió cada hoja.
-  const fichas = [
-    ...imprimiblesDeTema(materia, tema).map(({ id, varianteId }) => ({
-      id,
-      def: IMPRIMIBLES[id],
-      varianteId,
-      tarjetas: (v, l) => tarjetasDe(id, v, l),
-    })),
-    ...(deExamen ? [{
-      id: 'examen',
-      def: deExamen,
-      varianteId: null,
-      tarjetas: (v, l) => deExamen.tarjetas(v, l),
-    }] : []),
-  ]
-
-  if (fichas.length === 0) return null
-
-  const ficha = abierta && fichas.find(f => f.id === abierta.id)
-  const variante = variantesUsables(ficha?.def, lang).find(v => v.id === abierta.varianteId)
+  if (!hojas) return null
 
   return (
     <section className="mb-10">
@@ -81,28 +40,20 @@ export default function RecursosDelTema({ materia, tema }) {
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {fichas.map(({ id, def: d, varianteId }) => {
-          // Con varianteId concreto (historia) se va directo a la hoja; sin
-          // él, se ofrece cada grupo del imprimible para que elija.
-          const opciones = varianteId
-            ? variantesUsables(d, lang).filter(v => v.id === varianteId)
-            : variantesUsables(d, lang)
-          if (opciones.length === 0) return null
-          return (
-            <div key={id} className="rounded-2xl border border-white/10 p-5" style={{ background: 'rgba(17,20,29,0.86)' }}>
-              <p className="text-white font-bold text-[15px] mb-1">{d.emoji} {d.titulo[lang] ?? d.titulo.es}</p>
-              <p className="text-white/50 text-[13px] leading-relaxed mb-3">{d.desc[lang] ?? d.desc.es}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {opciones.map(v => (
-                  <button key={v.id} type="button" onClick={() => setAbierta({ id, varianteId: v.id })}
-                    className="text-[12px] font-bold px-3 py-1.5 rounded-lg border border-teal-500/30 text-teal-300 hover:bg-teal-500/10 transition-colors">
-                    🖨️ {v.label} <span className="text-white/30">{v.n}</span>
-                  </button>
-                ))}
-              </div>
+        {hojas.map(({ id, emoji, titulo, desc, opciones }) => (
+          <div key={id} className="rounded-2xl border border-white/10 p-5" style={{ background: 'rgba(17,20,29,0.86)' }}>
+            <p className="text-white font-bold text-[15px] mb-1">{emoji} {tr(titulo)}</p>
+            <p className="text-white/50 text-[13px] leading-relaxed mb-3">{tr(desc)}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {tr(opciones).map(v => (
+                <button key={v.id} type="button" onClick={() => setAbierta({ id, varianteId: v.id })}
+                  className="text-[12px] font-bold px-3 py-1.5 rounded-lg border border-teal-500/30 text-teal-300 hover:bg-teal-500/10 transition-colors">
+                  🖨️ {v.label} <span className="text-white/30">{v.n}</span>
+                </button>
+              ))}
             </div>
-          )
-        })}
+          </div>
+        ))}
       </div>
 
       <Link to={localPath('/recursos')}
@@ -110,16 +61,10 @@ export default function RecursosDelTema({ materia, tema }) {
         {tr({ es: 'Ver todos los recursos imprimibles →', en: 'See all printable resources →', ca: 'Veure tots els recursos imprimibles →' })}
       </Link>
 
-      {ficha && (
-        <VisorHoja onClose={() => setAbierta(null)} tr={tr}>
-          <HojaTarjetas
-            imprimible={ficha.def}
-            variante={variante}
-            tarjetas={ficha.tarjetas(abierta.varianteId, lang)}
-            tr={tr}
-            lang={lang}
-          />
-        </VisorHoja>
+      {abierta && (
+        <Suspense fallback={<p role="status" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit rounded-xl bg-[#141b2e] border border-white/15 px-4 py-2 text-white text-sm">{tr({ es: 'Preparando la hoja…', en: 'Getting the sheet ready…', ca: 'Preparant el full…' })}</p>}>
+          <HojaDelTema {...abierta} materia={materia} tema={tema} onClose={() => setAbierta(null)} />
+        </Suspense>
       )}
     </section>
   )

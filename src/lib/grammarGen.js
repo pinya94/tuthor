@@ -78,9 +78,12 @@ export function annFromUnits(units) {
 export function buildRound(templates, TASKS, levelRank, filter, rand, lang, fixed = []) {
   const elig = templates.filter(t => t.rank <= levelRank)
   const eligFix = fixed.filter(f => f.rank <= levelRank)
+  // {p}: los pronombres que comprueban el CD y el CI, en el idioma de la FRASE
+  // (con la web en inglés y frases en castellano, son lo, la, le…).
+  const explica = t => (t.pron ? Object.fromEntries(Object.entries(t.explica).map(([l, x]) => [l, x.split('{p}').join(t.pron[lang] ?? t.pron.es)])) : t.explica)
   const mk = (id, tokens, ann, find) => ({
     id: `${id}:${find}:${tokens.join('_')}`,
-    tokens, find, indices: ann[find], label: TASKS[find].label, explica: TASKS[find].explica,
+    tokens, find, indices: ann[find], label: TASKS[find].label, explica: explica(TASKS[find]),
   })
   let fallback = null
   // Con filtro hacen falta más intentos: p. ej. solo una plantilla lleva adverbio

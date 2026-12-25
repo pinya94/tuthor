@@ -17,6 +17,7 @@ import { useState, useRef, useMemo } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { ArteTema } from '../components/arte/temas'
 import { IconoIntro } from '../components/IntroJuego'
 import { useAuth } from '../context/AuthContext'
@@ -135,6 +136,7 @@ function TemaSelect({ onElegir, tr }) {
             </button>
           ))}
         </div>
+        <EnviarClase ancho className="mt-6 max-w-sm mx-auto" />
       </div>
     </div>
   )

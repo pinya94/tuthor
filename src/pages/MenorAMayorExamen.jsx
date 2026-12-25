@@ -3,6 +3,7 @@ import { IconoIntro, NivelBarras } from '../components/IntroJuego'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
@@ -146,6 +147,7 @@ export default function MenorAMayorExamen() {
             className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/30">
             {tr({ es: 'Empezar el examen →', en: 'Start the exam →', ca: 'Començar l\'examen →' })}
           </button>
+          <EnviarClase ancho className="mt-3" />
           <PruebaEjemplos id="menor-a-mayor-test" />
         </div>
       </div>

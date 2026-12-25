@@ -27,7 +27,7 @@ export default function EconomiaIndex() {  const { lang, localPath, tr } = useL
         <TarjetaArte Arte={ARTE_TEMAS['economia/finanzas-personales']}
           titulo={tr({ es: 'Finanzas Personales', en: 'Personal Finance', ca: 'Finances Personals' })}
           sub={tr({ es: 'Inflación, interés compuesto, deuda y señales de estafa', en: 'Inflation, compound interest, debt and scam signals', ca: 'Inflació, interès compost, deute i senyals d\'estafa' })}
-          to={localPath('/info/estudiar/finanzas-personales')} />
+          to={localPath('/estudiar/economia/finanzas-personales')} />
         <TarjetaArte Arte={ARTE_TEMAS['economia/punto-equilibrio']}
           titulo={tr({ es: 'Punto de Equilibrio', en: 'Break-Even Point', ca: 'Punt d\'Equilibri' })}
           sub={tr({ es: 'Calcula el umbral de rentabilidad: costes fijos, precio y coste variable', en: 'Work out the break-even threshold: fixed costs, price and variable cost', ca: 'Calcula el llindar de rendibilitat: CF, preu i cost variable' })}

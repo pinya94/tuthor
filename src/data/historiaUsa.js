@@ -1,5 +1,5 @@
 // Independencia Americana — banco de preguntas del examen de teoría (Bachillerato).
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-independencia-americana.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
   return { id, nivel, pregunta, opciones, correcta, emoji, explicacion }
 }

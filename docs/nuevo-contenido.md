@@ -76,11 +76,10 @@ ningún juego tiene que hacer nada).
    los desplegables largos los agrupan solos con `<optgroup>`.
 5. **Retirar** un examen: quitar `path`/`page`, poner `retired: true` —
    conserva etiquetas de stats antiguas y deja de ofrecerse como tarea.
-6. **Si el tema tiene ficha SEO** en `src/data/fichasEstudiar/mi-tema.js`
-   (`/info/estudiar/mi-tema`): `InfoEstudiarFicha.jsx` la recoge sola por
-   `import.meta.glob`, pero la meta del prerender NO — hay que registrarla
-   además en `src/data/fichasEstudiarIndex.js` (import + entrada en el mapa
-   por slug) o el test de sitemap↔meta falla señalando la URL.
+6. **La teoría del tema** va en su página de `/estudiar/<materia>/<tema>`
+   (texto en `CONTENIDO_TEMA`), nunca en una segunda página que cuente lo
+   mismo. Las guías de `/info/estudiar` se juntaron con ellas en dic-2026
+   (`src/data/guiasUnidas.js` + redirecciones de `vercel.json`).
 
 Gratis al registrar: ruta, meta, perfil, aprobados/suspensos por materia,
 desplegable de exámenes del profesor, tarea clicable del alumno.
@@ -209,6 +208,20 @@ Juega una ronda en cada idioma del juego, guarda `public/capturas/<idioma>/juego
 actualiza `src/data/capturas.js` y la anuncia en el sitemap. Mirar la imagen antes de subirla.
 `capturas.test.js` falla si un juego con ficha no tiene la suya. Los enlaces de vuelta llevan
 `<DondeVuelve to={…} />`, que dice adónde van; nunca «← Volver» a secas en una portada.
+
+## Los textos viajan de uno en uno
+
+Los textos se escriben en los archivos grandes (`estudioTemaContenido.js`, `comoAprender.js`,
+`infoJuegosFichas.js`), pero **ninguna página los importa**: al compilar,
+`scripts/vite-textos.mjs` hace un archivo por tema y por ficha, y cada página baja solo el suyo
+(un tema pasó de 945 a 510 KB en dic-2026). Desde una página o un componente:
+
+- tema de estudio: `useTextoTema(tema)` / `useContenidoMeta(tema, lang)` (`src/lib/textoTema.js`), antes de cualquier `return`;
+- ficha de un juego: `useFichas(slug)` (`src/lib/textoFicha.js`).
+
+Si una página necesita solo un dato de un archivo grande (cuántos países, cuántas tarjetas), se
+calcula en `src/data/textosPorPagina.js` y viaja con el tema. `textosPorPagina.test.js` falla si
+alguien importa el archivo entero.
 
 ## Juegos en las páginas de estudio
 

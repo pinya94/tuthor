@@ -232,6 +232,7 @@ export const LANDINGS_PROFE = [
     ],
     faq: [
       { q: T('¿Necesito cuenta?', 'Necessito compte?'), a: T('No, todos los juegos se juegan sin registrarse.', 'No, tots els jocs es juguen sense registrar-se.') },
+      { q: T('¿Los puedo poner en mi aula virtual?', 'Els puc posar a la meva aula virtual?'), a: T('Sí. En la portada de cada juego, «Enviar a mi clase» te da el enlace, un QR y el código para insertarlo en una página de tu aula virtual o de tu blog.', 'Sí. A la portada de cada joc, «Enviar a la meva classe» et dona l’enllaç, un QR i el codi per inserir-lo en una pàgina de la teva aula virtual o del teu blog.') },
       { q: T('¿Funcionan en la tableta o el móvil?', 'Funcionen a la tauleta o al mòbil?'), a: T('Sí, en cualquier navegador: ordenador, pizarra digital, tableta o móvil.', 'Sí, en qualsevol navegador: ordinador, pissarra digital, tauleta o mòbil.') },
       { q: T('¿Dónde veo qué trabaja cada juego?', 'On veig què treballa cada joc?'), a: T('En la guía de juegos, con la ficha pedagógica de cada uno.', 'A la guia de jocs, amb la fitxa pedagògica de cadascun.') },
     ],

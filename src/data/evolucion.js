@@ -1,5 +1,5 @@
-// Evolución — ESO + Bachillerato. Mismos hechos que la ficha de estudio
-// (src/data/fichasEstudiar/evolucion.js).
+// Evolución — ESO + Bachillerato. Mismos hechos que la página del tema
+// (estudioTemaContenido.js).
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
   return { id, nivel, pregunta, opciones, correcta, emoji, explicacion }
 }

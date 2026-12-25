@@ -5,17 +5,19 @@
 // examen, otros juegos) y —si no tiene cuenta, o sea, si probablemente es su
 // primera visita— qué es Tuthor y cuánto hay, con dos salidas claras: todos
 // los juegos y todo el temario. Con sesión, la segunda parte sobra. Al final,
-// siempre, «¿Eres profe? Compártelo con tu clase» (CompartirClase).
+// «¿Eres profe? Envíalo a tu clase» (CompartirClase), salvo donde ese botón ya
+// está arriba (`conClase={false}`: portadas de examen y fichas).
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { relacionados, cifrasTuthor, idDeRuta } from '../lib/descubre'
 import CompartirClase from './CompartirClase'
+import { estaInsertado } from '../lib/insertado'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examenDeReto } from '../data/retosExamenes'
 
-export default function DescubreTuthor({ id, className = 'mt-8' }) {
+export default function DescubreTuthor({ id, className = 'mt-8', conClase = !estaInsertado() }) {
   const { tr, lang, localPath } = useLang()
   const { user } = useAuth()
   const { pathname } = useLocation()
@@ -24,10 +26,12 @@ export default function DescubreTuthor({ id, className = 'mt-8' }) {
   const cifras = useMemo(() => cifrasTuthor(), [])
   const visitante = user === null
   const hayRel = !!rel && rel.items.length > 0
+  const aviso = examenDeReto(pagina)
+  if (!conClase && !hayRel && !visitante) return null
 
   return (
     <section className={`${className} rounded-2xl border border-white/[0.08] bg-[#141b2e] p-4 sm:p-5 text-left`}>
-      <AvisoDirecto examen={examenDeReto(pagina)} className={hayRel || visitante ? 'mb-4' : ''} />
+      <AvisoDirecto examen={aviso} className={hayRel || visitante ? 'mb-4' : ''} />
       {hayRel && (
         <div>
           <p className="text-white/45 text-[11px] font-bold uppercase tracking-widest">
@@ -71,9 +75,11 @@ export default function DescubreTuthor({ id, className = 'mt-8' }) {
         </div>
       )}
 
-      <div className={hayRel || visitante ? 'mt-4 pt-4 border-t border-white/[0.08]' : ''}>
-        <CompartirClase />
-      </div>
+      {conClase && (
+        <div className={hayRel || visitante ? 'mt-4 pt-4 border-t border-white/[0.08]' : ''}>
+          <CompartirClase />
+        </div>
+      )}
     </section>
   )
 }

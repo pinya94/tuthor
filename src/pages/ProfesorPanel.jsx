@@ -13,6 +13,8 @@ import BibliotecaExamenes from '../components/examenes/BibliotecaExamenes'
 import RetosPanel from '../components/reto/RetosPanel'
 import EstadoValidacionProfe from '../components/EstadoValidacionProfe'
 import { Trofeo } from '../components/Iconos'
+import PasaloDepartamento from '../components/PasaloDepartamento'
+import { esVueltaDeNavidad } from '../lib/fechasClase'
 
 const PESTANAS = [
   { id: 'clases', Icono: Pizarra, fondo: 'bg-teal-500/12', label: { es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' } },
@@ -33,6 +35,7 @@ export default function ProfesorPanel() {
   const [error, setError] = useState('')
   const [copiedCode, setCopiedCode] = useState('')
   const [waitingPayment, setWaitingPayment] = useState(false)
+  const [vuelta] = useState(() => esVueltaDeNavidad())
   const [examenPedido] = useState(() => new URLSearchParams(window.location.search).get('examen'))
   // La pestaña vive en la URL (?tab=): así la barra lateral (SideNav) puede
   // llevar directo a «Jugar con la clase» o «Mis exámenes», también estando
@@ -200,8 +203,16 @@ export default function ProfesorPanel() {
         className="w-full mb-6 flex items-center gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] hover:bg-amber-400/[0.1] px-4 py-3 text-left transition-colors">
         <span className="text-2xl" aria-hidden="true">🏆</span>
         <span className="min-w-0">
-          <span className="block text-white font-black text-sm">{tr({ es: 'Nuevo · Jugar en directo o mandar para casa', en: 'New · Play live or send for home', ca: 'Nou · Jugar en directe o enviar per a casa' })}</span>
-          <span className="block text-white/45 text-xs">{tr({ es: 'Dentro de cada clase, «＋ Mandar a la clase»: proyectas un juego y cada uno responde en su móvil, o lo mandas para casa. Sin cuentas para ellos.', en: 'Inside each class, “＋ Send to the class”: project a game and everyone answers on their phone, or send it for home. No accounts for them.', ca: 'Dins de cada classe, «＋ Enviar a la classe»: projectes un joc i cadascú respon al mòbil, o l’envies per a casa. Sense comptes per a ells.' })}</span>
+          <span className="block text-white font-black text-sm">
+            {vuelta
+              ? tr({ es: 'Para la vuelta: repasa el trimestre en 10 minutos', en: 'Back to school: revise last term in 10 minutes', ca: 'Per a la tornada: repassa el trimestre en 10 minuts' })
+              : tr({ es: 'Nuevo · Jugar en directo o mandar para casa', en: 'New · Play live or send for home', ca: 'Nou · Jugar en directe o enviar per a casa' })}
+          </span>
+          <span className="block text-white/45 text-xs">
+            {vuelta
+              ? tr({ es: 'Elige un juego de lo que disteis antes de Navidad, proyéctalo y cada uno responde en su móvil. Sin cuentas.', en: 'Pick a game on what you covered before Christmas, project it and everyone answers on their phone. No accounts.', ca: 'Tria un joc del que vau fer abans de Nadal, projecta’l i cadascú respon al mòbil. Sense comptes.' })
+              : tr({ es: 'Dentro de cada clase, «＋ Mandar a la clase»: proyectas un juego y cada uno responde en su móvil, o lo mandas para casa. Sin cuentas para ellos.', en: 'Inside each class, “＋ Send to the class”: project a game and everyone answers on their phone, or send it for home. No accounts for them.', ca: 'Dins de cada classe, «＋ Enviar a la classe»: projectes un joc i cadascú respon al mòbil, o l’envies per a casa. Sense comptes per a ells.' })}
+          </span>
         </span>
       </button>
 
@@ -251,6 +262,7 @@ export default function ProfesorPanel() {
           })}
         </div>
       )}
+      {classes.length > 0 && <PasaloDepartamento className="mt-8" />}
       </div>
       )}
     </div>

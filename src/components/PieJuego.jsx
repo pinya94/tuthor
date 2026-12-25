@@ -1,15 +1,15 @@
-// Pie de la pantalla de un juego (intro y final): dos botones plegados, con
-// el mismo estilo discreto que «¿Cómo se juega?» y bien separados del juego,
-// que es lo importante. «Juegos similares» abre los dibujos de otros juegos de
-// la misma materia; «Compartir con tu clase», el enlace para Classroom, copiar
-// o el QR. El bloque de estudio («Más para practicar») se queda en los
-// exámenes: el usuario pidió que en un juego no empuje a estudiar.
+// Pie de la pantalla de un juego (intro y final), bien separado del juego, que
+// es lo importante. «Enviar a mi clase» va a la vista (EnviarClase): los
+// profes son quienes más gente traen y en gris no lo encontraban. «Juegos
+// similares» y «Juega con tus amigos» siguen plegados y discretos. El bloque
+// de estudio («Más para practicar») se queda en los exámenes: el usuario pidió
+// que en un juego no empuje a estudiar.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { GAMES, disponibleEn } from '../lib/games'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
-import CompartirClase from './CompartirClase'
+import EnviarClase from './EnviarClase'
 import { RETOS_EXAMENES, examenDeReto } from '../data/retosExamenes'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examRoute } from '../lib/exams'
@@ -59,8 +59,7 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   const juegos = useMemo(() => similares(slug, lang), [slug, lang])
   const conAmigos = useMemo(() => rutaConAmigos(slug), [slug])
   const examenReto = useMemo(() => examenDeReto(Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug) ?? slug), [slug])
-  const [abierto, setAbierto] = useState(null) // 'similares' | 'compartir' | null
-  const alterna = que => setAbierto(a => (a === que ? null : que))
+  const [verSimilares, setVerSimilares] = useState(false)
 
   // Partida empezada: la pantalla de inicio o la final se va sin cambiar de
   // página, o sea, se ha pulsado Jugar o «Jugar de nuevo» (cada partida
@@ -83,15 +82,14 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   }, [slug])
 
   return (
-    <div className={`${className} border-t border-white/[0.06] pt-3`}>
+    <div className={`${className} border-t border-white/[0.06] pt-4`}>
       <AvisoDirecto examen={examenReto} className="mb-3" />
+      <EnviarClase className="mb-1.5" />
       <div className="flex flex-wrap justify-center gap-x-6">
         {juegos.length > 0 && (
           <Plegable icono="🎮" titulo={tr({ es: 'Juegos similares', en: 'Similar games', ca: 'Jocs semblants' })}
-            abierto={abierto === 'similares'} onToggle={() => alterna('similares')} />
+            abierto={verSimilares} onToggle={() => setVerSimilares(v => !v)} />
         )}
-        <Plegable icono="🏫" titulo={tr({ es: 'Compartir con tu clase', en: 'Share with your class', ca: 'Comparteix amb la classe' })}
-          abierto={abierto === 'compartir'} onToggle={() => alterna('compartir')} />
         {conAmigos && (
           <Link to={`${localPath(conAmigos)}?amigos=1`} className="flex items-center gap-2 text-white/45 hover:text-white text-sm font-semibold py-2 transition-colors">
             <span aria-hidden="true">🎉</span>{tr({ es: 'Juega con tus amigos', en: 'Play with your friends', ca: 'Juga amb els teus amics' })}
@@ -101,7 +99,7 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
 
       {/* Siempre en el HTML, solo oculto: así los enlaces cuentan para el buscador */}
       {juegos.length > 0 && (
-        <div hidden={abierto !== 'similares'}>
+        <div hidden={!verSimilares}>
         <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
           {juegos.map(j => (
             <Link key={j.slug} to={localPath(j.route)}
@@ -111,11 +109,6 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
             </Link>
           ))}
         </div>
-        </div>
-      )}
-      {abierto === 'compartir' && (
-        <div className="mt-3 rounded-2xl border border-white/[0.08] bg-[#141b2e] p-4 text-left">
-          <CompartirClase />
         </div>
       )}
     </div>

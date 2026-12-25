@@ -67,7 +67,7 @@ describe('la tabla dormida (wouldRequireAccessIfEnabled) sigue siendo correcta',
     '/estudiar', '/estudiar/historia', '/estudiar/matematicas',
     '/estudiar/idiomas/espanol/gramatica',
     '/estudiar/matematicas/funciones',
-    '/info/juegos', '/info/estudiar', '/info/estudiar/fuerzas',
+    '/info/juegos', '/estudiar/economia/finanzas-personales',
     '/privacidad', '/contacto', '/profesores', '/aviso-legal',
   ]
 

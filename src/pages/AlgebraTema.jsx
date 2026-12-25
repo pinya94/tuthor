@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
+import TarjetaVideo from '../components/TarjetaVideo'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 
@@ -12,7 +14,7 @@ export default function AlgebraTema() {
   const en = lang === 'en'
   const ca = lang === 'ca'
 
-  const metaTitle = contenidoMeta('algebra', lang)?.title ?? (en ? 'Algebra' : ca ? 'Àlgebra' : 'Álgebra')
+  const metaTitle = useContenidoMeta('algebra', lang)?.title ?? (en ? 'Algebra' : ca ? 'Àlgebra' : 'Álgebra')
   const metaDesc = en
     ? 'Study Algebra on Tuthor: equations, expressions, polynomials and systems. Interactive practice for Secondary.'
     : ca
@@ -140,19 +142,8 @@ export default function AlgebraTema() {
         ))}
 
         {!en && !ca && (
-          <a
-            href="https://www.youtube.com/watch?v=DpWiRC3CZMM"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-2xl border border-white/10 p-4 transition-all hover:border-amber-500/30 hover:scale-[1.01] group"
-            style={{ background: 'rgba(17,20,29,0.86)' }}>
-            <span className="text-2xl shrink-0">🎬</span>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-white group-hover:text-amber-300 transition-colors">Vídeo: ¿cómo funciona una balanza?</p>
-              <p className="text-white/50 text-sm leading-snug">La idea detrás del método: por qué puedes hacer lo mismo en los dos lados de una ecuación.</p>
-            </div>
-            <span className="text-amber-400 font-black shrink-0">→</span>
-          </a>
+          <TarjetaVideo href="https://www.youtube.com/watch?v=DpWiRC3CZMM" titulo="Vídeo: ¿cómo funciona una balanza?"
+            desc="La idea detrás del método: por qué puedes hacer lo mismo en los dos lados de una ecuación." />
         )}
       </div>
     </div>

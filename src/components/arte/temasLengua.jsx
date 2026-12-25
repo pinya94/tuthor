@@ -148,6 +148,32 @@ function Sintaxis(p) {
   )
 }
 
+// Complemento directo e indirecto: lo que se da (lo) y a quién se le da (le).
+function Complementos(p) {
+  const persona = (x, c, brazo) => (
+    <g>
+      <path d={`M${x - 20} 120V96Q${x - 20} 78 ${x} 78Q${x + 20} 78 ${x + 20} 96V120Z`} fill={c} />
+      <circle cx={x} cy="58" r="15" fill="#FDE68A" />
+      <path d={brazo} stroke={c} strokeWidth="9" strokeLinecap="round" />
+      <circle cx={x - 5} cy="57" r="1.8" fill="#1C1917" /><circle cx={x + 5} cy="57" r="1.8" fill="#1C1917" />
+      <path d={`M${x - 5} 64Q${x} 68 ${x + 5} 64`} stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+  )
+  return (
+    <Lienzo {...p}>
+      {persona(42, ROSA, 'M58 92L92 90')}
+      {persona(198, VERDE, 'M182 92L148 90')}
+      <rect x="98" y="66" width="44" height="34" rx="4" fill={CIELO} />
+      <path d="M120 66V100M98 80H142" stroke="#F8FAFC" strokeWidth="4" />
+      <path d="M120 66Q104 50 108 62Q112 68 120 66Q136 50 132 62Q128 68 120 66Z" fill="#F8FAFC" />
+      <T x={120} y={42} s={22} c="#7DD3FC">lo</T>
+      <T x={198} y={34} s={22} c="#6EE7B7">le</T>
+      <path d="M98 114H136" stroke={AMBAR} strokeWidth="3" strokeLinecap="round" />
+      <path d="M130 108L138 114L130 120" stroke={AMBAR} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </Lienzo>
+  )
+}
+
 // Género y número: gato → gata → gatos.
 function SinonimosAntonimos(p) {
   // alegre = contento y alto ≠ bajo, en dos filas de fichas.
@@ -493,6 +519,7 @@ export const ARTE_TEMAS_LENGUA = {
   'gramatica/adverbios': Adverbios,
   'gramatica/nexos': Nexos,
   'gramatica/sintaxis': Sintaxis,
+  'gramatica/complemento-directo-indirecto': Complementos,
   'gramatica/morfologia': Morfologia,
   'gramatica/sinonimos-antonimos': SinonimosAntonimos,
   'gramatica/prefijos-sufijos': PrefijosSufijos,

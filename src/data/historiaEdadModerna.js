@@ -1,5 +1,5 @@
 // Edad Moderna (Reyes Católicos, Imperio español, Ilustración) — banco de preguntas del examen de teoría.
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-edad-moderna.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
   return { id, nivel, pregunta, opciones, correcta, emoji, explicacion }
 }

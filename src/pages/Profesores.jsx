@@ -273,7 +273,7 @@ export default function Profesores() {
         {/* ── LOS JUEGOS ── */}
         <section className="mt-14 sm:mt-20">
           <h2 className="text-2xl sm:text-3xl font-black text-white">{tr({ es: 'Y los juegos, de todas las materias', en: 'And the games, for every subject', ca: 'I els jocs, de totes les matèries' })}</h2>
-          <p className="text-white/65 mt-2 mb-6">{tr({ es: 'De Primaria a Bachillerato. Ábrelos y proyéctalos sin registrarte.', en: 'From primary to sixth form. Open them and project them without signing up.', ca: 'De Primària a Batxillerat. Obre’ls i projecta’ls sense registrar-te.' })}</p>
+          <p className="text-white/65 mt-2 mb-6">{tr({ es: 'De Primaria a Bachillerato. Proyéctalos, envíalos a tu clase o insértalos en tu aula virtual, sin registrarte.', en: 'From primary to sixth form. Project them, send them to your class or embed them in your virtual classroom, without signing up.', ca: 'De Primària a Batxillerat. Projecta’ls, envia’ls a la teva classe o insereix-los a la teva aula virtual, sense registrar-te.' })}</p>
           <Juegos />
         </section>
 

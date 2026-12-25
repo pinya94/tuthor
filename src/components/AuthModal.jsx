@@ -6,6 +6,7 @@ import { CHILD_CODE_LOGIN_ENABLED } from '../lib/childCode'
 import { auth } from '../lib/firebase'
 import { setNovedades } from '../lib/novedades'
 import { trackEvent } from '../lib/analytics'
+import { estaInsertado, WEB } from '../lib/insertado'
 
 // Una sola forma de entrar mientras CHILD_CODE_LOGIN_ENABLED esté a false
 // (ver lib/childCode.js): Google. El modo código —el hijo entra en la misma
@@ -29,7 +30,28 @@ const ERRORS = {
 // `novedadesInicial`: la casilla de novedades sale marcada solo si la persona
 // ya lo ha pedido (botón «Crea tu cuenta y te avisamos»); si no, desmarcada,
 // como exige el consentimiento (RGPD: nada premarcado).
-export default function AuthModal({ onClose, onSuccess, defaultMode = 'login', novedadesInicial = false }) {
+export default function AuthModal(props) {
+  return estaInsertado() ? <EntrarEnTuthor onClose={props.onClose} /> : <Ventana {...props} />
+}
+
+// Con el juego dentro de otra web (aula virtual, blog), el navegador no deja
+// entrar con Google: se juega sin cuenta y, para guardar, se abre Tuthor.
+function EntrarEnTuthor({ onClose }) {
+  const t = useLang()
+  const tr = t?.tr ?? (o => o.es)
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0d0d1a] p-6 text-center" onClick={e => e.stopPropagation()}>
+        <h2 className="text-xl font-black text-white">{tr({ es: 'Aquí juegas sin cuenta', en: 'You can play here without an account', ca: 'Aquí jugues sense compte' })}</h2>
+        <p className="text-white/60 text-sm mt-2 mb-5">{tr({ es: 'Para guardar tus monedas y tu racha, abre el juego en Tuthor y entra allí.', en: 'To save your coins and streak, open the game on Tuthor and sign in there.', ca: 'Per desar les monedes i la ratxa, obre el joc a Tuthor i entra allà.' })}</p>
+        <a href={WEB + window.location.pathname} target="_blank" rel="noopener" onClick={onClose} className="block w-full py-3 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black transition-colors">{tr({ es: 'Abrir en Tuthor ↗', en: 'Open in Tuthor ↗', ca: 'Obre a Tuthor ↗' })}</a>
+        <button type="button" onClick={onClose} className="mt-3 text-white/55 hover:text-white text-sm font-semibold">{tr({ es: 'Seguir jugando aquí', en: 'Keep playing here', ca: 'Continuar jugant aquí' })}</button>
+      </div>
+    </div>
+  )
+}
+
+function Ventana({ onClose, onSuccess, defaultMode = 'login', novedadesInicial = false }) {
   const { loginWithGoogle, loginWithChildCode } = useAuth()
   const done = onSuccess ?? onClose
   // Puede montarse fuera del LangProvider: tr cae al español

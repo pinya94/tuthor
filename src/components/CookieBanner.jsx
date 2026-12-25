@@ -54,7 +54,7 @@ export default function CookieBanner({ onConsent }) {
 
   const boton = 'flex-1 sm:flex-none rounded-lg bg-white text-slate-900 hover:bg-white/85 font-bold text-sm px-4 py-2 transition-colors'
   return (
-    <div ref={caja} role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] px-2 pb-2 pointer-events-none">
+    <div ref={caja} data-web role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] px-2 pb-2 pointer-events-none">
       <div className="pointer-events-auto mx-auto max-w-3xl rounded-xl border border-white/15 bg-[#0d1324] shadow-2xl px-4 py-3 sm:flex sm:items-center sm:gap-4">
         <p className="text-white/80 text-xs sm:text-sm leading-snug sm:flex-1">
           {tr({ es: '🍪 ¿Nos dejas contar las visitas con cookies de analítica?', en: '🍪 May we count visits with analytics cookies?', ca: '🍪 Ens deixes comptar les visites amb galetes d’analítica?' })}{' '}

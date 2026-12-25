@@ -4,8 +4,11 @@ import { COMO_APRENDER } from '../../data/comoAprender'
 import { CONTENIDO_TEMA } from '../../data/estudioTemaContenido'
 import { GAMES, disponibleEn } from '../games'
 import { rutaCaptura } from '../capturas'
+import { MODOS } from '../mathEngine'
 
 const sitemap = readFileSync('public/sitemap.xml', 'utf8')
+// El examen de cada operación tiene ruta pero no sale en el sitemap
+const DE_CALCULO = /^\/estudiar\/matematicas\/([\w-]+)\/examen$/
 const idDe = slug => Object.keys(GAMES).find(id => GAMES[id].route === '/juegos/' + slug)
 
 describe('Cómo aprender…', () => {
@@ -24,7 +27,7 @@ describe('Cómo aprender…', () => {
             expect(disponibleEn(idDe(p.juego), lang), p.juego).toBe(true)
             expect(rutaCaptura(p.juego, lang)?.titulo).toBeTruthy()
           } else expect(p.titulo[lang]).toBeTruthy()
-          if (p.examen) expect(sitemap).toContain(`www.tuthor.es${p.examen}<`)
+          if (p.examen) expect(sitemap.includes(`www.tuthor.es${p.examen}<`) || !!MODOS[p.examen.match(DE_CALCULO)?.[1]], p.examen).toBe(true)
           if (p.ancla === 'ejercicios') expect(c.ejercicios?.length).toBeGreaterThan(0)
         }
       }

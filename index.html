@@ -8,6 +8,10 @@
     <!-- description/canonical/OG: en runtime los gestiona SEOHead (helmet);
          en el HTML servido los inyecta scripts/prerender.mjs por URL -->
 
+    <!-- Dentro de otra web (src/lib/insertado.js): que el menú no asome mientras arranca -->
+    <script>if (window.self !== window.top) document.documentElement.classList.add('insertado')</script>
+    <style>.insertado [data-web] { display: none }</style>
+
     <!-- Google Fonts — async to avoid render-blocking -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

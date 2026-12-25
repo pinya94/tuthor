@@ -24,6 +24,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PieJuego from '../components/PieJuego'
 import SEOHead from '../components/SEOHead'
 import PentagramaSVG from '../components/PentagramaSVG'
 import PianoVirtual from '../components/PianoVirtual'
@@ -453,7 +454,7 @@ export default function PentagramaPath() {
             </div>
           </Link>
 
-
+          <PieJuego className="mt-10" />
         </div>
       </div>
     )

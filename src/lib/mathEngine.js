@@ -1,13 +1,13 @@
 // ── Motor de "Acércate al número": combinar números con operaciones hasta llegar al objetivo ──
 
 export const MODOS = {
-  sumas:                          { id: 'sumas',                         titulo: 'Sumas',                      tituloEn: 'Addition',                    emoji: '➕', gradient: 'from-emerald-500 to-teal-600', ops: ['+'] },
-  restas:                         { id: 'restas',                        titulo: 'Restas',                     tituloEn: 'Subtraction',                 emoji: '➖', gradient: 'from-blue-500 to-indigo-600', ops: ['-'] },
-  'sumas-restas':                 { id: 'sumas-restas',                  titulo: 'Sumas y restas',             tituloEn: 'Addition & subtraction',      emoji: '🔀', gradient: 'from-cyan-500 to-blue-600', ops: ['+', '-'] },
-  multiplicaciones:                { id: 'multiplicaciones',              titulo: 'Multiplicaciones',           tituloEn: 'Multiplication',              emoji: '✖️', gradient: 'from-amber-500 to-orange-600', ops: ['×'] },
-  divisiones:                     { id: 'divisiones',                    titulo: 'Divisiones',                 tituloEn: 'Division',                    emoji: '➗', gradient: 'from-rose-500 to-pink-600', ops: ['÷'] },
-  'multiplicaciones-divisiones':  { id: 'multiplicaciones-divisiones',   titulo: 'Multiplicación y división',  tituloEn: 'Multiplication & division',   emoji: '🧩', gradient: 'from-fuchsia-500 to-purple-600', ops: ['×', '÷'] },
-  combinado:                      { id: 'combinado',                     titulo: 'Sumas, restas, × y ÷',       tituloEn: 'Add, subtract, × & ÷',       emoji: '🧮', gradient: 'from-violet-600 to-purple-800', ops: ['+', '-', '×', '÷'] },
+  sumas:                          { id: 'sumas',                         titulo: 'Sumas',                      tituloEn: 'Addition',                    tituloCa: 'Sumes', emoji: '➕', gradient: 'from-emerald-500 to-teal-600', ops: ['+'] },
+  restas:                         { id: 'restas',                        titulo: 'Restas',                     tituloEn: 'Subtraction',                 tituloCa: 'Restes', emoji: '➖', gradient: 'from-blue-500 to-indigo-600', ops: ['-'] },
+  'sumas-restas':                 { id: 'sumas-restas',                  titulo: 'Sumas y restas',             tituloEn: 'Addition & subtraction',      tituloCa: 'Sumes i restes', emoji: '🔀', gradient: 'from-cyan-500 to-blue-600', ops: ['+', '-'] },
+  multiplicaciones:                { id: 'multiplicaciones',              titulo: 'Multiplicaciones',           tituloEn: 'Multiplication',              tituloCa: 'Multiplicacions', emoji: '✖️', gradient: 'from-amber-500 to-orange-600', ops: ['×'] },
+  divisiones:                     { id: 'divisiones',                    titulo: 'Divisiones',                 tituloEn: 'Division',                    tituloCa: 'Divisions', emoji: '➗', gradient: 'from-rose-500 to-pink-600', ops: ['÷'] },
+  'multiplicaciones-divisiones':  { id: 'multiplicaciones-divisiones',   titulo: 'Multiplicación y división',  tituloEn: 'Multiplication & division',   tituloCa: 'Multiplicació i divisió', emoji: '🧩', gradient: 'from-fuchsia-500 to-purple-600', ops: ['×', '÷'] },
+  combinado:                      { id: 'combinado',                     titulo: 'Sumas, restas, × y ÷',       tituloEn: 'Add, subtract, × & ÷',       tituloCa: 'Sumes, restes, × i ÷', emoji: '🧮', gradient: 'from-violet-600 to-purple-800', ops: ['+', '-', '×', '÷'] },
   funciones:                      { id: 'funciones',                     titulo: 'Funciones',                  tituloEn: 'Functions',                   tituloCa: 'Funcions', emoji: '⚽', gradient: 'from-violet-500 to-purple-600', ops: [] },
 }
 

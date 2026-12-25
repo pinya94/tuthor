@@ -53,6 +53,122 @@ export const COMO_APRENDER = {
     ],
   },
 
+  multiplicaciones: {
+    titulo: T('Cómo aprender las tablas de multiplicar', 'How to learn the times tables', 'Com aprendre les taules de multiplicar'),
+    intro: T(
+      'No son cien cuentas sueltas. Como 7 × 8 y 8 × 7 dan lo mismo, y las del 1, 2, 5 y 10 salen casi solas, en realidad quedan 21 por aprender.',
+      'They are not a hundred separate sums. Since 7 × 8 and 8 × 7 give the same answer, and the 1, 2, 5 and 10 times tables are easy, there are really only 21 left to learn.',
+      'No són cent comptes solts. Com que 7 × 8 i 8 × 7 donen el mateix, i les de l’1, 2, 5 i 10 surten gairebé soles, en realitat en queden 21 per aprendre.'),
+    pasos: [
+      { titulo: T('Empieza por las fáciles: 1, 2, 5 y 10', 'Start with the easy ones: 1, 2, 5 and 10', 'Comença per les fàcils: 1, 2, 5 i 10'),
+        texto: T(
+          'La del 10 añade un 0, la del 5 acaba siempre en 0 o en 5 y la del 2 son los dobles. Dilas primero en orden y después salteadas: quien solo se sabe la canción se pierde cuando le preguntan 5 × 7 de golpe.',
+          'The 10 times table adds a 0, the 5 always ends in 0 or 5 and the 2 is just doubles. Say them in order first and then jumbled up: if you only know them as a song, you get lost when someone suddenly asks you 5 × 7.',
+          'La del 10 afegeix un 0, la del 5 acaba sempre en 0 o en 5 i la del 2 són els dobles. Digues-les primer en ordre i després saltejades: qui només se sap la cançó es perd quan li pregunten 5 × 7 de cop.'),
+        practica: { juego: 'tablas-multiplicar', captura: true, hace: T(
+          'el nivel fácil pregunta salteadas las tablas del 2, del 5 y del 10.',
+          'the easy level asks the 2, 5 and 10 times tables in any order.',
+          'el nivell fàcil pregunta saltejades les taules del 2, del 5 i del 10.') } },
+      { titulo: T('Saca las demás de las que ya sabes', 'Work the others out from the ones you know', 'Treu les altres de les que ja saps'),
+        texto: T(
+          'La del 4 es el doble de la del 2; la del 8, el doble de la del 4. La del 3 es la del 2 y una vez más; la del 6, la del 5 y una vez más. La del 9 es la del 10 menos una vez: 9 × 7 = 70 − 7 = 63. Al principio tardas un poco; a fuerza de sacarlas, se quedan.',
+          'The 4 times table is double the 2; the 8 is double the 4. The 3 is the 2 and one more; the 6 is the 5 and one more. The 9 is the 10 minus one: 9 × 7 = 70 − 7 = 63. It is slow at first, but after working them out a few times you just know them.',
+          'La del 4 és el doble de la del 2; la del 8, el doble de la del 4. La del 3 és la del 2 i una vegada més; la del 6, la del 5 i una vegada més. La del 9 és la del 10 menys una vegada: 9 × 7 = 70 − 7 = 63. Al principi tardes una mica; a força de treure-les, es queden.'),
+        practica: { ancla: 'ejercicios', titulo: T('Ejercicios resueltos', 'Practice questions with answers', 'Exercicis resolts'), hace: T(
+          'más abajo tienes cuentas para hacer de cabeza, con la explicación.', 'further down there are sums to do in your head, with the explanation.', 'més avall tens comptes per fer de cap, amb l’explicació.') } },
+      { titulo: T('Apunta las que fallas', 'Write down the ones you miss', 'Apunta les que falles'),
+        texto: T(
+          'A casi todo el mundo se le atascan las mismas: 6 × 7 = 42, 6 × 8 = 48, 7 × 8 = 56 y 8 × 9 = 72. Escríbelas en un papel y repásalas un minuto cada día. Sirve más que una hora seguida la noche antes.',
+          'Almost everyone gets stuck on the same ones: 6 × 7 = 42, 6 × 8 = 48, 7 × 8 = 56 and 8 × 9 = 72. Write them on a piece of paper and go over them for a minute every day. It works better than a whole hour the night before.',
+          'A gairebé tothom se li encallen les mateixes: 6 × 7 = 42, 6 × 8 = 48, 7 × 8 = 56 i 8 × 9 = 72. Escriu-les en un paper i repassa-les un minut cada dia. Serveix més que una hora seguida la nit abans.'),
+        practica: { examen: '/estudiar/matematicas/multiplicaciones/examen', titulo: T('Examen de las tablas', 'Times tables quiz', 'Examen de les taules'), hace: T(
+          'diez multiplicaciones salteadas en las que escribes el resultado, con nota al final.', 'ten jumbled multiplications where you type the answer, with a grade at the end.', 'deu multiplicacions saltejades on escrius el resultat, amb nota al final.') } },
+      { titulo: T('Úsalas en cuentas largas', 'Use them in longer sums', 'Fes-les servir en comptes llargs'),
+        texto: T(
+          'Cuando ya no las piensas, multiplicar por dos o tres cifras es repetir lo mismo varias veces: tabla, lo que te llevas y a la fila siguiente.',
+          'Once you no longer have to think about them, multiplying by two or three digits is the same thing several times over: times table, carry, and on to the next row.',
+          'Quan ja no les penses, multiplicar per dues o tres xifres és repetir el mateix unes quantes vegades: taula, el que en portes i a la fila següent.'),
+        practica: { ancla: 'practica', titulo: T('Pruébalo ahora', 'Try it now', 'Prova-ho ara'), hace: T(
+          'te sale una multiplicación nueva cada vez y, al corregir, te enseña los pasos.', 'you get a new multiplication every time and, when it is marked, it shows you the steps.', 'et surt una multiplicació nova cada vegada i, en corregir, t’ensenya els passos.') } },
+    ],
+  },
+
+  divisiones: {
+    titulo: T('Cómo aprender a dividir por dos cifras', 'How to learn long division', 'Com aprendre a dividir per dues xifres'),
+    intro: T(
+      'Cuando una división sale mal, el fallo casi siempre está en una multiplicación o en una resta de las de en medio. Por eso conviene ir en este orden.',
+      'When a division goes wrong, the mistake is almost always in one of the multiplications or subtractions along the way. That is why this order helps.',
+      'Quan una divisió surt malament, l’error gairebé sempre és en una multiplicació o en una resta de les del mig. Per això convé anar en aquest ordre.'),
+    pasos: [
+      { titulo: T('Repasa las tablas al revés', 'Go over the tables backwards', 'Repassa les taules al revés'),
+        texto: T(
+          'Dividir es buscar el número que falta en una multiplicación: 56 ÷ 8 = 7 porque 8 × 7 = 56. Si aquí dudas, una división larga se hace eterna.',
+          'Dividing is finding the missing number in a multiplication: 56 ÷ 8 = 7 because 8 × 7 = 56. If you hesitate here, a long division takes forever.',
+          'Dividir és buscar el nombre que falta en una multiplicació: 56 ÷ 8 = 7 perquè 8 × 7 = 56. Si aquí dubtes, una divisió llarga es fa eterna.'),
+        practica: { juego: 'tablas-multiplicar', captura: true, hace: T(
+          'en el nivel difícil salen las tablas altas y también sus divisiones.', 'the hard level has the high tables and their divisions too.', 'al nivell difícil surten les taules altes i també les seves divisions.') } },
+      { titulo: T('Haz sin pensar los cuatro pasos', 'Do the four steps without thinking', 'Fes sense pensar els quatre passos'),
+        texto: T(
+          'Cuántas veces cabe, multiplico, resto y bajo la siguiente. Repítelos en voz alta con divisiones de una cifra, como 96 ÷ 4, hasta que salgan solos. Con dos cifras son exactamente los mismos.',
+          'How many times it goes in, multiply, subtract and bring down the next one. Say them out loud with one-digit divisions, such as 96 ÷ 4, until they come naturally. With two digits they are exactly the same.',
+          'Quantes vegades hi cap, multiplico, resto i baixo la següent. Repeteix-los en veu alta amb divisions d’una xifra, com 96 ÷ 4, fins que surtin sols. Amb dues xifres són exactament els mateixos.'),
+        practica: { ancla: 'practica', titulo: T('Pruébalo ahora', 'Try it now', 'Prova-ho ara'), hace: T(
+          'elige «Por una cifra» y, cuando aciertes varias seguidas, pasa a «Por dos cifras». Cada una se corrige con los pasos.', 'choose «By one digit» and, once you get several in a row right, move on to «By two digits». Each one is marked with the steps.', 'tria «Per una xifra» i, quan n’encertis unes quantes seguides, passa a «Per dues xifres». Cada una es corregeix amb els passos.') } },
+      { titulo: T('Aprende a tantear', 'Learn to estimate', 'Aprèn a temptejar'),
+        texto: T(
+          'Lo único nuevo de las dos cifras es adivinar cuántas veces cabe. Redondea el divisor: para 93 entre 24 piensa en 25, 50, 75, 100. Si al multiplicar te pasas, baja uno; si lo que sobra es mayor que el divisor, sube uno.',
+          'The only new thing about two digits is guessing how many times it goes in. Round the divisor: for 93 divided by 24, think of 25, 50, 75, 100. If the product is too big, go down one; if what is left over is bigger than the divisor, go up one.',
+          'L’única cosa nova de les dues xifres és endevinar quantes vegades hi cap. Arrodoneix el divisor: per a 93 entre 24 pensa en 25, 50, 75, 100. Si en multiplicar et passes, baixa’n un; si el que sobra és més gran que el divisor, puja’n un.'),
+        practica: { ancla: 'ejercicios', titulo: T('Ejercicios resueltos', 'Practice questions with answers', 'Exercicis resolts'), hace: T(
+          'divisiones de una y dos cifras y un problema, con cada paso explicado.', 'one- and two-digit divisions and a word problem, with every step explained.', 'divisions d’una i dues xifres i un problema, amb cada pas explicat.') } },
+      { titulo: T('Haz siempre la prueba', 'Always check', 'Fes sempre la prova'),
+        texto: T(
+          'Multiplica el cociente por el divisor y suma el resto: tiene que salir el dividendo. Tardas diez segundos y encuentras el fallo tú, antes que el profesor.',
+          'Multiply the quotient by the divisor and add the remainder: you should get the dividend. It takes ten seconds and you find the mistake yourself, before the teacher does.',
+          'Multiplica el quocient pel divisor i suma-hi el residu: ha de sortir el dividend. Tardes deu segons i trobes l’error tu, abans que el professor.'),
+        practica: { examen: '/estudiar/matematicas/divisiones/examen', titulo: T('Examen de divisiones exactas', 'Exact divisions quiz', 'Examen de divisions exactes'), hace: T(
+          'diez divisiones de las tablas en las que escribes el resultado, con nota al final.', 'ten divisions from the times tables where you type the answer, with a grade at the end.', 'deu divisions de les taules on escrius el resultat, amb nota al final.') } },
+    ],
+  },
+
+  'sumas-restas': {
+    titulo: T('Cómo aprender a sumar y restar llevando', 'How to learn column addition and subtraction', 'Com aprendre a sumar i restar portant-ne'),
+    intro: T(
+      'Una cuenta larga son muchas cuentas pequeñas. Si esas te salen solas y entiendes qué es «llevarse una», ya sabes hacer todas las demás.',
+      'A long sum is made of lots of small ones. If those come easily and you understand what carrying means, you can already do all the rest.',
+      'Un compte llarg són molts comptes petits. Si aquests et surten sols i entens què és «portar-ne una», ja saps fer tots els altres.'),
+    pasos: [
+      { titulo: T('Sé rápido con los números pequeños', 'Be quick with small numbers', 'Sigues ràpid amb els nombres petits'),
+        texto: T(
+          'Aprende de memoria las parejas que suman 10 (6 y 4, 7 y 3, 8 y 2) y úsalas para las demás: 8 + 6 es 8 + 2 + 4 = 14. Si aquí cuentas con los dedos, te pierdes en la columna siguiente.',
+          'Learn the pairs that make 10 by heart (6 and 4, 7 and 3, 8 and 2) and use them for the rest: 8 + 6 is 8 + 2 + 4 = 14. If you have to count on your fingers here, you get lost in the next column.',
+          'Aprèn de memòria les parelles que sumen 10 (6 i 4, 7 i 3, 8 i 2) i fes-les servir per a les altres: 8 + 6 és 8 + 2 + 4 = 14. Si aquí comptes amb els dits, et perds a la columna següent.'),
+        practica: { examen: '/estudiar/matematicas/sumas-restas/examen', titulo: T('Examen de sumas y restas', 'Addition and subtraction quiz', 'Examen de sumes i restes'), hace: T(
+          'diez sumas y restas de números pequeños en las que escribes el resultado.', 'ten additions and subtractions with small numbers where you type the answer.', 'deu sumes i restes de nombres petits on escrius el resultat.') } },
+      { titulo: T('Entiende el «me llevo una» con monedas', 'Understand carrying with coins', 'Entén l’«en porto una» amb monedes'),
+        texto: T(
+          'Suma 47 y 38 con billetes de 10 y monedas de 1. Juntas 15 monedas, y diez de ellas se cambian por un billete: quedan 5 monedas y un billete más. Eso es llevarse una: cambiar diez unidades por una decena.',
+          'Add 47 and 38 with £10 notes and £1 coins. You get 15 coins, and ten of them can be swapped for a note: 5 coins are left and one more note. That is carrying: swapping ten ones for one ten.',
+          'Suma 47 i 38 amb bitllets de 10 i monedes d’1. Ajuntes 15 monedes, i deu es canvien per un bitllet: queden 5 monedes i un bitllet més. Això és portar-ne una: canviar deu unitats per una desena.'),
+        practica: { juego: 'el-cambio', captura: true, hace: T(
+          'juntas monedas y billetes hasta la cantidad exacta y, en el nivel difícil, das el cambio.', 'you put coins and notes together to make the exact amount and, on the hard level, give the change.', 'ajuntes monedes i bitllets fins a la quantitat exacta i, al nivell difícil, tornes el canvi.') } },
+      { titulo: T('Ahora, en columna', 'Now in columns', 'Ara, en columna'),
+        texto: T(
+          'Coloca bien las cifras, empieza por la derecha y apunta la que te llevas en pequeño encima de la columna siguiente. Olvidarla es el fallo más común.',
+          'Line the digits up, start on the right and write the one you carry in small above the next column. Forgetting it is the most common mistake.',
+          'Col·loca bé les xifres, comença per la dreta i apunta la que en portes en petit a sobre de la columna següent. Oblidar-la és l’error més habitual.'),
+        practica: { ancla: 'practica', titulo: T('Pruébalo ahora', 'Try it now', 'Prova-ho ara'), hace: T(
+          'sumas y restas llevando, de dos o de tres cifras, siempre distintas y corregidas paso a paso.', 'additions and subtractions with two or three digits, always different and marked step by step.', 'sumes i restes portant-ne, de dues o de tres xifres, sempre diferents i corregides pas a pas.') } },
+      { titulo: T('Comprueba cada resta sumando', 'Check each subtraction by adding', 'Comprova cada resta sumant'),
+        texto: T(
+          'Suma el resultado con lo que has quitado: si no sale el primer número, hay un fallo. Y antes de empezar, calcula a ojo: 503 − 278 es más o menos 500 − 300 = 200.',
+          'Add the answer to what you took away: if you do not get the first number, there is a mistake. And before you start, estimate: 503 − 278 is roughly 500 − 300 = 200.',
+          'Suma el resultat amb el que has tret: si no surt el primer nombre, hi ha un error. I abans de començar, calcula a ull: 503 − 278 és més o menys 500 − 300 = 200.'),
+        practica: { ancla: 'ejercicios', titulo: T('Ejercicios resueltos', 'Practice questions with answers', 'Exercicis resolts'), hace: T(
+          'cuentas y problemas con la solución explicada.', 'sums and word problems with the solution explained.', 'comptes i problemes amb la solució explicada.') } },
+    ],
+  },
+
   europa: {
     titulo: T('Cómo aprender los países y capitales de Europa', 'How to learn the countries and capitals of Europe', 'Com aprendre els països i les capitals d’Europa'),
     intro: T(

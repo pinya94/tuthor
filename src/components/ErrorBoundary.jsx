@@ -36,14 +36,31 @@ function getHomePath(lang) {
   return '/'
 }
 
-export default class ErrorBoundary extends Component {
-  state = { hasError: false }
+// Una pestaña abierta desde antes de publicar pide archivos que ya no existen.
+// Se recarga sola en vez de enseñar el error: una vez por archivo y página, para
+// no entrar en bucle. Sin conexión no, que recargar dejaría la pantalla vacía.
+const SIN_ARCHIVO = /dynamically imported module|importing a module script failed|unable to preload css/i
+const CLAVE_RECARGA = 'tuthor_recarga'
+const huella = error => window.location.pathname + ' ' + error.message
 
-  static getDerivedStateFromError() {
-    return { hasError: true }
+function seArreglaRecargando(error) {
+  if (!SIN_ARCHIVO.test(error?.message ?? '') || !navigator.onLine) return false
+  try { return sessionStorage.getItem(CLAVE_RECARGA) !== huella(error) } catch { return false }
+}
+
+export default class ErrorBoundary extends Component {
+  state = { hasError: false, recarga: false }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, recarga: seArreglaRecargando(error) }
   }
 
   componentDidCatch(error, info) {
+    if (this.state.recarga) {
+      sessionStorage.setItem(CLAVE_RECARGA, huella(error))
+      window.location.reload()
+      return
+    }
     try {
       addDoc(collection(db, 'errors'), {
         message: error?.message || 'Unknown error',
@@ -53,11 +70,12 @@ export default class ErrorBoundary extends Component {
         userAgent: navigator.userAgent,
         timestamp: serverTimestamp(),
       }).catch(() => {})
-    } catch (_) {}
+    } catch { /* apuntar el error no puede dar otro */ }
   }
 
   render() {
     if (!this.state.hasError) return this.props.children
+    if (this.state.recarga) return null
 
     const lang = detectLang()
     const u = UI[lang] || UI.es

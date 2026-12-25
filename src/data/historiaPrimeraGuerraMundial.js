@@ -1,5 +1,5 @@
 // Primera Guerra Mundial (1914-1918) — banco de preguntas del examen de teoría.
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-primera-guerra-mundial.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 //
 // La respuesta correcta es SIEMPRE la primera opción de cada idioma (el
 // examen baraja las opciones): así no puede dejar de coincidir con ninguna.

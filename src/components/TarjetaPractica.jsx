@@ -51,7 +51,9 @@ const DE_JUEGO = [[/^estadistico-/, 'estadistico-expres'], [/^frases-/, 'analiza
 
 function arteDe(to) {
   const ruta = typeof to === 'string' ? to : to?.pathname ?? ''
-  const id = ruta.match(/\/(?:juegos|examen)\/([^/?#]+)/)?.[1] ?? ''
+  const id = ruta.match(/\/(?:juegos|examen)\/([^/?#]+)/)?.[1]
+    // Las cuatro operaciones tienen su examen y su juego en rutas propias
+    ?? { examen: 'operaciones', jugar: 'acercate' }[ruta.match(/\/estudiar\/matematicas\/[^/]+\/(examen|jugar)$/)?.[1]] ?? ''
   const slug = [id, id.replace(/-test$/, ''), DE_JUEGO.find(([re]) => re.test(id))?.[1]].find(s => s && ARTE_JUEGOS[s])
   return ARTE_JUEGOS[slug] ?? (id ? HojaExamen : Cuaderno)
 }

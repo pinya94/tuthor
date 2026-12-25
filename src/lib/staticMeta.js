@@ -146,10 +146,6 @@ export const STATIC_META = {
     es: { title: 'Examen de Línea Temporal', desc: 'Ordena acontecimientos históricos en su línea temporal: de la Prehistoria a la actualidad. Examen con nota y ranking.' },
     en: { title: 'Timeline exam', desc: 'Put historical events in the right order on the timeline, from prehistory to today. Graded exam with rankings.' },
   },
-  '/info/estudiar': {
-    es: { title: 'Guías de estudio por tema', desc: 'Guías de cada tema: qué entra en el examen, consejos de estudio y acceso directo al test interactivo. Historia, mates, ciencias e idiomas.' },
-    en: { title: 'Study guides by topic', desc: 'Guides for every topic: what the exam covers, study tips and direct access to the interactive test. History, maths, science and languages.' },
-  },
   '/info/juegos': {
     es: { title: 'Juegos educativos — base pedagógica', desc: 'Qué trabaja cada juego de Tuthor, su base pedagógica y cómo jugarlo también en papel. Guía para familias y profesores.' },
     en: { title: 'Educational games — pedagogical basis', desc: 'What each Tuthor game trains, its pedagogical basis and how to play it on paper too. A guide for families and teachers.' },

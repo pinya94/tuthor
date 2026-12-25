@@ -4,10 +4,12 @@ import TarjetaPractica from '../components/TarjetaPractica'
 import { tituloVisible } from '../lib/lectura'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta } from '../lib/textoTema'
 import { disponibleEn } from '../lib/games'
 
-// Páginas de estudio sueltas (temaEstudioExtra.js): literatura y geografía.
+// Páginas de estudio sueltas (temaEstudioExtra.js y temaBasicos.js): las que no
+// tienen plantilla propia en su materia.
 // Cada una: migas, contenido (resumen, tablas, ejercicios) y, debajo, sus
 // exámenes y juegos. Los juegos que solo existen en castellano no salen en
 // en/ca (disponibleEn).
@@ -15,9 +17,19 @@ const T3 = (es, en, ca) => ({ es, en, ca })
 const ESPANOL = { label: T3('Español', 'Spanish', 'Castellà'), path: '/estudiar/idiomas/espanol' }
 const GEOGRAFIA = { label: T3('Geografía', 'Geography', 'Geografia'), path: '/estudiar/geografia' }
 const BIOLOGIA = { label: T3('Biología', 'Biology', 'Biologia'), path: '/estudiar/biologia' }
+const ECONOMIA = { label: T3('Economía', 'Economics', 'Economia'), path: '/estudiar/economia' }
 const QUIMICA = { label: T3('Química', 'Chemistry', 'Química'), path: '/estudiar/quimica' }
 
 const TEMAS = {
+  'finanzas-personales': {
+    path: '/estudiar/economia/finanzas-personales', miga: ECONOMIA, emoji: '💶', nombre: T3('Finanzas personales', 'Personal finance', 'Finances personals'),
+    modos: [
+      { to: '/juegos/cuentas-claras', emoji: '🧾', titulo: T3('Cuentas Claras (juego)', 'Money Matters (game)', 'Comptes Clars (joc)'), desc: T3('Cuadra un presupuesto y calcula intereses, inflación y cuotas, contra reloj.', 'Balance a budget and work out interest, inflation and instalments, against the clock.', 'Quadra un pressupost i calcula interessos, inflació i quotes, contra rellotge.') },
+      { to: '/juegos/spicy', emoji: '🌶️', titulo: T3('Spicy (juego)', 'Spicy (game)', 'Spicy (joc)'), desc: T3('Una vida entera de decisiones de dinero: trabajo, casa, deudas y ahorro, año a año.', 'A whole life of money decisions: work, housing, debt and saving, year by year.', 'Tota una vida de decisions de diners: feina, casa, deutes i estalvi, any a any.') },
+      { to: '/examen/finanzas-personales', emoji: '📝', titulo: T3('Examen de finanzas personales', 'Personal finance exam', 'Examen de finances personals'), desc: T3('Tipo test con la explicación de cada respuesta.', 'Multiple choice with every answer explained.', 'Tipus test amb l’explicació de cada resposta.') },
+      { to: '/examen/cuentas-claras-test', emoji: '📝', titulo: T3('Examen de Cuentas Claras', 'Money Matters exam', 'Examen de Comptes Clars'), desc: T3('Diez cuentas con la mecánica del juego, sin reloj y con nota.', 'Ten calculations using the game mechanic, no timer and a mark.', 'Deu comptes amb la mecànica del joc, sense rellotge i amb nota.') },
+    ],
+  },
   'texto-argumentativo': {
     path: '/estudiar/idiomas/espanol/literatura/texto-argumentativo', miga: ESPANOL, emoji: '🗣️', nombre: T3('El texto argumentativo', 'The argumentative text', 'El text argumentatiu'),
     modos: [
@@ -133,7 +145,7 @@ const TEMAS = {
 export default function TemaEstudioExtra({ slug }) {
   const { lang, tr, localPath } = useLang()
   const tema = TEMAS[slug]
-  const meta = contenidoMeta(slug, lang)
+  const meta = useContenidoMeta(slug, lang)
   const modos = tema.modos.filter(m => !m.juego || disponibleEn(m.juego, lang))
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 sm:px-8 py-6">

@@ -11,14 +11,15 @@
 //
 // `juegos`: slugs de /juegos/<slug> (catálogo de constants.js y ARTE_JUEGOS).
 // `temas`: { arte, ruta, titulo } — arte = clave de ARTE_TEMAS.
+// El nombre, las edades y el título de cada curso, en cursos.js: es lo único
+// que usan App y el menú, que se bajan en todas las visitas.
 // Lo leen la página (JuegosCurso.jsx), scripts/seoMeta.mjs (meta del
 // prerender) y el test de invariantes.
 
-export const CURSOS_LANDING = {
+import { CURSOS } from './cursos.js'
+
+const TEXTOS_CURSO = {
   primaria: {
-    nombre: { es: 'Primaria', en: 'Primary school', ca: 'Primària' },
-    edades: '6-12',
-    titulo: { es: 'Juegos educativos para Primaria', en: 'Educational games for primary school', ca: 'Jocs educatius per a Primària' },
     metaDesc: {
       es: 'Juegos educativos para niños de 6 a 12 años: matemáticas, lengua, inglés, ciencias naturales y sociales y música. Por materia, con ejercicios que se corrigen solos.',
       en: 'Educational games for children aged 6 to 12: maths, language, English, science, history, geography and music. By subject, with self-marking exercises.',
@@ -40,9 +41,6 @@ export const CURSOS_LANDING = {
     },
   },
   eso: {
-    nombre: { es: 'ESO', en: 'Secondary school', ca: 'ESO' },
-    edades: '12-16',
-    titulo: { es: 'Juegos educativos para la ESO', en: 'Educational games for secondary school', ca: "Jocs educatius per a l'ESO" },
     metaDesc: {
       es: 'Juegos y exámenes para la ESO (12-16 años): álgebra y funciones, sintaxis, inglés, física y química, biología, geografía e historia, música y economía.',
       en: 'Games and quizzes for secondary school (ages 12-16): algebra and functions, syntax, English, physics and chemistry, biology, history, geography, music and economics.',
@@ -69,9 +67,6 @@ export const CURSOS_LANDING = {
   // con Movimiento, Dinámica y Estequiometría; Inglés, con Conditionals (antes
   // solo tenía tres temas de este nivel).
   bachillerato: {
-    nombre: { es: 'Bachillerato', en: 'Sixth form', ca: 'Batxillerat' },
-    edades: '16-18',
-    titulo: { es: 'Juegos y exámenes para Bachillerato', en: 'Games and quizzes for sixth form', ca: 'Jocs i exàmens per a Batxillerat' },
     metaDesc: {
       es: 'Repaso para Bachillerato y la PAU: funciones y álgebra, sintaxis, Historia contemporánea y de España, física y química, biología y economía, con explicación en cada respuesta.',
       en: 'Revision for sixth form and university entrance exams: algebra, syntax, modern history, physics and chemistry, biology and economics, with an explanation for every answer.',
@@ -93,6 +88,8 @@ export const CURSOS_LANDING = {
     },
   },
 }
+
+export const CURSOS_LANDING = Object.fromEntries(Object.entries(CURSOS).map(([id, c]) => [id, { ...c, ...TEXTOS_CURSO[id] }]))
 
 const T = (es, en, ca) => ({ es, en, ca })
 
@@ -129,8 +126,7 @@ export const LANDINGS = [
     },
     juegos: ['tablas-multiplicar', 'reloj-horas', 'el-cambio', 'rebajas', 'bloques-primos', 'reparte-pastel', 'redondeo', 'numeros-romanos', 'escalera-unidades', 'menor-a-mayor', 'salta-recta', 'acercate', 'numpath', 'lee-el-grafico', 'estadistico-expres'],
     temas: [
-      { arte: 'matematicas/sumas', ruta: '/estudiar/matematicas/sumas', titulo: T('Sumas', 'Addition', 'Sumes') },
-      { arte: 'matematicas/restas', ruta: '/estudiar/matematicas/restas', titulo: T('Restas', 'Subtraction', 'Restes') },
+      { arte: 'matematicas/sumas-restas', ruta: '/estudiar/matematicas/sumas-restas', titulo: T('Sumas y restas', 'Addition and subtraction', 'Sumes i restes') },
       { arte: 'matematicas/multiplicaciones', ruta: '/estudiar/matematicas/multiplicaciones', titulo: T('Multiplicaciones', 'Multiplication', 'Multiplicacions') },
       { arte: 'matematicas/divisiones', ruta: '/estudiar/matematicas/divisiones', titulo: T('Divisiones', 'Division', 'Divisions') },
       { arte: 'matematicas/fracciones', ruta: '/estudiar/matematicas/fracciones', titulo: T('Fracciones y decimales', 'Fractions and decimals', 'Fraccions i decimals') },
@@ -214,7 +210,7 @@ export const LANDINGS = [
     juegos: ['ordena-frase', 'verbos-irregulares', 'pieza-que-falta', 'corrige-el-texto'],
     temas: [
       { arte: 'ingles/present-simple', ruta: '/examen/ingles-grammar-present-simple-test', titulo: T('Present Simple', 'Present Simple', 'Present Simple') },
-      { arte: 'ingles/articles', ruta: '/examen/ingles-grammar-articles-test', titulo: T('Articles', 'Articles', 'Articles') },
+      { arte: 'ingles/articles', ruta: '/estudiar/idiomas/ingles/grammar/articles', titulo: T('Articles', 'Articles', 'Articles') },
       { arte: 'gramatica/sustantivos', ruta: '/examen/ingles-grammar-nouns-test', titulo: T('Nouns', 'Nouns', 'Nouns') },
       { arte: 'gramatica/verbos', ruta: '/examen/ingles-grammar-verbs-test', titulo: T('Verbs', 'Verbs', 'Verbs') },
       { arte: 'gramatica/adjetivos', ruta: '/examen/ingles-grammar-adjectives-test', titulo: T('Adjectives', 'Adjectives', 'Adjectives') },
@@ -463,7 +459,7 @@ export const LANDINGS = [
       { arte: 'ingles/passive', ruta: '/examen/ingles-grammar-passive-test', titulo: T('Passive Voice', 'Passive Voice', 'Passive Voice') },
       { arte: 'gramatica/nexos', ruta: '/examen/ingles-grammar-connectors-test', titulo: T('Prepositions & Conjunctions', 'Prepositions & Conjunctions', 'Prepositions & Conjunctions') },
       { arte: 'gramatica/adverbios', ruta: '/examen/ingles-grammar-adverbs-test', titulo: T('Adverbs', 'Adverbs', 'Adverbs') },
-      { arte: 'ingles/articles', ruta: '/examen/ingles-grammar-articles-test', titulo: T('Articles', 'Articles', 'Articles') },
+      { arte: 'ingles/articles', ruta: '/estudiar/idiomas/ingles/grammar/articles', titulo: T('Articles', 'Articles', 'Articles') },
       { arte: 'ingles/modals', ruta: '/examen/ingles-grammar-modals-test', titulo: T('Modal Verbs', 'Modal Verbs', 'Modal Verbs') },
       { arte: 'ingles/conditionals', ruta: '/examen/ingles-grammar-conditionals-test', titulo: T('Conditionals', 'Conditionals', 'Conditionals') },
     ],
@@ -666,7 +662,7 @@ export const LANDINGS = [
     },
     juegos: ['oferta-demanda', 'punto-muerto', 'cuentas-claras', 'spicy'],
     temas: [
-      { arte: 'economia/finanzas-personales', ruta: '/info/estudiar/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
+      { arte: 'economia/finanzas-personales', ruta: '/estudiar/economia/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
     ],
   },
   // ── Bachillerato ─────────────────────────────────────────────────────────
@@ -946,7 +942,7 @@ export const LANDINGS = [
     temas: [
       { arte: 'economia/mercado', ruta: '/examen/mercado', titulo: T('El mercado', 'The market', 'El mercat') },
       { arte: 'economia/punto-equilibrio', ruta: '/examen/punto-equilibrio', titulo: T('Punto de equilibrio', 'Break-even point', 'Punt d’equilibri') },
-      { arte: 'economia/finanzas-personales', ruta: '/info/estudiar/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
+      { arte: 'economia/finanzas-personales', ruta: '/estudiar/economia/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
     ],
   },
 ]

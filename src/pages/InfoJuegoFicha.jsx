@@ -1,15 +1,19 @@
-import PaginaPerdida from './PaginaPerdida'
+import { lazy } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
-import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import DescubreTuthor from '../components/DescubreTuthor'
+import EnviarClase from '../components/EnviarClase'
+import DatosFicha from '../components/DatosFicha'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import CapturaJuego from '../components/CapturaJuego'
 import { rutaCaptura } from '../lib/capturas'
 import { enParrafos, ideaPrincipal, recorta } from '../lib/lectura'
 import { rutaDeAlternativa } from '../lib/descubre'
+import { useFichas } from '../lib/textoFicha'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 // Superficie oscura casi opaca: legibilidad sobre el fondo del bosque
 const SURF = 'rgba(17,20,29,0.86)'
@@ -23,13 +27,13 @@ const UI = {
 export default function InfoJuegoFicha() {
   const { slug } = useParams()
   const { lang, localPath, tr } = useLang()
-  const fichas = lang === 'ca' ? FICHAS_CA : lang === 'en' ? FICHAS_EN : FICHAS_ES
   const ui = UI[lang] || UI.es
-  const ficha = fichas[slug]
+  const fichas = useFichas(slug)
+  const ficha = fichas?.[lang]
 
   // Juegos que solo funcionan en castellano (games.js → idiomas): no tienen
   // ficha en inglés ni en catalán; un enlace antiguo va a la castellana.
-  if (!ficha && FICHAS_ES[slug]) return <Navigate to={`/info/juegos/${slug}`} replace />
+  if (!ficha && fichas) return <Navigate to={`/info/juegos/${slug}`} replace />
 
   if (!ficha) return <PaginaPerdida />
 
@@ -78,6 +82,7 @@ export default function InfoJuegoFicha() {
             </div>
           </div>
         </div>
+        <EnviarClase ruta={localPath(ficha.path)} className="mt-5 sm:text-left" />
       </header>
 
       {/* Contenido (mismo mundo noche) */}
@@ -96,6 +101,8 @@ export default function InfoJuegoFicha() {
               {conCaptura && <CapturaJuego slug={slug} className="mt-6 sm:mt-0" />}
             </div>
           </section>
+
+          <DatosFicha ficha={ficha} en={!!fichas.en} ca={!!fichas.ca} />
 
           {/* Beneficios */}
           <section className="mb-10">
@@ -185,7 +192,7 @@ export default function InfoJuegoFicha() {
               {ui.jugar} {ficha.titulo} →
             </Link>
           </footer>
-          <DescubreTuthor id={slug} className="mt-10" />
+          <DescubreTuthor id={slug} className="mt-10" conClase={false} />
         </div>
       </div>
     </div>

@@ -1,28 +1,17 @@
-import { CONTENIDO_TEMA } from '../data/estudioTemaContenido'
 import AsiSePractica from './AsiSePractica'
 import ComoAprender from './ComoAprender'
-import { COMO_APRENDER } from '../data/comoAprender'
 import PracticaArriba from './PracticaArriba'
 import ProfeComparte from './ProfeComparte'
 import TemaSchema from './TemaSchema'
 import TablaTema from './TablaTema'
 import { ancla, enParrafos, ideaPrincipal } from '../lib/lectura'
+import { useTextoTema } from '../lib/textoTema'
 
 const BLOQUE = 'scroll-mt-20 rounded-2xl border border-white/10 bg-[#111827]/80 p-4 sm:p-6'
 const H2 = 'text-white font-black text-xl mb-3'
 const TEXTO = 'text-white/75 text-[15px] sm:text-base leading-relaxed'
 
 const norm = lang => (lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es')
-
-// title/description de un tema con contenido propio, o null. Lo usan las
-// páginas de estudio para su PageMeta; el prerender resuelve lo mismo en
-// scripts/seoMeta.mjs a partir del mismo CONTENIDO_TEMA.
-export function contenidoMeta(tema, lang) {
-  const c = CONTENIDO_TEMA[tema]
-  if (!c) return null
-  const L = norm(lang)
-  return { title: c.metaTitle[L] || c.metaTitle.es, desc: c.metaDesc[L] || c.metaDesc.es }
-}
 
 // Una celda de tabla: texto igual en todos los idiomas (material en castellano)
 // o un objeto {es, en, ca}.
@@ -38,7 +27,7 @@ const celda = (x, L) => (typeof x === 'string' ? x : x[L] ?? x.es)
 // `practica`: un ejercicio jugable (p. ej. <PracticaFrase>) que se pinta tras
 // los puntos clave; si lo hay, sustituye a la tarjeta de PracticaArriba.
 export default function ContenidoTema({ tema, lang = 'es', className = '', practica = null }) {
-  const c = CONTENIDO_TEMA[tema]
+  const c = useTextoTema(tema)
   if (!c) return null
   const L = norm(lang)
   const pick = obj => obj[L] ?? obj.es
@@ -49,7 +38,7 @@ export default function ContenidoTema({ tema, lang = 'es', className = '', pract
   const tPreguntas = L === 'ca' ? 'Preguntes freqüents' : L === 'en' ? 'Frequently asked questions' : 'Preguntas frecuentes'
   const [primero, ...demas] = pick(c.resumen)
   const { idea, resto } = ideaPrincipal(primero)
-  const guia = COMO_APRENDER[tema]
+  const guia = c.guia
   const apartados = [tPuntos, ...(guia ? [pick(guia.titulo)] : []), ...(c.secciones ?? []).map(s => pick(s.titulo)), ...(c.ejercicios ? [tEjercicios] : []), ...(c.preguntas ? [tPreguntas] : [])]
 
   return (

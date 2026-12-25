@@ -38,20 +38,21 @@ const GRAM = '/estudiar/idiomas/espanol/gramatica/', ORTO = '/estudiar/idiomas/e
 const LENGUA = {
   sustantivos: GRAM + 'sustantivos', verbos: GRAM + 'verbos', adjetivos: GRAM + 'adjetivos', determinantes: GRAM + 'determinantes',
   pronombres: GRAM + 'pronombres', adverbios: GRAM + 'adverbios', nexos: GRAM + 'nexos', morfologia: GRAM + 'morfologia',
-  sintaxis: GRAM + 'sintaxis', complementos: GRAM + 'sintaxis', vocabulario: GRAM + 'prefijos-sufijos',
+  sintaxis: GRAM + 'sintaxis', complementos: GRAM + 'complemento-directo-indirecto', vocabulario: GRAM + 'prefijos-sufijos',
   acentuacion: ORTO + 'acentuacion', bv: ORTO + 'b-y-v', gj: ORTO + 'g-y-j', letras: ORTO + 'h-ll-y-c-z', puntuacion: ORTO + 'puntuacion',
   literatura: LIT + 'generos-literarios', textos: LIT + 'tipos-de-texto', figuras: LIT + 'figuras-literarias',
 }
-const INGLES = new Set(['adjectives', 'can', 'conditionals', 'have-got', 'irregular-verbs', 'modals', 'passive', 'past-simple', 'possessives',
+const INGLES = new Set(['adjectives', 'articles', 'can', 'conditionals', 'have-got', 'irregular-verbs', 'modals', 'passive', 'past-simple', 'possessives',
   'present-continuous', 'present-perfect', 'present-simple', 'pronouns', 'question-tags', 'relative-pronouns', 'reported-speech', 'there-is-there-are'])
-const MATES = new Set(['algebra', 'cuerpos-geometricos', 'divisibilidad', 'enteros-racionales', 'estadistica', 'fracciones', 'funciones', 'geometria',
-  'numeros-decimales', 'numeros-romanos', 'porcentajes', 'potencias', 'sucesiones', 'trigonometria'])
+const MATES = new Set(['algebra', 'cuerpos-geometricos', 'divisibilidad', 'divisiones', 'enteros-racionales', 'estadistica', 'fracciones', 'funciones', 'geometria',
+  'multiplicaciones', 'numeros-decimales', 'numeros-romanos', 'porcentajes', 'potencias', 'sucesiones', 'sumas-restas', 'trigonometria'])
 
 // La página de estudio del tema (resumen y puntos clave), si la tiene.
 export function paginaDelTema(materia, tema) {
   if (materia === 'lengua') return LENGUA[tema] ?? null
   if (materia === 'ingles') return INGLES.has(tema) ? `/estudiar/idiomas/ingles/grammar/${tema}` : null
   if (materia === 'matematicas') return MATES.has(tema) ? `/estudiar/matematicas/${tema}` : null
+  if (materia === 'economia') return tema === 'finanzas-personales' ? '/estudiar/economia/finanzas-personales' : null
   if (materia === 'historia') return `/estudiar/historia/${tema}`
   if (materia === 'geografia' && GEO_TEMAS.has(tema)) return `/estudiar/geografia/${tema}`
   if (CIENCIAS.has(materia) && TEMA_DISCIPLINA[tema] === materia) return `/estudiar/${materia}/${tema}`
@@ -119,6 +120,13 @@ export function relacionados(id, lang = 'es') {
   const vistos = new Set()
   const unicos = items.filter(i => i.ruta && !vistos.has(i.ruta) && vistos.add(i.ruta))
   return { tema: t.label, materia: m.label, hub: hubDeMateria(m.id), pagina, items: unicos.slice(0, 7) }
+}
+
+// Todos los temas en los que sale un juego, con su página de estudio si la hay.
+export function temasDelJuego(id, lang = 'es') {
+  const ids = new Set([id, `${id}-test`])
+  return temario(lang).flatMap(m => m.temas.filter(t => t.formatos.some(f => ids.has(f.game)))
+    .map(t => ({ tema: t.label, materia: m.label, pagina: paginaDelTema(m.id, t.id) })))
 }
 
 // Cómo se llama el sitio al que lleva un enlace de vuelta: «Todos los juegos»,

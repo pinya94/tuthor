@@ -38,6 +38,7 @@ import sparticuzChromium from '@sparticuz/chromium'
 import { preview } from 'vite'
 
 import { resolveMeta, BASE_URL } from './seoMeta.mjs'
+import { textoLlms } from './llms.mjs'
 import { faltaTitular } from '../src/data/titular.js'
 // requiresAccess/normalizePath ya NO se usan para excluir URLs (ver el
 // comentario junto a `urls` más abajo) — se dejan de importar aquí; el
@@ -346,6 +347,9 @@ for (const { urlPath, html } of rendered) {
   writePage(urlPath, html)
   written++
 }
+
+// Todos los juegos y temas, para los asistentes que leen /llms.txt
+writeFileSync(join(ROOT, 'dist', 'llms.txt'), textoLlms(readFileSync(join(ROOT, 'public', 'llms.txt'), 'utf8'), allUrls), 'utf8')
 
 // ── Meta de emergencia para las URLs que no se pudieron renderizar ───────────
 // No sustituye al prerender: estas páginas siguen sin contenido en el HTML y

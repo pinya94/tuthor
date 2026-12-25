@@ -74,11 +74,11 @@ const TOPICS = [
   { id: 'cd', emoji: '🎯', filter: ['cd'],
     label: { es: 'Complemento Directo (CD)', en: 'Direct Object (DO)', ca: 'Complement Directe (CD)' },
     desc: { es: 'El truco de lo/la/los/las', en: 'The lo/la/los/las trick', ca: 'El truc de lo/la/los/las' },
-    studyPath: '/info/estudiar/complemento-directo' },
+    studyPath: '/estudiar/idiomas/espanol/gramatica/complemento-directo-indirecto' },
   { id: 'ci', emoji: '🎁', filter: ['ci'],
     label: { es: 'Complemento Indirecto (CI)', en: 'Indirect Object (IO)', ca: 'Complement Indirecte (CI)' },
     desc: { es: 'El truco de le/les', en: 'The le/les trick', ca: 'El truc de le/les' },
-    studyPath: '/info/estudiar/complemento-indirecto' },
+    studyPath: '/estudiar/idiomas/espanol/gramatica/complemento-directo-indirecto' },
   { id: 'cc', emoji: '🔗', filter: ['cc'],
     label: { es: 'Complementos Circunstanciales (CC)', en: 'Adverbials (CC)', ca: 'Complements Circumstancials (CC)' },
     desc: { es: 'Lugar, tiempo, modo…', en: 'Place, time, manner…', ca: 'Lloc, temps, manera…' },
@@ -194,7 +194,7 @@ export default function AnalizaFrases() {
   const location = useLocation()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
 
-  // Entrada directa desde una ficha de estudio (p. ej. /info/estudiar/complemento-directo):
+  // Entrada directa desde una página de estudio:
   // state = { filter, level, topicId } salta el menú y arranca ya filtrado.
   // Desde las páginas de un tema de gramática llega además { label, idioma }:
   // un filtro suelto (solo los sustantivos…) que no es ninguno de TOPICS, y el

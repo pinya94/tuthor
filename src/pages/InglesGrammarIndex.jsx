@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import { gameLabel } from '../lib/games'
 import SEOEstatico from '../components/SEOEstatico'
 import TarjetaArte from '../components/TarjetaArte'
 import { ARTE_TEMAS, ArteTema } from '../components/arte/temas'
@@ -27,7 +28,7 @@ const TEMAS = [
 
 // Temas con página de estudio propia (InglesGrammarTema + temaIngles.js): la
 // tarjeta lleva ahí, y desde la página se salta al examen.
-const CON_PAGINA = ['present-simple', 'past-simple', 'present-perfect', 'modals', 'conditionals', 'passive', 'adjectives', 'pronouns']
+const CON_PAGINA = ['present-simple', 'past-simple', 'present-perfect', 'modals', 'conditionals', 'passive', 'adjectives', 'pronouns', 'articles']
 
 
 const L = {
@@ -63,7 +64,7 @@ export default function InglesGrammarIndex() {
       >
         <ArteJuego slug="pieza-que-falta" className="shrink-0 w-28 sm:w-36 aspect-video rounded-lg bg-white/[0.03]" />
         <div>
-          <div className="text-white font-bold">La Pieza que Falta</div>
+          <div className="text-white font-bold">{gameLabel('pieza-que-falta', lang)}</div>
           <div className="text-white/40 text-sm">{t('mezcla')}</div>
         </div>
       </Link>

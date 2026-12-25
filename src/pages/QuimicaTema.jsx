@@ -1,16 +1,17 @@
+import { lazy } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import PaginaPerdida from './PaginaPerdida'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
-import { ciclosPorTema } from '../data/ciclosCientificos'
-import { diagnosticosPorTema } from '../data/diagnostico'
 import { disciplinaDeTema, getDisciplina } from '../data/ciencias'
 import RecursosDelTema from '../components/RecursosDelTema'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
-import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import ContenidoTema from '../components/ContenidoTema'
+import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
+
+const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
 const NIVEL_LABEL = {
   primaria:     { es: 'Primaria',     en: 'Primary',   ca: 'Primària' },
@@ -684,6 +685,8 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
 
   const temasMeta = TEMAS_META[lang] || TEMAS_META.es
   const meta = temasMeta[tema]
+  const cMeta = useContenidoMeta(tema, lang)
+  const { ciclos = [], diagnosticos = [] } = useTextoTema(tema) ?? {}
 
   const disc = getDisciplina(disciplinaDeTema(tema))
   const discPath = `/estudiar/${disc.id}`
@@ -692,8 +695,8 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
 
   const modos = [
     ...(MODOS_POR_TEMA[tema] || []),
-    ...ciclosPorTema(tema).map(c => ({
-      id: c.id, emoji: c.emoji, gradient: c.gradient,
+    ...ciclos.map(c => ({
+      id: c.id, emoji: c.emoji,
       titulo: c.label, descripcion: c.descripcion,
       detalles: {
         es: [nivelesChip(c.niveles, 'es'), `${c.total} pasos`, 'Antes o después'],
@@ -702,7 +705,7 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
       },
       path: `ciclo/${c.id}`,
     })),
-    ...diagnosticosPorTema(tema).map(d => ({
+    ...diagnosticos.map(d => ({
       id: `diag-${d.id}`, emoji: '💉', gradient: 'from-cyan-500 to-teal-700',
       titulo: {
         es: `Diagnóstico: ${d.titulo.es}`, en: `Diagnosis: ${d.titulo.en}`, ca: `Diagnòstic: ${d.titulo.ca}`,
@@ -713,9 +716,9 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
         ca: 'Descarta candidats amb pistes científiques progressives fins a trobar el correcte. Una altra manera de repassar el mateix temari.',
       },
       detalles: {
-        es: ['Deducción', `${d.candidatos.length} candidatos`, 'Sin cronómetro'],
-        en: ['Deduction', `${d.candidatos.length} candidates`, 'No timer'],
-        ca: ['Deducció', `${d.candidatos.length} candidats`, 'Sense cronòmetre'],
+        es: ['Deducción', `${d.candidatos} candidatos`, 'Sin cronómetro'],
+        en: ['Deduction', `${d.candidatos} candidates`, 'No timer'],
+        ca: ['Deducció', `${d.candidatos} candidats`, 'Sense cronòmetre'],
       },
       path: `diagnostico/${d.id}`,
     })),
@@ -723,7 +726,6 @@ export default function QuimicaTema() {  const { lang, localPath } = useLang()
   const discLabel = disc.label[lang] ?? disc.label.es
   // Contenido propio del tema (resumen + puntos clave), si lo tiene. Da a la
   // página una landing con texto único y una meta más específica.
-  const cMeta = contenidoMeta(tema, lang)
   const metaDesc = cMeta?.desc || meta.descripcion
   const pageMeta = <PageMeta title={cMeta?.title || meta.titulo} description={metaDesc} path={`${discPath}/${tema}`} lang={lang} />
   const courseSchema = <CourseSchema name={meta.titulo} description={metaDesc} path={`${discPath}/${tema}`} lang={lang} subject={discLabel} />

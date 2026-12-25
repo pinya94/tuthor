@@ -12,11 +12,13 @@ import AvisoRetoDirecto from './components/AvisoRetoDirecto'
 import AccessGate from './components/AccessGate'
 import CookieBanner, { leerConsentimiento } from './components/CookieBanner'
 import PieLegal from './components/PieLegal'
+import TiraInsertado from './components/TiraInsertado'
+import { estaInsertado } from './lib/insertado'
 import ErrorBoundary from './components/ErrorBoundary'
 import { LangProvider } from './context/LangContext'
 import { applyConsent } from './lib/consent'
 import { routableExams } from './lib/exams'
-import { CURSOS_LANDING } from './data/landingsCurso'
+import { CURSOS } from './data/cursos'
 
 // Lazy-loaded pages — only downloaded when the user navigates to them
 const Landing            = lazy(() => import('./pages/Landing'))
@@ -85,8 +87,7 @@ const GeografiaIndex     = lazy(() => import('./pages/GeografiaIndex'))
 const GeografiaTema      = lazy(() => import('./pages/GeografiaTema'))
 const GeoRushExamen      = lazy(() => import('./pages/GeoRushExamen'))
 const GeoMapaExamen      = lazy(() => import('./pages/GeoMapaExamen'))
-const InfoEstudiar       = lazy(() => import('./pages/InfoEstudiar'))
-const InfoEstudiarFicha  = lazy(() => import('./pages/InfoEstudiarFicha'))
+const GuiaUnida          = lazy(() => import('./pages/GuiaUnida'))
 const InfoDiaria         = lazy(() => import('./pages/InfoDiaria'))
 const Privacidad         = lazy(() => import('./pages/Privacidad'))
 const AvisoLegal         = lazy(() => import('./pages/AvisoLegal'))
@@ -268,6 +269,7 @@ function AppRoutes() {
       <Route path="estudiar/historia" element={<HistoriaIndex />} />
       <Route path="estudiar/historia/:categoria" element={<HistoriaTema />} />
       <Route path="estudiar/economia" element={<EconomiaIndex />} />
+      <Route path="estudiar/economia/finanzas-personales" element={<TemaEstudioExtra slug="finanzas-personales" />} />
       <Route path="estudiar/musica" element={<MusicaIndex />} />
       <Route path="estudiar/arte" element={<ArteIndex />} />
       <Route path="estudiar/filosofia" element={<FilosofiaIndex />} />
@@ -345,7 +347,7 @@ function AppRoutes() {
       {/* ── JUEGOS ── */}
       <Route path="juegos" element={<Juegos />} />
       {/* Páginas de entrada por curso (data/landingsCurso.js) */}
-      {Object.keys(CURSOS_LANDING).flatMap(curso => [
+      {Object.keys(CURSOS).flatMap(curso => [
         <Route key={curso} path={`juegos/${curso}`} element={<JuegosCurso curso={curso} />} />,
         <Route key={`${curso}-m`} path={`juegos/${curso}/:materia`} element={<JuegosCurso curso={curso} />} />,
       ])}
@@ -500,8 +502,8 @@ function AppRoutes() {
       {/* ── INFO / SEO ── */}
       <Route path="info/juegos" element={<InfoJuegosHub />} />
       <Route path="info/juegos/:slug" element={<InfoJuegoFicha />} />
-      <Route path="info/estudiar" element={<InfoEstudiar />} />
-      <Route path="info/estudiar/:slug" element={<InfoEstudiarFicha />} />
+      <Route path="info/estudiar" element={<GuiaUnida />} />
+      <Route path="info/estudiar/:slug" element={<GuiaUnida />} />
       <Route path="info/diaria" element={<InfoDiaria />} />
 
       {/* ── OTRAS ── */}
@@ -571,6 +573,8 @@ function ConBarraLateral({ children }) {
   return <div className={useConBarraLateral() ? 'lg:pl-52' : ''}>{children}</div>
 }
 
+const INSERTADO = estaInsertado()
+
 function Layout({ onConsent }) {
   const chromeless = useIsChromeless()
   const fondo = useFondo()
@@ -600,7 +604,13 @@ function Layout({ onConsent }) {
   return (
     <ErrorBoundary>
     <LangProvider>
-      {chromeless ? (
+      {INSERTADO ? (
+        // El juego en el aula virtual o en un blog (lib/insertado.js)
+        <div className="min-h-screen font-sans" style={{ background: 'linear-gradient(180deg, #0d1324 0%, #0a0f1d 100%)' }}>
+          <TiraInsertado />
+          {routes}
+        </div>
+      ) : chromeless ? (
         <div className="min-h-screen font-sans">{routes}</div>
       ) : (
         <div className="min-h-screen font-sans" style={{ position: 'relative' }}>
@@ -633,7 +643,7 @@ function Layout({ onConsent }) {
           </div>
         </div>
       )}
-      <CookieBanner onConsent={onConsent} />
+      {!INSERTADO && <CookieBanner onConsent={onConsent} />}
     </LangProvider>
     </ErrorBoundary>
   )
@@ -643,7 +653,8 @@ export default function App() {
   const [consent, setConsent] = useState(leerConsentimiento)
 
   // Google Analytics sí usa cookies: solo si se acepta (ahora o en otra visita).
-  useEffect(() => { applyConsent(consent) }, [consent])
+  // Dentro de otra web no se carga Google Analytics, aunque se aceptara en Tuthor
+  useEffect(() => { if (!INSERTADO) applyConsent(consent) }, [consent])
 
   return (
     <BrowserRouter>

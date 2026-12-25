@@ -3,6 +3,7 @@ import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
@@ -422,6 +423,7 @@ export default function TablaPeriodicaExamen() {
               )
             })}
           </div>
+          <EnviarClase ancho className="mt-6" />
           <Link to={backTo} className="inline-block text-center mt-6 text-white/30 hover:text-white/60 text-sm transition-colors">
             <DondeVuelve to={backTo} />
           </Link>

@@ -15,9 +15,9 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { useAvisosClase } from '../context/AvisosClaseContext'
 import { IconoMenu } from './IconosMenu'
-import { CURSOS_LANDING } from '../data/landingsCurso'
+import { CURSOS as CURSOS_PAGINA } from '../data/cursos'
 
-const CURSOS = Object.keys(CURSOS_LANDING)
+const CURSOS = Object.keys(CURSOS_PAGINA)
 const sinIdioma = p => p.replace(/^\/(en|ca)(?=\/|$)/, '') || '/'
 
 // ¿Lleva barra lateral esta ruta?

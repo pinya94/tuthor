@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
-import { FICHAS_ES, FICHAS_EN, FICHAS_CA } from '../data/infoJuegosFichas'
+import FICHAS from 'virtual:textos/indice'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from '../components/arte'
 import { ARTE_MATERIAS } from '../components/arte/materias'
 import { createElement } from 'react'
@@ -27,6 +27,7 @@ const DATA = {
 // Orden y textos de cada categoría. Las tarjetas se derivan del registro de
 // fichas (infoJuegosFichas), agrupadas por la materia normalizada: así toda
 // ficha —presente o futura— queda enlazada desde el hub, sin listas a mano.
+// Aquí llega solo lo que pinta cada tarjeta (scripts/vite-textos.mjs).
 const CATS = [
   { key: 'matematicas',
     es: { t: 'Matemáticas y Cálculo Mental', x: 'Cálculo mental, fracciones, ecuaciones, funciones y geometría: se practican colocando piezas, equilibrando balanzas o apuntando a un número, no copiando cuentas.' },
@@ -119,7 +120,7 @@ export function agrupaFichas(fichas) {
   const porCat = {}
   for (const [slug, f] of Object.entries(fichas)) {
     const key = subjectKeyDe(f.asignatura)
-    ;(porCat[key] ||= []).push({ slug, arte: slugDeRuta(f.path), titulo: f.titulo, desc: f.subtitulo, emoji: f.emoji, gradient: f.gradient, tag: f.asignatura })
+    ;(porCat[key] ||= []).push({ slug, arte: slugDeRuta(f.path), titulo: f.titulo, desc: f.subtitulo, emoji: f.emoji })
   }
   for (const key in porCat) porCat[key].sort((a, b) => a.titulo.localeCompare(b.titulo))
   return CATS.map(c => ({ cat: c, juegos: porCat[c.key] || [] })).filter(g => g.juegos.length)
@@ -129,8 +130,7 @@ export default function InfoJuegosHub() {
   const { tr, lang, localPath } = useLang()
   const d = DATA[lang] || DATA.es
   const L = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
-  const fichas = lang === 'ca' ? FICHAS_CA : lang === 'en' ? FICHAS_EN : FICHAS_ES
-  const grupos = agrupaFichas(fichas)
+  const grupos = agrupaFichas(FICHAS[L])
 
   const seoHub = {
     es: { title: 'Guía de Juegos Educativos', desc: 'Descubre todos los juegos educativos de Tuthor: matemáticas, lengua, historia, geografía, ciencias, física y química. Beneficios pedagógicos, ejemplos y cómo jugar sin pantallas.' },
