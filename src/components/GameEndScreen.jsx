@@ -81,17 +81,18 @@ export default function GameEndScreen({
   const arte = slugDeArte(game)
 
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-6">
+    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-3 sm:py-6">
       <div className="max-w-lg w-full">
 
         <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden mb-5">
           {arte && (
-            <div className="border-b border-white/[0.06] px-6 pt-4 pb-2">
-              <ArteJuego slug={arte} className="w-full max-w-[250px] mx-auto aspect-video block" />
+            // En el móvil, más pequeño: la invitación de debajo tiene que verse sin bajar
+            <div className="border-b border-white/[0.06] px-6 pt-3 pb-1.5 sm:pt-4 sm:pb-2">
+              <ArteJuego slug={arte} className="w-full max-w-[190px] sm:max-w-[250px] mx-auto aspect-video block" />
             </div>
           )}
 
-          <div className="px-6 sm:px-8 py-6 text-center">
+          <div className="px-4 sm:px-8 py-4 sm:py-6 text-center">
             {!arte && emoji && <div className="text-6xl mb-3">{emoji}</div>}
             {title && <p className="text-white/40 text-sm mb-1">{title}</p>}
             <p className="text-6xl font-black text-white tabular-nums tracking-tight leading-none">{(score ?? 0).toLocaleString()}</p>
@@ -123,7 +124,7 @@ export default function GameEndScreen({
             {children}
 
             <RankingClaseFin game={game} score={Number(score) || 0} />
-            <GameResultFooter game={game} score={score} user={user} lang={lang} conInvitacion={!coins} />
+            <GameResultFooter game={game} score={score} coins={coins} user={user} conInvitacion={!coins} />
           </div>
         </div>
 

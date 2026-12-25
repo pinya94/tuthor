@@ -15,8 +15,8 @@ const SECCIONES = [
   {
     t: { es: '2. Qué datos guardamos', en: '2. What data we store', ca: '2. Quines dades desem' },
     p: {
-      es: `• Si juegas sin cuenta: al acabar una partida se crea un identificador aleatorio para sumar tus puntos al ranking con un apodo automático. No sabemos quién eres.
-• Si creas una cuenta con Google: nombre, correo, foto, idioma, última conexión y tus partidas, resultados, monedas y rachas.
+      es: `• Si no tienes cuenta: al jugar una partida o entrar en la tienda se crea un identificador aleatorio. Con él sumas puntos al ranking con un apodo automático y se decide qué sale en tu caja sorpresa. No sabemos quién eres.
+• Si creas una cuenta con Google: nombre, correo, foto, idioma, última conexión y tus partidas, resultados, monedas, rachas, lo que tienes y llevas puesto de la tienda y el premio de tu caja sorpresa.
 • Rankings: son públicos y solo enseñan los puntos, un dibujo y tu nombre de pila (o un apodo automático si juegas sin cuenta). Nunca tus apellidos ni tu foto. Además, en Tuthor Time escribes tú el apodo con el que guardas la puntuación.
 • Si entras en un reto de clase con un código: el apodo o el nombre que escribas, un identificador de tu dispositivo, tus puntos y tus respuestas. Los ve el profesor, y quien tenga el código puede ver el marcador.
 • Si estás en una clase: tu profesor ve tu nombre, tu progreso y tus entregas, y puede apuntar asistencia y notas.
@@ -26,8 +26,8 @@ const SECCIONES = [
 • Voz en «Dilo en Inglés», solo si pulsas el micrófono: la convierte en texto el servicio de tu navegador (Google en Chrome, Microsoft en Edge). No recibimos ni guardamos el audio. Solo guardamos las frases no aceptadas si marcas la casilla para adjuntarlas a tu opinión.
 • Micrófono en «Toca con la Orquesta»: el sonido se analiza en tu dispositivo. No se graba ni se envía.
 • Recuentos de uso: cuántas veces se juega cada juego y en qué nivel, sin decir quién.`,
-      en: `• If you play without an account: when a game ends, a random identifier is created to add your points to the leaderboard under an automatic nickname. We do not know who you are.
-• If you create an account with Google: name, email, photo, language, last sign-in and your games, results, coins and streaks.
+      en: `• If you do not have an account: when you play a game or visit the shop, a random identifier is created. It adds your points to the leaderboard under an automatic nickname and decides what is in your surprise box. We do not know who you are.
+• If you create an account with Google: name, email, photo, language, last sign-in and your games, results, coins, streaks, the shop items you own and wear, and the prize from your surprise box.
 • Leaderboards are public and only show points, a drawing and your first name (or an automatic nickname if you play without an account). Never your surname or photo. Also, in Tuthor Time you type the nickname your score is saved under.
 • If you join a class challenge with a code: the nickname or name you type, an identifier for your device, your points and your answers. Your teacher sees them, and anyone with the code can see the scoreboard.
 • If you are in a class: your teacher sees your name, progress and submissions, and can record attendance and grades.
@@ -37,8 +37,8 @@ const SECCIONES = [
 • Voice in “Dilo en Inglés”, only if you press the microphone: your browser’s service turns it into text (Google in Chrome, Microsoft in Edge). We neither receive nor store the audio. We only store rejected sentences if you tick the box to attach them to your feedback.
 • Microphone in “Play with the Orchestra”: the sound is analysed on your device. It is not recorded or sent.
 • Usage counts: how many times each game is played and at what level, without saying by whom.`,
-      ca: `• Si jugues sense compte: en acabar una partida es crea un identificador aleatori per sumar els teus punts al rànquing amb un àlies automàtic. No sabem qui ets.
-• Si crees un compte amb Google: nom, correu, foto, idioma, última connexió i les teves partides, resultats, monedes i ratxes.
+      ca: `• Si no tens compte: en jugar una partida o entrar a la botiga es crea un identificador aleatori. Amb ell sumes punts al rànquing amb un àlies automàtic i es decideix què surt a la teva caixa sorpresa. No sabem qui ets.
+• Si crees un compte amb Google: nom, correu, foto, idioma, última connexió i les teves partides, resultats, monedes, ratxes, el que tens i portes posat de la botiga i el premi de la teva caixa sorpresa.
 • Rànquings: són públics i només mostren els punts, un dibuix i el teu nom de pila (o un àlies automàtic si jugues sense compte). Mai els teus cognoms ni la teva foto. A més, a Tuthor Time escrius tu l’àlies amb què deses la puntuació.
 • Si entres en un repte de classe amb un codi: l’àlies o el nom que escriguis, un identificador del teu dispositiu, els teus punts i les teves respostes. Els veu el professor, i qui tingui el codi pot veure el marcador.
 • Si ets en una classe: el teu professor veu el teu nom, el teu progrés i els teus lliuraments, i pot apuntar assistència i notes.
@@ -139,6 +139,6 @@ export default function Privacidad() {
     <PaginaLegal path="/privacidad" icono="🔒" secciones={SECCIONES}
       titulo={{ es: 'Política de privacidad y cookies', en: 'Privacy and cookie policy', ca: 'Política de privacitat i galetes' }}
       intro={{ es: 'Qué datos guardamos, para qué y qué puedes hacer con ellos.', en: 'What data we store, why, and what you can do about it.', ca: 'Quines dades desem, per a què i què pots fer-hi.' }}
-      actualizado={{ es: '16 de diciembre de 2026', en: '16 December 2026', ca: '16 de desembre de 2026' }} />
+      actualizado={{ es: '25 de diciembre de 2026', en: '25 December 2026', ca: '25 de desembre de 2026' }} />
   )
 }

@@ -98,3 +98,23 @@ export const AVATARS = [
 ]
 
 export const AVATAR_BY_ID = Object.fromEntries(AVATARS.map(a => [a.id, a]))
+
+// ── Rarezas ───────────────────────────────────────────────────────────────────
+// Salen del precio. Las usan la tienda (tramos de la rejilla) y la caja
+// sorpresa (lib/caja.js). texto: clase del rótulo; color: el de los efectos.
+export const RAREZAS = [
+  { id: 'basico',     max: 3000,     uno: { es: 'Básico',     en: 'Basic',     ca: 'Bàsic' },     varios: { es: 'Básicos',     en: 'Basic',     ca: 'Bàsics' },      texto: 'text-sky-300',    color: '#38bdf8' },
+  { id: 'raro',       max: 7500,     uno: { es: 'Raro',       en: 'Rare',      ca: 'Rar' },       varios: { es: 'Raros',       en: 'Rare',      ca: 'Rars' },        texto: 'text-violet-300', color: '#a78bfa' },
+  { id: 'legendario', max: 35000,    uno: { es: 'Legendario', en: 'Legendary', ca: 'Llegendari' }, varios: { es: 'Legendarios', en: 'Legendary', ca: 'Llegendaris' }, texto: 'text-amber-300',  color: '#fbbf24' },
+  { id: 'mitico',     max: Infinity, uno: { es: 'Mítico',     en: 'Mythic',    ca: 'Mític' },     varios: { es: 'Míticos',     en: 'Mythic',    ca: 'Mítics' },      texto: 'text-rose-300',   color: '#fb7185' },
+]
+export const RAREZA_BY_ID = Object.fromEntries(RAREZAS.map(r => [r.id, r]))
+export const rarezaDe = item => RAREZAS.find(r => item.price <= r.max)
+
+// Las tres pestañas de la tienda y cómo se guarda cada una en la cuenta
+// (users/{uid}/stats/global) y en los rankings.
+export const CATEGORIAS = {
+  avatares: { items: AVATARS, uno: { es: 'avatar', en: 'avatar', ca: 'avatar' }, tiene: 'ownedAvatars', lleva: 'equippedAvatar', enRanking: 'avatarEmoji', gratis: [],                 valor: it => it.emoji },
+  marcos:   { items: FRAMES,  uno: { es: 'marco',  en: 'frame',  ca: 'marc' },   tiene: 'ownedFrames',  lleva: 'equippedFrame',  enRanking: 'frameId',     gratis: ['default'],        valor: it => it.id },
+  banners:  { items: BANNERS, uno: { es: 'banner', en: 'banner', ca: 'banner' }, tiene: 'ownedBanners', lleva: 'equippedBanner', enRanking: 'bannerId',    gratis: ['banner_default'], valor: it => it.id },
+}

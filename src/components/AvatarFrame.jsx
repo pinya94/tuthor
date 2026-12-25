@@ -7,10 +7,10 @@ const TAMANO = { xs: 24, sm: 40, md: 56, lg: 72, xl: 112 }
 /**
  * Avatar circular con el marco equipado. El adorno del marco sobresale un 14 %
  * por cada lado: dejarle ese aire alrededor.
- * size: 'xs' (24px) | 'sm' (40px) | 'md' (56px) | 'lg' (72px) | 'xl' (112px)
+ * size: 'xs' (24px) | 'sm' (40px) | 'md' (56px) | 'lg' (72px) | 'xl' (112px), o los píxeles
  */
 export default function AvatarFrame({ user, frameId = 'default', avatarEmoji = null, size = 'lg', hidePhoto = false }) {
-  const px = TAMANO[size] ?? TAMANO.lg
+  const px = TAMANO[size] ?? (typeof size === 'number' ? size : TAMANO.lg)
   const showPhoto = !hidePhoto && user?.photoURL
 
   return (

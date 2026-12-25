@@ -35,6 +35,7 @@ import { nivelDeClave, esClaveDeNivel } from '../lib/niveles'
 import { FICHAS_JUEGO_SLUGS } from '../data/fichasJuegoSlugs'
 import DescubreTuthor from './DescubreTuthor'
 import EnviarClase from './EnviarClase'
+import InvitaRegistro from './InvitaRegistro'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
 import ConAmigos from './reto/ConAmigos'
@@ -179,7 +180,7 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
   )
 }
 
-function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLabel, title, arte, l }) {
+function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLabel, title, arte, l, invitacion }) {
   const pct = score / TOTAL
   const msg = {
     es: score === TOTAL ? '¡Perfecto! Dominas el tema.' : pct >= 0.8 ? 'Muy bien. Repasa los fallos y lo clavas.' : pct >= 0.6 ? 'Bien encaminado. Sigue practicando.' : pct >= 0.4 ? 'Hay margen de mejora. ¡Repasa!' : 'Practica un poco más. ¡Tú puedes!',
@@ -208,6 +209,7 @@ function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLab
                 </div>
               ))}
             </div>
+            {invitacion}
           </div>
         </div>
 
@@ -242,6 +244,7 @@ export default function MechanicExam({
   const [results, setResults] = useState([])
   const [phase, setPhase] = useState('choose')   // choose | result
   const [answer, setAnswer] = useState(null)
+  const [acabado, setAcabado] = useState(null) // lo que se guarda en la cuenta al terminar
 
   const scoreRef = useRef(0)
   const startRef = useRef(null)
@@ -253,16 +256,9 @@ export default function MechanicExam({
   }, [screen, gameId])
 
   useEffect(() => {
-    if (screen !== 'end' || !user?.uid) return
-    const timeSpent = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
-    const pts = Math.round((scoreRef.current / TOTAL) * 100)
-    saveActivity(user.uid, {
-      type: 'examen', game: gameId, category: gameId,
-      score: pts, passed: scoreRef.current >= 5,
-      coinsEarned: Math.round((scoreRef.current / TOTAL) * 200),
-      timeSpent, userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [screen, user, gameId])
+    if (screen !== 'end' || !acabado || !user?.uid) return
+    saveActivity(user.uid, { ...acabado, userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
+  }, [screen, user, acabado])
 
   function startExam(difficulty) {
     diffRef.current = difficulty
@@ -283,7 +279,14 @@ export default function MechanicExam({
   }
 
   function next() {
-    if (idx + 1 >= TOTAL) { setScreen('end'); return }
+    if (idx + 1 >= TOTAL) {
+      setAcabado({
+        type: 'examen', game: gameId, category: gameId,
+        score: Math.round((score / TOTAL) * 100), passed: score >= 5, coinsEarned: Math.round((score / TOTAL) * 200),
+        timeSpent: startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0,
+      })
+      setScreen('end'); return
+    }
     setIdx(i => i + 1); setPhase('choose'); setAnswer(null)
   }
 
@@ -350,7 +353,7 @@ export default function MechanicExam({
   if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backGameState={backGameState} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} playLabel={playLabel} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} /></>
   if (screen === 'end') return (
     <>{pageMeta}{quizSchema}
-      <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} backGameState={backGameState} playLabel={playLabel} title={title} arte={arte} l={l} />
+      <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} backGameState={backGameState} playLabel={playLabel} title={title} arte={arte} l={l} invitacion={user === null && acabado && <InvitaRegistro actividad={acabado} />} />
       {score > 0 && <CoinsAnimation coins={Math.round((score / TOTAL) * 200)} />}
     </>
   )

@@ -1,7 +1,7 @@
 import { db, auth } from './firebase'
 import { idiomaDeRuta } from './idiomaUsuario'
 import {
-  doc, collection, addDoc, setDoc, getDoc, updateDoc,
+  doc, collection, addDoc, setDoc, getDoc, updateDoc, runTransaction,
   serverTimestamp, increment,
   query, orderBy, limit, where, getDocs, getCountFromServer,
 } from 'firebase/firestore'
@@ -10,6 +10,8 @@ import { rachaVigente } from './statsAggregation'
 import { recordAssignmentCompletion } from './assignments'
 import { sumarAlRanking } from './ranking'
 import { apodoDe, nombreDePila } from './apodoAuto'
+import { CATEGORIAS } from '../data/cosmetics'
+import { premioDe, premioDeClave, claveDe } from './caja'
 
 // ── Aviso "tarea completada" para GameEndScreen ──────────────────────────────
 // recordAssignmentCompletion corre fire-and-forget desde saveActivity, así
@@ -139,6 +141,20 @@ export function guardadaDesde(uid, game, desde) {
   return !!u && u.uid === uid && u.game === game && u.cuando >= desde
 }
 
+// Quien se registra en la pantalla final se lleva la partida recién acabada:
+// las monedas y el puesto que se le prometen tienen que ser verdad. Algunos
+// juegos ya la guardan solos al aparecer la cuenta; se espera un momento y solo
+// se guarda si no lo ha hecho el propio juego. `desde`: cuándo pulsó registrarse.
+// Devuelve true si ha quedado guardada.
+export async function guardarAlEntrar(actividad, desde) {
+  if (!actividad) return false
+  await new Promise(r => setTimeout(r, 1500))
+  const u = auth.currentUser
+  if (!u || u.isAnonymous) return false
+  if (guardadaDesde(u.uid, actividad.game, desde)) return true
+  return saveActivity(u.uid, { ...actividad, userName: u.displayName, userPhoto: u.photoURL }).then(() => true, () => false)
+}
+
 // Guarda una actividad completada
 // data: { type, game, category, score, passed, timeSpent, bonusCoins?, userName?, userPhoto? }
 export async function saveActivity(uid, data) {
@@ -188,7 +204,14 @@ export async function saveActivity(uid, data) {
       statsByCategory: data.category
         ? { [data.category]: { plays: 1, timeSpent: t, examsPassed: data.passed ? 1 : 0 } }
         : {},
-    })
+    }, { merge: true }) // merge: la caja sorpresa puede crear el documento a la vez
+    // La primera partida también entra en el ranking del juego. Hasta el
+    // 25-dic-2026 no entraba: quien se registraba al acabar una partida no
+    // salía hasta superar esa puntuación.
+    if (data.type === 'juego' && data.score) {
+      const yo = (await getDoc(statsRef)).data() ?? {}
+      updateLeaderboard(data.game, uid, data.userName, data.score, yo.equippedAvatar || null, yo.equippedBanner || null, yo.equippedFrame || null).catch(() => {})
+    }
   } else {
     const current = snap.data()
     const newStreak = calcStreak(current.lastActiveDate, current.streak || 0)
@@ -245,7 +268,7 @@ export async function saveDailyChallenge(uid, passed) {
       gamesPlayed: 1,
       coins: dailyCoins,
       dailyStreak: 1, lastDailyDate: today, dailyTotal: 1,
-    })
+    }, { merge: true })
   } else {
     const current = snap.data()
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
@@ -371,64 +394,83 @@ export async function getCosmetics(uid) {
   }
 }
 
-// Generic buy helper for frames and banners
-async function buyCosmeticItem(uid, itemId, price, ownedKey, statsRef, snap) {
-  const d = snap.data()
-  const defaultOwned = ownedKey === 'ownedFrames' ? ['default'] : ownedKey === 'ownedBanners' ? ['banner_default'] : []
-  const owned = d[ownedKey] ?? defaultOwned
-  if (owned.includes(itemId)) return { ok: false, reason: 'already_owned' }
-  if ((d.coins ?? 0) < price) return { ok: false, reason: 'not_enough_coins' }
-  await updateDoc(statsRef, { coins: increment(-price), [ownedKey]: [...owned, itemId] })
-  return { ok: true }
-}
+const statsDe = uid => doc(db, 'users', uid, 'stats', 'global')
 
-export async function buyFrame(uid, frameId, price) {
-  const statsRef = doc(db, 'users', uid, 'stats', 'global')
-  const snap = await getDoc(statsRef)
-  if (!snap.exists()) return { ok: false, reason: 'not_enough_coins' }
-  return buyCosmeticItem(uid, frameId, price, 'ownedFrames', statsRef, snap)
-}
-
-export async function buyBanner(uid, bannerId, price) {
-  const statsRef = doc(db, 'users', uid, 'stats', 'global')
-  const snap = await getDoc(statsRef)
-  if (!snap.exists()) return { ok: false, reason: 'not_enough_coins' }
-  return buyCosmeticItem(uid, bannerId, price, 'ownedBanners', statsRef, snap)
-}
-
-export async function equipFrame(uid, frameId) {
-  await updateDoc(doc(db, 'users', uid, 'stats', 'global'), { equippedFrame: frameId })
-  // Como el avatar y el banner: que se vea ya en los rankings donde estás
-  await syncCosmeticToLeaderboards(uid, { frameId })
-}
-
-export async function buyAvatar(uid, avatarId, price) {
-  const statsRef = doc(db, 'users', uid, 'stats', 'global')
-  const snap = await getDoc(statsRef)
-  if (!snap.exists()) return { ok: false, reason: 'not_enough_coins' }
-  return buyCosmeticItem(uid, avatarId, price, 'ownedAvatars', statsRef, snap)
-}
+// Avisa a la pantalla final y a la tienda de que ha cambiado lo que llevas
+const avisaCosmeticos = cajaCat => window.dispatchEvent(new CustomEvent('tuthor:cosmeticos', { detail: { cajaCat } }))
 
 // Sincroniza un campo cosmético en todas las entradas de leaderboard del usuario.
 // Cada entrada es un doc propio: un updateDoc por juego jugado, sin leer nada.
 async function syncCosmeticToLeaderboards(uid, fields) {
-  const snap = await getDoc(doc(db, 'users', uid, 'stats', 'global'))
+  const snap = await getDoc(statsDe(uid))
   const bestScores = snap.data()?.bestScores ?? {}
   await Promise.all(Object.keys(bestScores).map(game =>
     updateDoc(lbEntryRef(game, uid), fields).catch(() => { /* entrada aún no existe */ })
   ))
 }
 
-export async function equipAvatar(uid, avatarEmoji) {
-  const statsRef = doc(db, 'users', uid, 'stats', 'global')
-  await updateDoc(statsRef, { equippedAvatar: avatarEmoji })
-  await syncCosmeticToLeaderboards(uid, { avatarEmoji: avatarEmoji || null })
+// Compra y se lo pone, en un solo paso: o se hace todo o nada.
+// cat: clave de CATEGORIAS (data/cosmetics.js). Devuelve { ok, reason? }.
+export async function comprarItem(uid, cat, item) {
+  const c = CATEGORIAS[cat]
+  const r = await runTransaction(db, async tx => {
+    const d = (await tx.get(statsDe(uid))).data()
+    const tiene = d?.[c.tiene] ?? c.gratis
+    if (tiene.includes(item.id)) return { ok: false, reason: 'already_owned' }
+    if ((d?.coins ?? 0) < item.price) return { ok: false, reason: 'not_enough_coins' }
+    tx.update(statsDe(uid), { coins: increment(-item.price), [c.tiene]: [...tiene, item.id], [c.lleva]: c.valor(item) })
+    return { ok: true }
+  })
+  if (r.ok) { await syncCosmeticToLeaderboards(uid, { [c.enRanking]: c.valor(item) }).catch(() => {}); avisaCosmeticos() }
+  return r
 }
 
-export async function equipBanner(uid, bannerId) {
-  const statsRef = doc(db, 'users', uid, 'stats', 'global')
-  await updateDoc(statsRef, { equippedBanner: bannerId })
-  await syncCosmeticToLeaderboards(uid, { bannerId })
+export async function equiparItem(uid, cat, item) {
+  const c = CATEGORIAS[cat]
+  await updateDoc(statsDe(uid), { [c.lleva]: c.valor(item) })
+  await syncCosmeticToLeaderboards(uid, { [c.enRanking]: c.valor(item) }).catch(() => {})
+  avisaCosmeticos()
+}
+
+// Abre la caja sorpresa de la cuenta (lib/caja.js): una sola vez.
+// visto: el premio que ya vio como invitado. Al registrarse conserva el uid y
+// sale el mismo; si su cuenta de Google ya existía, el uid es otro y se le da
+// ese igualmente, salvo que ya lo tenga.
+// Devuelve { premio, puesto, lleva, yaAbierta? }: puesto = ya lo lleva, porque
+// en esa categoría no llevaba nada; lleva = lo que lleva ahora; premio null = ya
+// lo tenía todo.
+export async function reclamarCaja(uid, visto = null) {
+  const lleva = d => Object.fromEntries(Object.values(CATEGORIAS).map(c => [c.lleva, d[c.lleva] ?? null]))
+  const r = await runTransaction(db, async tx => {
+    const snap = await tx.get(statsDe(uid))
+    const d = snap.data() ?? {}
+    if (d.cajaBienvenida) return { premio: premioDeClave(d.cajaBienvenida), puesto: false, lleva: lleva(d), yaAbierta: true }
+    const tiene = p => (d[CATEGORIAS[p.cat].tiene] ?? []).includes(p.it.id)
+    const premio = visto && !tiene(visto) ? visto : premioDe(uid, tiene)
+    if (!premio) return { premio: null, puesto: false, lleva: lleva(d) }
+    const c = CATEGORIAS[premio.cat]
+    const deSerie = c.items.find(it => it.price === 0)
+    const puesto = !d[c.lleva] || d[c.lleva] === c.valor(deSerie)
+    const seLoPone = puesto ? { [c.lleva]: c.valor(premio.it) } : {}
+    tx.set(statsDe(uid), {
+      // Cuenta recién creada: el documento nace entero. Sin racha: aún no ha jugado
+      ...(snap.exists() ? {} : { ...newStatsDoc(todayStr()), streak: 0, lastActiveDate: null }),
+      cajaBienvenida: claveDe(premio),
+      [c.tiene]: [...(d[c.tiene] ?? c.gratis), premio.it.id],
+      ...seLoPone,
+    }, { merge: true })
+    return { premio, puesto, lleva: { ...lleva(d), ...seLoPone } }
+  })
+  if (r.puesto) await repasaRankings(uid, r.premio)
+  avisaCosmeticos(r.yaAbierta ? null : r.premio?.cat)
+  return r
+}
+
+// Lleva a los rankings lo que ha salido de la caja. Se repite tras guardar la
+// partida del registro, que puede entrar en el ranking un momento después.
+export const repasaRankings = (uid, premio) => {
+  const c = CATEGORIAS[premio.cat]
+  return syncCosmeticToLeaderboards(uid, { [c.enRanking]: c.valor(premio.it) }).catch(() => {})
 }
 
 export function formatTime(seconds) {

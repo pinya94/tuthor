@@ -1,62 +1,46 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { useLang } from '../context/LangContext'
 import MiniLeaderboard from './MiniLeaderboard'
+import InvitaRegistro from './InvitaRegistro'
+import TarjetaCaja from './caja/TarjetaCaja'
 import AuthModal from './AuthModal'
 import { getStatsAndCosmetics } from '../lib/activity'
-import { Moneda } from './Iconos'
 
 // conInvitacion: con monedas, la invitación a registrarse ya sale arriba
 // (InvitaRegistro, en PuestoRanking) y aquí no se repite.
-export default function GameResultFooter({ game, score, user, lang, conInvitacion = true }) {
+export default function GameResultFooter({ game, score, coins = 0, user, conInvitacion = true }) {
+  const { tr } = useLang()
+  const { invitadoUid } = useAuth()
   const [showAuth, setShowAuth] = useState(false)
-  const [equippedBanner, setEquippedBanner] = useState(null)
-  const [equippedAvatar, setEquippedAvatar]  = useState(null)
-  const [equippedFrame, setEquippedFrame]   = useState('default')
+  const [mias, setMias] = useState(null) // lo que lleva puesto, y si ya abrió su caja
+  const uid = user?.uid
 
+  // Se vuelve a leer al ponerse algo o abrir la caja, que se hace encima
   useEffect(() => {
-    if (!user?.uid) return
-    getStatsAndCosmetics(user.uid).then(c => {
-      setEquippedBanner(c.equippedBanner ?? null)
-      setEquippedAvatar(c.equippedAvatar ?? null)
-      setEquippedFrame(c.equippedFrame ?? 'default')
-    }).catch(() => {})
-  }, [user?.uid])
+    if (!uid) return
+    const lee = () => getStatsAndCosmetics(uid).then(c => setMias({ uid, ...c })).catch(() => {})
+    lee()
+    window.addEventListener('tuthor:cosmeticos', lee)
+    return () => window.removeEventListener('tuthor:cosmeticos', lee)
+  }, [uid])
 
   if (!score || score <= 0) return null
+  const actividad = { type: 'juego', game, score: Number(score) || 0, coinsEarned: coins }
+  const lleva = mias?.uid === uid ? mias : null // no los de otra cuenta
+  const yo = uid
+    ? { uid, name: user.displayName, bannerId: lleva?.equippedBanner, avatarEmoji: lleva?.equippedAvatar, frameId: lleva?.equippedFrame }
+    : invitadoUid && user === null ? { uid: invitadoUid, sinCuenta: true } : null
 
   return (
     <>
-      {!user && conInvitacion && (
-        <div className="bg-violet-500/10 border border-violet-500/25 rounded-2xl p-4 mt-5 text-center">
-          <p className="flex items-center justify-center gap-1.5 text-violet-200 font-bold text-sm mb-0.5">
-            <Moneda className="w-4 h-4" />
-            {lang === 'en' ? 'Save your coins!' : lang === 'ca' ? 'Guarda les teves monedes!' : '¡Guarda tus monedas!'}
-          </p>
-          <p className="text-white/40 text-xs mb-3">
-            {lang === 'en' ? 'Sign up to save your score and spend coins on avatar frames.'
-            : lang === 'ca' ? "Registra't per guardar la puntuació i gastar monedes en marcs."
-            : 'Regístrate para guardar tu puntuación y gastar monedas en marcos exclusivos.'}
-          </p>
-          <button
-            onClick={() => setShowAuth(true)}
-            className="bg-violet-600 hover:bg-violet-500 text-white font-bold py-2 px-5 rounded-xl text-sm transition"
-          >
-            {lang === 'en' ? "Sign up — it's free" : lang === 'ca' ? "Registra't — és gratis" : 'Regístrate — es gratis'}
-          </button>
-        </div>
+      {user === null && conInvitacion && <InvitaRegistro actividad={actividad} />}
+      {lleva && !lleva.cajaBienvenida && (
+        <TarjetaCaja className="mt-5" titulo={tr({ es: 'Tienes una caja sorpresa sin abrir', en: 'You have an unopened surprise box', ca: 'Tens una caixa sorpresa sense obrir' })}
+          texto={tr({ es: 'Lleva un avatar, un marco o un banner para tu cuenta.', en: 'There’s an avatar, a frame or a banner inside for your account.', ca: 'Porta un avatar, un marc o un banner per al teu compte.' })} />
       )}
-
-      <MiniLeaderboard
-        game={game}
-        currentScore={score}
-        currentUid={user?.uid}
-        currentName={user?.displayName}
-        currentBannerId={equippedBanner}
-        currentAvatarEmoji={equippedAvatar}
-        currentFrameId={equippedFrame}
-        lang={lang}
-      />
-
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      <MiniLeaderboard game={game} score={Number(score) || 0} yo={yo} onRegistro={() => setShowAuth(true)} />
+      {showAuth && <AuthModal actividad={actividad} onClose={() => setShowAuth(false)} />}
     </>
   )
 }

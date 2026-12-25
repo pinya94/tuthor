@@ -11,6 +11,7 @@ import SideNav, { useConBarraLateral } from './components/SideNav'
 import AvisoRetoDirecto from './components/AvisoRetoDirecto'
 import AccessGate from './components/AccessGate'
 import CookieBanner, { leerConsentimiento } from './components/CookieBanner'
+import CajaHost from './components/caja/CajaHost'
 import PieLegal from './components/PieLegal'
 import TiraInsertado from './components/TiraInsertado'
 import { estaInsertado } from './lib/insertado'
@@ -643,6 +644,7 @@ function Layout({ onConsent }) {
           </div>
         </div>
       )}
+      <CajaHost />
       {!INSERTADO && <CookieBanner onConsent={onConsent} />}
     </LangProvider>
     </ErrorBoundary>
