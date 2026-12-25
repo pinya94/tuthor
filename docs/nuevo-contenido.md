@@ -76,11 +76,10 @@ ningún juego tiene que hacer nada).
    los desplegables largos los agrupan solos con `<optgroup>`.
 5. **Retirar** un examen: quitar `path`/`page`, poner `retired: true` —
    conserva etiquetas de stats antiguas y deja de ofrecerse como tarea.
-6. **Si el tema tiene ficha SEO** en `src/data/fichasEstudiar/mi-tema.js`
-   (`/info/estudiar/mi-tema`): `InfoEstudiarFicha.jsx` la recoge sola por
-   `import.meta.glob`, pero la meta del prerender NO — hay que registrarla
-   además en `src/data/fichasEstudiarIndex.js` (import + entrada en el mapa
-   por slug) o el test de sitemap↔meta falla señalando la URL.
+6. **La teoría del tema** va en su página de `/estudiar/<materia>/<tema>`
+   (texto en `CONTENIDO_TEMA`), nunca en una segunda página que cuente lo
+   mismo. Las guías de `/info/estudiar` se juntaron con ellas en dic-2026
+   (`src/data/guiasUnidas.js` + redirecciones de `vercel.json`).
 
 Gratis al registrar: ruta, meta, perfil, aprobados/suspensos por materia,
 desplegable de exámenes del profesor, tarea clicable del alumno.

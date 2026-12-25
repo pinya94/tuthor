@@ -16,7 +16,9 @@ import PracticaFrase from '../components/PracticaFrase'
 // un tema ve antes el juego que el examen.
 const juegoFrase = (key, filter, que) => ({
   id: 'juego-' + key, to: '/juegos/analiza-frases', emoji: '🎮', 
-  state: { filter, level: 'eso', label: que },
+  // Es gramática del castellano: las frases van en castellano aunque la web
+  // esté en inglés o en catalán.
+  state: { filter, level: 'eso', label: que, idioma: 'es' },
   titulo: { es: 'Analiza la Frase (juego)', en: 'Sentence Detective (game)', ca: 'Analitza la Frase (joc)' },
   desc: {
     es: `Contrarreloj con frases nuevas para practicar ${que.es.toLowerCase()}. Cada acierto suma tiempo.`,
@@ -103,6 +105,14 @@ const TEMAS = {
         desc: { es: 'Con la mecánica del juego: señala el CD, el CI y los complementos circunstanciales.', en: 'Using the game mechanic: point out the direct object, the indirect object and the adverbials.', ca: 'Amb la mecànica del joc: assenyala el CD, el CI i els complements circumstancials.' },
         detalles: { es: ['ESO y Bachillerato', '10 preguntas', 'Con el juego'], en: ['Secondary and Sixth Form', '10 questions', 'With the game'], ca: ['ESO i Batxillerat', '10 preguntes', 'Amb el joc'] },
       },
+    ],
+  },
+  'complemento-directo-indirecto': {
+    titulo: { es: 'Complemento directo e indirecto', en: 'Direct & indirect objects', ca: 'Complement directe i indirecte' }, emoji: '🎯',
+    modos: [
+      juegoFrase('complementos', ['cd', 'ci'], { es: 'El complemento directo y el indirecto', en: 'Direct and indirect objects', ca: 'El complement directe i l’indirecte' }),
+      { id: 'frases-complementos-test', emoji: '🔗', titulo: { es: 'Señálalos en la frase', en: 'Spot them in the sentence', ca: 'Assenyala’ls a la frase' }, desc: { es: 'Con la mecánica del juego: señala el CD, el CI y los complementos circunstanciales.', en: 'Using the game mechanic: point out the direct object, the indirect object and the adverbials.', ca: 'Amb la mecànica del joc: assenyala el CD, el CI i els complements circumstancials.' }, detalles: { es: ['ESO y Bachillerato', '10 preguntas', 'Con el juego'], en: ['Secondary and Sixth Form', '10 questions', 'With the game'], ca: ['ESO i Batxillerat', '10 preguntes', 'Amb el joc'] } },
+      { id: 'espanol-gramatica-sintaxis-test', emoji: '📝', titulo: { es: 'Examen de sintaxis', en: 'Syntax exam', ca: 'Examen de sintaxi' }, desc: { es: 'Preguntas de opción múltiple sobre sujeto, predicado y complementos.', en: 'Multiple-choice questions about subject, predicate and objects.', ca: 'Preguntes d’opció múltiple sobre subjecte, predicat i complements.' }, detalles: { es: ['Opción múltiple', '10 preguntas', 'Con explicación'], en: ['Multiple choice', '10 questions', 'With explanation'], ca: ['Opció múltiple', '10 preguntes', 'Amb explicació'] } },
     ],
   },
   adjetivos: {
@@ -215,7 +225,7 @@ export default function EspanolGramaticaTema() {  const { lang, localPath } = u
         {juego && <BotonPractica />}
       </div>
 
-      <ContenidoTema tema={tema} lang={lang} practica={juego && <PracticaFrase tema={tema} filter={juego.state.filter} label={juego.state.label} />} />
+      <ContenidoTema tema={tema} lang={lang} practica={juego && <PracticaFrase tema={tema} filter={juego.state.filter} label={juego.state.label} idioma={juego.state.idioma} />} />
 
       <div id="formas" className="max-w-2xl mx-auto w-full space-y-4 scroll-mt-20">
         <h2 className="text-white font-black text-xl">

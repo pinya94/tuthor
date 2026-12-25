@@ -5,7 +5,7 @@
 export const PRINCIPALES = [
   ['present-simple', 'Present Simple'], ['past-simple', 'Past Simple'], ['present-perfect', 'Present Perfect'],
   ['modals', 'Modal Verbs'], ['conditionals', 'Conditionals'], ['passive', 'Passive Voice'],
-  ['adjectives', 'Comparatives & Superlatives'], ['pronouns', 'Pronouns'], ['irregular-verbs', 'Irregular Verbs'],
+  ['adjectives', 'Comparatives & Superlatives'], ['pronouns', 'Pronouns'], ['articles', 'Articles: a, an, the'], ['irregular-verbs', 'Irregular Verbs'],
 ]
 // Primaria y 1.º-2.º ESO
 export const BASICOS = [

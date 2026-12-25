@@ -1,5 +1,5 @@
 // Revolución Industrial (siglos XVIII-XIX) — banco de preguntas del examen de teoría.
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-revolucion-industrial.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 //
 // La respuesta correcta es SIEMPRE la primera opción de cada idioma (el
 // examen baraja las opciones): así no puede dejar de coincidir con ninguna.

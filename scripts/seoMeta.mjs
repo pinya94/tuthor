@@ -7,7 +7,6 @@
 // Fuentes (las mismas que usan las páginas):
 //   - src/lib/exams.js      → /examen/*
 //   - src/lib/games.js      → /juegos/*
-//   - src/data/fichasEstudiarIndex.js → /info/estudiar/* (una ficha por fichero)
 //   - src/data/infoJuegosFichas.js   → /info/juegos/*
 //   - STATIC_META (abajo)   → portadas de sección y páginas sueltas
 
@@ -15,7 +14,6 @@ import { EXAMS } from '../src/lib/exams.js'
 import { GAMES } from '../src/lib/games.js'
 import { CICLOS } from '../src/data/ciclosCientificos.js'
 import { TEMAS_DIAGNOSTICO } from '../src/data/diagnostico.js'
-import { FICHAS as FICHAS_ESTUDIAR } from '../src/data/fichasEstudiarIndex.js'
 import {
   FICHAS_ES as JUEGOS_FICHAS_ES,
   FICHAS_EN as JUEGOS_FICHAS_EN,
@@ -57,14 +55,7 @@ export function resolveMeta(path, lang) {
   const stat = STATIC_META[path]
   if (stat) return stat[l]
 
-  let m = path.match(/^\/info\/estudiar\/([\w-]+)$/)
-  if (m) {
-    const entry = FICHAS_ESTUDIAR[m[1]]
-    const ficha = entry && (entry[l] ?? entry.es)
-    if (ficha) return { title: `${ficha.titulo} — ${ficha.subtitulo}`, desc: `${ficha.intro.slice(0, 155)}…` }
-  }
-
-  m = path.match(/^\/info\/juegos\/([\w-]+)$/)
+  let m = path.match(/^\/info\/juegos\/([\w-]+)$/)
   if (m) {
     const ficha = (l === 'en' ? JUEGOS_FICHAS_EN : JUEGOS_FICHAS_ES)[m[1]]
     if (ficha) return { title: `${ficha.titulo} — ${ficha.subtitulo}`, desc: `${ficha.intro.slice(0, 155)}…` }
@@ -154,7 +145,7 @@ export function resolveMeta(path, lang) {
 
   // Temas de estudio con contenido propio: ciencias, geografía, historia y la
   // gramática española (ruta más profunda). Todos leen del mismo CONTENIDO_TEMA.
-  m = path.match(/^\/estudiar\/(?:quimica|fisica|biologia|geologia|geografia|historia|matematicas)\/([\w-]+)$/)
+  m = path.match(/^\/estudiar\/(?:quimica|fisica|biologia|geologia|geografia|historia|matematicas|economia)\/([\w-]+)$/)
     || path.match(/^\/estudiar\/idiomas\/espanol\/gramatica\/([\w-]+)$/)
     || path.match(/^\/estudiar\/idiomas\/espanol\/ortografia\/([\w-]+)$/)
     || path.match(/^\/estudiar\/idiomas\/ingles\/grammar\/([\w-]+)$/)

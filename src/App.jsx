@@ -87,8 +87,7 @@ const GeografiaIndex     = lazy(() => import('./pages/GeografiaIndex'))
 const GeografiaTema      = lazy(() => import('./pages/GeografiaTema'))
 const GeoRushExamen      = lazy(() => import('./pages/GeoRushExamen'))
 const GeoMapaExamen      = lazy(() => import('./pages/GeoMapaExamen'))
-const InfoEstudiar       = lazy(() => import('./pages/InfoEstudiar'))
-const InfoEstudiarFicha  = lazy(() => import('./pages/InfoEstudiarFicha'))
+const GuiaUnida          = lazy(() => import('./pages/GuiaUnida'))
 const InfoDiaria         = lazy(() => import('./pages/InfoDiaria'))
 const Privacidad         = lazy(() => import('./pages/Privacidad'))
 const AvisoLegal         = lazy(() => import('./pages/AvisoLegal'))
@@ -270,6 +269,7 @@ function AppRoutes() {
       <Route path="estudiar/historia" element={<HistoriaIndex />} />
       <Route path="estudiar/historia/:categoria" element={<HistoriaTema />} />
       <Route path="estudiar/economia" element={<EconomiaIndex />} />
+      <Route path="estudiar/economia/finanzas-personales" element={<TemaEstudioExtra slug="finanzas-personales" />} />
       <Route path="estudiar/musica" element={<MusicaIndex />} />
       <Route path="estudiar/arte" element={<ArteIndex />} />
       <Route path="estudiar/filosofia" element={<FilosofiaIndex />} />
@@ -502,8 +502,8 @@ function AppRoutes() {
       {/* ── INFO / SEO ── */}
       <Route path="info/juegos" element={<InfoJuegosHub />} />
       <Route path="info/juegos/:slug" element={<InfoJuegoFicha />} />
-      <Route path="info/estudiar" element={<InfoEstudiar />} />
-      <Route path="info/estudiar/:slug" element={<InfoEstudiarFicha />} />
+      <Route path="info/estudiar" element={<GuiaUnida />} />
+      <Route path="info/estudiar/:slug" element={<GuiaUnida />} />
       <Route path="info/diaria" element={<InfoDiaria />} />
 
       {/* ── OTRAS ── */}

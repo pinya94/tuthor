@@ -28,7 +28,7 @@ const TEMAS = [
 
 // Temas con página de estudio propia (InglesGrammarTema + temaIngles.js): la
 // tarjeta lleva ahí, y desde la página se salta al examen.
-const CON_PAGINA = ['present-simple', 'past-simple', 'present-perfect', 'modals', 'conditionals', 'passive', 'adjectives', 'pronouns']
+const CON_PAGINA = ['present-simple', 'past-simple', 'present-perfect', 'modals', 'conditionals', 'passive', 'adjectives', 'pronouns', 'articles']
 
 
 const L = {

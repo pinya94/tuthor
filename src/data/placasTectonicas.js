@@ -1,5 +1,5 @@
-// Placas Tectónicas — primaria + ESO. Mismos hechos que la ficha de estudio
-// (src/data/fichasEstudiar/placas-tectonicas.js).
+// Placas Tectónicas — primaria + ESO. Mismos hechos que la página del tema
+// (estudioTemaContenido.js).
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
   return { id, nivel, pregunta, opciones, correcta, emoji, explicacion }
 }

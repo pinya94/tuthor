@@ -1,5 +1,5 @@
 // Edad Antigua (Mesopotamia, Egipto, Grecia, Roma) — banco de preguntas del examen de teoría.
-// Mismos hechos que la ficha de estudio (src/data/fichasEstudiar/historia-antigua.js).
+// Mismos hechos que la página de estudio del tema (estudioTemaContenido.js).
 // Roma tiene su propio examen en profundidad (historiaRoma.js) — aquí solo el
 // panorama general, para no duplicar contenido.
 function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {

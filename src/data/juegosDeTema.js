@@ -35,6 +35,9 @@ export const JUEGOS_DE_TEMA = {
   'historia/edad-media': ['por-que-paso', 'linea-temporal', 'quien-es-quien', 'epocas-historicas'],
   'historia/edad-moderna': ['por-que-paso', 'linea-temporal', 'quien-es-quien', 'portadas', 'epocas-historicas'],
 
+  'matematicas/sumas-restas': ['el-cambio', 'numpath', 'acercate'],
+  'matematicas/multiplicaciones': ['tablas-multiplicar', 'numpath', 'acercate'],
+  'matematicas/divisiones': ['tablas-multiplicar', 'numpath', 'acercate'],
   'matematicas/funciones': ['funciones-grafica', 'cruce-rectas', 'portero', 'trayectoria', 'caza-la-raiz'],
   'matematicas/algebra': ['balanza-algebraica', 'caza-la-raiz', 'cruce-rectas'],
   'matematicas/ecuaciones-de-segundo-grado': ['caza-la-raiz', 'balanza-algebraica', 'funciones-grafica'],
@@ -51,6 +54,7 @@ export const JUEGOS_DE_TEMA = {
   'matematicas/estadistica': ['estadistico-expres', 'lee-el-grafico'],
 
   'idiomas/espanol/gramatica/verbos': ['monta-el-verbo', 'analiza-frases'],
+  'idiomas/espanol/gramatica/complemento-directo-indirecto': ['analiza-frases'],
   'idiomas/espanol/gramatica/sinonimos-antonimos': ['fabrica-palabras'],
   'idiomas/espanol/gramatica/prefijos-sufijos': ['fabrica-palabras'],
   'idiomas/espanol/gramatica/sustantivos': ['analiza-frases', 'intruso'],
@@ -68,10 +72,12 @@ export const JUEGOS_DE_TEMA = {
   'idiomas/ingles/grammar/present-perfect': ['pieza-que-falta', 'verbos-irregulares'],
   'idiomas/ingles/grammar/passive': ['pieza-que-falta', 'verbos-irregulares'],
   'idiomas/ingles/grammar/irregular-verbs': ['verbos-irregulares', 'pieza-que-falta'],
-  'idiomas/ingles/grammar/present-simple': PIEZA, 'idiomas/ingles/grammar/modals': PIEZA, 'idiomas/ingles/grammar/conditionals': PIEZA,
+  'idiomas/ingles/grammar/articles': PIEZA, 'idiomas/ingles/grammar/present-simple': PIEZA, 'idiomas/ingles/grammar/modals': PIEZA, 'idiomas/ingles/grammar/conditionals': PIEZA,
   'idiomas/ingles/grammar/can': ['que-ves', 'pieza-que-falta'],
   'idiomas/ingles/grammar/present-continuous': QUE_VES, 'idiomas/ingles/grammar/have-got': QUE_VES,
   'idiomas/ingles/grammar/there-is-there-are': QUE_VES, 'idiomas/ingles/grammar/possessives': QUE_VES,
+
+  'economia/finanzas-personales': ['cuentas-claras', 'spicy'],
 
   'fisica/fuerzas': ['fuerza-neta', 'balanza', 'newton-accion'],
   'fisica/dinamica': ['newton-accion', 'fuerza-neta'],

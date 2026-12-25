@@ -30,6 +30,7 @@ const TEMAS = {
   'present-simple': { titulo: 'Present Simple', emoji: '✅', modos: [examen('ingles-grammar-present-simple-test'), piezas('ingles-piezas-present-simple-test')] },
   'past-simple': { titulo: 'Past Simple', emoji: '⏪', modos: [examen('ingles-grammar-past-simple-test'), piezas('ingles-piezas-past-simple-test'), juegoVerbos] },
   'present-perfect': { titulo: 'Present Perfect', emoji: '🔗', modos: [examen('ingles-grammar-present-perfect-test'), piezas('ingles-piezas-present-perfect-test')] },
+  articles: { titulo: 'Articles: a, an, the', emoji: '📖', modos: [examen('ingles-grammar-articles-test'), piezas('ingles-piezas-articles-test')] },
   modals: { titulo: 'Modal Verbs', emoji: '🔑', modos: [examen('ingles-grammar-modals-test'), piezas('ingles-piezas-modals-test')] },
   conditionals: { titulo: 'Conditionals', emoji: '🔀', modos: [examen('ingles-grammar-conditionals-test'), piezas('ingles-piezas-conditionals-test')] },
   passive: { titulo: 'Passive Voice', emoji: '🔄', modos: [examen('ingles-grammar-passive-test'), piezas('ingles-piezas-passive-test')] },

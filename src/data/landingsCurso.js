@@ -129,8 +129,7 @@ export const LANDINGS = [
     },
     juegos: ['tablas-multiplicar', 'reloj-horas', 'el-cambio', 'rebajas', 'bloques-primos', 'reparte-pastel', 'redondeo', 'numeros-romanos', 'escalera-unidades', 'menor-a-mayor', 'salta-recta', 'acercate', 'numpath', 'lee-el-grafico', 'estadistico-expres'],
     temas: [
-      { arte: 'matematicas/sumas', ruta: '/estudiar/matematicas/sumas', titulo: T('Sumas', 'Addition', 'Sumes') },
-      { arte: 'matematicas/restas', ruta: '/estudiar/matematicas/restas', titulo: T('Restas', 'Subtraction', 'Restes') },
+      { arte: 'matematicas/sumas-restas', ruta: '/estudiar/matematicas/sumas-restas', titulo: T('Sumas y restas', 'Addition and subtraction', 'Sumes i restes') },
       { arte: 'matematicas/multiplicaciones', ruta: '/estudiar/matematicas/multiplicaciones', titulo: T('Multiplicaciones', 'Multiplication', 'Multiplicacions') },
       { arte: 'matematicas/divisiones', ruta: '/estudiar/matematicas/divisiones', titulo: T('Divisiones', 'Division', 'Divisions') },
       { arte: 'matematicas/fracciones', ruta: '/estudiar/matematicas/fracciones', titulo: T('Fracciones y decimales', 'Fractions and decimals', 'Fraccions i decimals') },
@@ -214,7 +213,7 @@ export const LANDINGS = [
     juegos: ['ordena-frase', 'verbos-irregulares', 'pieza-que-falta', 'corrige-el-texto'],
     temas: [
       { arte: 'ingles/present-simple', ruta: '/examen/ingles-grammar-present-simple-test', titulo: T('Present Simple', 'Present Simple', 'Present Simple') },
-      { arte: 'ingles/articles', ruta: '/examen/ingles-grammar-articles-test', titulo: T('Articles', 'Articles', 'Articles') },
+      { arte: 'ingles/articles', ruta: '/estudiar/idiomas/ingles/grammar/articles', titulo: T('Articles', 'Articles', 'Articles') },
       { arte: 'gramatica/sustantivos', ruta: '/examen/ingles-grammar-nouns-test', titulo: T('Nouns', 'Nouns', 'Nouns') },
       { arte: 'gramatica/verbos', ruta: '/examen/ingles-grammar-verbs-test', titulo: T('Verbs', 'Verbs', 'Verbs') },
       { arte: 'gramatica/adjetivos', ruta: '/examen/ingles-grammar-adjectives-test', titulo: T('Adjectives', 'Adjectives', 'Adjectives') },
@@ -463,7 +462,7 @@ export const LANDINGS = [
       { arte: 'ingles/passive', ruta: '/examen/ingles-grammar-passive-test', titulo: T('Passive Voice', 'Passive Voice', 'Passive Voice') },
       { arte: 'gramatica/nexos', ruta: '/examen/ingles-grammar-connectors-test', titulo: T('Prepositions & Conjunctions', 'Prepositions & Conjunctions', 'Prepositions & Conjunctions') },
       { arte: 'gramatica/adverbios', ruta: '/examen/ingles-grammar-adverbs-test', titulo: T('Adverbs', 'Adverbs', 'Adverbs') },
-      { arte: 'ingles/articles', ruta: '/examen/ingles-grammar-articles-test', titulo: T('Articles', 'Articles', 'Articles') },
+      { arte: 'ingles/articles', ruta: '/estudiar/idiomas/ingles/grammar/articles', titulo: T('Articles', 'Articles', 'Articles') },
       { arte: 'ingles/modals', ruta: '/examen/ingles-grammar-modals-test', titulo: T('Modal Verbs', 'Modal Verbs', 'Modal Verbs') },
       { arte: 'ingles/conditionals', ruta: '/examen/ingles-grammar-conditionals-test', titulo: T('Conditionals', 'Conditionals', 'Conditionals') },
     ],
@@ -666,7 +665,7 @@ export const LANDINGS = [
     },
     juegos: ['oferta-demanda', 'punto-muerto', 'cuentas-claras', 'spicy'],
     temas: [
-      { arte: 'economia/finanzas-personales', ruta: '/info/estudiar/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
+      { arte: 'economia/finanzas-personales', ruta: '/estudiar/economia/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
     ],
   },
   // ── Bachillerato ─────────────────────────────────────────────────────────
@@ -946,7 +945,7 @@ export const LANDINGS = [
     temas: [
       { arte: 'economia/mercado', ruta: '/examen/mercado', titulo: T('El mercado', 'The market', 'El mercat') },
       { arte: 'economia/punto-equilibrio', ruta: '/examen/punto-equilibrio', titulo: T('Punto de equilibrio', 'Break-even point', 'Punt d’equilibri') },
-      { arte: 'economia/finanzas-personales', ruta: '/info/estudiar/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
+      { arte: 'economia/finanzas-personales', ruta: '/estudiar/economia/finanzas-personales', titulo: T('Finanzas personales', 'Personal finance', 'Finances personals') },
     ],
   },
 ]

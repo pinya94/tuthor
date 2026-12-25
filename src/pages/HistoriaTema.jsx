@@ -13,6 +13,7 @@ import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import RecursosDelTema from '../components/RecursosDelTema'
 import ContenidoTema, { contenidoMeta } from '../components/ContenidoTema'
+import TarjetaVideo from '../components/TarjetaVideo'
 
 const NIVELES = {
   es: [
@@ -244,6 +245,11 @@ export default function HistoriaTema() {  const location       = useLocation()
         {modos.map(modo => (
           <TarjetaPractica key={modo.id} to={modo.to} state={modo.state} titulo={modo.titulo} desc={modo.descripcion} detalles={modo.detalles} />
         ))}
+        {/* El vídeo está en castellano */}
+        {categoria === 'gce' && lang === 'es' && (
+          <TarjetaVideo href="https://www.youtube.com/watch?v=yj9N9DTtdas&t=93s" titulo="Vídeo: la Guerra Civil española"
+            desc="Un repaso de la guerra en pocos minutos, para situarte antes de las fechas." />
+        )}
       </div>
 
       {/* Material en papel de ESTA época: quien está en esta página ya está
