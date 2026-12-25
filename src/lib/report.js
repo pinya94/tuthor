@@ -1,4 +1,4 @@
-import { promedioAlumno } from './grades'
+import { promedioAlumno, hayNota } from './grades'
 import { diaISO } from './attendance'
 
 // El boletín para familias: junta Notas + Asistencia + Observaciones de UN
@@ -32,16 +32,15 @@ export function trimestresDelCurso(fecha = new Date()) {
   ]
 }
 
-// A qué trimestre pertenece una fecha — para preseleccionar un valor
-// razonable al crear una columna de notas nueva (ver Notas.jsx). Fuera de los
-// tres rangos (julio-agosto) se queda en el último: es la opción menos mala,
-// y el profesor siempre puede cambiarla con el selector.
+// A qué trimestre pertenece una fecha: para preseleccionar un valor razonable
+// al crear una columna de notas (ver Notas.jsx, el profesor puede cambiarlo) y
+// para el boletín, con lo que no lleva trimestre puesto. Las vacaciones son del
+// trimestre que acaba de terminar: quien apunta algo el 27 de diciembre está
+// cerrando el primero, no empezando el segundo.
 export function trimestreDe(fecha = new Date()) {
-  const [t1, t2] = trimestresDelCurso(fecha)
+  const [, t2, t3] = trimestresDelCurso(fecha)
   const iso = diaISO(fecha)
-  if (iso <= t1.hasta) return t1.id
-  if (iso <= t2.hasta) return t2.id
-  return '3'
+  return iso < t2.desde ? '1' : iso < t3.desde ? '2' : '3'
 }
 
 // Asistencia de UN alumno dentro de un mapa de días ya filtrado por rango
@@ -69,27 +68,40 @@ function resumenAsistenciaAlumno(dias, uid) {
 // Junta todo. Recibe las listas/mapas TAL COMO las devuelven ya
 // getGradeColumns / getAttendanceRange / getClassObservations — nada de esto
 // hace su propia llamada a Firestore.
-export function generarBoletin({ uid, columnas, dias, observaciones, desde, hasta }) {
-  const columnasDelPeriodo = columnas.filter(c => {
-    const ms = millisDe(c.createdAt)
-    return ms === 0 || (ms >= new Date(desde).getTime() && ms <= new Date(hasta + 'T23:59:59').getTime())
-  })
-  const notasDelAlumno = columnasDelPeriodo
-    .filter(c => typeof c.values?.[uid] === 'number')
-    .map(c => ({ nombre: c.name, nota: c.values[uid] }))
+//
+// `periodoId` es el botón elegido ('1' | '2' | '3' | 'curso'), o null si el
+// profesor ha puesto las fechas a mano:
+//   · un trimestre trae las columnas de ESE trimestre, el que el profesor les
+//     puso. Antes se miraba el día en que se creó la columna, y las notas de
+//     diciembre apuntadas en enero no salían en el boletín del primero;
+//   · lo que no lleva trimestre (columnas sin clasificar, observaciones) va por
+//     su fecha, con la misma regla que el resto de la web (trimestreDe);
+//   · con fechas a mano manda la fecha, que es lo que ha pedido.
+//
+// Las observaciones PRIVADAS no salen nunca: esta hoja va a casa. Se cuentan
+// aparte para poder decirle al profesor, en pantalla, cuántas se quedan fuera.
+export function generarBoletin({ uid, columnas, dias, observaciones, desde, hasta, periodoId = null }) {
+  const ini = new Date(`${desde}T00:00:00`).getTime()
+  const fin = new Date(`${hasta}T23:59:59`).getTime()
+  const curso = anoInicioCurso(new Date(ini))
+  const esDelPeriodo = (createdAt, trimestre) => {
+    const ms = millisDe(createdAt) || Date.now() // recién escrito: aún no tiene la fecha del servidor
+    if (!periodoId) return ms >= ini && ms <= fin
+    const fecha = new Date(ms)
+    return anoInicioCurso(fecha) === curso && (periodoId === 'curso' || (trimestre || trimestreDe(fecha)) === periodoId)
+  }
 
-  const observacionesDelAlumno = observaciones
-    .filter(o => o.uid === uid)
-    .filter(o => {
-      const ms = millisDe(o.createdAt)
-      return ms >= new Date(desde).getTime() && ms <= new Date(hasta + 'T23:59:59').getTime()
-    })
-    .sort((a, b) => millisDe(b.createdAt) - millisDe(a.createdAt))
+  const columnasDelPeriodo = columnas.filter(c => esDelPeriodo(c.createdAt, c.trimestre))
+  const suyas = observaciones.filter(o => o.uid === uid && esDelPeriodo(o.createdAt))
 
   return {
     periodo: { desde, hasta },
-    notas: { lista: notasDelAlumno, media: promedioAlumno(columnasDelPeriodo, uid) },
+    notas: {
+      lista: columnasDelPeriodo.filter(c => hayNota(c.values?.[uid])).map(c => ({ nombre: c.name, nota: c.values[uid] })),
+      media: promedioAlumno(columnasDelPeriodo, uid),
+    },
     asistencia: resumenAsistenciaAlumno(dias, uid),
-    observaciones: observacionesDelAlumno,
+    observaciones: suyas.filter(o => o.visibleParaAlumno === true).sort((a, b) => millisDe(b.createdAt) - millisDe(a.createdAt)),
+    privadas: suyas.filter(o => o.visibleParaAlumno !== true).length,
   }
 }

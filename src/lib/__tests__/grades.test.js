@@ -3,7 +3,7 @@
 // a promediar y a lo que se guarda en Firestore.
 import { describe, it, expect } from 'vitest'
 import {
-  NOTA_MIN, NOTA_MAX, APROBADO, notaValida, parseNota, promedioColumna, promedioAlumno, suspenso,
+  APROBADO, NP, notaValida, hayNota, parseNota, textoNota, promedioColumna, promedioAlumno, suspenso,
   PESO_POR_DEFECTO, PESO_MAX, pesoValido, pesoDe, porcentajeDeColumna,
   notaSobre10, notaDeCompletion, notasDeTarea, cuantasNotasTiene,
 } from '../grades'
@@ -31,26 +31,71 @@ describe('parseNota', () => {
     expect(parseNota('   ')).toBe(null)
   })
 
-  it('acepta coma decimal, como se escribe en España', () => {
-    expect(parseNota('7,5')).toBe(7.5)
+  it('acepta coma decimal (y la comilla), como se escribe en España', () => {
+    for (const t of ['7,5', '7.5', "7'5", '7’5', ' 7,50 ']) expect(parseNota(t), t).toBe(7.5)
   })
 
-  it('recorta al rango 0-10', () => {
-    expect(parseNota('15')).toBe(NOTA_MAX)
-    expect(parseNota('-3')).toBe(NOTA_MIN)
+  it('un 75 por error no es un 10: no es una nota, y quien la pide lo tiene que decir', () => {
+    for (const t of ['75', '15', '10,01', '-3', '-0,5']) expect(parseNota(t), t).toBe(undefined)
   })
 
-  it('redondea a un decimal', () => {
-    expect(parseNota('7.666')).toBe(7.7)
+  it('guarda dos decimales: un 4,95 no aprueba y un 7,25 no sube', () => {
+    expect(parseNota('4,95')).toBe(4.95)
+    expect(parseNota('7,25')).toBe(7.25)
+    expect(parseNota('7.666')).toBe(7.67)
   })
 
-  it('una entrada no numérica no se guarda ni se confunde con un 0', () => {
-    expect(parseNota('siete')).toBe(undefined)
+  it('al redondear, un suspenso no llega nunca a 5', () => {
+    expect(parseNota('4,996')).toBe(4.99)
+    expect(suspenso(parseNota('4,9999'))).toBe(true)
+  })
+
+  it('NP (no presentado) se guarda como tal, se escriba como se escriba', () => {
+    for (const t of ['NP', 'np', ' Np ', 'n.p.', 'N/P', 'n p']) expect(parseNota(t), t).toBe(NP)
+  })
+
+  it('una entrada que no es una nota no se guarda ni se confunde con un 0', () => {
+    for (const t of ['siete', 'npp', 'n', '7,5,2', '10/10']) expect(parseNota(t), t).toBe(undefined)
   })
 
   it('el propio 0 se distingue de un campo vacío', () => {
     expect(parseNota('0')).toBe(0)
     expect(parseNota('0')).not.toBe(null)
+  })
+})
+
+// Lo que ve el profesor en el cuaderno, en la hoja en papel y en el boletín
+describe('textoNota', () => {
+  it('con coma en castellano y catalán, y solo los decimales que tiene', () => {
+    expect([7, 7.5, 4.95, 0, 10].map(n => textoNota(n, 'es'))).toEqual(['7', '7,5', '4,95', '0', '10'])
+    expect(textoNota(7.25, 'ca')).toBe('7,25')
+    expect(textoNota(7.25, 'en')).toBe('7.25')
+  })
+
+  it('una media de 4,996 se ve como lo que es, un suspenso: 4,99', () => {
+    expect(textoNota(4.996, 'es')).toBe('4,99')
+    expect(textoNota(5.004, 'es')).toBe('5')
+    expect(textoNota(20 / 3, 'es')).toBe('6,67')
+  })
+
+  it('NP se escribe NP y sin nota no se escribe nada', () => {
+    expect(textoNota(NP, 'es')).toBe('NP')
+    for (const v of [null, undefined, 11, 'ocho', NaN]) expect(textoNota(v, 'es')).toBe('')
+  })
+
+  it('lo que se enseña en la casilla se puede volver a guardar tal cual', () => {
+    for (const n of [0, 4.95, 5, 7.25, 9.99, 10, NP]) for (const l of ['es', 'en', 'ca']) expect(parseNota(textoNota(n, l))).toBe(n)
+  })
+})
+
+describe('NP no es un número', () => {
+  it('es una anotación válida, pero ni suspende ni entra en ninguna media', () => {
+    expect(hayNota(NP)).toBe(true)
+    expect(notaValida(NP)).toBe(false)
+    expect(suspenso(NP)).toBe(false)
+    expect(promedioColumna({ values: { a: 8, b: NP } })).toBe(8)
+    expect(promedioAlumno([{ values: { a: NP } }, { values: { a: 6 } }], 'a')).toBe(6)
+    expect(promedioAlumno([{ values: { a: NP } }], 'a')).toBe(null)
   })
 })
 
@@ -167,6 +212,12 @@ describe('promedioAlumno ponderado', () => {
 
   it('si todo lo que tiene nota pesa 0, no hay media', () => {
     expect(promedioAlumno([{ peso: 0, values: { a: 9 } }], 'a')).toBe(null)
+  })
+
+  it('dos cincos son un cinco, también con pesos de 0,1 y 0,2', () => {
+    // 1.5 / 0.30000000000000004 = 4.999999999999999, que es un suspenso
+    const cols = [{ peso: 0.1, values: { a: 5 } }, { peso: 0.2, values: { a: 5 } }]
+    expect(promedioAlumno(cols, 'a')).toBe(5)
   })
 
   it('un peso inválido no rompe la media: la columna cuenta como 1', () => {

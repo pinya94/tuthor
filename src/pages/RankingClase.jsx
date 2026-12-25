@@ -19,7 +19,7 @@ import { examLabel, examRoute, EXAMS } from '../lib/exams'
 import { normalizaCodigo, codigoValido } from '../lib/apodo'
 import {
   miRanking, miembroDe, salirDelRanking, escuchaRanking, escuchaColeccion, cuentaAlumnos, porJuego, posiciones,
-  cerrarRanking, borrarAlumno, borrarRanking, csvResultados,
+  cerrarRanking, borrarAlumno, borrarRanking, csvResultados, preguntasJugadas,
 } from '../lib/rankingClase'
 
 const ORIGEN = 'https://www.tuthor.es'
@@ -136,6 +136,9 @@ function UnRanking({ codigo, profe }) {
   }
   const copia = async () => { try { await navigator.clipboard.writeText(enlace); setCopiado(true); setTimeout(() => setCopiado(false), 2000) } catch { /* sin portapapeles */ } }
   const verQr = async () => { const QRCode = (await import('qrcode')).default; setQr(await QRCode.toDataURL(enlace, { width: 640, margin: 2 })) }
+  // «2 de 10 preguntas»: una partida en directo a medias o cortada antes de tiempo
+  const nPreguntas = ranking.nPreguntas ?? 10
+  const jugadas = modo === 'directo' ? preguntasJugadas(ranking) : 0
   const examen = ranking.examen && EXAMS[ranking.examen] ? `${EXAMS[ranking.examen].emoji ?? ''} ${examLabel(ranking.examen, lang)}` : null
 
   return (
@@ -151,7 +154,7 @@ function UnRanking({ codigo, profe }) {
         <div className="min-w-0">
           <p className="text-white/40 text-xs font-bold uppercase tracking-widest">{MODO[modo].emoji} {tr(MODO[modo].label)}{ranking.cerrado ? ` · 🔒 ${tr({ es: 'cerrado', en: 'closed', ca: 'tancat' })}` : ''}</p>
           <h1 className={`text-white font-black leading-tight ${proyectar ? 'text-5xl' : 'text-3xl'}`}>{ranking.nombre}</h1>
-          {examen && <p className="text-white/55 text-sm mt-1">{examen} · {ranking.nPreguntas ?? 10} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })}{modo === 'directo' ? ` · ${ranking.segundos ?? 30}s` : ''}</p>}
+          {examen && <p className="text-white/55 text-sm mt-1">{examen} · {jugadas > 0 && jugadas < nPreguntas ? `${jugadas} ${tr({ es: 'de', en: 'of', ca: 'de' })} ` : ''}{nPreguntas} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })}{modo === 'directo' ? ` · ${ranking.segundos ?? 30}s` : ''}</p>}
         </div>
         <div className="text-right">
           <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest">{tr({ es: 'Código', en: 'Code', ca: 'Codi' })}</p>

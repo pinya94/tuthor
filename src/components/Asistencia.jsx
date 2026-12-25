@@ -87,11 +87,20 @@ export default function Asistencia({ classId, students, claseName, lang, tr }) {
   // Pasar lista sin faltas también es pasar lista: crea el documento del día
   // vacío, que es lo que distingue "todos presentes" de "hoy no la he pasado".
   async function marcarTodosPresentes() {
+    // Con faltas ya puestas este botón las borra: se pregunta antes
+    const puestas = resumen.ausente + resumen.retraso + resumen.justificada
+    if (puestas > 0 && !window.confirm(tr({
+      es: `${puestas === 1 ? 'Hay 1 alumno' : `Hay ${puestas} alumnos`} con falta, retraso o justificada este día. ¿Poner a todos presentes? Se borra lo apuntado.`,
+      en: `${puestas === 1 ? '1 student is' : `${puestas} students are`} marked absent, late or excused on this day. Mark everyone present? Those marks are deleted.`,
+      ca: `${puestas === 1 ? 'Hi ha 1 alumne' : `Hi ha ${puestas} alumnes`} amb falta, retard o justificada aquest dia. Vols posar tothom present? S’esborra el que hi ha apuntat.`,
+    }))) return
+    const previas = marks
     setMarks({}); setPasado(true); setError('')
     try {
       await setAttendance(classId, dia, {})
       setMes(m => ({ ...m, [dia]: {} }))
     } catch {
+      setMarks(previas)
       setError(tr({ es: 'No se pudo guardar.', en: 'Could not save.', ca: 'No s\'ha pogut desar.' }))
     }
   }

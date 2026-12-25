@@ -3,6 +3,7 @@ import {
   doc, collection, addDoc, deleteDoc, getDocs, updateDoc, deleteField, serverTimestamp, query, orderBy,
 } from 'firebase/firestore'
 import { EXAMS } from './exams'
+import { decimal, redondeaNota, sinPolvo } from './numeros'
 
 // El cuaderno de notas de una clase — lógica pura (este fichero) + acceso a
 // Firestore (al final).
@@ -28,18 +29,40 @@ export const NOTA_MIN = 0
 export const NOTA_MAX = 10
 export const APROBADO = 5
 
+// «No presentado». Se guarda y se ve como cualquier nota, pero no es un número:
+// no entra en ninguna media (notaValida lo deja fuera). Quien lo cuente como un
+// 0 tiene que poner un 0: eso lo decide el profesor, no el programa.
+export const NP = 'NP'
+
 export function notaValida(v) {
   return typeof v === 'number' && Number.isFinite(v) && v >= NOTA_MIN && v <= NOTA_MAX
 }
 
-// Del texto de un input a una nota o null. null = "bórrala", no "es cero": el
+// Lo que se guarda en una casilla: una nota o un NP
+export const hayNota = v => v === NP || notaValida(v)
+
+// Del texto de un input a lo que se guarda. null = "bórrala", no "es cero": el
 // profesor borra el campo para decir "no hay nota", nunca para decir "un 0".
+//
+// undefined = "esto no es una nota" («siete», «75», «-1»). No se guarda NADA y
+// quien llama lo tiene que decir en pantalla: antes un 75 por error se quedaba
+// en 10 y un «NP» desaparecía, y el profesor no se enteraba.
+//
+// Dos decimales, que es como se califica: con uno, un 4,95 era un 5 y aprobaba.
 export function parseNota(texto) {
-  const t = String(texto ?? '').trim().replace(',', '.')
+  const t = String(texto ?? '').trim().replace(/[,'’]/, '.') // 7,5 · 7.5 · 7'5
   if (t === '') return null
+  if (/^n[\s./]*p\.?$/i.test(t)) return NP
   const n = Number(t)
-  if (!Number.isFinite(n)) return undefined // entrada no numérica: se ignora, no se guarda
-  return Math.round(Math.min(Math.max(n, NOTA_MIN), NOTA_MAX) * 10) / 10 // un decimal
+  return notaValida(n) ? redondeaNota(n) : undefined
+}
+
+// Una nota o una media, escrita: con coma en castellano y catalán, y dos
+// decimales si hacen falta. Es la única forma de enseñarlas (cuaderno, hoja en
+// papel y boletín): con un decimal, un 4,95 suspenso salía «5.0».
+export function textoNota(v, lang) {
+  if (v === NP) return NP
+  return notaValida(v) ? decimal(redondeaNota(v), lang) : ''
 }
 
 // ── Del examen a la nota ─────────────────────────────────────────────────────
@@ -143,7 +166,7 @@ export function porcentajeDeColumna(columnas, colId) {
 export function promedioColumna(columna) {
   const notas = Object.values(columna?.values ?? {}).filter(notaValida)
   if (!notas.length) return null
-  return notas.reduce((a, b) => a + b, 0) / notas.length
+  return sinPolvo(notas.reduce((a, b) => a + b, 0) / notas.length)
 }
 
 // Media ponderada del alumno. Solo entran las columnas donde tiene nota, así
@@ -162,10 +185,10 @@ export function promedioAlumno(columnas, uid) {
     suma += nota * peso
     pesos += peso
   }
-  return pesos > 0 ? suma / pesos : null
+  return pesos > 0 ? sinPolvo(suma / pesos) : null
 }
 
-export const suspenso = nota => nota != null && nota < APROBADO
+export const suspenso = nota => typeof nota === 'number' && nota < APROBADO
 
 // ── Firestore ────────────────────────────────────────────────────────────────
 const columnasRef = classId => collection(db, 'classes', classId, 'gradeColumns')

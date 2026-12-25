@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { formatTime } from '../lib/activity'
 import StudentSubjects from './StudentSubjects'
 import {
@@ -129,6 +129,42 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
     }
   }
 
+  // Sortear y vaciar pisan el plano guardado y no hay vuelta atrás: se pregunta.
+  // Un sorteo sobre otro sorteo no: ahí no se pierde nada que alguien colocara.
+  const sentados = Object.keys(plano.spots).length
+  const ultimoSorteo = useRef(null)
+  function sortearSitios() {
+    if (sentados > 0 && plano !== ultimoSorteo.current && !window.confirm(tr({
+      es: '¿Sortear los sitios? El plano de ahora se pierde.',
+      en: 'Shuffle the seats? The current plan is lost.',
+      ca: 'Vols sortejar els llocs? El plànol d’ara es perd.',
+    }))) return
+    const nuevo = sortear(plano, studentIds)
+    ultimoSorteo.current = nuevo
+    setElegido(null)
+    guardar(nuevo)
+  }
+  function vaciarAula() {
+    if (!window.confirm(tr({
+      es: '¿Vaciar el aula? Todos se quedan sin sitio y el plano de ahora se pierde.',
+      en: 'Clear the classroom? Everyone loses their seat and the current plan is lost.',
+      ca: 'Vols buidar l’aula? Tothom es queda sense lloc i el plànol d’ara es perd.',
+    }))) return
+    setElegido(null); setAbierto(null)
+    guardar(vaciar(plano))
+  }
+  // Quitar una fila o una columna solo pregunta si hay alguien sentado en ella
+  function cambiarTamano(filas, columnas) {
+    const nuevo = redimensionar(plano, filas, columnas)
+    const fuera = sentados - Object.keys(nuevo.spots).length
+    if (fuera > 0 && !window.confirm(tr({
+      es: `En lo que vas a quitar hay ${fuera === 1 ? '1 alumno sentado: se queda' : `${fuera} alumnos sentados: se quedan`} sin sitio. ¿Seguir?`,
+      en: `${fuera === 1 ? '1 student is' : `${fuera} students are`} sitting in the part you are removing and will lose their seat. Go on?`,
+      ca: `Al que trauràs hi ha ${fuera === 1 ? '1 alumne assegut: es queda' : `${fuera} alumnes asseguts: es queden`} sense lloc. Vols continuar?`,
+    }))) return
+    guardar(nuevo)
+  }
+
   function tocarMesa(mesa) {
     if (elegido) {
       guardar(sentar(plano, elegido, mesa.index))
@@ -154,11 +190,10 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
         <Boton onClick={sacarAlAzar} disabled={students.length === 0} tono="fuerte">
           <Dado className="w-4 h-4" />{tr({ es: 'Sale a la pizarra', en: 'To the board', ca: 'Surt a la pissarra' })}
         </Boton>
-        <Boton onClick={() => { setElegido(null); guardar(sortear(plano, studentIds)) }} disabled={students.length === 0}>
+        <Boton onClick={sortearSitios} disabled={students.length === 0}>
           <Barajar className="w-3.5 h-3.5" />{tr({ es: 'Sortear sitios', en: 'Shuffle seats', ca: 'Sortejar llocs' })}
         </Boton>
-        <Boton onClick={() => { setElegido(null); setAbierto(null); guardar(vaciar(plano)) }}
-          disabled={Object.keys(plano.spots).length === 0}>
+        <Boton onClick={vaciarAula} disabled={sentados === 0}>
           <Papelera className="w-3.5 h-3.5" />{tr({ es: 'Vaciar', en: 'Clear', ca: 'Buidar' })}
         </Boton>
         <Boton onClick={alternarModoPuntos} disabled={students.length === 0} tono={modoPuntos ? 'fuerte' : 'suave'}>
@@ -166,9 +201,9 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
         </Boton>
         <div className="flex items-center gap-3 ml-auto">
           <Stepper label={tr({ es: 'Filas', en: 'Rows', ca: 'Files' })} value={plano.rows} min={1} max={MAX_FILAS}
-            onChange={n => guardar(redimensionar(plano, n, plano.cols))} />
+            onChange={n => cambiarTamano(n, plano.cols)} />
           <Stepper label={tr({ es: 'Columnas', en: 'Columns', ca: 'Columnes' })} value={plano.cols} min={1} max={MAX_COLUMNAS}
-            onChange={n => guardar(redimensionar(plano, plano.rows, n))} />
+            onChange={n => cambiarTamano(plano.rows, n)} />
         </div>
       </div>
 

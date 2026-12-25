@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getTeacherProfile, hasTeacherAccess } from '../lib/classes'
 import { getExamen, crearExamen, guardarExamen } from '../lib/examenesProfesor'
+import { useSinGuardar } from '../lib/useSinGuardar'
 import {
   TIPOS, MAX_PREGUNTAS, examenNuevo, preguntaNueva, nuevoId, problemas, problemasExamen,
   puntosTotales, cursoEscolarActual,
@@ -57,13 +58,9 @@ export default function EditorExamen() {
     })()
   }, [user, examId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Aviso al salir con cambios sin guardar
-  useEffect(() => {
-    if (!sucio) return
-    const h = e => { e.preventDefault(); e.returnValue = '' }
-    window.addEventListener('beforeunload', h)
-    return () => window.removeEventListener('beforeunload', h)
-  }, [sucio])
+  // Aviso al salir con cambios sin guardar: al cerrar la pestaña y también por
+  // «← Mis exámenes» o cualquier otro enlace de la web
+  useSinGuardar(sucio, tr({ es: 'Tienes cambios sin guardar en este examen. ¿Salir sin guardarlos?', en: 'This exam has unsaved changes. Leave without saving them?', ca: 'Aquest examen té canvis sense desar. Vols sortir sense desar-los?' }))
 
   const cambiar = cambios => { setExamen(ex => ({ ...ex, ...cambios })); setSucio(true); setMensaje('') }
   const cambiarPreguntas = fn => cambiar({ preguntas: fn(examen.preguntas) })

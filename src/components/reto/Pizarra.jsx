@@ -1,7 +1,8 @@
 // La pizarra de una partida en directo: la ve toda la clase en el proyector y
 // la maneja el profe. Sala (código, QR y apodos que van entrando) → pregunta
 // (grande, con cuenta atrás y cuántos han respondido) → solución (la misma
-// pregunta corregida, cuántos acertaron y el top 5) → … → podio.
+// pregunta corregida, cuántos acertaron y el top 5) → … → podio. Con «Terminar»
+// se va al podio antes de la última (el timbre), sin que la nota baje por ello.
 //
 // Cada pregunta la genera AQUÍ el generador del juego y viaja a los móviles
 // como texto: todos contestan exactamente la misma.
@@ -46,6 +47,32 @@ export default function Pizarra({ codigo, reto, title, lv, difficulty, genRound,
     try { await lanzaPregunta(codigo, i, genRound(difficulty)) } finally { setOcupado(false) }
   }, [codigo, genRound, difficulty])
   const solucion = useCallback(() => muestraSolucion(codigo, dir.i), [codigo, dir.i])
+  const termina = async () => {
+    setOcupado(true)
+    try { await terminaDirecto(codigo, dir.i) } finally { setOcupado(false) }
+  }
+  const terminaYa = () => {
+    // Con amigos no hay nota: solo se pregunta si se acaba
+    const nota = reto.amigos ? { es: '', en: '', ca: '' }
+      : dir.estado === 'pregunta' ? { es: ' La nota será sobre las que ya se han jugado; la que hay en pantalla no contará.', en: ' The mark will be out of the ones already played; the one on screen won’t count.', ca: ' La nota serà sobre les que ja s’han jugat; la que hi ha en pantalla no comptarà.' }
+        : { es: ' La nota será sobre las preguntas jugadas.', en: ' The mark will be out of the questions played.', ca: ' La nota serà sobre les preguntes jugades.' }
+    if (window.confirm(tr({
+      es: `¿Terminar la partida en la pregunta ${dir.i + 1} de ${n}?${nota.es}`,
+      en: `End the game at question ${dir.i + 1} of ${n}?${nota.en}`,
+      ca: `Vols acabar la partida a la pregunta ${dir.i + 1} de ${n}?${nota.ca}`,
+    }))) termina()
+  }
+  // Volver a jugar borra los puntos (y la nota que sale de ellos)
+  const reinicia = () => {
+    const nota = reto.amigos || !reto.classId ? { es: '', en: '', ca: '' }
+      : reto.enNotas ? { es: ' Las notas que ya pasaste al cuaderno se quedan.', en: ' The marks you already copied to the gradebook stay.', ca: ' Les notes que ja vas passar al quadern es queden.' }
+        : { es: ' Si quieres las notas en el cuaderno, pásalas antes en «Resultados».', en: ' If you want the marks in the gradebook, copy them first in “Results”.', ca: ' Si vols les notes al quadern, passa-les abans a «Resultats».' }
+    if (window.confirm(tr({
+      es: `¿Empezar de nuevo? Se borran los puntos de esta partida.${nota.es}`,
+      en: `Start again? The points from this game are deleted.${nota.en}`,
+      ca: `Vols començar de nou? S’esborren els punts d’aquesta partida.${nota.ca}`,
+    }))) reiniciaDirecto(codigo)
+  }
 
   const filas = [...marcador].sort((a, b) => b.puntos - a.puntos)
   const pos = posiciones(filas)
@@ -68,7 +95,7 @@ export default function Pizarra({ codigo, reto, title, lv, difficulty, genRound,
               <button type="button" className={boton} disabled={ocupado || alumnos.length === 0} onClick={() => lanza(0)}>
                 ▶ {tr({ es: 'Empezar', en: 'Start', ca: 'Començar' })} · {n} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })} · {reto.segundos ?? 30}s
               </button>
-              {marcador.length > 0 && <button type="button" className={botonGris} onClick={() => reiniciaDirecto(codigo)}>↺ {tr({ es: 'Borrar puntos anteriores', en: 'Clear previous scores', ca: 'Esborrar punts anteriors' })}</button>}
+              {marcador.length > 0 && <button type="button" className={botonGris} onClick={reinicia}>↺ {tr({ es: 'Borrar puntos anteriores', en: 'Clear previous scores', ca: 'Esborrar punts anteriors' })}</button>}
             </div>
           </div>
           {qr && <img src={qr} alt={enlace} className="w-full max-w-[360px] rounded-2xl bg-white p-3 mx-auto" />}
@@ -101,7 +128,7 @@ export default function Pizarra({ codigo, reto, title, lv, difficulty, genRound,
         </div>
         <Clasificacion filas={filas} pos={pos} desde={3} tr={tr} />
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button type="button" className={botonGris} onClick={() => reiniciaDirecto(codigo)}>↺ {tr({ es: 'Volver a jugar', en: 'Play again', ca: 'Tornar a jugar' })}</button>
+          <button type="button" className={botonGris} onClick={reinicia}>↺ {tr({ es: 'Volver a jugar', en: 'Play again', ca: 'Tornar a jugar' })}</button>
           {!reto.amigos && <Link to={localPath(`/profesor/reto/${codigo}`)} className={botonGris}>📋 {tr({ es: reto.classId ? 'Resultados y notas' : 'Resultados', en: reto.classId ? 'Results and marks' : 'Results', ca: reto.classId ? 'Resultats i notes' : 'Resultats' })}</Link>}
         </div>
       </div>
@@ -136,12 +163,13 @@ export default function Pizarra({ codigo, reto, title, lv, difficulty, genRound,
                 <p className="text-white/50 text-xs font-bold uppercase tracking-widest mb-2">Top 5</p>
                 <Clasificacion filas={filas.slice(0, 5)} pos={pos} tr={tr} />
               </div>
-              <button type="button" className={`${boton} w-full`} disabled={ocupado} onClick={() => (ultima ? terminaDirecto(codigo, dir.i) : lanza(dir.i + 1))}>
+              <button type="button" className={`${boton} w-full`} disabled={ocupado} onClick={() => (ultima ? termina() : lanza(dir.i + 1))}>
                 {ultima ? `🏆 ${tr({ es: 'Ver el podio', en: 'See the podium', ca: 'Veure el podi' })}` : `${tr({ es: 'Siguiente pregunta', en: 'Next question', ca: 'Següent pregunta' })} →`}
               </button>
             </>
           )}
           {dir.estado === 'pregunta' && <button type="button" className={`${botonGris} w-full`} onClick={solucion}>{tr({ es: 'Mostrar la solución ya', en: 'Show the answer now', ca: 'Mostrar la solució ja' })}</button>}
+          {!ultima && <button type="button" className={`${botonGris} w-full`} disabled={ocupado} onClick={terminaYa}>🏁 {tr({ es: 'Terminar aquí', en: 'End it here', ca: 'Acabar aquí' })}</button>}
         </div>
       </div>
     </div>

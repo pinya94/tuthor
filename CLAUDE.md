@@ -40,6 +40,7 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 
 - Stats de usuario: `users/{uid}/stats/global` (un doc con coins, streak, statsByGame, statsByCategory, bestScores).
 - Leaderboards: `leaderboards/{game}/entries/{uid}` — un doc por jugador. Top-N con orderBy+limit, posición con `getUserRank` (counts agregados). Los docs legacy `_stats/leaderboard_*` son solo lectura (fallback).
+- Tareas de clase: lo que entrega cada alumno y su nota van en `entregas/{taskId}` (solo el profe) y `users/{uid}/entregas/{taskId}` (solo él), nunca dentro de la tarea, que la lee toda la clase. Se leen y escriben solo con `src/lib/entregas.js`.
 - Cambios en `firestore.rules` requieren `npx firebase-tools deploy --only firestore:rules` (Vercel no los despliega).
 
 ## Legal y datos personales

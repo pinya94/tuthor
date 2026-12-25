@@ -55,18 +55,18 @@ export const TEACHER_MODULES = {
     emoji: '📓', nucleo: false, porDefecto: false,
     label: { es: 'Observaciones', en: 'Notes', ca: 'Observacions' },
     desc: {
-      es: 'El cuaderno del profesor: anotaciones fechadas por alumno, marcadas como positivas, neutras o negativas. Solo lo ves tú, nunca el alumno.',
-      en: 'The teacher’s notebook: dated notes per student, tagged positive, neutral or negative. Only you see them, never the student.',
-      ca: 'El quadern del professor: anotacions datades per alumne, marcades com a positives, neutres o negatives. Només les veus tu.',
+      es: 'El cuaderno del profesor: anotaciones fechadas por alumno, marcadas como positivas, neutras o negativas. Solo las ves tú, salvo las que decidas compartir.',
+      en: 'The teacher’s notebook: dated notes per student, tagged positive, neutral or negative. Only you see them, except the ones you choose to share.',
+      ca: 'El quadern del professor: anotacions datades per alumne, marcades com a positives, neutres o negatives. Només les veus tu, tret de les que decideixis compartir.',
     },
   },
   boletin: {
     emoji: '📄', nucleo: false, porDefecto: false,
     label: { es: 'Boletín', en: 'Report', ca: 'Butlletí' },
     desc: {
-      es: 'Un informe por alumno y trimestre listo para imprimir o guardar en PDF: junta las notas, la asistencia y las observaciones en una sola página para la familia.',
-      en: 'A per-student, per-term report ready to print or save as a PDF: grades, attendance and notes together on one page for the family.',
-      ca: 'Un informe per alumne i trimestre llest per imprimir o desar en PDF: notes, assistència i observacions en una sola pàgina per a la família.',
+      es: 'Un informe por alumno y trimestre listo para imprimir o guardar en PDF: junta las notas, la asistencia y las observaciones que hayas compartido en una sola página para la familia.',
+      en: 'A per-student, per-term report ready to print or save as a PDF: grades, attendance and the notes you have shared, together on one page for the family.',
+      ca: 'Un informe per alumne i trimestre llest per imprimir o desar en PDF: notes, assistència i les observacions que hagis compartit en una sola pàgina per a la família.',
     },
   },
   deberes: {

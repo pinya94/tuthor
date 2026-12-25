@@ -1,5 +1,5 @@
 import { ESTADO_META, estadoDe, totalesPorAlumno } from '../lib/attendance'
-import { promedioColumna, promedioAlumno, suspenso, porcentajeDeColumna, pesoDe, PESO_POR_DEFECTO } from '../lib/grades'
+import { promedioColumna, promedioAlumno, suspenso, textoNota, porcentajeDeColumna, pesoDe, PESO_POR_DEFECTO } from '../lib/grades'
 
 // Las hojas en papel de los datos de la clase: el cuaderno de notas y el parte
 // de asistencia. Aparte del boletín de familias (BoletinFamilias.jsx), que es
@@ -21,7 +21,7 @@ const hoyLegible = lang => new Date().toLocaleDateString(
   { day: 'numeric', month: 'long', year: 'numeric' },
 )
 
-const nota1dec = n => (n == null ? '—' : Number.isInteger(n) ? String(n) : n.toFixed(1))
+const notaEnPapel = (n, lang) => textoNota(n, lang) || '—'
 
 function Cabecera({ titulo, clase, subtitulo, lang, tr }) {
   return (
@@ -88,12 +88,12 @@ export function HojaNotas({ clase, alumnos, columnas, periodo, lang, tr }) {
                       // impreso en blanco y negro, el color no se distingue.
                       <td key={c.id}
                         className={`border border-black/40 px-1.5 py-1 text-center ${suspenso(n) ? 'font-black bg-black/[0.10]' : ''}`}>
-                        {nota1dec(n)}
+                        {notaEnPapel(n, lang)}
                       </td>
                     )
                   })}
                   <td className="border border-black/40 px-2 py-1 text-center font-black bg-black/[0.06]">
-                    {nota1dec(media)}
+                    {notaEnPapel(media, lang)}
                   </td>
                 </tr>
               )
@@ -104,7 +104,7 @@ export function HojaNotas({ clase, alumnos, columnas, periodo, lang, tr }) {
               </td>
               {columnas.map(c => (
                 <td key={c.id} className="border border-black/40 px-1.5 py-1 text-center font-black bg-black/[0.06]">
-                  {nota1dec(promedioColumna(c))}
+                  {notaEnPapel(promedioColumna(c), lang)}
                 </td>
               ))}
               <td className="border border-black/40 bg-black/[0.06]" />
@@ -115,9 +115,9 @@ export function HojaNotas({ clase, alumnos, columnas, periodo, lang, tr }) {
 
       <p className="text-[10px] text-black/45 mt-4">
         {tr({
-          es: 'Un guion (—) es una nota sin poner, no un cero: no cuenta para ninguna media. Las notas en negrita están suspendidas. El porcentaje bajo cada evaluación es lo que pesa en la media.',
-          en: 'A dash (—) is a missing grade, not a zero: it counts towards no average. Grades in bold are fails. The percentage under each assessment is how much it weighs in the average.',
-          ca: 'Un guió (—) és una nota sense posar, no un zero: no compta per a cap mitjana. Les notes en negreta estan suspeses. El percentatge sota cada avaluació és el que pesa a la mitjana.',
+          es: 'Un guion (—) es una nota sin poner, no un cero, y NP es no presentado: no cuentan para ninguna media. Las notas en negrita están suspendidas. El porcentaje bajo cada evaluación es lo que pesa en la media.',
+          en: 'A dash (—) is a missing grade, not a zero, and NP means they did not sit it: neither counts towards any average. Grades in bold are fails. The percentage under each assessment is how much it weighs in the average.',
+          ca: 'Un guió (—) és una nota sense posar, no un zero, i NP és no presentat: no compten per a cap mitjana. Les notes en negreta estan suspeses. El percentatge sota cada avaluació és el que pesa a la mitjana.',
         })}
       </p>
       {columnas.length > 6 && (

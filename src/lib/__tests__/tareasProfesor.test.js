@@ -12,32 +12,47 @@ vi.mock('firebase/firestore', () => ({
   collection: (_db, ...ruta) => ({ ruta: ruta.join('/') }),
   where: (campo, op, valor) => ({ campo, op, valor }),
   query: (col, ...filtros) => { consultas.push({ ruta: col.ruta, filtros }); return col },
-  getDocs: async () => ({ docs: tareas.map(t => ({ id: t.id, ref: { ruta: `assignments/${t.id}` }, data: () => t })) }),
-  updateDoc: async (ref, datos) => { escrituras.push({ ruta: ref.ruta, datos }) },
+  getDocs: async col => ({ docs: (col.ruta === 'assignments' ? tareas : []).map(t => ({ id: t.id, data: () => t })) }),
+  getDoc: async () => ({ exists: () => false }),
+  writeBatch: () => ({ set: (ref, datos) => { escrituras.push({ ruta: ref.ruta, datos }) }, commit: async () => {} }),
   serverTimestamp: () => 'ahora', deleteField: () => 'fuera',
-  addDoc: vi.fn(), deleteDoc: vi.fn(), getDoc: vi.fn(), orderBy: vi.fn(),
+  addDoc: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(), runTransaction: vi.fn(), orderBy: vi.fn(),
 }))
 vi.mock('../firebase', () => ({ db: {}, auth: {} }))
 
 const { getClassAssignments, recordAssignmentCompletion, submitQuiz } = await import('../assignments')
+const { retosDeClase } = await import('../rankingClase')
 
 beforeEach(() => { consultas.length = 0; escrituras.length = 0; tareas = [] })
+// Lo que queda en la copia de esa alumna (la del profe es igual: entregas.test.js)
+const entregaDeAna = () => escrituras.find(e => e.ruta === 'users/ana/entregas/t1')?.datos
 
 describe('las tareas de una clase', () => {
   it('se piden filtrando también por profesor: sin eso, las rules rechazan la consulta entera', async () => {
     await getClassAssignments('clase1', 'profe1')
-    expect(consultas).toEqual([{ ruta: 'assignments', filtros: [
+    const filtros = [
       { campo: 'classId', op: '==', valor: 'clase1' },
       { campo: 'teacherId', op: '==', valor: 'profe1' },
-    ] }])
+    ]
+    expect(consultas).toEqual([{ ruta: 'assignments', filtros }, { ruta: 'entregas', filtros }])
+  })
+
+  it('los juegos y tests para casa, igual; el alumno solo dice su clase', async () => {
+    const clase = { campo: 'classId', op: '==', valor: 'clase1' }
+    await retosDeClase('clase1', 'profe1')
+    await retosDeClase('clase1')
+    expect(consultas).toEqual([
+      { ruta: 'rankingsClase', filtros: [clase, { campo: 'teacherId', op: '==', valor: 'profe1' }] },
+      { ruta: 'rankingsClase', filtros: [clase] },
+    ])
   })
 
   it('nadie las pide sin decir de qué profesor', () => {
-    for (const f of ['pages/ProfesorClase.jsx', 'components/Notas.jsx']) {
+    for (const [f, funcion] of [['pages/ProfesorClase.jsx', 'getClassAssignments'], ['components/Notas.jsx', 'getClassAssignments'], ['pages/ProfesorClase.jsx', 'retosDeClase']]) {
       const t = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
-      const llamadas = [...t.matchAll(/getClassAssignments\(([^)]*)\)/g)].map(m => m[1])
-      expect(llamadas.length, f).toBeGreaterThan(0)
-      for (const args of llamadas) expect(args.split(',').length, `${f}: getClassAssignments(${args})`).toBe(2)
+      const llamadas = [...t.matchAll(new RegExp(`${funcion}\\(([^)]*)\\)`, 'g'))].map(m => m[1])
+      expect(llamadas.length, `${f}: ${funcion}`).toBeGreaterThan(0)
+      for (const args of llamadas) expect(args.split(',').length, `${f}: ${funcion}(${args})`).toBe(2)
     }
   })
 })
@@ -46,7 +61,7 @@ describe('lo que se guarda al hacer una tarea', () => {
   const guardada = async (gameId, category, datos) => {
     tareas = [{ id: 't1', kind: 'catalog', gameId, category, completions: {} }]
     await recordAssignmentCompletion('ana', gameId, category, datos)
-    return escrituras[0].datos['completions.ana']
+    return entregaDeAna()
   }
 
   it('un examen guarda su nota sobre 10, y no una escala que puede ser mentira', async () => {
@@ -66,8 +81,8 @@ describe('lo que se guarda al hacer una tarea', () => {
 
   it('un examen propio del profesor (los primeros, de hasta 10 preguntas) también la lleva', async () => {
     const quiz = [0, 1, 2, 3].map(() => ({ text: '¿?', options: ['a', 'b'], correctIndex: 0 }))
-    await submitQuiz('t1', 'ana', quiz, [0, 0, 0, 1])
-    expect(escrituras[0].datos['completions.ana']).toMatchObject({ done: true, nota: 7.5, score: 75, passed: true })
+    await submitQuiz({ id: 't1', quiz }, 'ana', [0, 0, 0, 1])
+    expect(entregaDeAna()).toMatchObject({ done: true, nota: 7.5, score: 75, passed: true })
   })
 })
 

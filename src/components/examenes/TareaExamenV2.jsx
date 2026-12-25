@@ -45,7 +45,7 @@ export default function TareaExamenV2({ task, uid }) {
     }))) return
     setEnviando(true); setError('')
     try {
-      const e = await entregarExamen(task.id, uid, respuestas)
+      const e = await entregarExamen(task, uid, respuestas)
       try { localStorage.removeItem(claveBorrador(task.id, uid)) } catch { /* nada */ }
       setEntrega(e)
       window.scrollTo(0, 0)

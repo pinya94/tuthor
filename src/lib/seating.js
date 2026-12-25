@@ -96,10 +96,17 @@ export function sortear(seating, studentIds = [], rand = Math.random) {
   return { ...seating, spots }
 }
 
-// Cambiar el tamaño del aula conservando lo que quepa. Los que se quedan fuera
-// vuelven a la lista de sin sitio en vez de desaparecer.
+// Cambiar el tamaño del aula conservando lo que quepa, cada uno en su fila y en
+// su columna: con el índice tal cual, poner o quitar una columna corría a todos
+// de sitio. Los que se quedan fuera vuelven a la lista de sin sitio.
 export function redimensionar(seating, rows, cols) {
-  return normalizar({ ...seating, rows, cols }, Object.keys(seating.spots))
+  const nuevo = normalizar({ rows, cols }) // el tamaño, ya dentro de los límites
+  for (const [uid, i] of Object.entries(seating.spots)) {
+    const fila = Math.floor(i / seating.cols)
+    const columna = i % seating.cols
+    if (fila < nuevo.rows && columna < nuevo.cols) nuevo.spots[uid] = fila * nuevo.cols + columna
+  }
+  return nuevo
 }
 
 // "Sale a la pizarra…". Evita repetir a los últimos elegidos mientras queden

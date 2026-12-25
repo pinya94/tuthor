@@ -23,6 +23,7 @@
 // respuestas; la nota la calcula y la guarda el panel del profesor
 // (examenesProfesor.js → autocorregir). Así no se ven las respuestas con las
 // herramientas del navegador ni uno se puede poner un 10.
+import { redondeaNota } from './numeros'
 
 export const TIPOS = ['test', 'multiple', 'vf', 'numerica', 'corta', 'desarrollo']
 export const MAX_PREGUNTAS = 50
@@ -194,7 +195,7 @@ export function corregirExamen(preguntas, respuestas = {}, manual = {}) {
     obtenidos += pts
   }
   obtenidos = Math.round(obtenidos * 100) / 100
-  const nota = max > 0 ? Math.round((obtenidos / max) * 100) / 10 : 0
+  const nota = max > 0 ? redondeaNota((obtenidos / max) * 10) : 0
   return { obtenidos, max, nota, score: max > 0 ? Math.round((obtenidos / max) * 100) : 0, aprobado: nota >= 5, pendientes, detalle }
 }
 

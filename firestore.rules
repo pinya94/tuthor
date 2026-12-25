@@ -142,6 +142,29 @@ service cloud.firestore {
         allow read:  if isOwner(uid) || isAdmin() || isLinkedTeacher(uid);
         allow write: if isOwner(uid);
       }
+
+      // Lo que ha entregado de cada tarea y su nota: la copia que lee el propio
+      // alumno. La del profesor es /entregas/{taskId} (más abajo), y esta no
+      // puede decir otra cosa: se escriben las dos en el mismo lote y aquí se
+      // comprueba que son iguales. Quién puede escribir qué lo deciden las
+      // reglas de aquella.
+      match /entregas/{taskId} {
+        function deTodos() {
+          return getAfter(/databases/$(database)/documents/entregas/$(taskId)).data;
+        }
+        function puedo(d) {
+          return isOwner(uid) || isAdmin() || d.teacherId == request.auth.uid;
+        }
+        function igualQueLaSuya(d) {
+          return puedo(d) && request.resource.data == d.completions[uid];
+        }
+        function yaNoEsta(d) {
+          return puedo(d) && !(uid in d.get('completions', {}));
+        }
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if request.auth != null && igualQueLaSuya(deTodos());
+        allow delete: if request.auth != null && yaNoEsta(deTodos());
+      }
     }
 
     // ── Códigos de acceso del hijo ────────────────────────────────────────────
@@ -368,14 +391,23 @@ service cloud.firestore {
 
     // ── Tareas asignadas por el profesor (a la clase o a alumnos concretos) ────
     // studentIds es una foto fija de los destinatarios al crear la tarea.
-    // completions es un mapa por alumno (completions.<uid>): el profesor puede
-    // tocar cualquier campo (incluida la finalización manual de tareas de
-    // texto libre); un alumno destinatario solo puede escribir SU propia
-    // entrada dentro de completions (al completar un juego/examen asignado),
-    // nunca el resto del documento ni la entrada de otro alumno.
+    //
+    // La tarea la lee toda la clase, así que NO lleva dentro lo que entrega cada
+    // uno: eso va en /entregas (el profesor) y en /users/{uid}/entregas (cada
+    // alumno, lo suyo). `completions` es donde iba antes de dic-2026. Nace vacío
+    // y así se queda; el profesor puede vaciarlo (al mover lo antiguo) y un
+    // alumno todavía puede escribir SU entrada, solo por las pestañas que se
+    // quedaran abiertas con la web de antes. Cuando no quede ninguna, se puede
+    // quitar ese permiso.
     match /assignments/{taskId} {
       function classOwnedByCaller(classId) {
         return get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid;
+      }
+      // Quien pregunta ya la tiene hecha, en su sitio de ahora
+      function entregadaAparte() {
+        return exists(/databases/$(database)/documents/entregas/$(taskId))
+          && get(/databases/$(database)/documents/entregas/$(taskId)).data
+               .get('completions', {}).get(request.auth.uid, {}).get('done', false) == true;
       }
 
       // 'quiz': examen propio del profesor, con las preguntas dentro de la
@@ -413,6 +445,7 @@ service cloud.firestore {
             && request.resource.data.completions.diff(resource.data.completions).affectedKeys().hasOnly([request.auth.uid])
             && (!(request.auth.uid in resource.data.completions)
                 || resource.data.completions[request.auth.uid].get('done', false) != true)
+            && !entregadaAparte()
             // Exámenes v2: el alumno entrega SOLO sus respuestas. La nota la
             // pone el panel del profesor; si no, cualquiera se escribía un 10.
             && (resource.data.get('quizV', 1) != 2
@@ -432,7 +465,8 @@ service cloud.firestore {
           && (isAdmin()
               || tarea().teacherId == request.auth.uid
               || (request.auth.uid in tarea().studentIds
-                  && tarea().completions.get(request.auth.uid, {}).get('done', false) == true));
+                  && (tarea().completions.get(request.auth.uid, {}).get('done', false) == true
+                      || entregadaAparte())));
         allow create: if request.auth != null
           && getAfter(/databases/$(database)/documents/assignments/$(taskId)).data.teacherId == request.auth.uid
           && request.resource.data.teacherId == request.auth.uid
@@ -440,6 +474,52 @@ service cloud.firestore {
           && request.resource.data.soluciones is map;
         allow update, delete: if false;
       }
+    }
+
+    // ── Entregas de cada tarea: lo que ha hecho cada alumno y su nota ─────────
+    // Un documento por tarea (mismo id) con las de todos, SOLO para su profesor:
+    // son respuestas y notas de menores. Cada alumno tiene su copia en
+    // /users/{uid}/entregas (arriba). Ver src/lib/entregas.js.
+    //
+    // El alumno escribe aquí a ciegas: solo su entrada, solo si no la tenía ya
+    // hecha y, en un examen v2, solo sus respuestas. La nota la pone el panel
+    // del profesor; si no, cualquiera se escribía un 10.
+    match /entregas/{taskId} {
+      function tarea() {
+        return get(/databases/$(database)/documents/assignments/$(taskId)).data;
+      }
+      function esElProfe(teacherId) {
+        return request.auth.uid == teacherId && !isChildSession();
+      }
+      function hecha(completions) {
+        return completions.get(request.auth.uid, {}).get('done', false) == true;
+      }
+      // Lo que tiene que cumplir quien sea que la escriba
+      function bienPuesta(t) {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['teacherId', 'classId', 'completions'])
+          && d.teacherId == t.teacherId && d.classId == t.classId
+          && d.get('completions', {}).keys().hasOnly(t.studentIds);
+      }
+      function esMiEntrega(t) {
+        let antes = resource == null ? {} : resource.data.get('completions', {});
+        let ahora = request.resource.data.completions;
+        return request.auth.uid in t.studentIds
+          && ahora.diff(antes).affectedKeys().hasOnly([request.auth.uid])
+          && hecha(ahora) && !hecha(antes) && !hecha(t.get('completions', {}))
+          && (t.get('quizV', 1) != 2
+              || ahora[request.auth.uid].keys().hasOnly(['done', 'respuestas', 'completedAt']));
+      }
+      function puedeEscribir(t) {
+        return bienPuesta(t) && (isAdmin() || esElProfe(t.teacherId) || esMiEntrega(t));
+      }
+
+      // get: también cuando aún no existe (al mover lo antiguo se mira antes)
+      allow get: if isAdmin()
+        || (request.auth != null && esElProfe(resource == null ? tarea().teacherId : resource.data.teacherId));
+      allow list: if isAdmin() || (request.auth != null && esElProfe(resource.data.teacherId));
+      allow create, update: if request.auth != null && puedeEscribir(tarea());
+      allow delete: if false;
     }
 
     // ── Biblioteca de exámenes del profesor (src/lib/examenesProfesor.js) ──

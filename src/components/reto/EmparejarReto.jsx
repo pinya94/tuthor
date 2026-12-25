@@ -16,7 +16,7 @@ import { crearColumnaConNotas, setGrade } from '../../lib/grades'
 import { trimestreDe } from '../../lib/report'
 import { examLabel } from '../../lib/exams'
 import { trackEvent } from '../../lib/analytics'
-import { participantes, guardaEmparejado, marcaEnNotas, sugiereEmparejado, notaDe, escuchaColeccion } from '../../lib/rankingClase'
+import { participantes, guardaEmparejado, marcaEnNotas, sugiereEmparejado, notaDe, preguntasJugadas, escuchaColeccion } from '../../lib/rankingClase'
 
 const tarjeta = 'rounded-2xl bg-[#141b2e] border border-white/[0.08] p-4'
 
@@ -58,6 +58,9 @@ export default function EmparejarReto({ codigo, reto, entradas }) {
 
   const emparejados = gente.filter(p => actual[p.pid])
   const conNotas = reto.modo !== 'ranking'
+  // Una partida cortada: la nota es sobre lo que se jugó, y se dice
+  const previstas = reto.nPreguntas ?? 10
+  const jugadas = reto.modo === 'directo' ? preguntasJugadas(reto) : previstas
   const guarda = async () => {
     setEstado('guardando'); setError('')
     try { await guardaEmparejado(codigo, actual); setMapa(null); setEstado('guardado') } catch { setError(tr({ es: 'No se ha podido guardar.', en: 'It couldn’t be saved.', ca: 'No s’ha pogut desar.' })); setEstado('') }
@@ -91,6 +94,13 @@ export default function EmparejarReto({ codigo, reto, entradas }) {
       <p className="text-white/55 text-sm mb-3">
         {tr({ es: 'El reto ya está guardado en la clase. Si quieres, di quién es quién y pasa las notas a tu libreta de Notas. Lo que no emparejes se queda tal cual.', en: 'The challenge is already saved in the class. If you like, say who is who and copy the marks to your gradebook. Anything you don’t match stays as it is.', ca: 'El repte ja està desat a la classe. Si vols, digues qui és qui i passa les notes a la llibreta de Notes. El que no aparellis es queda tal qual.' })}
       </p>
+      {jugadas > 0 && jugadas < previstas && (
+        <p className="text-amber-200 text-sm mb-2">
+          {jugadas === 1
+            ? tr({ es: `La partida se cortó: se jugó 1 pregunta de ${previstas} y la nota es solo de esa.`, en: `The game was cut short: 1 question of ${previstas} was played, and the mark is for that one only.`, ca: `La partida es va tallar: es va jugar 1 pregunta de ${previstas} i la nota és només d’aquesta.` })
+            : tr({ es: `La partida se cortó: se jugaron ${jugadas} preguntas de ${previstas} y la nota es sobre esas ${jugadas}.`, en: `The game was cut short: ${jugadas} questions of ${previstas} were played, and the mark is out of those ${jugadas}.`, ca: `La partida es va tallar: es van jugar ${jugadas} preguntes de ${previstas} i la nota és sobre aquestes ${jugadas}.` })}
+        </p>
+      )}
       <div className="divide-y divide-white/[0.06]">
         {gente.map(p => {
           const n = conNotas ? notaDe(reto, p.pid, entradas, marcador) : null

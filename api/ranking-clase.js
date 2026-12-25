@@ -164,7 +164,9 @@ export default async function handler(req, res) {
         const pts = puntosDirecto(correcta, t, T)
         tx.set(respRef, { pid, i, correcta, puntos: pts, en: new Date() })
         const m = marc.exists ? marc.data() : { puntos: 0, aciertos: 0 }
-        tx.set(marcRef, { pid, apodo, puntos: m.puntos + pts, aciertos: m.aciertos + (correcta ? 1 : 0) })
+        // `ultima`: si la partida se corta con esta pregunta a medias, no cuenta
+        // para la nota y hay que saber quién la llevaba acertada (ver notaDe)
+        tx.set(marcRef, { pid, apodo, puntos: m.puntos + pts, aciertos: m.aciertos + (correcta ? 1 : 0), ultima: { i, correcta } })
         return { status: 200, puntos: pts, total: m.puntos + pts }
       })
       if (r.status !== 200) return res.status(r.status).json({ error: r.error })

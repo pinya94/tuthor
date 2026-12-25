@@ -37,7 +37,7 @@ export const LANDINGS_PROFE = [
       { e: '👆', t: T('Un toque por alumno', 'Un toc per alumne'), d: T('Todos empiezan presentes. Tocas al que no está y cambia a falta; otro toque, retraso; otro, justificada. Una clase de treinta se pasa en menos de un minuto.', 'Tots comencen presents. Toques el que no hi és i canvia a falta; un altre toc, retard; un altre, justificada. Una classe de trenta es passa en menys d’un minut.') },
       { e: '📅', t: T('Hoy o cualquier día pasado', 'Avui o qualsevol dia passat'), d: T('¿Se te olvidó el martes? Eliges la fecha y la pasas igual. Cada día queda guardado con su fecha.', 'Se’t va oblidar dimarts? Tries la data i la passes igual. Cada dia queda desat amb la seva data.') },
       { e: '🖨️', t: T('El parte, en papel o PDF', 'El full, en paper o PDF'), d: T('Por mes, por trimestre o el curso entero, en blanco y negro y con letras (F, R, J) para que se lea bien aunque lo saques por la fotocopiadora del centro.', 'Per mes, per trimestre o el curs sencer, en blanc i negre i amb lletres (F, R, J) perquè es llegeixi bé encara que el treguis per la fotocopiadora del centre.') },
-      { e: '👪', t: T('Junto a las notas, para las familias', 'Amb les notes, per a les famílies'), d: T('La asistencia entra en el boletín de cada alumno, con sus notas y tus observaciones, para enseñarlo en una tutoría.', 'L’assistència entra al butlletí de cada alumne, amb les seves notes i les teves observacions, per ensenyar-lo en una tutoria.') },
+      { e: '👪', t: T('Junto a las notas, para las familias', 'Amb les notes, per a les famílies'), d: T('La asistencia entra en el boletín de cada alumno, con sus notas y las observaciones que compartas, para enseñarlo en una tutoría.', 'L’assistència entra al butlletí de cada alumne, amb les seves notes i les observacions que comparteixis, per ensenyar-lo en una tutoria.') },
       { e: '🙋', t: T('Alumnos sin cuenta', 'Alumnes sense compte'), d: T('Puedes apuntar a tus alumnos solo con el nombre. No hace falta que se registren para pasarles lista.', 'Pots apuntar els teus alumnes només amb el nom. No cal que es registrin per passar-los llista.') },
     ],
     pasos: [
@@ -108,7 +108,7 @@ export const LANDINGS_PROFE = [
       T('Mándalo a tu clase con fecha límite. Las notas te llegan corregidas.', 'Envia’l a la teva classe amb data límit. Les notes t’arriben corregides.'),
     ],
     faq: [
-      { q: T('¿Mis alumnos necesitan cuenta?', 'Els meus alumnes necessiten compte?'), a: T('Para entregarte un examen tuyo, sí: se unen a tu clase con un código. Es gratis para ellos y no piden ningún dato más que el nombre.', 'Per lliurar-te un examen teu, sí: s’uneixen a la teva classe amb un codi. És gratis per a ells i no demanen cap dada més que el nom.') },
+      { q: T('¿Mis alumnos necesitan cuenta?', 'Els meus alumnes necessiten compte?'), a: T('Para entregarte un examen tuyo, sí: entran con una cuenta de Google y se unen a tu clase con un código. Es gratis para ellos. De esa cuenta se guardan el nombre, el correo y la foto. Para los juegos y tests de Tuthor no hace falta cuenta: basta un código y un nombre o apodo.', 'Per lliurar-te un examen teu, sí: entren amb un compte de Google i s’uneixen a la teva classe amb un codi. És gratis per a ells. D’aquest compte es desen el nom, el correu i la foto. Per als jocs i tests de Tuthor no cal compte: n’hi ha prou amb un codi i un nom o sobrenom.') },
       { q: T('¿Y si no quiero crear el examen desde cero?', 'I si no vull crear l’examen des de zero?'), a: T('Puedes mandar como tarea cualquiera de los cientos de exámenes por tema que ya tiene Tuthor, de Primaria a Bachillerato.', 'Pots enviar com a tasca qualsevol dels centenars d’exàmens per tema que ja té Tuthor, de Primària a Batxillerat.') },
       { q: T('¿Las notas van al cuaderno?', 'Les notes van al quadern?'), a: T('Sí, con un botón pasan al cuaderno de notas de la clase.', 'Sí, amb un botó passen al quadern de notes de la classe.') },
     ],
@@ -278,13 +278,13 @@ export const LANDINGS_PROFE = [
     h1: T('Boletín de notas para las familias, listo para imprimir', 'Butlletí de notes per a les famílies, llest per imprimir'),
     sub: T('Notas, asistencia y observaciones de un alumno en una página, lista para la tutoría.', 'Notes, assistència i observacions d’un alumne en una pàgina, llesta per a la tutoria.'),
     intro: T(
-      'Para la tutoría con los padres: un resumen de una página por alumno con sus notas, su asistencia y las observaciones que has ido apuntando durante el trimestre. Sale solo de lo que ya llevas en Tuthor, así que no tienes que preparar nada: eliges al alumno y el periodo, y lo imprimes o lo guardas en PDF.',
-      'Per a la tutoria amb els pares: un resum d’una pàgina per alumne amb les seves notes, la seva assistència i les observacions que has anat apuntant durant el trimestre. Surt sol del que ja portes a Tuthor, així que no has de preparar res: tries l’alumne i el període, i l’imprimeixes o el deses en PDF.'
+      'Para la tutoría con los padres: un resumen de una página por alumno con sus notas, su asistencia y las observaciones del trimestre que quieras compartir. Sale solo de lo que ya llevas en Tuthor, así que no tienes que preparar nada: eliges al alumno y el periodo, y lo imprimes o lo guardas en PDF.',
+      'Per a la tutoria amb els pares: un resum d’una pàgina per alumne amb les seves notes, la seva assistència i les observacions del trimestre que vulguis compartir. Surt sol del que ja portes a Tuthor, així que no has de preparar res: tries l’alumne i el període, i l’imprimeixes o el deses en PDF.'
     ),
     puntos: [
       { e: '📒', t: T('Notas y media', 'Notes i mitjana'), d: T('Las del cuaderno, con tus porcentajes ya aplicados.', 'Les del quadern, amb els teus percentatges ja aplicats.') },
       { e: '📋', t: T('Asistencia', 'Assistència'), d: T('Faltas, retrasos y justificadas del periodo.', 'Faltes, retards i justificades del període.') },
-      { e: '🗒️', t: T('Tus observaciones', 'Les teves observacions'), d: T('Lo que anotaste sobre el alumno, con fecha, para no fiarlo todo a la memoria.', 'El que vas anotar sobre l’alumne, amb data, per no confiar-ho tot a la memòria.') },
+      { e: '🗒️', t: T('Tus observaciones', 'Les teves observacions'), d: T('Las que decidas compartir, con su fecha. Las privadas no salen en la hoja.', 'Les que decideixis compartir, amb la seva data. Les privades no surten al full.') },
       { e: '📄', t: T('Una página, en PDF', 'Una pàgina, en PDF'), d: T('Pensado para imprimir o mandar por correo a la familia.', 'Pensat per imprimir o enviar per correu a la família.') },
     ],
     pasos: [
