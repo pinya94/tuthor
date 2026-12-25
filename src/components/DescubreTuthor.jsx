@@ -13,10 +13,11 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { relacionados, cifrasTuthor, idDeRuta } from '../lib/descubre'
 import CompartirClase from './CompartirClase'
+import { estaInsertado } from '../lib/insertado'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examenDeReto } from '../data/retosExamenes'
 
-export default function DescubreTuthor({ id, className = 'mt-8', conClase = true }) {
+export default function DescubreTuthor({ id, className = 'mt-8', conClase = !estaInsertado() }) {
   const { tr, lang, localPath } = useLang()
   const { user } = useAuth()
   const { pathname } = useLocation()

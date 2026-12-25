@@ -7,6 +7,7 @@ import { saveActivity } from '../lib/activity'
 import SpainMap from '../components/SpainMap'
 import { COMUNIDADES, NOMBRES_COMUNIDADES, NOMBRES_COMUNIDADES_EN, NOMBRES_COMUNIDADES_CA } from '../data/espanaRegiones'
 import PageMeta from '../components/PageMeta'
+import EnviarClase from '../components/EnviarClase'
 
 const TOTAL = 10
 const MAX_ERRORS = 2
@@ -269,6 +270,7 @@ export default function GeoMapaEspanaExamen() {
           <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
             disabled={!!feedback} focusKey={`${idx}-${errores}`} lang={lang} />
         )}
+        {idx === 0 && !feedback && <EnviarClase className="mt-6" />}
       </div>
     </div>
   )

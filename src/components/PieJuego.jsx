@@ -1,8 +1,9 @@
 // Pie de la pantalla de un juego (intro y final), bien separado del juego, que
-// es lo importante. «Enviar a mi clase» va a la vista (EnviarClase): los profes
-// son quienes más gente traen y en gris no lo encontraban. «Juegos similares»
-// y «Juega con tus amigos» siguen plegados y discretos. El bloque de estudio («Más para practicar») se queda en los
-// exámenes: el usuario pidió que en un juego no empuje a estudiar.
+// es lo importante. «Enviar a mi clase» va a la vista (EnviarClase): los
+// profes son quienes más gente traen y en gris no lo encontraban. «Juegos
+// similares» y «Juega con tus amigos» siguen plegados y discretos. El bloque
+// de estudio («Más para practicar») se queda en los exámenes: el usuario pidió
+// que en un juego no empuje a estudiar.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'

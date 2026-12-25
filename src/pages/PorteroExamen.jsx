@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { IconoIntro } from '../components/IntroJuego'
 import PageMeta from '../components/PageMeta'
@@ -173,6 +174,7 @@ function Intro({ onStart, l }) {
           className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 rounded-xl transition-colors text-lg mb-3">
           {T('Empezar examen →', 'Start exam →', 'Començar examen →')}
         </button>
+        <EnviarClase ancho className="mb-3" />
         <Link to={localPath('/juegos/portero')}
           className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
           {T('Jugar al modo partido', 'Play match mode', 'Jugar al mode partit')}

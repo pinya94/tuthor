@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PieJuego from '../components/PieJuego'
 import { Dialogo, Barra, Cuaderno, Sospechosos, Pistas, Aviso, PERGAMINO, BOTON, BOTON_SEC, mmss, caraUrl } from '../components/escape/Comun'
 import { SALA_COMPONENTE } from '../components/escape/SalasCodice'
 import {
@@ -157,6 +158,7 @@ export default function EscapeCodice() {
         </div>
         <img src={caraUrl('senala')} alt={GUIA} className="hidden md:block w-72 lg:w-80 drop-shadow-2xl" />
       </div>
+      <div className="max-w-5xl mx-auto"><PieJuego className="mt-10" /></div>
     </div>
   )
 

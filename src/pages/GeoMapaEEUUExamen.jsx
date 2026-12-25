@@ -7,6 +7,7 @@ import { saveActivity } from '../lib/activity'
 import USAMap from '../components/USAMap'
 import { ESTADOS, NOMBRES_ESTADOS, NOMBRES_ESTADOS_ES, NOMBRES_ESTADOS_CA } from '../data/eeuuStates'
 import PageMeta from '../components/PageMeta'
+import EnviarClase from '../components/EnviarClase'
 
 const TOTAL = 10
 const MAX_ERRORS = 2
@@ -265,6 +266,7 @@ export default function GeoMapaEEUUExamen() {
           <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
             disabled={!!feedback} focusKey={`${idx}-${errores}`} lang={lang} />
         )}
+        {idx === 0 && !feedback && <EnviarClase className="mt-6" />}
       </div>
     </div>
   )

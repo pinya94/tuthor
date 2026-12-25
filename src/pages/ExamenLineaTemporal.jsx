@@ -5,6 +5,7 @@ import { EVENTOS_HISTORIA, EXAMENES_HISTORIA, getCorrectPos } from '../data/hist
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { saveActivity } from '../lib/activity'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
@@ -48,6 +49,7 @@ function Intro({ config, totalEvents, onStart }) {
         <button onClick={onStart} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-4 rounded-xl transition-colors text-lg">
           {tr({ es: 'Empezar →', en: 'Start →', ca: 'Començar →' })}
         </button>
+        <EnviarClase ancho className="mt-3" />
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useState, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
+import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { IconoIntro } from '../components/IntroJuego'
 import { useAuth } from '../context/AuthContext'
@@ -190,6 +191,7 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
           <Link to={alJuego.pathname} state={alJuego.state} className="block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
             {tr(TX.volver)}
           </Link>
+          <EnviarClase ancho className="mt-6" />
           <PruebaEjemplos id={examId} />
         </div>
       </div>
