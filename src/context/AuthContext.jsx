@@ -8,7 +8,7 @@ import { upsertUserProfile } from '../lib/activity'
 import { trackEvent } from '../lib/analytics'
 import { applyPendingReferral } from '../lib/referral'
 import { datosQueFaltan } from '../lib/datosGoogle'
-import { apuntarAlta } from '../lib/pruebaRegistro'
+import { apuntarAlta, apuntarGoogle } from '../lib/pruebaRegistro'
 
 // Nombre y foto de Google para quien se registró jugando como invitado
 async function completarConGoogle(u) {
@@ -70,7 +70,9 @@ export function AuthProvider({ children }) {
     return unsub
   }, [])
 
+  // Devuelve { nueva }: true si la cuenta se acaba de crear.
   async function loginWithGoogle() {
+    apuntarGoogle()
     // Quien jugaba como invitado (sesión anónima, para el ranking) y se hace
     // cuenta: se VINCULA Google a esa misma sesión, así conserva el uid y los
     // puntos que ya llevaba en el ranking. Vincular no dispara
@@ -78,25 +80,32 @@ export function AuthProvider({ children }) {
     // de Google ya existía, se entra en ella (los puntos de invitado se pierden).
     const actual = auth.currentUser
     if (actual?.isAnonymous) {
+      let vinculada = false
       try {
         await linkWithPopup(actual, googleProvider)
+        vinculada = true
+      } catch (e) {
+        if (e?.code === 'auth/credential-already-in-use') {
+          const credencial = GoogleAuthProvider.credentialFromError(e)
+          if (credencial) { await signInWithCredential(auth, credencial); return { nueva: false } }
+        }
+        // Cerró la ventana, o el navegador no la deja abrir: otra no ayudaría
+        if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/popup-blocked'].includes(e?.code)) throw e
+        // Cualquier otro fallo: se sigue con el inicio de sesión normal
+      }
+      // Fuera del try: con la cuenta ya creada, un fallo de red al completar el
+      // perfil no puede volver a abrir la ventana de Google
+      if (vinculada) {
         await auth.currentUser.reload().catch(() => {})
         const u = auth.currentUser
         await completarConGoogle(u)
         setInvitadoUid(null); setChildMode(false); setUser(u)
         lastUpsertedUid.current = u.uid
-        await upsertUserProfile(u)
+        await upsertUserProfile(u).catch(() => {})
         trackEvent('sign_up', { method: 'google', desde: 'invitado' })
         apuntarAlta()
         applyPendingReferral()
-        return
-      } catch (e) {
-        if (e?.code === 'auth/credential-already-in-use') {
-          const credencial = GoogleAuthProvider.credentialFromError(e)
-          if (credencial) { await signInWithCredential(auth, credencial); return }
-        }
-        if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') throw e
-        // Cualquier otro fallo: se sigue con el inicio de sesión normal
+        return { nueva: true }
       }
     }
     const cred = await signInWithPopup(auth, googleProvider)
@@ -104,11 +113,13 @@ export function AuthProvider({ children }) {
     // aquí: es la señal correcta para "sign_up" (cuenta creada de verdad),
     // no "cualquier inicio de sesión" — si no, cada vuelta contaría como
     // un registro nuevo.
-    if (getAdditionalUserInfo(cred)?.isNewUser) {
+    const nueva = !!getAdditionalUserInfo(cred)?.isNewUser
+    if (nueva) {
       trackEvent('sign_up', { method: 'google' })
       apuntarAlta()
       applyPendingReferral()
     }
+    return { nueva }
   }
 
   // ── Entrada del hijo con el código del padre ───────────────────────────────

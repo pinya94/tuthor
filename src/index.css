@@ -115,3 +115,15 @@ button, [role="button"] {
 @media (prefers-reduced-motion: reduce) {
   .cos-gira, .cos-gira-atras, .cos-parpadea, .cos-flota, .cos-llama, .cos-llama-b { animation: none; }
 }
+
+/* Caja sorpresa cerrada (components/caja/CajaDibujo.jsx) en tarjetas y avisos:
+   de vez en cuando da un saltito y se le escapa la luz. Abrirla tiene su propia
+   animación, que se descarga aparte (cajaSorpresa.css). */
+.caja { overflow: visible; display: block; }
+.caja-luz { fill: var(--luz, #f4c878); }
+.caja-tarjeta { background: radial-gradient(130% 150% at 0 50%, #4c2a9e 0, #241a57 45%, #161a38 100%); }
+.caja-viva { transform-origin: 50% 92%; animation: cajaSalta 3.4s 1.2s ease-in-out infinite; }
+.caja-viva .caja-tapa { transform-box: fill-box; transform-origin: 50% 100%; animation: cajaTapa 3.4s 1.2s ease-in-out infinite; }
+@keyframes cajaSalta { 0%, 62%, 100% { transform: none } 67% { transform: scale(1.05, .93) } 74% { transform: translateY(-6%) rotate(-4deg) scale(.97, 1.04) } 82% { transform: rotate(3deg) scale(1.03, .96) } 90% { transform: rotate(-1deg) } }
+@keyframes cajaTapa { 0%, 66%, 92%, 100% { transform: none } 75% { transform: translateY(-14px) rotate(-5deg) } 84% { transform: translateY(-3px) rotate(2deg) } }
+@media (prefers-reduced-motion: reduce) { .caja-viva, .caja-viva .caja-tapa { animation: none; } }

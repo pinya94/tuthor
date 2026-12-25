@@ -368,7 +368,7 @@ export default function PreguntaDiaria({ embedded = false }) {
 
   return (
     <div className={embedded ? 'flex items-center justify-center' : 'relative z-10 flex flex-col items-center justify-center gap-4 min-h-[calc(100vh-4rem)] px-4 py-6'}>
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthModal regalo onClose={() => setShowAuth(false)} />}
 
       {/* Coin reward notification */}
       {showCoins && (

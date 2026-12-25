@@ -1,6 +1,8 @@
 // Iconos del menú (barra lateral, menú del móvil y botón del aula). Mismo estilo
 // que Iconos.jsx —24×24, planos, sin degradados—, cada uno con el dibujo de lo
 // que hay al otro lado.
+import { useLang } from '../context/LangContext'
+
 const base = { viewBox: '0 0 24 24', fill: 'none', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': true }
 
 const DIBUJOS = {
@@ -110,4 +112,10 @@ const DIBUJOS = {
 
 export function IconoMenu({ id, className = 'w-6 h-6' }) {
   return <svg {...base} className={`shrink-0 ${className}`}>{DIBUJOS[id]}</svg>
+}
+
+// Junto a «Tienda», para quien aún no tiene cuenta: le espera su caja sorpresa
+export function PildoraRegalo() {
+  const { tr } = useLang()
+  return <span className="rounded-full bg-amber-400 text-black text-[10px] font-black leading-none px-2 py-1">{tr({ es: 'Regalo', en: 'Gift', ca: 'Regal' })}</span>
 }

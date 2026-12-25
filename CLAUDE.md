@@ -21,6 +21,14 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 ## Pantalla final de juego
 
 - Todos los juegos terminan en `<GameEndScreen>` (src/components/GameEndScreen.jsx): puntos, monedas, mensaje, stats propias, ranking, compartir, jugar de nuevo. No montar pantallas finales a mano.
+- Quien juega sin cuenta ve ahí una invitación a registrarse, una de tres (`src/lib/pruebaRegistro.js`; resultados en /admin). `?invita=caja|monedas|ranking` en la dirección de un juego enseña la que se pida sin contarla.
+
+## Tienda y caja sorpresa
+
+- Avatares, marcos y banners: `src/data/cosmetics.js` (rarezas y `CATEGORIAS`). Los ids y precios ya vendidos no se cambian. Comprar y equipar: `comprarItem` / `equiparItem` en `src/lib/activity.js`.
+- `/tienda` se abre también sin cuenta (se prueba todo; para quedárselo, la cuenta).
+- Caja sorpresa: `src/lib/caja.js`. Una por cuenta, gratis, con las probabilidades a la vista. No venderla ni repetirla, tampoco con monedas: aquí juegan menores.
+- Entrar con Google: siempre con `<EntrarConGoogle>` (botón, casilla de novedades y texto legal). `<AuthModal regalo>` enseña la caja a quien se registra.
 
 ## i18n
 

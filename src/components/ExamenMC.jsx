@@ -23,7 +23,7 @@ import CoinsAnimation from './CoinsAnimation'
 import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
-import AuthModal from './AuthModal'
+import InvitaRegistro from './InvitaRegistro'
 import { ordenOpciones } from '../lib/ordenOpciones'
 import { tituloExamenMC, descExamenMC } from '../lib/seoTitulos'
 import EjemplosExamen from './EjemplosExamen'
@@ -61,13 +61,12 @@ function correctText(q, lang) {
   return typeof q.correcta === 'number' ? get(q.opciones, lang)[q.correcta] : get(q.correcta, lang)
 }
 
-function calificacion(aciertos, lang) {
-  const en = lang === 'en', ca = lang === 'ca'
-  if (aciertos >= 9)  return { label: en ? 'Outstanding' : ca ? 'Excel·lent'  : 'Sobresaliente', color: 'text-green-400'  }
-  if (aciertos >= 7)  return { label: en ? 'Good'        : ca ? 'Notable'     : 'Notable',       color: 'text-blue-400'   }
-  if (aciertos === 6) return { label: en ? 'Fair'        : ca ? 'Bé'          : 'Bien',          color: 'text-yellow-300' }
-  if (aciertos === 5) return { label: en ? 'Pass'        : ca ? 'Suficient'   : 'Suficiente',    color: 'text-orange-400' }
-  return                     { label: en ? 'Fail'        : ca ? 'Insuficient' : 'Insuficiente',  color: 'text-red-400'    }
+function calificacion(aciertos, tr) {
+  if (aciertos >= 9) return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), color: 'text-green-400' }
+  if (aciertos >= 7) return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }), color: 'text-blue-400' }
+  if (aciertos === 6) return { label: tr({ es: 'Bien', en: 'Fair', ca: 'Bé' }), color: 'text-yellow-300' }
+  if (aciertos === 5) return { label: tr({ es: 'Suficiente', en: 'Pass', ca: 'Suficient' }), color: 'text-orange-400' }
+  return { label: tr({ es: 'Insuficiente', en: 'Fail', ca: 'Insuficient' }), color: 'text-red-400' }
 }
 
 // ── Sub-componentes ───────────────────────────────────────────────────────────
@@ -105,10 +104,9 @@ function ChoiceButtons({ opciones, onSelect, disabled, correcta, revealed }) {
 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameId, otroExamen }) {
-  const { lang, localPath }    = useLang()
+  const { lang, tr, localPath } = useLang()
   const location               = useLocation()
   const { user }               = useAuth()
-  const en = lang === 'en', ca = lang === 'ca'
 
   const { backPath, nivel: nivelInicial } = location.state || {}
   const backTo = backPath ? localPath(backPath) : localPath(backFallback)
@@ -116,9 +114,8 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
   const tituloStr = get(titulo, lang)
 
   // «ejercicios … con soluciones» y los cursos: ver lib/seoTitulos.js
-  const metaLang  = en ? 'en' : ca ? 'ca' : 'es'
-  const metaTitle = tituloExamenMC(tituloStr, metaLang)
-  const metaDesc  = descExamenMC(tituloStr, metaLang, Object.values(nivelInfo).map(n => get(n.label, lang)))
+  const metaTitle = tituloExamenMC(tituloStr, lang)
+  const metaDesc  = descExamenMC(tituloStr, lang, Object.values(nivelInfo).map(n => get(n.label, lang)))
   const pageMeta = <PageMeta title={metaTitle} description={metaDesc} path={`/examen/${gameId}`} lang={lang} />
 
   // ── Estado ────────────────────────────────────────────────────────────────
@@ -127,7 +124,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
   const [aciertos, setAciertos]   = useState(0)
   const [historial, setHistorial] = useState([])
   const [fase, setFase]           = useState('jugando')   // 'jugando' | 'coins' | 'resultado'
-  const [showAuth, setShowAuth]   = useState(false)
+  const [acabado, setAcabado]     = useState(null) // lo que se guarda, también si se registra al acabar
   const [errores, setErrores]     = useState(0)
   const [feedback, setFeedback]   = useState(null)
   const [resuelto, setResuelto]   = useState(false)
@@ -231,10 +228,10 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
       setErrores(newErr)
       if (newErr >= MAX_ERRORS) {
         setHistorial(h => [...h, { passed: false }])
-        setFeedback({ ok: false, msg: en ? `The answer was: ${correcta}` : ca ? `La resposta era: ${correcta}` : `La respuesta era: ${correcta}` })
+        setFeedback({ ok: false, msg: tr({ es: `La respuesta era: ${correcta}`, en: `The answer was: ${correcta}`, ca: `La resposta era: ${correcta}` }) })
         setResuelto(true); setRevealed(true); setShowExplicacion(true)
       } else {
-        setFeedback({ ok: false, msg: en ? 'Incorrect — try again' : ca ? 'Incorrecte — torna-ho a intentar' : 'Incorrecto — inténtalo de nuevo' })
+        setFeedback({ ok: false, msg: tr({ es: 'Incorrecto — inténtalo de nuevo', en: 'Incorrect — try again', ca: 'Incorrecte — torna-ho a intentar' }) })
         setTimeout(() => setFeedback(null), 1400)
       }
     }
@@ -252,15 +249,10 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
       // en activity.js son solo para type === 'juego' (ver el comentario allí).
       const score  = Math.round((currentAciertos / pool.length) * 100)
       const passed = currentAciertos >= 5
-      const coinsEarned = aciertos * 20
+      const actividad = { type: 'examen', game: gameId, category: gameId, score, passed, timeSpent, coinsEarned: aciertos * 20 }
+      setAcabado(actividad)
       trackFin('examen', gameId, { score, level: nivelSel ?? '' })
-      if (user) {
-        saveActivity(user.uid, {
-          type: 'examen', game: gameId,
-          category: gameId, score, passed, timeSpent, coinsEarned,
-          userName: user.displayName, userPhoto: user.photoURL,
-        }).catch(() => {})
-      }
+      if (user) saveActivity(user.uid, { ...actividad, userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
       setFase('coins')
     } else {
       setIdx(i => i + 1); resetQ()
@@ -292,7 +284,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
                 <div>
                   <p className="text-white font-bold">{get(info.label, lang)}</p>
                   <p className="text-white/30 text-xs mt-0.5">
-                    {info.pool().length} {en ? 'questions available' : ca ? 'preguntes disponibles' : 'preguntas disponibles'}
+                    {info.pool().length} {tr({ es: 'preguntas disponibles', en: 'questions available', ca: 'preguntes disponibles' })}
                   </p>
                 </div>
                 <svg className="w-5 h-5 text-white/30 group-hover:text-white/60 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -304,7 +296,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
           {otroExamen && (
             <>
               <p className="mt-6 mb-3 text-white/30 text-xs uppercase tracking-widest">
-                {en ? 'Or try it another way' : ca ? 'O prova-ho d’una altra manera' : 'O pruébalo de otra forma'}
+                {tr({ es: 'O pruébalo de otra forma', en: 'Or try it another way', ca: 'O prova-ho d’una altra manera' })}
               </p>
               <Link to={localPath(otroExamen.path)}
                 className="w-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-2xl px-6 py-4 text-left transition-all flex items-center gap-3">
@@ -335,7 +327,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
   // ── PANTALLA: RESULTADO ───────────────────────────────────────────────────
   if (fase === 'resultado') {
     const aprobado = aciertos >= 5
-    const cal      = calificacion(aciertos, lang)
+    const cal      = calificacion(aciertos, tr)
     const coins    = Math.min(aciertos * 20, 200) // = coinsEarned guardado y animado
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
@@ -344,7 +336,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
             <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
             <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? (en ? 'Passed' : ca ? 'Aprovat' : 'Aprobado') : (en ? 'Failed' : ca ? 'Suspès' : 'Suspenso')}
+              {aprobado ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : tr({ es: 'Suspenso', en: 'Failed', ca: 'Suspès' })}
             </div>
             <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
             <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{pool.length}</p>
@@ -352,34 +344,15 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
             <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
               <span className="text-amber-400 text-sm">💰</span>
               <span className="text-amber-400 font-black text-sm">+{coins}</span>
-              <span className="text-amber-400/60 text-xs">{en ? 'coins' : ca ? 'monedes' : 'monedas'}</span>
+              <span className="text-amber-400/60 text-xs">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</span>
             </div>
           </div>
 
-          {/* Prompt de registro si no hay usuario */}
-          {!user && (
-            <div className="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-4 mb-4 text-center">
-              <p className="text-violet-300 font-bold text-sm mb-1">
-                {en ? '💰 Save your coins!' : ca ? '💰 Guarda les teves monedes!' : '💰 ¡Guarda tus monedas!'}
-              </p>
-              <p className="text-white/40 text-xs mb-3">
-                {en ? 'Sign up to keep your coins and spend them on exclusive avatar frames in the shop.'
-                  : ca ? "Registra't per conservar les monedes i gastar-les en marcs exclusius a la botiga."
-                  : 'Regístrate para conservar tus monedas y gastarlas en marcos exclusivos en la tienda.'}
-              </p>
-              <button
-                onClick={() => setShowAuth(true)}
-                className="bg-violet-600 hover:bg-violet-500 text-white font-black text-sm px-6 py-2.5 rounded-xl transition-all"
-              >
-                {en ? '✨ Sign up — it\'s free' : ca ? "✨ Registra't — és gratis" : '✨ Regístrate — es gratis'}
-              </button>
-            </div>
-          )}
-          {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+          {user === null && acabado && <InvitaRegistro actividad={acabado} />}
 
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5 mt-4">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-3 font-semibold">
-              {en ? 'Detail' : ca ? 'Detall' : 'Detalle'}
+            <p className="text-white/50 text-xs uppercase tracking-widest mb-3 font-semibold">
+              {tr({ es: 'Detalle', en: 'Detail', ca: 'Detall' })}
             </p>
             <div className="flex gap-2 flex-wrap">
               {historial.map((h, i) => (
@@ -393,7 +366,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
 
           <button onClick={resetAll}
             className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
+            {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
           </button>
           <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
             <DondeVuelve to={backTo} />
@@ -418,7 +391,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
       {/* Cabecera */}
       <div className="flex items-center justify-between mb-3">
         <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {lang === 'ca' ? '← Sortir' : en ? '← Exit' : '← Salir'}
+          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
         </Link>
         <span className="text-white/40 text-sm font-bold">{emoji} {tituloStr} · {idx + 1}/{pool.length}</span>
       </div>
@@ -462,7 +435,7 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
         {showExplicacion && (
           <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3">
             <p className="text-white/50 text-xs uppercase tracking-widest font-semibold mb-1">
-              {en ? 'Explanation' : ca ? 'Explicació' : 'Explicación'}
+              {tr({ es: 'Explicación', en: 'Explanation', ca: 'Explicació' })}
             </p>
             <p className="text-white/70 text-sm leading-relaxed">{explicacion}</p>
           </div>
@@ -472,13 +445,13 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
           <button onClick={() => siguiente(aciertos)}
             className="w-full py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black rounded-2xl transition-all">
             {idx + 1 >= pool.length
-              ? (en ? 'Finish & see coins →' : ca ? 'Acabar i veure monedes →' : 'Terminar y ver monedas →')
-              : (en ? 'Next question →' : ca ? 'Següent pregunta →' : 'Siguiente pregunta →')}
+              ? tr({ es: 'Terminar y ver monedas →', en: 'Finish & see coins →', ca: 'Acabar i veure monedes →' })
+              : tr({ es: 'Siguiente pregunta →', en: 'Next question →', ca: 'Següent pregunta →' })}
           </button>
         )}
 
         <p className="text-white/20 text-xs text-center">
-          {errores}/{MAX_ERRORS} {en ? 'errors' : ca ? 'errors' : 'errores'}
+          {errores}/{MAX_ERRORS} {tr({ es: 'errores', en: 'errors', ca: 'errors' })}
         </p>
       </div>
     </div>

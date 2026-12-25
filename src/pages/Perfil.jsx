@@ -6,6 +6,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import AvatarFrame from '../components/AvatarFrame'
 import { BANNER_BY_ID } from '../data/cosmetics'
 import BannerDibujo from '../components/cosmeticos/BannerDibujo'
+import TarjetaCaja from '../components/caja/TarjetaCaja'
 import { GAMES } from '../lib/games'
 import { EXAMS } from '../lib/exams'
 import { GAME_LABELS, aggregateStudentStats, temasTocados } from '../lib/statsAggregation'
@@ -90,15 +91,20 @@ export default function Perfil() {
   const [showAllCoins, setShowAllCoins] = useState(false)
   const [pendingTasks, setPendingTasks] = useState(0)
 
+  function ponDatos(data) {
+    setStats(data)
+    setEquippedFrame(data.equippedFrame)
+    setEquippedBanner(data.equippedBanner)
+    setEquippedAvatar(data.equippedAvatar)
+    setHidePhotoState(data.hidePhoto ?? false)
+    setLoading(false)
+  }
+
   useEffect(() => {
+    if (user === undefined) return // aún no se sabe: al recargar te echaba de tu perfil
     if (!user) { navigate(localPath('/')); return }
     getStatsAndCosmetics(user.uid).then(data => {
-      setStats(data)
-      setEquippedFrame(data.equippedFrame)
-      setEquippedBanner(data.equippedBanner)
-      setEquippedAvatar(data.equippedAvatar)
-      setHidePhotoState(data.hidePhoto ?? false)
-      setLoading(false)
+      ponDatos(data)
       // Posición en el ranking de cada juego jugado (count agregado, sin
       // descargar el ranking entero)
       const playedGames = Object.keys(data.statsByGame || {}).filter(k => GAME_LABELS[k])
@@ -114,6 +120,10 @@ export default function Perfil() {
     getStudentAssignments(user.uid)
       .then(list => setPendingTasks(list.filter(t => !t.completions?.[user.uid]?.done).length))
       .catch(() => {})
+    // La caja sorpresa se abre encima del perfil y puede cambiar lo que llevas
+    const relee = () => getStatsAndCosmetics(user.uid).then(ponDatos).catch(() => {})
+    window.addEventListener('tuthor:cosmeticos', relee)
+    return () => window.removeEventListener('tuthor:cosmeticos', relee)
   }, [user])
 
   async function toggleNovedades() {
@@ -183,6 +193,11 @@ export default function Perfil() {
             🛍<span className="hidden sm:inline"> {tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}</span>
           </Link>
         </div>
+
+        {stats && !stats.cajaBienvenida && (
+          <TarjetaCaja className="mb-4" titulo={tr({ es: 'Tienes una caja sorpresa sin abrir', en: 'You have an unopened surprise box', ca: 'Tens una caixa sorpresa sense obrir' })}
+            texto={tr({ es: 'Lleva un avatar, un marco o un banner para tu perfil.', en: 'There’s an avatar, a frame or a banner inside for your profile.', ca: 'Porta un avatar, un marc o un banner per al teu perfil.' })} />
+        )}
 
         {/* ── 2. TAREAS DE CLASE: solo si hay pendientes ── */}
         {pendingTasks > 0 && (

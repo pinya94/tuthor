@@ -14,7 +14,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { useAvisosClase } from '../context/AvisosClaseContext'
-import { IconoMenu } from './IconosMenu'
+import { IconoMenu, PildoraRegalo } from './IconosMenu'
 import { CURSOS as CURSOS_PAGINA } from '../data/cursos'
 
 const CURSOS = Object.keys(CURSOS_PAGINA)
@@ -41,6 +41,7 @@ function Enlace({ it }) {
       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${it.activo ? 'bg-white/15 text-white' : 'text-white/65 hover:text-white hover:bg-white/[0.08]'}`}>
       <IconoMenu id={it.icono} />
       <span className="flex-1">{tr(it.label)}</span>
+      {it.regalo && <PildoraRegalo />}
       {it.aviso > 0 && <span title={it.avisoTitulo ? `${it.aviso} ${tr(it.avisoTitulo)}` : undefined} className="bg-red-500 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 grid place-items-center">{it.aviso}</span>}
     </Link>
   )
@@ -78,10 +79,11 @@ export default function SideNav() {
         : { to: '/clase', icono: 'mochila', label: { es: 'Mi clase', en: 'My class', ca: 'La meva classe' }, activo: p === '/clase', aviso: pendientes, avisoTitulo: { es: 'tareas sin hacer', en: 'tasks to do', ca: 'tasques per fer' } },
       { to: '/profesores', icono: 'profe', label: { es: 'Soy profe', en: 'I’m a teacher', ca: 'Soc profe' }, activo: p === '/profesores' },
     ]
-  const cuenta = user ? [
-    { to: '/perfil', icono: 'perfil', label: { es: 'Mi perfil', en: 'My profile', ca: 'El meu perfil' }, activo: p === '/perfil' },
-    { to: '/tienda', icono: 'tienda', label: { es: 'Tienda', en: 'Shop', ca: 'Botiga' }, activo: p === '/tienda' },
-  ] : []
+  const cuenta = [
+    ...(user ? [{ to: '/perfil', icono: 'perfil', label: { es: 'Mi perfil', en: 'My profile', ca: 'El meu perfil' }, activo: p === '/perfil' }] : []),
+    // Sin cuenta también se entra: dentro le espera su caja sorpresa
+    { to: '/tienda', icono: 'tienda', label: { es: 'Tienda', en: 'Shop', ca: 'Botiga' }, activo: p === '/tienda', regalo: user === null },
+  ]
 
   const titulo = t => <p className="px-3 pt-1 pb-1 text-white/35 text-[11px] font-bold uppercase tracking-widest">{tr(t)}</p>
   return (
@@ -91,7 +93,7 @@ export default function SideNav() {
         <hr className="my-2 border-white/10" />
         {titulo({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}
         {clase.map(it => <Enlace key={it.to} it={it} />)}
-        {cuenta.length > 0 && <hr className="my-2 border-white/10" />}
+        <hr className="my-2 border-white/10" />
         {cuenta.map(it => <Enlace key={it.to} it={it} />)}
       </nav>
       <p className="px-6 pt-2 text-white/35 text-xs leading-relaxed">

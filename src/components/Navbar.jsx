@@ -6,7 +6,7 @@ import { useLang } from '../context/LangContext'
 import { useFondo, setFondo } from '../lib/fondo'
 import AuthModal from './AuthModal'
 import { useConBarraLateral } from './SideNav'
-import { IconoMenu } from './IconosMenu'
+import { IconoMenu, PildoraRegalo } from './IconosMenu'
 import { useAvisosClase } from '../context/AvisosClaseContext'
 
 // Cambia el fondo de la app entre liso (por defecto) y el bosque. El icono
@@ -109,11 +109,12 @@ export default function Navbar() {
   //   alumno con cuenta → Mi clase (sus actividades; allí mete cualquier código)
   //   sin cuenta       → Tengo un código (/reto: vale el de un reto o el de una clase)
   // /profesores (la página de venta) no va aquí: la enlaza la landing.
+  // `corto`: en móvil y tableta no cabe el nombre entero al lado del logo.
   const aula = isTeacher
-    ? { path: '/profesor', icono: 'clases', label: `${tr({ es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' })}` }
+    ? { path: '/profesor', icono: 'clases', label: tr({ es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' }), corto: tr({ es: 'Clases', en: 'Classes', ca: 'Classes' }) }
     : user
-      ? { path: '/clase', icono: 'mochila', label: `${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}` }
-      : { path: '/reto', icono: 'codigo', label: `${tr({ es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' })}` }
+      ? { path: '/clase', icono: 'mochila', label: tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' }), corto: tr({ es: 'Mi clase', en: 'My class', ca: 'Classe' }) }
+      : { path: '/reto', icono: 'codigo', label: tr({ es: 'Tengo un código', en: 'I have a code', ca: 'Tinc un codi' }), corto: tr({ es: 'Código', en: 'Code', ca: 'Codi' }) }
   const enAula = location.pathname === localPath(aula.path) || location.pathname.startsWith(localPath(aula.path) + '/')
 
   const navLabels = {
@@ -124,17 +125,17 @@ export default function Navbar() {
   return (
     <>
       <nav data-web className="relative z-50 bg-black/30 border-b border-white/10 backdrop-blur-md">
-        <div className="h-16 flex items-center justify-between px-4 sm:px-8">
+        <div className="h-16 flex items-center justify-between px-4 lg:px-8">
 
           {/* Logo → SIEMPRE la home del producto (/), con sesión o sin ella. La landing es solo
               para quien no nos conoce todavía: quien ya está navegando por
               dentro y pulsa el logo quiere volver a la home del producto, no
               que le vuelvan a vender el producto que está usando. */}
           <div className="flex items-center gap-3">
-            <Link to={localPath('/')} onClick={() => { setMenuOpen(false) }} className="inline-block text-center hover:opacity-80 transition-opacity">
+            <Link to={localPath('/')} onClick={() => { setMenuOpen(false) }} className="inline-block shrink-0 text-center hover:opacity-80 transition-opacity">
               <img src="/logo.svg" alt="Tuthor" className="h-7 w-auto" />
             </Link>
-            <span className="hidden md:inline text-white/45 text-sm font-semibold">{tr({ es: 'Aprende jugando', en: 'Learn by playing', ca: 'Aprèn jugant' })}</span>
+            <span className={`hidden ${conBarra ? 'lg:inline' : 'xl:inline'} whitespace-nowrap text-white/45 text-sm font-semibold`}>{tr({ es: 'Aprende jugando', en: 'Learn by playing', ca: 'Aprèn jugant' })}</span>
           </div>
 
           {/* Nav escritorio */}
@@ -146,7 +147,7 @@ export default function Navbar() {
                 <Link
                   key={c.id}
                   to={dest}
-                  className={`inline-block text-center px-4 py-2 rounded-full text-sm font-medium transition-all
+                  className={`inline-block text-center px-2.5 lg:px-4 py-2 rounded-full text-sm font-medium transition-all
                     ${isActive ? 'bg-violet-600 text-white' : 'text-white/60 hover:text-white hover:bg-white/10'}`}
                 >
                   {navLabels[c.id] || c.title}
@@ -157,15 +158,23 @@ export default function Navbar() {
                 quedaba un nivel por debajo, que es justo por lo que no se
                 encontraba (lo pidió el usuario). Sin sesión también. */}
             <Link to={localPath('/recursos')}
-              className={`inline-block text-center px-4 py-2 rounded-full text-sm font-medium transition-all
+              className={`inline-block text-center px-2.5 lg:px-4 py-2 rounded-full text-sm font-medium transition-all
                 ${location.pathname === localPath('/recursos') || location.pathname.startsWith(localPath('/recursos') + '/') ? 'bg-violet-600 text-white' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
               {tr({ es: 'Recursos', en: 'Resources', ca: 'Recursos' })}
             </Link>
+            {/* Sin cuenta, la tienda está en la barra lateral y en el ☰: en tableta no hay ninguno de los dos */}
+            {user === null && (
+              <Link to={localPath('/tienda')} title={tr({ es: 'Tienda: te espera un regalo', en: 'Shop: a gift is waiting for you', ca: 'Botiga: t’espera un regal' })} aria-label={tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}
+                className={`relative hidden md:inline-flex items-center gap-2 px-2.5 lg:px-4 py-2 rounded-full transition-all ${location.pathname === localPath('/tienda') ? 'bg-violet-600' : 'hover:bg-white/10'}`}>
+                <IconoMenu id="tienda" className="w-5 h-5" />
+                <span className="lg:hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-amber-400" /><span className="hidden lg:block"><PildoraRegalo /></span>
+              </Link>
+            )}
             {/* El enlace del aula, según quién eres (ver `aula`) */}
             <Link to={localPath(aula.path)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border border-white/10
+              className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all border border-white/10
                 ${enAula ? 'bg-violet-600 text-white border-transparent' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
-              <IconoMenu id={aula.icono} className="w-5 h-5" /> {aula.label}
+              <IconoMenu id={aula.icono} className="w-5 h-5" /> <span className="lg:hidden">{aula.corto}</span><span className="hidden lg:inline">{aula.label}</span>
             </Link>
           </div>
 
@@ -176,7 +185,7 @@ export default function Navbar() {
             {!authLoading && !user && (
               <button
                 onClick={() => setShowAuth(true)}
-                className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold px-4 py-2 rounded-full transition-all"
+                className="flex items-center gap-2 whitespace-nowrap bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold px-4 py-2 rounded-full transition-all"
               >
                 {t('nav.entrar')}
               </button>
@@ -210,7 +219,7 @@ export default function Navbar() {
                       )}
                     </Link>
                     <Link to={localPath('/tienda')} onClick={() => { setAvatarMenu(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors border-t border-white/5">
-                      <IconoMenu id="tienda" /> {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
+                      <IconoMenu id="tienda" /> {tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}
                     </Link>
                     {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
                       <Link to={localPath('/admin')} onClick={() => { setAvatarMenu(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-colors border-t border-white/5">
@@ -230,12 +239,10 @@ export default function Navbar() {
               código» del profe no puede depender de abrir el ☰) + hamburguesa */}
           <div className="sm:hidden flex items-center gap-1">
           <Link to={localPath(aula.path)} onClick={() => setMenuOpen(false)}
-            className={`relative inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold border transition-colors
+            className={`relative inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-bold border transition-colors
               ${enAula ? 'bg-violet-600 text-white border-transparent' : 'text-white/85 border-white/15 bg-white/[0.06] hover:bg-white/10'}`}>
             <IconoMenu id={aula.icono} className="w-5 h-5" />
-            {isTeacher ? `${tr({ es: 'Clases', en: 'Classes', ca: 'Classes' })}`
-              : user ? `${tr({ es: 'Mi clase', en: 'My class', ca: 'La meva classe' })}`
-                : `${tr({ es: 'Código', en: 'Code', ca: 'Codi' })}`}
+            {aula.corto}
             {pendingTasks > 0 && !isTeacher && (
               <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">{pendingTasks}</span>
             )}
@@ -271,6 +278,13 @@ export default function Navbar() {
               className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
               <IconoMenu id="ranking" /> {tr({ es: 'Ranking', en: 'Leaderboard', ca: 'Rànquing' })}
             </Link>
+            {/* Con cuenta va abajo, junto al perfil */}
+            {user === null && (
+              <Link to={localPath('/tienda')} onClick={() => { setMenuOpen(false) }}
+                className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all text-white/70 hover:text-white hover:bg-white/10">
+                <IconoMenu id="tienda" /> {tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })} <PildoraRegalo />
+              </Link>
+            )}
             {/* Igual que en la barra lateral: la puerta de los profes, para quien aún no lo es */}
             {!isTeacher && (
               <Link to={localPath('/profesores')} onClick={() => { setMenuOpen(false) }}
@@ -311,7 +325,7 @@ export default function Navbar() {
                     )}
                   </Link>
                   <Link to={localPath('/tienda')} onClick={() => { setMenuOpen(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all">
-                    <IconoMenu id="tienda" /> {lang === 'en' ? 'Shop' : lang === 'ca' ? 'Botiga' : 'Tienda'}
+                    <IconoMenu id="tienda" /> {tr({ es: 'Tienda', en: 'Shop', ca: 'Botiga' })}
                   </Link>
                   {['pinya1994@gmail.com','consiguetualgogratis@gmail.com','consiguetualgogratis@tuthor.app'].includes(user?.email) && (
                     <Link to={localPath('/admin')} onClick={() => { setMenuOpen(false) }} className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-amber-400/70 hover:text-amber-300 hover:bg-white/10 transition-all">
@@ -328,7 +342,7 @@ export default function Navbar() {
         )}
       </nav>
 
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthModal regalo onClose={() => setShowAuth(false)} />}
     </>
   )
 }
