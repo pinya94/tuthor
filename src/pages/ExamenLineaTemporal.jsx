@@ -238,7 +238,8 @@ export default function ExamenLineaTemporal() {
         setCoinsToShow(coins)
         if (user) saveActivity(user.uid, {
           type: 'examen', game: 'linea-temporal', category: categoria,
-          score: newPlaced * 10, coinsEarned: coins, passed, timeSpent,
+          score: newPlaced * 10, aciertos: newPlaced, total: target, paraAprobar: target,
+          coinsEarned: coins, passed, timeSpent,
         }).catch(() => {})
         setFase('resultado'); return
       }

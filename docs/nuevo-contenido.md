@@ -62,7 +62,12 @@ ningún juego tiene que hacer nada).
 
 1. **Página** wrapper de `ExamenMC` (o base específica tipo
    `FrasesExamenBase`) que guarde
-   `saveActivity({ type: 'examen', game: '<examId>', category: '<examId>', passed, … })`.
+   `saveActivity({ type: 'examen', game: '<examId>', category: '<examId>', passed, aciertos, total, … })`.
+   De `aciertos` y `total` sale la nota sobre 10 que ve el profesor y que
+   puede llevar a su cuaderno (`notaSobre10` en grades.js); `score` no se usa
+   para eso. Si no se aprueba con la mitad, añade `paraAprobar`. `ExamenMC` y
+   `MechanicExam` ya lo mandan; una página propia tiene que hacerlo
+   (`tareasProfesor.test.js` avisa si falta).
    Si acompaña a un juego: prop `backGamePath="/juegos/mi-juego"`.
 2. **Registro** `src/lib/exams.js`: entrada con `label/emoji/subject` +
    `path: 'examen/mi-examen'` (relativo, sin `/` inicial) + `page: () => import(...)`.
@@ -120,7 +125,7 @@ Hay dos formas de declarar un tema, según de dónde salga el contenido:
   tema+formato ES un examen distinto del registro, declarado en el mapa
   `formatos: { <formato>: <examId> }` del tema. `Sustantivos` + `Tipo test`
   → examen `espanol-gramatica-sustantivos-test`. Admite ids irregulares y no
-  necesita ningún caso por materia en `ExamenTema.jsx` (se enruta con
+  necesita ningún caso por materia en `destinoTema.js` (se enruta con
   `examRoute`). Los exámenes cubiertos por un tema desaparecen de la lista
   plana "Examen general (sin tema)" para no ofrecerlos dos veces.
   Si varios temas comparten el mismo examen (los 5 continentes comparten el
@@ -153,13 +158,14 @@ Funciones: `topicFormats(materia, tema)`, `formatLevels(materia, tema, fmt)`,
    EXACTAMENTE igual que lo que devuelve `topicTask` (hay test de ida y
    vuelta que lo vigila).
 2. Entrada en `TOPIC_CATALOG` (+ su `<Route>` en App.jsx si la materia es
-   nueva). **Un formato por mecánica ya NO necesita tocar `ExamenTema.jsx`**:
-   al final del fichero hay una rama genérica que, si el formato apunta a un
-   juego del registro `GAMES`, se va a su `route` con `{ tema }` en el state.
-   Basta con que la página del juego lea `location.state.tema`. Solo hacen
-   falta casos propios cuando el tema hay que traducirlo a otro state
-   (historia usa `pool`, `categoria`, `examen`; matemáticas, `modoExamen`), y
-   esos casos van ANTES de la rama genérica.
+   nueva). **Un formato por mecánica ya NO necesita tocar
+   `src/lib/destinoTema.js`** (a dónde lleva cada combinación; lo usa
+   `ExamenTema.jsx`): si el formato apunta a un juego del registro `GAMES`, se
+   va a su `route` con `{ tema }` en el state. Basta con que la página del juego
+   lea `location.state.tema`. Solo hacen falta casos propios cuando el tema hay
+   que traducirlo a otro state (historia usa `pool`, `categoria`, `examen`;
+   matemáticas, `modoExamen`). `destinoTema.test.js` comprueba que cada
+   combinación abre la página que hace esa tarea.
 3. Etiqueta del tema en `SUBJECT_DEFS[materia].catLabels` — si se puede
    derivar de datos existentes (caso mates ← mathEngine), generarla.
 4. Si el formato guarda stats con un id SIN entrada en games.js

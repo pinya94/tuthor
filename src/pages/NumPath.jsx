@@ -193,6 +193,8 @@ export default function NumPath() {
   const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
   const autoStarted = useRef(false)
   const dailySavedRef = useRef(false)
+  const examGuardadoRef = useRef(false)
+  const inicioRef = useRef(0)
   const boardsRef = useRef(0)
 
   const dif = DIFS[difId]
@@ -235,6 +237,8 @@ export default function NumPath() {
     setExRonda(1)
     setExAciertos(0)
     setExHistorial([])
+    examGuardadoRef.current = false
+    inicioRef.current = Date.now()
     initBoard(d)
     setFase('jugando')
     setLevelKey(k => k + 1)
@@ -264,11 +268,25 @@ export default function NumPath() {
     return () => clearInterval(timerRef.current)
   }, [fase, levelKey])
 
+  // El examen se guarda al acabar, como los demás: sin esto, la tarea de NumPath
+  // que manda un profesor se quedaba pendiente aunque el alumno la hiciera.
+  function acabaExamen(aciertos) {
+    setFase('resultado')
+    if (!user || examGuardadoRef.current) return
+    examGuardadoRef.current = true
+    const pts = aciertos * 100
+    saveActivity(user.uid, {
+      type: 'examen', game: 'numpath', score: pts, aciertos, total: EXAM_TOTAL, passed: aciertos >= 5,
+      timeSpent: Math.round((Date.now() - inicioRef.current) / 1000),
+      coinsEarned: computeCoins('numpath', { score: pts }), userName: user.displayName, userPhoto: user.photoURL,
+    }).catch(() => {})
+  }
+
   function skipBoard() {
     if (!modoExamen) return
     setExHistorial(h => [...h, { passed: false }])
     if (exRonda >= EXAM_TOTAL) {
-      setFase('resultado')
+      acabaExamen(exAciertos)
     } else {
       setExRonda(r => r + 1)
       initBoard()
@@ -309,7 +327,7 @@ export default function NumPath() {
           setExAciertos(newAciertos)
           setExHistorial(h => [...h, { passed: true }])
           if (exRonda >= EXAM_TOTAL) {
-            espera(() => setFase('resultado'), 800)
+            espera(() => acabaExamen(newAciertos), 800)
           } else {
             setExRonda(r => r + 1)
             espera(() => { initBoard(); setFlash(null) }, 800)
@@ -452,6 +470,7 @@ export default function NumPath() {
 
     const aprobado = exAciertos >= 5
     const cal = calificacion(exAciertos, lang)
+    const monedas = computeCoins('numpath', { score: exAciertos * 100 })
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         <div className="max-w-md w-full">
@@ -463,6 +482,7 @@ export default function NumPath() {
             <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
             <p className={`text-5xl font-black mb-1 ${cal.color}`}>{exAciertos}/{EXAM_TOTAL}</p>
             <p className="text-white/40 text-sm">{ca ? 'Taulers resolts a l\'examen NumPath' : en ? 'Boards solved in the NumPath exam' : 'Tableros resueltos en el examen NumPath'}</p>
+            {user && monedas > 0 && <p className="text-amber-400 font-bold mt-2">💰 +{monedas} {tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</p>}
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">

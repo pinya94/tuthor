@@ -87,7 +87,8 @@ export default function MenorAMayorExamen() {
             // category = id del examen (no la dificultad): así la tarea del
             // profesor "Fracciones → Ordenar de Menor a Mayor" se completa sola.
             type: 'examen', game: 'menor-a-mayor-test', category: 'menor-a-mayor-test',
-            score: colN * 10, coinsEarned: gan, passed, timeSpent: t,
+            score: colN * 10, aciertos: colN, total: N_CARTAS - 1, paraAprobar: OBJETIVO,
+            coinsEarned: gan, passed, timeSpent: t,
             userName: user.displayName, userPhoto: user.photoURL,
           }).catch(() => {})
         }

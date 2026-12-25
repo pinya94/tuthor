@@ -122,18 +122,18 @@ function PesoCelda({ columna, columnas, onGuardar, tr }) {
 // cada cosa, para poder decidir antes de crear la columna. Solo salen las que
 // tienen al menos una nota convertible — una tarea que nadie ha hecho todavía
 // no es una columna, es una columna vacía.
-function TraerTarea({ classId, lang, tr, trimestre, onCreada, onCerrar }) {
+function TraerTarea({ classId, teacherId, lang, tr, trimestre, onCreada, onCerrar }) {
   const [tareas, setTareas] = useState(null)
   const [creando, setCreando] = useState(null)
   const [fallo, setFallo] = useState('')
 
   useEffect(() => {
     let vivo = true
-    getClassAssignments(classId)
+    getClassAssignments(classId, teacherId)
       .then(ts => { if (vivo) setTareas(ts.filter(t => cuantasNotasTiene(t) > 0)) })
       .catch(() => { if (vivo) setFallo(tr({ es: 'No se pudieron cargar las tareas.', en: 'Could not load the tasks.', ca: 'No s\'han pogut carregar les tasques.' })) })
     return () => { vivo = false }
-  }, [classId, tr])
+  }, [classId, teacherId, tr])
 
   async function traer(tarea) {
     setCreando(tarea.id); setFallo('')
@@ -198,16 +198,16 @@ function TraerTarea({ classId, lang, tr, trimestre, onCreada, onCerrar }) {
 
       <p className="text-white/25 text-[11px] mt-2 leading-relaxed">
         {tr({
-          es: `Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido${trimestre ? '' : ''}. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra.`,
-          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other.',
-          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra.',
+          es: `Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido${trimestre ? '' : ''}. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra. Los juegos dan puntos, no nota: por eso no salen aquí.`,
+          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other. Games give points, not a grade, so they are not listed here.',
+          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra. Els jocs donen punts, no nota: per això no surten aquí.',
         })}
       </p>
     </div>
   )
 }
 
-export default function Notas({ classId, students, claseName, lang, tr }) {
+export default function Notas({ classId, teacherId, students, claseName, lang, tr }) {
   const [columnas, setColumnas] = useState(null) // null = cargando
   const [enPapel, setEnPapel] = useState(false)
   const [traendo, setTraendo] = useState(false)
@@ -462,7 +462,7 @@ export default function Notas({ classId, students, claseName, lang, tr }) {
       )}
 
       {traendo && (
-        <TraerTarea classId={classId} lang={lang} tr={tr} trimestre={nuevoTrimestre}
+        <TraerTarea classId={classId} teacherId={teacherId} lang={lang} tr={tr} trimestre={nuevoTrimestre}
           onCreada={traerTarea} onCerrar={() => setTraendo(false)} />
       )}
 

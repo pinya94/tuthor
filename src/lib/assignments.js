@@ -5,6 +5,7 @@ import {
 } from 'firebase/firestore'
 import { taskMatchesPlay } from './topicCatalog'
 import { corregirQuiz } from './quiz'
+import { notaSobre10 } from './grades'
 import { diaISO, desdeDiaISO } from './attendance'
 
 // ── La fecha de entrega, en un solo sitio ────────────────────────────────────
@@ -42,11 +43,11 @@ export function fechaCortaDeTarea(dueDate, lang) {
   return desdeDiaISO(dia).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 }
 
-// Todas las queries usan como mucho un único filtro (== o array-contains) y
-// nunca orderBy en la propia query: combinar un filtro de igualdad con un
-// orderBy en otro campo exige un índice compuesto que este proyecto no
-// despliega (ver getTeacherClasses en src/lib/classes.js para el mismo
-// patrón). El orden se hace siempre en el cliente.
+// Las queries solo filtran por igualdad (== o array-contains) y nunca llevan
+// orderBy: combinar un filtro de igualdad con un orderBy en otro campo exige un
+// índice compuesto que este proyecto no despliega (ver getTeacherClasses en
+// src/lib/classes.js para el mismo patrón). El orden se hace siempre en el
+// cliente.
 function sortByCreatedAtDesc(docs) {
   return docs.sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))
 }
@@ -76,8 +77,14 @@ export async function createAssignment(teacherId, classId, className, { kind, ga
   })
 }
 
-export async function getClassAssignments(classId) {
-  const snap = await getDocs(query(collection(db, 'assignments'), where('classId', '==', classId)))
+// Las tareas de una clase, para su profesor. El filtro por teacherId no sobra:
+// las rules solo dejan leer a cada profesor las suyas, y Firestore rechaza
+// ENTERA una consulta que no garantice eso. Filtrando solo por clase, a los
+// profesores les salía «Todavía no has mandado nada»; a las cuentas de
+// administración, que lo leen todo, no, y por eso no se vio.
+export async function getClassAssignments(classId, teacherId) {
+  const snap = await getDocs(query(collection(db, 'assignments'),
+    where('classId', '==', classId), where('teacherId', '==', teacherId)))
   return sortByCreatedAtDesc(snap.docs.map(d => ({ id: d.id, ...d.data() })))
 }
 
@@ -129,7 +136,12 @@ export async function markMissedBulk(taskId, uids) {
 // con taskMatchesPlay (topicCatalog.js) ya que el nº de tareas por alumno es
 // pequeño. Esa función sabe qué formatos pueden decir el tema jugado y
 // cuáles no (tracksTopic), así que aquí no se duplica esa regla.
-export async function recordAssignmentCompletion(uid, gameId, category, { score, passed, timeSpent }) {
+//
+// La nota sobre 10 sale de `aciertos`, `total` y, si no se aprueba con la mitad,
+// `paraAprobar`. `score` va en la escala de cada juego (puntos, aciertos × 100,
+// porcentaje…): sirve para enseñarlo, nunca como nota. Sin aciertos ni total
+// —un juego— la nota es null y al cuaderno no va nada.
+export async function recordAssignmentCompletion(uid, gameId, category, { score, passed, timeSpent, aciertos, total, paraAprobar }) {
   const snap = await getDocs(query(collection(db, 'assignments'), where('studentIds', 'array-contains', uid)))
   const matches = snap.docs.filter(d => {
     const data = d.data()
@@ -137,15 +149,11 @@ export async function recordAssignmentCompletion(uid, gameId, category, { score,
     // volver a anunciar "tarea completada" en la pantalla final.
     return !data.completions?.[uid]?.done && taskMatchesPlay(data, { gameId, category })
   })
+  const nota = notaSobre10(aciertos, total, paraAprobar)
   await Promise.all(matches.map(d => updateDoc(d.ref, {
     [`completions.${uid}`]: {
       done: true,
-      // En qué escala está `score`. Desde que ExamenMC guarda porcentaje, los
-      // tres orígenes (examen de catálogo, examen con mecánica y examen propio
-      // del profesor) dan 0-100. Marcarlo es lo que permite llevar la nota al
-      // cuaderno sin adivinar: una finalización antigua no lo trae, y entonces
-      // no se convierte en vez de arriesgarse a poner un 10 donde había un 1.
-      escala: 100,
+      nota,
       score: score ?? null,
       passed: passed ?? null,
       timeSpent: timeSpent || 0,
@@ -162,9 +170,9 @@ export async function recordAssignmentCompletion(uid, gameId, category, { score,
 // puedan desincronizarse. Escribe solo su propia entrada de completions, que
 // es justo lo único que las rules dejan tocar a un alumno.
 export async function submitQuiz(taskId, uid, quiz, respuestas) {
-  const { score, passed } = corregirQuiz(quiz, respuestas)
+  const { aciertos, total, score, passed } = corregirQuiz(quiz, respuestas)
   await updateDoc(doc(db, 'assignments', taskId), {
-    [`completions.${uid}`]: { done: true, escala: 100, score, passed, respuestas, completedAt: serverTimestamp() },
+    [`completions.${uid}`]: { done: true, nota: notaSobre10(aciertos, total), score, passed, respuestas, completedAt: serverTimestamp() },
   })
   return { score, passed }
 }

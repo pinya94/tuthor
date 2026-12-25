@@ -300,6 +300,7 @@ export default function ExamenJuego() {
         const timeSpent = startTimeRef.current ? Math.round((Date.now() - startTimeRef.current) / 1000) : 0
         const puntos = [...historial, resultado].reduce((s, h) => s + h.puntos, 0)
         const passed = vivo && !resultado.muereAqui
+        const dentro = [...historial, resultado].filter(h => h.dentro).length
         const coins = Math.min(Math.floor(puntos / 10), 200)
         setCoinsToShow(coins)
         if (user) {
@@ -308,6 +309,9 @@ export default function ExamenJuego() {
             game: 'juego-fechas',
             category: examen.id,
             score: puntos,
+            aciertos: dentro,
+            total: eventos.length,
+            paraAprobar: eventos.length,
             coinsEarned: coins,
             passed,
             timeSpent,

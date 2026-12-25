@@ -110,7 +110,7 @@ export default function GeoMapaEEUUExamen() {
     savedRef.current = true
     saveActivity(user.uid, {
       type: 'examen', game: 'geomapa-eeuu-examen', category: 'geomapa-eeuu-examen',
-      score: aciertos * 100, passed: aciertos >= 5,
+      score: aciertos * 100, aciertos, total: TOTAL, passed: aciertos >= 5,
       timeSpent: Math.round((Date.now() - startRef.current) / 1000),
       coinsEarned: Math.min(aciertos * 20, 200),
       userName: user.displayName, userPhoto: user.photoURL,

@@ -157,6 +157,8 @@ export async function guardarAlEntrar(actividad, desde) {
 
 // Guarda una actividad completada
 // data: { type, game, category, score, passed, timeSpent, bonusCoins?, userName?, userPhoto? }
+// Un examen manda además { aciertos, total, paraAprobar? }: de ahí sale la nota
+// sobre 10 que ve el profesor (recordAssignmentCompletion en assignments.js).
 export async function saveActivity(uid, data) {
   ultimaGuardada = { uid, game: data.game, cuando: Date.now() }
   // Los juegos deben estar en el registro (src/lib/games.js) para aparecer en
@@ -184,7 +186,7 @@ export async function saveActivity(uid, data) {
   sumarAlRanking(uid, coinsEarned, data.userName || (auth.currentUser?.isAnonymous ? null : auth.currentUser?.displayName))
     .then(() => window.dispatchEvent(new CustomEvent('tuthor:ranking-actualizado')))
     .catch(() => {})
-  recordAssignmentCompletion(uid, data.game, data.category, { score: data.score, passed: data.passed, timeSpent: data.timeSpent })
+  recordAssignmentCompletion(uid, data.game, data.category, data)
     .then(announceCompletedAssignments)
     .catch(() => {})
 

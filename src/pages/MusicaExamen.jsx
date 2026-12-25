@@ -32,6 +32,10 @@ const LS_PROGRESO = 'pentagrama-path-fase'
 
 const PTS = { verde: 100, perfecto: 100, amarillo: 60, naranja: 30, rojo: 0 }
 
+// Con qué se supera una fase: % de notas correctas y, en el modo B, % a tiempo
+const MIN_NOTAS = 70
+const MIN_RITMO = 50
+
 const RESULT_UI = {
   perfecto: { color: 'bg-green-400',  label: { es: 'Perfecto', en: 'Perfect', ca: 'Perfecte' } },
   verde:    { color: 'bg-green-400',  label: { es: 'Correcta', en: 'Correct', ca: 'Correcta' } },
@@ -160,12 +164,17 @@ export default function MusicaExamen() {
     const score = flat.reduce((s, r) => s + (PTS[r] || 0), 0)
     const notaPct = total ? Math.round((notasOk / total) * 100) : 0
     const tiempoPct = total ? Math.round((tiempoOk / total) * 100) : 0
-    const superada = notaPct >= 70 && (f.modo === 'A' || tiempoPct >= 50)
+    const superada = notaPct >= MIN_NOTAS && (f.modo === 'A' || tiempoPct >= MIN_RITMO)
+    // Para la nota del profesor. Con las notas bien y el ritmo perdido la fase no
+    // está superada: ahí la nota la pone el ritmo, y sale suspenso también.
+    const paraNota = !superada && notaPct >= MIN_NOTAS
+      ? { aciertos: tiempoPct, total: 100, paraAprobar: MIN_RITMO }
+      : { aciertos: notaPct, total: 100, paraAprobar: MIN_NOTAS }
     if (superada && fId > progreso) {
       setProgreso(fId)
       localStorage.setItem(LS_PROGRESO, String(fId))
     }
-    setFinal({ score, notaPct, tiempoPct, superada, modo: f.modo, detalle: histRef.current })
+    setFinal({ score, notaPct, tiempoPct, superada, paraNota, modo: f.modo, detalle: histRef.current })
     setPantalla('fin')
   }
 
@@ -174,7 +183,7 @@ export default function MusicaExamen() {
     if (pantalla !== 'fin' || !final || !user || savedRef.current) return
     savedRef.current = true
     saveActivity(user.uid, {
-      type: 'examen', game: 'musica', category: 'musica', score: final.score, passed: final.superada,
+      type: 'examen', game: 'musica', category: 'musica', score: final.score, passed: final.superada, ...final.paraNota,
       timeSpent: 0, coinsEarned: Math.min(Math.floor((final.score || 0) / 10), 200),
       userName: user.displayName, userPhoto: user.photoURL,
     }).catch(() => {})

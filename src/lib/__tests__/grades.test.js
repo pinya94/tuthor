@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest'
 import {
   NOTA_MIN, NOTA_MAX, APROBADO, notaValida, parseNota, promedioColumna, promedioAlumno, suspenso,
   PESO_POR_DEFECTO, PESO_MAX, pesoValido, pesoDe, porcentajeDeColumna,
-  notaDeCompletion, notasDeTarea, cuantasNotasTiene,
+  notaSobre10, notaDeCompletion, notasDeTarea, cuantasNotasTiene,
 } from '../grades'
 
 describe('notaValida', () => {
@@ -175,58 +175,120 @@ describe('promedioAlumno ponderado', () => {
   })
 })
 
+// ── Del examen a la nota ─────────────────────────────────────────────────────
+describe('notaSobre10', () => {
+  it('si se aprueba con la mitad, es una regla de tres', () => {
+    expect([0, 2, 5, 8, 10].map(n => notaSobre10(n, 10))).toEqual([0, 2, 5, 8, 10])
+    expect(notaSobre10(13, 20)).toBe(6.5)
+  })
+
+  it('el 5 cae donde el examen pone el aprobado («De menor a mayor» pide 7 de 10)', () => {
+    expect([6, 7, 8, 9, 10].map(n => notaSobre10(n, 10, 7))).toEqual([4.3, 5, 6.7, 8.3, 10])
+  })
+
+  it('si hay que acertarlas todas, con una mal es un suspenso y sin ninguna mal, un 10', () => {
+    expect(notaSobre10(13, 14, 14)).toBe(4.6)
+    expect(notaSobre10(14, 14, 14)).toBe(10)
+  })
+
+  it('la nota nunca contradice el aprobado o suspenso que vio el alumno', () => {
+    for (let total = 1; total <= 60; total++) {
+      for (let pide = 1; pide <= total; pide++) {
+        let anterior = -1
+        for (let bien = 0; bien <= total; bien++) {
+          const nota = notaSobre10(bien, total, pide)
+          const caso = `${bien} de ${total}, se aprueba con ${pide}: ${nota}`
+          expect(suspenso(nota), caso).toBe(bien < pide)
+          expect(notaValida(nota) && nota >= anterior && parseNota(String(nota)) === nota, caso).toBe(true)
+          anterior = nota
+        }
+      }
+    }
+  })
+
+  it('sin aciertos o sin total no hay nota: es lo que pasa con los juegos', () => {
+    for (const [a, t, p] of [[undefined, undefined], [8, undefined], [undefined, 10], [8, 0], [NaN, 10], ['8', 10], [8, 10, null]]) {
+      expect(notaSobre10(a, t, p)).toBe(null)
+    }
+  })
+})
+
 // ── Traer al cuaderno una tarea de Tuthor ────────────────────────────────────
 // El riesgo aquí no es que falle: es que ponga una nota EQUIVOCADA y nadie lo
 // note. Por eso la mitad de estos tests comprueban lo que NO debe convertirse.
 describe('notaDeCompletion', () => {
-  const hecha = extra => ({ done: true, escala: 100, score: 80, ...extra })
+  it('trae la nota que lleva la entrega, sin mirar los puntos', () => {
+    expect(notaDeCompletion({ done: true, nota: 4.6, score: 130, passed: false })).toBe(4.6)
+    expect(notaDeCompletion({ done: true, nota: 0, score: 0, passed: false })).toBe(0)
+  })
 
-  it('un porcentaje se convierte dividiendo entre 10', () => {
-    expect(notaDeCompletion(hecha())).toBe(8)
-    expect(notaDeCompletion(hecha({ score: 100 }))).toBe(10)
-    expect(notaDeCompletion(hecha({ score: 0 }))).toBe(0)
-    expect(notaDeCompletion(hecha({ score: 55 }))).toBe(5.5)
+  it('un juego (nota: null) no trae nada, saque los puntos que saque', () => {
+    expect(notaDeCompletion({ done: true, nota: null, score: 350, passed: true }, { kind: 'catalog', gameId: 'numpath' })).toBe(null)
   })
 
   it('un examen con desarrollo sin corregir (revisado: false) no da nota todavía', () => {
     // Su nota es provisional: el desarrollo cuenta 0 hasta que lo puntúa el profesor.
-    expect(notaDeCompletion(hecha({ revisado: false }))).toBe(null)
-    expect(notaDeCompletion(hecha({ revisado: true }))).toBe(8)
+    expect(notaDeCompletion({ done: true, nota: 7, revisado: false })).toBe(null)
+    expect(notaDeCompletion({ done: true, nota: 7, revisado: true })).toBe(7)
+  })
+
+  it('una tarea sin hacer o con una nota imposible no da nota', () => {
+    expect(notaDeCompletion(undefined)).toBe(null)
+    expect(notaDeCompletion({ done: false, nota: 8 })).toBe(null)
+    for (const nota of [undefined, 'ocho', NaN, 11, -1]) expect(notaDeCompletion({ done: true, nota })).toBe(null)
+  })
+})
+
+// Entregas de antes de guardar la nota: solo `score` y `escala: 100`, que se
+// ponía a todas y en muchas era mentira.
+describe('notaDeCompletion con entregas antiguas', () => {
+  const antigua = (score, extra) => ({ done: true, escala: 100, score, ...extra })
+  const de = gameId => ({ kind: 'catalog', gameId })
+
+  it('un porcentaje de verdad se convierte dividiendo entre 10', () => {
+    expect(notaDeCompletion(antigua(80, { passed: true }), de('celula'))).toBe(8)
+    expect(notaDeCompletion(antigua(0, { passed: false }), de('celula'))).toBe(0)
+    expect(notaDeCompletion(antigua(55), { kind: 'quiz' })).toBe(5.5)
+  })
+
+  it('en los exámenes que guardaban aciertos × 100, un 2 de 10 es un 2 y no un 10', () => {
+    for (const id of ['tabla-periodica', 'matematicas-examen', 'geografia-examen', 'portadas-examen', 'punto-equilibrio']) {
+      expect(notaDeCompletion(antigua(200, { passed: false }), de(id)), id).toBe(2)
+      expect(notaDeCompletion(antigua(1000, { passed: true }), de(id)), id).toBe(10)
+    }
+  })
+
+  it('si eran puntos no se adivina: línea del tiempo, fechas, cálculo mental, música y juegos', () => {
+    for (const id of ['linea-temporal', 'juego-fechas', 'matematicas', 'musica', 'numpath', 'por-que-paso', 'no-existe']) {
+      expect(notaDeCompletion(antigua(90, { passed: true }), de(id)), id).toBe(null)
+    }
+  })
+
+  it('si lo que sale contradice el resultado que vio el alumno, tampoco', () => {
+    // 6 de 10 en «De menor a mayor», que pide 7: el alumno vio SUSPENSO
+    expect(notaDeCompletion(antigua(60, { passed: false }), de('menor-a-mayor-test'))).toBe(null)
+    expect(notaDeCompletion(antigua(40, { passed: true }), de('celula'))).toBe(null)
   })
 
   it('una finalización SIN marca de escala no se convierte', () => {
-    // Son las de antes de unificar la escala. Un "score: 800" de ExamenMC podía
-    // ser un 8 o un 800, y adivinar sería poner un 10 donde había un 1.
-    expect(notaDeCompletion({ done: true, score: 800 })).toBe(null)
-    expect(notaDeCompletion({ done: true, score: 100 })).toBe(null)
-    expect(notaDeCompletion({ done: true, escala: 10, score: 8 })).toBe(null)
+    // Son de antes de unificar la escala: un "score: 800" podía ser un 8 o un 800
+    expect(notaDeCompletion({ done: true, score: 800 }, de('celula'))).toBe(null)
+    expect(notaDeCompletion({ done: true, escala: 10, score: 8 }, de('celula'))).toBe(null)
   })
 
-  it('una tarea sin hacer o sin nota no da nota', () => {
-    expect(notaDeCompletion({ done: false, escala: 100, score: 80 })).toBe(null)
-    expect(notaDeCompletion(hecha({ score: null }))).toBe(null)
-    expect(notaDeCompletion(hecha({ score: 'ocho' }))).toBe(null)
-    expect(notaDeCompletion(hecha({ score: NaN }))).toBe(null)
-    expect(notaDeCompletion(undefined)).toBe(null)
-  })
-
-  it('un score fuera de rango se acota en vez de dar una nota imposible', () => {
-    expect(notaDeCompletion(hecha({ score: 150 }))).toBe(10)
-    expect(notaDeCompletion(hecha({ score: -20 }))).toBe(0)
-  })
-
-  it('lo que sale siempre es una nota válida del cuaderno', () => {
-    for (const score of [0, 1, 33, 50, 66, 99, 100]) {
-      expect(notaValida(notaDeCompletion(hecha({ score })))).toBe(true)
-    }
+  it('un score raro o fuera de rango no da una nota imposible', () => {
+    for (const score of [null, 'ocho', NaN]) expect(notaDeCompletion(antigua(score), de('celula'))).toBe(null)
+    expect(notaDeCompletion(antigua(150), de('celula'))).toBe(10)
+    expect(notaDeCompletion(antigua(-20), de('celula'))).toBe(0)
   })
 })
 
 describe('notasDeTarea', () => {
   const tarea = {
+    kind: 'catalog', gameId: 'celula',
     completions: {
-      a: { done: true, escala: 100, score: 90 },
-      b: { done: true, escala: 100, score: 40 },
+      a: { done: true, nota: 9, score: 90 },
+      b: { done: true, escala: 100, score: 40 },   // antigua, con porcentaje
       c: { done: false },                          // no la ha hecho
       d: { done: true, score: 700 },               // antigua, sin escala
     },

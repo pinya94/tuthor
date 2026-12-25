@@ -177,6 +177,8 @@ export default function TrayectoriaExamen() {
         game: 'trayectoria-examen',
         category: 'trayectoria-examen',
         score: pts,
+        aciertos: scoreRef.current,
+        total: TOTAL,
         coinsEarned,
         passed: scoreRef.current >= 5,
         timeSpent,
