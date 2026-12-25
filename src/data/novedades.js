@@ -10,6 +10,9 @@
 // Solo lo que nota quien usa Tuthor (nada de SEO, admin ni cambios internos).
 // El test novedades.test.js comprueba fechas, idiomas y que los juegos existen.
 export const NOVEDADES = [
+  { fecha: '2026-12-26', para: 'todos', emoji: '🔬', enlace: '/juegos/quien-es-quien/cientificas',
+    titulo: { es: '¿Quién es quién? de mujeres científicas', en: 'Who’s who? Women in science', ca: 'Qui és qui? de dones científiques' },
+    texto: { es: 'Pregunta, descarta y descubre a la científica secreta entre 24. Para el 11 de febrero hay también cartas, dibujos para colorear y una clase preparada.', en: 'Ask, rule out and find the secret scientist among 24. For 11 February there are also cards, colouring pages and a ready-made lesson.', ca: 'Pregunta, descarta i descobreix la científica secreta entre 24. Per a l’11 de febrer hi ha també cartes, dibuixos per pintar i una classe preparada.' } },
   { fecha: '2026-12-25', para: 'todos', emoji: '🎁', enlace: '/tienda',
     titulo: { es: 'Caja sorpresa gratis con tu cuenta', en: 'A free surprise box with your account', ca: 'Caixa sorpresa gratis amb el teu compte' },
     texto: { es: 'Dentro hay un avatar, un marco o un banner para el ranking, y siempre toca algo. Si ya tenías cuenta, la tuya te espera en la tienda. Y sin cuenta ya puedes entrar a probártelo todo.', en: 'There’s an avatar, a frame or a banner for the leaderboard inside, and you always get something. Already have an account? Yours is waiting in the shop. And you can now try everything on without an account.', ca: 'A dins hi ha un avatar, un marc o un banner per al rànquing, i sempre toca alguna cosa. Si ja tenies compte, la teva t’espera a la botiga. I sense compte ja pots entrar a emprovar-t’ho tot.' } },

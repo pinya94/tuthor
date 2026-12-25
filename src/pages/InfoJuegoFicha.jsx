@@ -8,6 +8,8 @@ import EnviarClase from '../components/EnviarClase'
 import DatosFicha from '../components/DatosFicha'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import CapturaJuego from '../components/CapturaJuego'
+import ClasePreparada from '../components/ClasePreparada'
+import { DIAS_SENALADOS } from '../data/diasSenalados'
 import { rutaCaptura } from '../lib/capturas'
 import { enParrafos, ideaPrincipal, recorta } from '../lib/lectura'
 import { rutaDeAlternativa } from '../lib/descubre'
@@ -149,6 +151,7 @@ export default function InfoJuegoFicha() {
               </span>
               <span className="text-teal-300 font-bold shrink-0">→</span>
             </Link>
+            {DIAS_SENALADOS.filter(d => d.juego.startsWith(`${ficha.path}/`)).map(d => <ClasePreparada key={d.id} dia={d} className="mt-4" />)}
           </section>
 
           {/* Alternativas */}

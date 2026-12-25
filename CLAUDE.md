@@ -12,6 +12,7 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - **`src/lib/exams.js`** — registro de exámenes (label, emoji, subject + `path`/`page` → ruta y meta automáticas). `route` solo para rutas hardcodeadas heredadas; `retired: true` para retirar sin perder etiquetas. No crear rutas hardcoded nuevas de exámenes.
 - **`src/lib/statsAggregation.js`** — SUBJECT_DEFS: las materias. `gameIds` se deriva de games.js (la lista manual es SOLO para ids de stats sin juego propio, p.ej. juego-fechas). Materia nueva = entrada aquí + hub + STATIC_META.
 - **`src/lib/topicCatalog.js`** — el modelo uniforme **materia → tema → formato → nivel**. `formato` es SIEMPRE la mecánica (Línea del Tiempo, NumPath…), nunca el nivel. Fuente única de qué combinaciones existen: la usan las páginas del alumno (deciden cómo se ve la tarjeta, no cuál está disponible), el selector de tareas del profesor y el enrutado/etiquetado. Ver `docs/nuevo-contenido.md` §3.
+- **`src/data/diasSenalados.js`** — clases preparadas para un día concreto (11 de febrero…): una entrada las pone en /recursos, en su tema, en el buscador y en el aviso del panel del profesor. Versiones de un juego (`VARIANTES`) y hojas para imprimir: `docs/nuevo-contenido.md` §6.
 
 ## Monedas
 

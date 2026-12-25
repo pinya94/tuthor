@@ -26,18 +26,13 @@ import SelectorNivel from '../components/SelectorNivel'
 import TerminarPartida from '../components/TerminarPartida'
 import { ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { Bombilla, Diana } from '../components/Iconos'
-import SEOHead from '../components/SEOHead'
+import SEOEstatico from '../components/SEOEstatico'
 
 const RUTA = '/juegos/quien-es-quien/cientificas'
 const ABANICO = ['merian', 'johnson', 'marie_curie', 'maathai', 'hipatia']
 const porId = id => CIENTIFICAS.find(c => c.id === id)
 
 const TITULO = { es: '¿Quién es quién? de mujeres científicas', en: 'Who’s who? Women in science', ca: 'Qui és qui? de dones científiques' }
-const META = {
-  es: ['¿Quién es quién? de mujeres científicas: juego online y cartas para imprimir', 'Juego de mujeres científicas para el 11 de febrero: pregunta, descarta y descubre a la científica secreta entre 24, de Hipatia a Wangari Maathai. Gratis y sin registro.'],
-  en: ['Who’s who? Women in science: online game and printable cards', 'A women in science game for 11 February: ask yes-or-no questions, rule them out and find the secret scientist among 24, from Hypatia to Wangari Maathai. Free, no sign-up.'],
-  ca: ['Qui és qui? de dones científiques: joc en línia i cartes per imprimir', 'Joc de dones científiques per a l’11 de febrer: pregunta, descarta i descobreix la científica secreta entre 24, d’Hipàtia a Wangari Maathai. Gratis i sense registre.'],
-}
 
 function IconoPregunta({ p }) {
   if (p.tipo === 'campo') return <IconoCampo campo={p.valor} className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -57,23 +52,101 @@ function Descubierta({ c, valor, ultima, onSeguir, lang, tr }) {
   useEffect(() => { boton.current?.focus({ preventScroll: true }) }, [])
   return (
     <div className="flex-1 grid place-items-center py-2">
-      <div className="w-full max-w-3xl rounded-2xl border border-white/10 bg-[#141b2e] overflow-hidden sm:grid sm:grid-cols-[minmax(0,17rem)_1fr]">
-        <RetratoCampo c={c} className="h-44 sm:h-full sm:min-h-[19rem] w-full" />
-        <div className="p-4 sm:p-6 text-left">
-          <p className="text-[#EDAE49] font-bold text-sm">{tr({ es: '¡La has encontrado!', en: 'You found her!', ca: 'L’has trobada!' })} +{valor} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}</p>
-          <h2 className="text-white font-black text-2xl sm:text-3xl leading-tight mt-0.5">{nombreDe(c, lang)}</h2>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/70 text-sm mt-1.5">
+      <div className="w-full max-w-3xl xl:max-w-5xl rounded-2xl border border-white/10 bg-[#141b2e] overflow-clip sm:grid sm:grid-cols-[minmax(0,17rem)_1fr] xl:grid-cols-[minmax(0,24rem)_1fr]">
+        <RetratoCampo c={c} className="h-44 [@media(max-height:700px)]:h-36 sm:h-full sm:min-h-[19rem] xl:min-h-[27rem] w-full" />
+        <div className="p-4 sm:p-6 xl:p-9 text-left self-center">
+          <p className="text-[#EDAE49] font-bold text-sm xl:text-lg">{tr({ es: '¡La has encontrado!', en: 'You found her!', ca: 'L’has trobada!' })} +{valor} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}</p>
+          <h2 className="text-white font-black text-2xl sm:text-3xl xl:text-[2.6rem] leading-tight mt-0.5">{nombreDe(c, lang)}</h2>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-white/70 text-sm xl:text-lg mt-1.5">
             <EtiquetasCampo c={c} />
             <span>{camposDe(c, lang)}</span><span aria-hidden="true">·</span><span>{LUGARES[c.pais].nombre[lang]}, {cuandoDe(c, lang)}</span>
             {c.nobel && <span className="inline-flex items-center gap-1"><MedallaNobel className="w-4 h-4" />{tr({ es: 'Premio Nobel', en: 'Nobel Prize', ca: 'Premi Nobel' })}</span>}
           </p>
-          <p className="text-white font-semibold text-[15px] sm:text-base leading-relaxed mt-3">{c.pista[lang]}</p>
-          <p className="text-white/75 text-[14.5px] sm:text-[15px] leading-relaxed mt-2">{c.bio[lang]}</p>
-          <button ref={boton} type="button" onClick={onSeguir}
-            className="mt-4 w-full sm:w-auto sm:px-8 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-base py-3 rounded-xl transition-colors">
-            {ultima ? tr({ es: 'Ver el resultado', en: 'See the result', ca: 'Veure el resultat' }) : tr({ es: 'Siguiente científica', en: 'Next scientist', ca: 'Següent científica' })} →
-          </button>
+          <p className="text-white font-semibold text-[15px] sm:text-base xl:text-[1.35rem] leading-relaxed xl:leading-snug mt-3 xl:mt-5">{c.pista[lang]}</p>
+          <p className="text-white/80 text-[14.5px] sm:text-[15px] xl:text-[1.2rem] leading-relaxed mt-2 xl:mt-3">{c.bio[lang]}</p>
+          {/* En un móvil bajo la historia no cabe entera: el botón se queda a la vista */}
+          <div className="mt-2 sm:mt-4 xl:mt-7 max-sm:sticky max-sm:bottom-0 max-sm:-mx-4 max-sm:-mb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-4 max-sm:bg-[#141b2e]">
+            <button ref={boton} type="button" onClick={onSeguir}
+              className="w-full sm:w-auto sm:px-8 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-base xl:text-lg py-3 xl:py-3.5 rounded-xl transition-colors">
+              {ultima ? tr({ es: 'Ver el resultado', en: 'See the result', ca: 'Veure el resultat' }) : tr({ es: 'Siguiente científica', en: 'Next scientist', ca: 'Següent científica' })} →
+            </button>
+          </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+// Qué se pregunta, qué ha contestado y qué hay que tachar. En el móvil va debajo
+// del tablero y mide siempre lo mismo: si no, las cartas cambiarían de sitio
+// entre una pregunta y la siguiente.
+function Panel({ sabido, pista, tachando, actual, datos, porTachar, quedan, mano, aviso, senalando, valor, fase, lang, tr, onPregunta, onPista, onSenalar }) {
+  const boton = 'flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 hover:border-white/40 px-2 py-2 xl:py-2.5 text-white/85 hover:text-white font-bold text-[13px] xl:text-[15px] transition-colors'
+  return (
+    <div className="lg:w-[20rem] xl:w-[22rem] 2xl:w-[26rem] shrink-0 sticky bottom-0 lg:static -mx-2.5 sm:mx-0 px-2.5 sm:px-0 pt-1 pb-1.5 lg:p-0 bg-[#0b1020]/95 lg:bg-transparent">
+      <div className="lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#141b2e] lg:p-4 xl:p-5 lg:h-full flex flex-col">
+        {sabido.length > 0 && (
+          <ul className="flex lg:flex-wrap gap-1 xl:gap-1.5 mb-1.5 lg:mb-4 overflow-x-auto [scrollbar-width:none]" aria-label={tr({ es: 'Lo que ya sabes', en: 'What you know', ca: 'El que ja saps' })}>
+            {[...sabido].reverse().map(({ p, si }) => (
+              <li key={claveDe(p)} className={`shrink-0 rounded-md px-1.5 xl:px-2 py-0.5 text-[11.5px] sm:text-[12.5px] xl:text-[14px] font-semibold ${si ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/[0.07] text-white/65'}`}>
+                <span aria-hidden="true">{si ? '✓' : '✗'}</span><span className="sr-only">{si ? tr({ es: 'sí', en: 'yes', ca: 'sí' }) : 'no'}</span> {textoSabido(p, lang)}
+              </li>
+            ))}
+          </ul>
+        )}
+        {pista && <p className="mb-1.5 lg:mb-4 rounded-lg border border-amber-300/30 bg-amber-300/10 px-2.5 py-1.5 xl:px-3.5 xl:py-2.5 text-white text-[12.5px] sm:text-sm xl:text-base leading-snug">{pista}</p>}
+
+        <div className={`${pista ? 'min-h-[6rem]' : 'min-h-[7.6rem]'} sm:min-h-[8.5rem] lg:min-h-0`} aria-live="polite">
+          {fase === 'hallada' ? (
+            <p className="text-[#EDAE49] font-black text-2xl xl:text-4xl py-3">{tr({ es: '¡Es ella!', en: 'It’s her!', ca: 'És ella!' })}</p>
+          ) : senalando ? (
+            <p className="text-amber-200 font-bold text-base xl:text-xl leading-snug py-1.5">{tr({ es: 'Toca a la que crees que es', en: 'Tap the one you think it is', ca: 'Toca la que creus que és' })}</p>
+          ) : tachando ? (
+            <>
+              <p className="text-white/80 text-sm sm:text-base xl:text-xl font-semibold leading-snug">{textoPregunta(actual.p, lang)}</p>
+              <div className="flex lg:block items-center gap-3">
+                <b className={`block text-4xl lg:text-6xl xl:text-7xl font-black leading-none lg:my-3 ${actual.si ? 'text-emerald-300' : 'text-rose-300'}`}>{actual.si ? tr({ es: 'Sí', en: 'Yes', ca: 'Sí' }) : 'No'}</b>
+                <p className="text-white font-semibold text-[13.5px] sm:text-[15px] xl:text-lg leading-snug">
+                  {datos
+                    ? <>{tr({ es: 'Tacha a', en: 'Cross out', ca: 'Ratlla' })} {aQuienTachar(actual.p, actual.si, lang)}</>
+                    : tr({ es: 'Tacha a las que no encajan', en: 'Cross out those who don’t fit', ca: 'Ratlla les que no hi encaixen' })}
+                  <span className="block text-white/60 font-normal text-xs sm:text-[13px] xl:text-base">{porTachar.length === 1 ? tr({ es: 'Te falta 1', en: '1 to go', ca: 'Te’n falta 1' }) : tr({ es: `Te faltan ${porTachar.length}`, en: `${porTachar.length} to go`, ca: `Te’n falten ${porTachar.length}` })}</span>
+                </p>
+              </div>
+              {aviso && <p role="status" className="mt-1 lg:mt-3 rounded-lg bg-rose-400/15 text-rose-100 px-2.5 py-1 xl:py-2 text-[12.5px] sm:text-sm xl:text-base font-semibold leading-snug">{aviso.texto}</p>}
+            </>
+          ) : (
+            <>
+              <p className={`font-bold text-sm sm:text-base xl:text-lg leading-snug mb-1.5 xl:mb-3 ${aviso ? 'text-rose-200' : pista ? 'text-white max-sm:hidden' : 'text-white'}`}>
+                {aviso ? aviso.texto : sabido.length
+                  ? tr({ es: `Quedan ${quedan.length}. ¿Qué preguntas ahora?`, en: `${quedan.length} left. What will you ask now?`, ca: `En queden ${quedan.length}. Què preguntes ara?` })
+                  : tr({ es: 'Elige la pregunta que más descarte', en: 'Pick the question that rules out the most', ca: 'Tria la pregunta que més descarti' })}
+              </p>
+              <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 sm:gap-2 xl:gap-2.5">
+                {mano.map(p => (
+                  <button key={claveDe(p)} type="button" onClick={() => onPregunta(p)}
+                    className="flex items-center gap-2 xl:gap-3 rounded-xl border border-white/15 bg-[#1b2440] hover:border-[#EDAE49] hover:bg-[#222d4f] px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2.5 xl:py-3.5 text-left text-white font-bold text-[12.5px] sm:text-[15px] xl:text-[17px] leading-tight transition-colors min-h-[2.75rem]">
+                    <IconoPregunta p={p} />{textoPregunta(p, lang)}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {fase !== 'hallada' && (
+          <div className="flex lg:flex-col items-center lg:items-stretch gap-2 mt-1.5 lg:mt-auto lg:pt-4">
+            {senalando
+              ? <button type="button" onClick={() => onSenalar(false)} className={boton}>{tr({ es: 'Mejor pregunto otra cosa', en: 'I’d rather ask again', ca: 'Millor pregunto una altra cosa' })}</button>
+              : (
+                <>
+                  {!pista && <button type="button" onClick={onPista} className={boton}><Bombilla className="w-4 h-4 xl:w-5 xl:h-5" />{tr({ es: 'Pista: qué hizo', en: 'Clue: what she did', ca: 'Pista: què va fer' })}</button>}
+                  <button type="button" onClick={() => onSenalar(true)} className={boton}><Diana className="w-4 h-4 xl:w-5 xl:h-5" />{tr({ es: 'Ya sé quién es', en: 'I know who it is', ca: 'Ja sé qui és' })}</button>
+                </>
+              )}
+            <p className="shrink-0 lg:order-first text-white/60 text-xs xl:text-base tabular-nums text-right lg:text-left leading-tight">{tr({ es: 'Vale', en: 'Worth', ca: 'Val' })} <b className="block lg:inline text-white text-base xl:text-xl font-black">{valor}</b><span className="hidden lg:inline"> {tr({ es: 'puntos', en: 'points', ca: 'punts' })}</span></p>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -182,6 +255,7 @@ export default function QuienEsQuienCientificas() {
       else if (!q.some(x => responde(actual.p, x) !== actual.si)) pasaTurno(q, v)
       return
     }
+    if (fase === 'pregunta') return setAviso({ id: null, texto: tr({ es: 'Primero elige una pregunta', en: 'Pick a question first', ca: 'Primer tria una pregunta' }) })
     if (fase !== 'tacha') return
     if (responde(actual.p, c) === actual.si) { // encaja: se queda
       setAviso({ id: c.id, texto: `${tr({ es: 'Se queda', en: 'She stays', ca: 'Es queda' })}: ${porQueSeQueda(actual.p, c, lang)}` })
@@ -205,7 +279,7 @@ export default function QuienEsQuienCientificas() {
     abreRonda(ronda.n + 1, nivel)
   }
 
-  const seo = <SEOHead title={META[lang][0]} description={META[lang][1]} path={RUTA} />
+  const seo = <SEOEstatico path={RUTA} />
 
   if (pantalla === 'intro') return <Intro seo={seo} nivel={nivel} setNivel={setNivel} empieza={empieza} lang={lang} tr={tr} localPath={localPath} />
 
@@ -229,7 +303,7 @@ export default function QuienEsQuienCientificas() {
             ca: `He descobert ${halladas.length} científiques a Qui és qui? 🔬 Quantes preguntes necessites tu? https://www.tuthor.es/ca${RUTA}`,
           })}
           onPlayAgain={() => empieza(nivel)}
-          secondaryActions={[{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(location.state?.backPath ?? '/juegos')) }]}
+          secondaryActions={[{ label: tr({ es: 'Las historias de las 24', en: 'The stories of all 24', ca: 'Les històries de les 24' }), onClick: () => navigate(localPath('/recursos/cientificas#cientificas')) }, { label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(location.state?.backPath ?? '/juegos')) }]}
         >
           {halladas.length > 0 && (
             <ul className="mt-5 grid grid-cols-5 gap-1.5">
@@ -258,13 +332,13 @@ export default function QuienEsQuienCientificas() {
   const tachando = fase === 'tacha' && !senalando
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-[1240px] min-h-[calc(100vh-4rem)] supports-[height:1dvh]:min-h-[calc(100dvh-4rem)] flex flex-col px-2.5 sm:px-6 py-2 sm:py-3">
+    <div className="relative z-10 mx-auto w-full max-w-[1240px] 2xl:max-w-[1560px] min-h-[calc(100vh-4rem)] supports-[height:1dvh]:min-h-[calc(100dvh-4rem)] flex flex-col px-2.5 sm:px-6 py-2 sm:py-3">
       {seo}
       <div className="flex items-start justify-between gap-3 mb-1 sm:mb-2">
         <SelectorNivel niveles={NIVELES} nivel={nivel} puntos={puntos} onCambiar={n => empieza(n)} />
         <div className="text-right leading-tight shrink-0">
           <p className="text-white font-black text-sm sm:text-base tabular-nums">{puntos} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}</p>
-          <p className="text-white/55 text-xs">{tr({ es: `Científica ${ronda.n} de ${RONDAS}`, en: `Scientist ${ronda.n} of ${RONDAS}`, ca: `Científica ${ronda.n} de ${RONDAS}` })} · <TerminarPartida onTerminar={() => setPantalla('fin')} /></p>
+          <p className="text-white/55 text-xs"><span className="hidden sm:inline">{tr({ es: 'Científica', en: 'Scientist', ca: 'Científica' })} </span>{tr({ es: `${ronda.n} de ${RONDAS}`, en: `${ronda.n} of ${RONDAS}`, ca: `${ronda.n} de ${RONDAS}` })} · <TerminarPartida onTerminar={() => setPantalla('fin')} /></p>
         </div>
       </div>
 
@@ -272,84 +346,16 @@ export default function QuienEsQuienCientificas() {
         <Descubierta c={ronda.secreta} valor={halladas[halladas.length - 1]?.valor ?? 0} ultima={ronda.n >= RONDAS} onSeguir={sigue} lang={lang} tr={tr} />
       ) : (
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2.5 lg:gap-5">
-          {/* El tablero llena lo que deja libre el panel: cabe en un móvil y en un proyector */}
-          <div className={`flex-1 min-h-0 grid gap-1.5 sm:gap-2.5 grid-cols-3 auto-rows-[minmax(6.1rem,1fr)] sm:auto-rows-[minmax(8.500rem,1fr)] ${ronda.tablero.length > 9 ? 'sm:grid-cols-4' : ''}`}>
+          {/* El tablero llena lo que deja libre el panel: cabe en un móvil (con poca
+              altura, en cuatro columnas) y en un proyector */}
+          <div className={`flex-1 min-h-0 grid gap-1.5 sm:gap-2.5 grid-cols-3 auto-rows-[minmax(5.6rem,1fr)] sm:auto-rows-[minmax(8.5rem,1fr)] ${ronda.tablero.length > 9 ? 'sm:grid-cols-4 [@media(max-height:779px)]:grid-cols-4' : ''}`}>
             {ronda.tablero.map(c => (
-              <Carta key={c.id} c={c} lang={lang} tr={tr} datos={datos} estado={estadoDe(c)} onClick={() => toca(c)} disabled={fase === 'hallada' || (fase === 'pregunta' && !senalando)} />
+              <Carta key={c.id} c={c} lang={lang} tr={tr} datos={datos} estado={estadoDe(c)} onClick={() => toca(c)} disabled={fase === 'hallada'} />
             ))}
           </div>
 
-          <div className="lg:w-[21rem] shrink-0 lg:self-stretch sticky bottom-0 lg:static -mx-2.5 sm:mx-0 px-2.5 sm:px-0 py-2 lg:py-0 bg-[#0b1020]/95 lg:bg-transparent">
-            <div className="lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#141b2e] lg:p-4 lg:h-full lg:flex lg:flex-col">
-              {sabido.length > 0 && (
-                <ul className="flex flex-wrap gap-1 mb-2" aria-label={tr({ es: 'Lo que ya sabes', en: 'What you know', ca: 'El que ja saps' })}>
-                  {sabido.map(({ p, si }) => (
-                    <li key={claveDe(p)} className={`rounded-md px-1.5 py-0.5 text-[11.5px] sm:text-[12.5px] font-semibold ${si ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/[0.07] text-white/65'}`}>
-                      <span aria-hidden="true">{si ? '✓' : '✗'}</span><span className="sr-only">{si ? tr({ es: 'sí', en: 'yes', ca: 'sí' }) : 'no'}</span> {textoSabido(p, lang)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {pista && <p className="mb-2 rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-white text-[13px] sm:text-sm leading-snug">{ronda.secreta.pista[lang]}</p>}
-
-              {tachando ? (
-                <div className="lg:flex-1" aria-live="polite">
-                  <p className="text-white/80 text-sm sm:text-base font-semibold leading-snug">{textoPregunta(actual.p, lang)}</p>
-                  <p className="flex items-center gap-3 mt-0.5">
-                    <b className={`text-3xl sm:text-4xl font-black ${actual.si ? 'text-emerald-300' : 'text-rose-300'}`}>{actual.si ? tr({ es: 'Sí', en: 'Yes', ca: 'Sí' }) : 'No'}</b>
-                    <span className="text-white text-[13.5px] sm:text-[15px] leading-snug">
-                      {datos
-                        ? <>{tr({ es: 'Tacha a', en: 'Cross out', ca: 'Ratlla' })} {aQuienTachar(actual.p, actual.si, lang)}</>
-                        : tr({ es: 'Tacha a las que no encajan', en: 'Cross out those who don’t fit', ca: 'Ratlla les que no hi encaixen' })}
-                      <span className="block text-white/55 text-xs sm:text-[13px]">{porTachar.length === 1 ? tr({ es: 'Te falta 1', en: '1 to go', ca: 'Te’n falta 1' }) : tr({ es: `Te faltan ${porTachar.length}`, en: `${porTachar.length} to go`, ca: `Te’n falten ${porTachar.length}` })}</span>
-                    </span>
-                  </p>
-                </div>
-              ) : fase === 'hallada' ? (
-                <p className="text-[#EDAE49] font-black text-lg sm:text-xl py-3">{tr({ es: '¡Es ella!', en: 'It’s her!', ca: 'És ella!' })}</p>
-              ) : senalando ? (
-                <p className="text-amber-200 font-bold text-sm sm:text-base py-1.5">{tr({ es: 'Toca a la que crees que es', en: 'Tap the one you think it is', ca: 'Toca la que creus que és' })}</p>
-              ) : (
-                <>
-                  <p className="text-white font-bold text-sm sm:text-base mb-1.5">
-                    {sabido.length
-                      ? tr({ es: `Quedan ${quedan.length}. ¿Qué preguntas ahora?`, en: `${quedan.length} left. What will you ask now?`, ca: `En queden ${quedan.length}. Què preguntes ara?` })
-                      : tr({ es: 'Elige la pregunta que más descarte', en: 'Pick the question that rules out the most', ca: 'Tria la pregunta que més descarti' })}
-                  </p>
-                  <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 sm:gap-2">
-                    {mano.map(p => (
-                      <button key={claveDe(p)} type="button" onClick={() => pregunta(p)}
-                        className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#1b2440] hover:border-[#EDAE49] hover:bg-[#222d4f] px-2.5 sm:px-3.5 py-2 sm:py-3 text-left text-white font-bold text-[12.5px] sm:text-[15px] leading-tight transition-colors min-h-[2.75rem]">
-                        <IconoPregunta p={p} />{textoPregunta(p, lang)}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {aviso && <p role="status" className="mt-1.5 rounded-lg bg-rose-400/15 text-rose-100 px-3 py-1.5 text-[13px] sm:text-sm font-semibold">{aviso.texto}</p>}
-
-              {fase !== 'hallada' && (
-                <div className="flex items-center gap-2 mt-2 lg:mt-auto lg:pt-3">
-                  {senalando ? (
-                    <button type="button" onClick={() => setSenalando(false)} className="flex-1 rounded-xl border border-white/15 px-3 py-2 text-white/75 hover:text-white font-bold text-[13px]">{tr({ es: 'Mejor pregunto otra cosa', en: 'I’d rather ask again', ca: 'Millor pregunto una altra cosa' })}</button>
-                  ) : (
-                    <>
-                      {!pista && (
-                        <button type="button" onClick={pidePista} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 hover:border-white/40 px-2 py-2 text-white/85 hover:text-white font-bold text-[13px]">
-                          <Bombilla className="w-4 h-4" />{tr({ es: 'Pista: qué hizo', en: 'Clue: what she did', ca: 'Pista: què va fer' })}
-                        </button>
-                      )}
-                      <button type="button" onClick={() => { setSenalando(true); setAviso(null) }} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 hover:border-white/40 px-2 py-2 text-white/85 hover:text-white font-bold text-[13px]">
-                        <Diana className="w-4 h-4" />{tr({ es: 'Ya sé quién es', en: 'I know who it is', ca: 'Ja sé qui és' })}
-                      </button>
-                    </>
-                  )}
-                  <span className="shrink-0 text-white/55 text-xs tabular-nums text-right leading-tight">{tr({ es: 'Vale', en: 'Worth', ca: 'Val' })}<b className="block text-white text-base font-black">{valor}</b></span>
-                </div>
-              )}
-            </div>
-          </div>
+          <Panel {...{ sabido, pista: pista && ronda.secreta.pista[lang], tachando, actual, datos, porTachar, quedan, mano, aviso, senalando, valor, fase, lang, tr }}
+            onPregunta={pregunta} onPista={pidePista} onSenalar={si => { setSenalando(si); setAviso(null) }} />
         </div>
       )}
     </div>
@@ -373,7 +379,7 @@ function Intro({ seo, nivel, setNivel, empieza, lang, tr, localPath }) {
     <div className="relative z-10 px-4 py-6 sm:py-8">
       {seo}
       <div className="max-w-lg mx-auto">
-        <div className="flex justify-center items-end mb-5" aria-hidden="true">
+        <div className="flex justify-center items-end mb-8" aria-hidden="true">
           {ABANICO.map((id, i) => (
             <span key={id} className="w-[21%] max-w-[104px] -mx-1.5 rounded-xl overflow-hidden border-2 border-[#0b1020] shadow-lg shadow-black/40"
               style={{ transform: `rotate(${(i - 2) * 7}deg) translateY(${Math.abs(i - 2) * 9 - (i === 2 ? 6 : 0)}px)`, zIndex: 5 - Math.abs(i - 2) }}>

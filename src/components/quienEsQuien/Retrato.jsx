@@ -466,7 +466,9 @@ function Edad({ edad, extras, my, som }) {
   )
 }
 
-export default function Retrato({ p, className = '' }) {
+// entero: la cara cabe siempre, aunque sobre fondo a los lados (cartas apaisadas);
+// si no, llena el hueco y recorta por abajo
+export default function Retrato({ p, className = '', entero = false }) {
   const r = RASGOS[p.id] ?? {}
   const cara = CARAS[p.id] ?? { forma: 'oval', nariz: 'recta', ojos: 'normal', iris: 'marron', cejas: 'recta', boca: 'fina', edad: 0, extras: [] }
   const mujer = p.atributos?.genero === 'mujer'
@@ -486,7 +488,7 @@ export default function Retrato({ p, className = '' }) {
   // Con sombrero o pelo alto el encuadre se aleja para que quepa; si no, se acerca
   const alto = Boolean(r.som) || ['alborotado', 'moño', 'empolvado'].includes(pelo)
   return (
-    <svg viewBox={alto ? '12 3 76 82' : '16 11.6 68 73.4'} preserveAspectRatio="xMidYMin slice" className={className} style={{ '--piel': piel }} aria-hidden="true">
+    <svg viewBox={alto ? '12 3 76 82' : '16 11.6 68 73.4'} preserveAspectRatio={entero ? 'xMidYMax meet' : 'xMidYMin slice'} className={className} style={{ '--piel': piel }} aria-hidden="true">
       <g transform="translate(0 -5)"><Ropa ropa={r.ropa ?? (mujer ? 'vestido' : 'camisa')} c={r.cropa} mujer={mujer} /></g>
       <g transform={`translate(50 0) scale(${F.k} 1) translate(-50 0)`}>
         {!velo && <PeloDetras pelo={pelo} c={cPelo} />}

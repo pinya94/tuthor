@@ -33,13 +33,13 @@ export const LUGARES = {
   austria:   { europa: true, nombre: T('Austria', 'Austria', 'Àustria'), en: T('en Austria', 'in Austria', 'a Àustria') },
   china:     { europa: false, nombre: T('China', 'China', 'Xina'), en: T('en China', 'in China', 'a la Xina') },
   egipto:    { europa: false, nombre: T('Egipto', 'Egypt', 'Egipte'), en: T('en Egipto', 'in Egypt', 'a Egipte') },
-  eeuu:      { europa: false, nombre: T('Estados Unidos', 'United States', 'Estats Units'), en: T('en Estados Unidos', 'in the United States', 'als Estats Units') },
+  eeuu:      { europa: false, nombre: T('Estados Unidos', 'United States', 'Estats Units'), corto: T('EE. UU.', 'USA', 'EUA'), en: T('en Estados Unidos', 'in the United States', 'als Estats Units') },
   espana:    { europa: true, nombre: T('España', 'Spain', 'Espanya'), en: T('en España', 'in Spain', 'a Espanya') },
   francia:   { europa: true, nombre: T('Francia', 'France', 'França'), en: T('en Francia', 'in France', 'a França') },
   italia:    { europa: true, nombre: T('Italia', 'Italy', 'Itàlia'), en: T('en Italia', 'in Italy', 'a Itàlia') },
   kenia:     { europa: false, nombre: T('Kenia', 'Kenya', 'Kenya'), en: T('en Kenia', 'in Kenya', 'a Kenya') },
   polonia:   { europa: true, nombre: T('Polonia', 'Poland', 'Polònia'), en: T('en Polonia', 'in Poland', 'a Polònia') },
-  uk:        { europa: true, nombre: T('Reino Unido', 'United Kingdom', 'Regne Unit'), en: T('en el Reino Unido', 'in the United Kingdom', 'al Regne Unit') },
+  uk:        { europa: true, nombre: T('Reino Unido', 'United Kingdom', 'Regne Unit'), corto: T('R. Unido', 'UK', 'R. Unit'), en: T('en el Reino Unido', 'in the United Kingdom', 'al Regne Unit') },
 }
 
 // Con qué seguir después de cada una: un tema o un juego de Tuthor
@@ -95,9 +95,9 @@ export const CIENTIFICAS = [
     ano: 1706, pais: 'francia', campos: ['fisica', 'mates'], sigue: '/estudiar/fisica/energia',
     tema: T('la energía', 'energy', 'l’energia'),
     pista: T('Tradujo al francés el gran libro de Newton, y su traducción todavía se lee.', 'She translated Newton’s great book into French, and her translation is still read.', 'Va traduir al francès el gran llibre de Newton, i la seva traducció encara es llegeix.'),
-    bio: T('También defendió, con experimentos de bolas que caen sobre arcilla, que si algo va el doble de rápido lleva cuatro veces más energía. Terminó la traducción poco antes de morir, con 42 años.',
+    bio: T('También defendió, con experimentos de bolas que caen sobre arcilla, que si algo va el doble de rápido lleva el cuádruple de energía. Terminó la traducción poco antes de morir, con 42 años.',
       'She also argued, using experiments with balls dropped onto clay, that something moving twice as fast carries four times as much energy. She finished the translation shortly before she died, aged 42.',
-      'També va defensar, amb experiments de boles que cauen sobre argila, que si una cosa va el doble de ràpid porta quatre vegades més energia. Va acabar la traducció poc abans de morir, amb 42 anys.'),
+      'També va defensar, amb experiments de boles que cauen sobre argila, que si una cosa va el doble de ràpid porta el quàdruple d’energia. Va acabar la traducció poc abans de morir, amb 42 anys.'),
   },
   {
     id: 'casamayor', nombre: 'María Andresa Casamayor', color: '#9a3412',
@@ -167,9 +167,9 @@ export const CIENTIFICAS = [
     ano: 1882, pais: 'alemania', campos: ['mates'], sigue: '/estudiar/matematicas/algebra',
     tema: T('álgebra y simetrías', 'algebra and symmetry', 'àlgebra i simetries'),
     pista: T('Demostró que detrás de cada simetría hay algo que nunca cambia, como la energía.', 'She proved that behind every symmetry there is something that never changes, such as energy.', 'Va demostrar que darrere de cada simetria hi ha alguna cosa que no canvia mai, com l’energia.'),
-    bio: T('Durante años dio clase en la universidad sin cobrar y con el nombre de un compañero en el cartel, porque no dejaban enseñar a una mujer. Su teorema lo usan hoy todos los físicos.',
-      'For years she lectured at the university without pay and with a colleague’s name on the notice, because a woman was not allowed to teach. Today every physicist uses her theorem.',
-      'Durant anys va fer classe a la universitat sense cobrar i amb el nom d’un company al cartell, perquè no deixaven ensenyar a una dona. El seu teorema el fan servir avui tots els físics.'),
+    bio: T('Durante años dio clase en la universidad sin cobrar y con el nombre de un compañero en el cartel, porque no dejaban enseñar a una mujer. Su teorema se usa hoy en toda la física.',
+      'For years she lectured at the university without pay and with a colleague’s name on the notice, because a woman was not allowed to teach. Her theorem is used today throughout physics.',
+      'Durant anys va fer classe a la universitat sense cobrar i amb el nom d’un company al cartell, perquè no deixaven ensenyar a una dona. El seu teorema es fa servir avui a tota la física.'),
   },
   {
     id: 'ruiz_robles', nombre: 'Ángela Ruiz Robles', color: '#9d174d',
@@ -266,9 +266,9 @@ export const CIENTIFICAS = [
     ano: 1938, pais: 'espana', campos: ['bio', 'quimica'], sigue: '/estudiar/biologia/genetica',
     tema: T('copiar el ADN', 'copying DNA', 'copiar l’ADN'),
     pista: T('Descubrió en un virus una proteína que sirve para copiar el ADN millones de veces.', 'In a virus, she discovered a protein that can copy DNA millions of times.', 'Va descobrir en un virus una proteïna que serveix per copiar l’ADN milions de vegades.'),
-    bio: T('Con ella basta una muestra diminuta para analizar un ADN: se usa en hospitales, en la policía científica y en arqueología. Nació en Asturias, trabajó en Nueva York con Severo Ochoa y volvió a España para investigar y enseñar.',
+    bio: T('Gracias a ella, una muestra diminuta ya sirve para analizar un ADN: se usa en hospitales, en la policía científica y en arqueología. Nació en Asturias, trabajó en Nueva York con Severo Ochoa y volvió a España para investigar y enseñar.',
       'Thanks to it, a tiny sample is enough to analyse DNA: it is used in hospitals, in forensic science and in archaeology. She was born in Asturias, worked in New York with Severo Ochoa and came back to Spain to do research and teach.',
-      'Amb ella n’hi ha prou amb una mostra minúscula per analitzar un ADN: es fa servir en hospitals, a la policia científica i en arqueologia. Va néixer a Astúries, va treballar a Nova York amb Severo Ochoa i va tornar a Espanya per investigar i ensenyar.'),
+      'Gràcies a ella, una mostra minúscula ja serveix per analitzar un ADN: es fa servir en hospitals, a la policia científica i en arqueologia. Va néixer a Astúries, va treballar a Nova York amb Severo Ochoa i va tornar a Espanya per investigar i ensenyar.'),
   },
   {
     id: 'maathai', nombre: 'Wangari Maathai', color: '#15803d', nobel: true,

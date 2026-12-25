@@ -15,6 +15,8 @@ import EstadoValidacionProfe from '../components/EstadoValidacionProfe'
 import { Trofeo } from '../components/Iconos'
 import PasaloDepartamento from '../components/PasaloDepartamento'
 import { esVueltaDeNavidad } from '../lib/fechasClase'
+import ClasePreparada from '../components/ClasePreparada'
+import { DIAS_SENALADOS, diaQueSeAcerca } from '../data/diasSenalados'
 
 const PESTANAS = [
   { id: 'clases', Icono: Pizarra, fondo: 'bg-teal-500/12', label: { es: 'Mis clases', en: 'My classes', ca: 'Les meves classes' } },
@@ -36,6 +38,7 @@ export default function ProfesorPanel() {
   const [copiedCode, setCopiedCode] = useState('')
   const [waitingPayment, setWaitingPayment] = useState(false)
   const [vuelta] = useState(() => esVueltaDeNavidad())
+  const [diaCerca] = useState(() => diaQueSeAcerca())
   const [examenPedido] = useState(() => new URLSearchParams(window.location.search).get('examen'))
   // La pestaña vive en la URL (?tab=): así la barra lateral (SideNav) puede
   // llevar directo a «Jugar con la clase» o «Mis exámenes», también estando
@@ -186,6 +189,7 @@ export default function ProfesorPanel() {
               {tr({ es: 'Ver todos los recursos →', en: 'See all resources →', ca: 'Veure tots els recursos →' })}
             </Link>
           </div>
+          <div className="grid gap-4 mb-8">{DIAS_SENALADOS.map(d => <ClasePreparada key={d.id} dia={d} />)}</div>
           <RecursosImprimibles />
         </>
       ) : (
@@ -215,6 +219,8 @@ export default function ProfesorPanel() {
           </span>
         </span>
       </button>
+
+      {diaCerca && <ClasePreparada dia={diaCerca} className="mb-6" />}
 
       <form onSubmit={handleCreate} className="flex gap-2 mb-8">
         <input type="text" required value={newName} onChange={e => setNewName(e.target.value)}
