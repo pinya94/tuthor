@@ -136,13 +136,14 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
 }
 
 // Sin región (entrada directa o desde el buscador): se explica el examen y se
-// elige una. El key reinicia el examen entero al cambiar de región.
+// elige una. El key reinicia el examen entero al cambiar de región y al repetir.
 export default function GeoRushExamen() {
   const location = useLocation()
   const navigate = useNavigate()
   const { tr } = useLang()
+  const [intento, setIntento] = useState(1)
   const region = location.state?.region
-  if (REGION_FILTER[region]) return <GeoRushPartida key={region} />
+  if (REGION_FILTER[region]) return <GeoRushPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de países por pistas — GeoRush', en: 'Guess the country from clues — GeoRush exam', ca: 'Examen de països per pistes — GeoRush' })}
@@ -165,7 +166,7 @@ export default function GeoRushExamen() {
   )
 }
 
-function GeoRushPartida() {
+function GeoRushPartida({ onRepetir }) {
   const { lang, localPath } = useLang()
   const { user } = useAuth()
   const location = useLocation()
@@ -314,7 +315,7 @@ function GeoRushPartida() {
             </div>
           </div>
 
-          <button onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFase('jugando'); iniciarPais(0) }}
+          <button onClick={onRepetir}
             className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {en ? 'Retake exam' : 'Repetir examen'}
           </button>

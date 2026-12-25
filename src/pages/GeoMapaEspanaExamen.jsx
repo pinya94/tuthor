@@ -82,7 +82,13 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey, lang
   )
 }
 
+// El key reinicia el examen entero al repetir.
 export default function GeoMapaEspanaExamen() {
+  const [intento, setIntento] = useState(1)
+  return <Examen key={intento} onRepetir={() => setIntento(n => n + 1)} />
+}
+
+function Examen({ onRepetir }) {
   const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const location = useLocation()
@@ -201,7 +207,7 @@ export default function GeoMapaEspanaExamen() {
               ))}
             </div>
           </div>
-          <button onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFase('jugando'); iniciar() }}
+          <button onClick={onRepetir}
             className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
           </button>
