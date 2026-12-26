@@ -3,20 +3,7 @@
 // (AvatarFrame, casilla de la tienda). La clave (emoji + ✨) es lo que se
 // guarda en la cuenta y en los rankings: no cambiarla. Si algún sitio no
 // tuviera el dibujo, se vería ese emoji.
-
-function Lienzo({ className, children }) {
-  return <svg viewBox="0 0 128 128" className={className} aria-hidden="true">{children}</svg>
-}
-
-// children: la mitad derecha, con x desde el centro. sil: silueta en sombra.
-function Cara({ sil, sombra, children }) {
-  return (
-    <>
-      <g transform="translate(64 0) scale(-1 1)">{children}</g>
-      <g transform="translate(64 0)">{children}<path d={sil} fill="#050817" opacity={sombra} /></g>
-    </>
-  )
-}
+import { Lienzo, Cara } from './piezas'
 
 const Lobo = p => (
   <Lienzo {...p}>

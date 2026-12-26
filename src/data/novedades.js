@@ -10,6 +10,9 @@
 // Solo lo que nota quien usa Tuthor (nada de SEO, admin ni cambios internos).
 // El test novedades.test.js comprueba fechas, idiomas y que los juegos existen.
 export const NOVEDADES = [
+  { fecha: '2026-12-26', para: 'todos', emoji: '🐥', enlace: '/tienda',
+    titulo: { es: 'Cosas nuevas en la tienda desde 100 monedas', en: 'New things in the shop from 100 coins', ca: 'Coses noves a la botiga des de 100 monedes' },
+    texto: { es: 'Ocho avatares, cinco marcos y cinco banners que te puedes comprar el primer día. Y los avatares de siempre, del búho al astronauta, estrenan dibujo.', en: 'Eight avatars, five frames and five banners you can buy on your first day. And the ones you already know, from the owl to the astronaut, have new drawings.', ca: 'Vuit avatars, cinc marcs i cinc banners que et pots comprar el primer dia. I els avatars de sempre, del mussol a l’astronauta, estrenen dibuix.' } },
   { fecha: '2026-12-26', para: 'todos', emoji: '🔬', enlace: '/juegos/quien-es-quien/cientificas',
     titulo: { es: '¿Quién es quién? de mujeres científicas', en: 'Who’s who? Women in science', ca: 'Qui és qui? de dones científiques' },
     texto: { es: 'Pregunta, descarta y descubre a la científica secreta entre 24. Para el 11 de febrero hay también cartas, dibujos para colorear y una clase preparada.', en: 'Ask, rule out and find the secret scientist among 24. For 11 February there are also cards, colouring pages and a ready-made lesson.', ca: 'Pregunta, descarta i descobreix la científica secreta entre 24. Per a l’11 de febrer hi ha també cartes, dibuixos per pintar i una classe preparada.' } },

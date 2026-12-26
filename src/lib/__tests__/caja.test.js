@@ -1,5 +1,6 @@
 // Caja sorpresa: el premio es fijo por persona, sale con las probabilidades que
 // se anuncian, no se repite y nunca es un mítico.
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { PROBABILIDADES, PREMIOS, premioDe, claveDe, premioDeClave, textoProbabilidades } from '../caja'
 import { RAREZAS, CATEGORIAS, rarezaDe } from '../../data/cosmetics'
@@ -19,11 +20,11 @@ describe('caja sorpresa', () => {
     for (const [r, p] of Object.entries(PROBABILIDADES)) expect(Math.abs((salen[r] / n) * 100 - p), r).toBeLessThan(1)
   })
 
-  it('puede salir cualquier premio, y ninguno es gratis ni mítico', () => {
+  it('puede salir cualquier premio, y ninguno es de los de empezar (0 a 500) ni mítico', () => {
     const vistos = new Set()
     for (let i = 0; i < 30000; i++) vistos.add(claveDe(premioDe(uid(i))))
     expect(vistos.size).toBe(PREMIOS.length)
-    for (const p of PREMIOS) { expect(p.it.price).toBeGreaterThan(0); expect(p.rareza).not.toBe('mitico') }
+    for (const p of PREMIOS) { expect(p.it.price).toBeGreaterThan(500); expect(p.rareza).not.toBe('mitico') }
   })
 
   it('no da algo que ya se tiene; si se tiene todo, no da nada', () => {
@@ -47,6 +48,14 @@ describe('caja sorpresa', () => {
     expect(textoProbabilidades(o => o.en)).toBe('60% basic · 30% rare · 10% legendary')
     expect(textoProbabilidades(o => o.ca)).toBe('60 % bàsic · 30 % rar · 10 % llegendari')
   })
+})
+
+// Al acabar una partida, las monedas tapan la pantalla un momento y la caja se ve
+// debajo. Playwright no lo pilla: su click() espera a que el botón esté libre.
+it('la caja y «Regístrate» se abren al primer toque aunque estén las monedas delante', () => {
+  const lee = f => readFileSync(new URL(`../../components/${f}`, import.meta.url), 'utf8')
+  expect(lee('CoinsAnimation.jsx')).toContain("closest('[data-bajo-monedas]')")
+  for (const f of ['caja/TarjetaCaja.jsx', 'InvitaRegistro.jsx']) expect(lee(f), f).toContain(' data-bajo-monedas ')
 })
 
 describe('rarezas', () => {

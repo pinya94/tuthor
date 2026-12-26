@@ -27,6 +27,8 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 ## Tienda y caja sorpresa
 
 - Avatares, marcos y banners: `src/data/cosmetics.js` (rarezas y `CATEGORIAS`). Los ids y precios ya vendidos no se cambian. Comprar y equipar: `comprarItem` / `equiparItem` en `src/lib/activity.js`.
+- Todos los dibujos son de la misma familia: colores planos, formas grandes y, en los avatares, facetas y escena de fondo. Avatar nuevo: `dibujo()` de `src/components/avatares/piezas.jsx`. Los míticos tienen que seguir siendo los que más impresionan.
+- «Para empezar» (100-500 monedas) es lo que se puede comprar el primer día; no sale en la caja.
 - `/tienda` se abre también sin cuenta (se prueba todo; para quedárselo, la cuenta).
 - Caja sorpresa: `src/lib/caja.js`. Una por cuenta, gratis, con las probabilidades a la vista. No venderla ni repetirla, tampoco con monedas: aquí juegan menores.
 - Entrar con Google: siempre con `<EntrarConGoogle>` (botón, casilla de novedades y texto legal). `<AuthModal regalo>` enseña la caja a quien se registra.

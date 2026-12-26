@@ -56,7 +56,7 @@ export default function InvitaRegistro({ actividad }) {
     <div className={`${HUECO} bg-violet-500/10 border border-violet-500/25 rounded-2xl p-4 text-center flex flex-col justify-center`}>
       <p className="text-violet-100 font-bold text-base">{titulo}</p>
       <p className="text-white/60 text-sm mt-1 mb-3">{texto}</p>
-      <button type="button" onClick={() => { clic(); setAbierto(true) }}
+      <button type="button" data-bajo-monedas onClick={() => { clic(); setAbierto(true) }}
         className="self-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-2 px-5 rounded-xl text-sm transition">
         {tr({ es: 'Regístrate, es gratis', en: 'Sign up, it’s free', ca: 'Registra’t, és gratis' })}
       </button>
