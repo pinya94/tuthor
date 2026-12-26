@@ -60,7 +60,7 @@ function Sienta({ r, revelado, onResponder, tr, l }) {
         {r.inst.filter(i => !puestas[i]).map(i => <Ficha key={i} id={i} l={l} activo={activo === i} onClick={() => setActivo(i)} />)}
       </div>
       <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2">
-        <svg viewBox="0 0 200 106" className="w-full max-w-[360px] mx-auto block">
+        <svg viewBox="0 -5 200 111" className="w-full max-w-[360px] mx-auto block">
           {[...ZONAS].reverse().map(([fam, rad]) => (
             <g key={fam} data-zona={fam} onClick={() => sienta(fam)} className={revelado || !activo ? '' : 'cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300'}
               role="button" tabIndex={revelado || !activo ? -1 : 0} aria-disabled={revelado || !activo}
