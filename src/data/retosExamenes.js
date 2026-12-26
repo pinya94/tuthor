@@ -3,7 +3,7 @@
 // saben montar un reto con ?reto=CODIGO. Las claves son las de
 // src/lib/exams.js. El test de retos comprueba que cada una existe y que su
 // página usa MechanicExam (o ExamenMC, en RETOS_TEST): un examen nuevo se
-// añade aquí y ya se puede mandar.
+// añade aquí, sus niveles en nivelesRetos.js, y ya se puede mandar.
 export const RETOS_EXAMENES = [
   'climograma-test', 'quien-decide-test', 'europa-27-test', 'rios-montanas-test', 'rios-montanas-mundo-test', 'rios-montanas-eeuu-test', 'rios-montanas-europa-test', 'rios-montanas-reino-unido-test', 'piramide-poblacion-test', 'coordenadas-test',
   'lee-grafico-tendencia', 'lee-grafico-variacion', 'lee-grafico-relacion', 'lee-grafico-medida', 'lee-grafico-tabla',
