@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, esCorrecta, ruedasConFlecha, resolverTren, DIENTES } from '../../lib/engranajes'
+import { decimal } from '../../lib/numeros'
 import TrenEngranajes from './TrenEngranajes'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
@@ -62,7 +63,7 @@ export default function PreguntaEngranajes({ ronda, revelado, elegida, onRespond
     // construye: la última rueda con los dientes elegidos, girando de verdad
     const zVista = revelado ? Number(String(elegida).replace('z:', '')) || z : z
     const tren2 = resolverTren(tren.map((r, i) => (i === ultima ? { ...r, z: zVista } : r)), tren[0].rpm, tren[0].sentido)
-    const rpmVista = Math.round(tren2[ultima].rpm * 100) / 100
+    const rpmVista = decimal(tren2[ultima].rpm, l)
     const idx = DIENTES.indexOf(z)
     dibujo = <TrenEngranajes ronda={{ ...ronda, tren: tren2 }} revelado={revelado} t={t} etiqueta={`${rpmVista} rpm`} />
     controles = revelado

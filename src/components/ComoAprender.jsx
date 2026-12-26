@@ -27,7 +27,6 @@ export default function ComoAprender({ guia, id, anclas = {}, className = '' }) 
           const p = vale(paso.practica) ? paso.practica : null
           const ruta = p && (p.juego ? '/juegos/' + p.juego : p.examen)
           const nombre = p && (p.juego ? rutaCaptura(p.juego, lang)?.titulo : tr(p.titulo))
-          const state = p?.state && { ...p.state, titulo: nombre }
           return (
             <li key={i} className="flex gap-3">
               <span aria-hidden="true" className="shrink-0 w-7 h-7 rounded-full bg-[#EDAE49] text-black text-sm font-black flex items-center justify-center">{i + 1}</span>
@@ -39,7 +38,7 @@ export default function ComoAprender({ guia, id, anclas = {}, className = '' }) 
                     {p.juego && <>{tr({ es: 'Practícalo gratis en', en: 'Practise it for free in', ca: 'Practica-ho gratis a' })}{' '}</>}
                     {p.ancla
                       ? <a href={'#' + (anclas[p.ancla] ?? p.ancla)} className={ENLACE}>{nombre}</a>
-                      : <Link to={localPath(ruta)} state={state} onClick={() => trackEvent('cta_como_aprender', { item_id: ruta })} className={ENLACE}>{nombre}</Link>}
+                      : <Link to={localPath(ruta)} state={p.state} onClick={() => trackEvent('cta_como_aprender', { item_id: ruta })} className={ENLACE}>{nombre}</Link>}
                     {p.examen && tr({ es: ' (gratis)', en: ' (free)', ca: ' (gratis)' })}: {tr(p.hace)}
                   </p>
                 )}

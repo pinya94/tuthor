@@ -28,6 +28,8 @@
 // más comunes (sulfato, nitrato, carbonato) e hidrácidos;
 // dificil → nombre, prefijos, acido, todas las oxisales y peróxidos.
 
+import { contrae } from './numeros'
+
 const T = (es, en, ca) => ({ es, en, ca })
 
 // Metales con sus valencias (las de los libros de 3.º-4.º de ESO).
@@ -158,7 +160,7 @@ export function escribe(metal, nM, anion, nA) {
 // ── Nombres ──────────────────────────────────────────────────────────────
 const vocal = s => /^[aeiouàèéíòóúh]/i.test(s)
 const deCa = s => (vocal(s) ? `d’${s}` : `de ${s}`)
-const tx = (o, l) => o[l] ?? o.es
+const tx = (o, l) => contrae(o[l] ?? o.es, l)
 
 export function nombreStock(metal, v, anion, l) {
   const m = METALES[metal]

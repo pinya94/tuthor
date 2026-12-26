@@ -4,6 +4,8 @@ import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
 import { nombresPais } from '../lib/nombresPaises'
 import { pistasDePartida } from '../lib/pistasPaises'
+import { conTema } from '../lib/temaEnDireccion'
+import { temaPedido } from '../lib/topicCatalog'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe from '../components/ExamenEscribe'
 import PageMeta from '../components/PageMeta'
@@ -46,8 +48,8 @@ export default function GeoRushExamen() {
   const navigate = useNavigate()
   const { tr } = useLang()
   const [intento, setIntento] = useState(1)
-  const region = location.state?.region
-  if (paisesDe(region).length >= TOTAL) return <GeoRushPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
+  const { tema: region } = temaPedido(location.search, 'geografia', 'pistas')
+  if (region) return <GeoRushPartida key={`${region}-${intento}`} region={region} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de países por pistas — GeoRush', en: 'Guess the country from clues — GeoRush exam', ca: 'Examen de països per pistes — GeoRush' })}
@@ -57,7 +59,7 @@ export default function GeoRushExamen() {
         titulo={{ es: 'Adivina el país por pistas', en: 'Guess the country from clues', ca: 'Endevina el país per pistes' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
         opciones={REGIONES.filter(r => paisesDe(r.id).length >= TOTAL).map(r => ({ ...r, sub: { es: paisesDe(r.id).length + ' países', en: paisesDe(r.id).length + ' countries', ca: paisesDe(r.id).length + ' països' } }))}
-        onElegir={r => navigate(location.pathname, { state: { ...location.state, region: r.id, titulo: tr(r.label) } })}
+        onElegir={r => navigate(conTema(location.pathname, r.id), { state: location.state })}
         parrafos={[
           { es: 'Cada pregunta es un país escondido. Primero salen pistas de razonar —en qué hemisferio está, si tiene más o menos habitantes o kilómetros cuadrados que una cifra de referencia, si participó en las guerras mundiales— y, si no lo sabes, se destapan otras más concretas: una montaña, un río, su idioma o algo por lo que es famoso. Cuantas menos pistas necesites, mejor.',
             en: 'Each question is a hidden country. First come clues to reason with — which hemisphere it is in, whether it has more or fewer inhabitants or square kilometres than a reference figure, whether it fought in the world wars — and if you do not know, more specific ones are revealed: a mountain, a river, its language or something it is famous for. The fewer clues you need, the better.',
@@ -70,15 +72,16 @@ export default function GeoRushExamen() {
   )
 }
 
-function GeoRushPartida({ onRepetir }) {
+function GeoRushPartida({ region, onRepetir }) {
   const { lang, tr, localPath, lt } = useLang()
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
-  const { region, titulo, backPath } = state
+  const backPath = state?.backPath
   const [pistasDe] = useState(() => new Map(shuffle(paisesDe(region)).slice(0, TOTAL).map(p => [p, pistasDePartida(p, lang, { sin: 'continente' })])))
   const nombres = useCallback(p => nombresPais(p, lang), [lang])
-  const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
-  const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
+  const otroContinente = () => navigate(pathname, { state })
+  const volver = localPath(backPath ?? `/estudiar/geografia/${region}`)
+  const lugar = tr(REGIONES.find(r => r.id === region).label)
 
   return (
     <ExamenEscribe id="geografia-examen" tema={region} emoji="🌍"
@@ -94,7 +97,7 @@ function GeoRushPartida({ onRepetir }) {
       onRepetir={onRepetir}
       acciones={[
         { label: tr({ es: 'Cambiar de continente', en: 'Change continent', ca: 'Canviar de continent' }), onClick: otroContinente },
-        { label: <DondeVuelve to={localPath(backPath ?? '/estudiar/geografia')} />, to: localPath(backPath ?? '/estudiar/geografia') },
+        { label: <DondeVuelve to={volver} />, to: volver },
       ]} />
   )
 }

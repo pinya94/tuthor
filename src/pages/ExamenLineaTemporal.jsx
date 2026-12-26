@@ -11,6 +11,7 @@ import { skillsFor } from '../data/exerciseSkills'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenColocar from '../components/ExamenColocar'
 import { reglasLineaTiempo } from '../lib/grades'
+import { temaPedido } from '../lib/topicCatalog'
 
 
 // ── INTRO ──────────────────────────────────────────────────────────────────────
@@ -51,11 +52,17 @@ function Intro({ config, totalEvents, onStart }) {
 }
 
 // ── JUEGO ──────────────────────────────────────────────────────────────────────
+// El tema y el nivel van en la dirección; sin ellos, los Grandes hitos. Otro tema
+// u otro nivel es otro examen: la key lo empieza de cero.
 export default function ExamenLineaTemporal() {
-  const location   = useLocation()
+  const { search, state } = useLocation()
+  const { tema, nivel } = temaPedido(search, 'historia', 'linea-temporal')
+  return <Examen key={`${tema}-${nivel}`} categoria={tema} nivel={nivel} backPath={state?.backPath} />
+}
+
+function Examen({ categoria, nivel, backPath }) {
   const { tr, lang, localPath, lt } = useLang()
   const en = lang === 'en'
-  const { categoria, nivel, backPath } = location.state || {}
 
   const allEvents = EVENTOS_HISTORIA.filter(e =>
     e.categoria === (categoria || 'primaria') &&
@@ -104,10 +111,8 @@ export default function ExamenLineaTemporal() {
     'espana-xix': { label: 'España en el siglo XIX', emoji: '🎩', descripcion: 'Del 2 de mayo al Desastre del 98. Ordena constituciones, guerras y reyes.', lives: maxLives, winAt },
   }
 
-  // Los textos en catalán son los del registro de exámenes, que no trae la Edad Antigua
-  const enCa = lang === 'ca' && (categoria === 'antigua'
-    ? { nombreCa: 'Edat Antiga', descripcionCa: 'De la invenció de l’escriptura a la caiguda de Roma. Ordena les fites de Mesopotàmia, Egipte i Grècia.' }
-    : EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria')))
+  // Los textos en catalán son los del registro de exámenes
+  const enCa = lang === 'ca' && EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria'))
   const config = { ...(CONFIGS[categoria] || CONFIGS.primaria), ...(enCa && { label: lt(enCa, 'nombre'), descripcion: lt(enCa, 'descripcion') }) }
 
   const [vez, setVez] = useState(0) // 0, la portada; luego, cada intento
@@ -131,7 +136,7 @@ export default function ExamenLineaTemporal() {
     </div>
   )
 
-  const volver = localPath(backPath || '/estudiar/historia')
+  const volver = localPath(backPath || (categoria ? `/estudiar/historia/${categoria}` : '/estudiar/historia'))
 
   return (
     <ExamenColocar key={vez} id="linea-temporal" tema={categoria} emoji={config.emoji} meta={<>{pageMeta}{quizSchema}</>}

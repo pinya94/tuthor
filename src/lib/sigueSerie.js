@@ -15,6 +15,11 @@
 const T = (es, en, ca) => ({ es, en, ca })
 const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
 export const num = (n, l = 'es') => n.toLocaleString(l === 'en' ? 'en-GB' : l === 'ca' ? 'ca-ES' : 'es-ES').replace('-', '−')
+// Lo que se suma, con paréntesis si es negativo: 9 + (−3)
+const sumando = (n, l) => (n < 0 ? `(${num(n, l)})` : num(n, l))
+const fijos = (c, l) => (c === 1
+  ? s(l, 'Hay 1 punto que no cambia', 'There is 1 dot that never changes', 'Hi ha 1 punt que no canvia')
+  : s(l, `Hay ${c} puntos que no cambian`, `There are ${c} dots that never change`, `Hi ha ${c} punts que no canvien`))
 
 export const NIVELES = {
   facil:   { tipos: ['siguiente', 'siguiente', 'tipo', 'figuras', 'figuras'] },
@@ -188,16 +193,16 @@ function enunciadoViejo(r, l) {
 function explicacionVieja(r, l) {
   switch (r.tipo) {
     case 'siguiente': return r.clase === 'arit'
-      ? s(l, `Cada término se obtiene SUMANDO ${num(r.d, l)} (la diferencia): es una progresión aritmética. ${num(r.terminos[3], l)} + ${num(r.d, l)} = ${num(r.bueno, l)}.`, `Each term is found by ADDING ${num(r.d, l)} (the common difference): it is an arithmetic sequence. ${num(r.terminos[3], l)} + ${num(r.d, l)} = ${num(r.bueno, l)}.`, `Cada terme s’obté SUMANT ${num(r.d, l)} (la diferència): és una progressió aritmètica. ${num(r.terminos[3], l)} + ${num(r.d, l)} = ${num(r.bueno, l)}.`)
+      ? s(l, `Cada término se obtiene SUMANDO ${num(r.d, l)} (la diferencia): es una progresión aritmética. ${num(r.terminos[3], l)} + ${sumando(r.d, l)} = ${num(r.bueno, l)}.`, `Each term is found by ADDING ${num(r.d, l)} (the common difference): it is an arithmetic sequence. ${num(r.terminos[3], l)} + ${sumando(r.d, l)} = ${num(r.bueno, l)}.`, `Cada terme s’obté SUMANT ${num(r.d, l)} (la diferència): és una progressió aritmètica. ${num(r.terminos[3], l)} + ${sumando(r.d, l)} = ${num(r.bueno, l)}.`)
       : s(l, `Cada término se obtiene MULTIPLICANDO por ${r.r} (la razón): es una progresión geométrica. Las diferencias crecen, así que sumar no funciona. ${num(r.terminos[3], l)} · ${r.r} = ${num(r.bueno, l)}.`, `Each term is found by MULTIPLYING by ${r.r} (the common ratio): it is a geometric sequence. The differences keep growing, so adding does not work. ${num(r.terminos[3], l)} × ${r.r} = ${num(r.bueno, l)}.`, `Cada terme s’obté MULTIPLICANT per ${r.r} (la raó): és una progressió geomètrica. Les diferències creixen, així que sumar no funciona. ${num(r.terminos[3], l)} · ${r.r} = ${num(r.bueno, l)}.`)
     case 'tipo':
       if (r.clase === 'arit') return s(l, `Entre cada término y el siguiente siempre se suma lo mismo (${num(r.terminos[1] - r.terminos[0], l)}): es aritmética.`, `The same amount (${num(r.terminos[1] - r.terminos[0], l)}) is always added from one term to the next: it is arithmetic.`, `Entre cada terme i el següent sempre se suma el mateix (${num(r.terminos[1] - r.terminos[0], l)}): és aritmètica.`)
       if (r.clase === 'geom') return s(l, `Cada término es el anterior multiplicado por lo mismo (${num(r.terminos[1] / r.terminos[0], l)}): es geométrica.`, `Each term is the previous one multiplied by the same number (${num(r.terminos[1] / r.terminos[0], l)}): it is geometric.`, `Cada terme és l’anterior multiplicat pel mateix (${num(r.terminos[1] / r.terminos[0], l)}): és geomètrica.`)
       return s(l, 'Ni la diferencia entre términos es siempre la misma ni el cociente: no es aritmética ni geométrica (aunque tenga su propia regla, como los cuadrados o Fibonacci).', 'Neither the difference between terms nor the ratio stays the same: it is neither arithmetic nor geometric (even if it has its own rule, like the squares or Fibonacci).', 'Ni la diferència entre termes és sempre la mateixa ni el quocient: no és aritmètica ni geomètrica (encara que tingui la seva pròpia regla, com els quadrats o Fibonacci).')
     case 'figuras': return s(l,
-      `Hay ${r.c} puntos que no cambian (en gris) y cada figura añade ${r.d} más (en color). La figura n tiene ${r.d}·n + ${r.c} puntos: ${r.d} · ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplicar ${r.n} por los puntos de la figura 1 (${r.c + r.d}) cuenta varias veces los fijos.`,
-      `There are ${r.c} dots that never change (grey) and each figure adds ${r.d} more (coloured). Figure n has ${r.d}n + ${r.c} dots: ${r.d} × ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplying ${r.n} by the dots in figure 1 (${r.c + r.d}) counts the fixed ones several times.`,
-      `Hi ha ${r.c} punts que no canvien (en gris) i cada figura n’afegeix ${r.d} més (en color). La figura n té ${r.d}·n + ${r.c} punts: ${r.d} · ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplicar ${r.n} pels punts de la figura 1 (${r.c + r.d}) compta diverses vegades els fixos.`)
+      `${fijos(r.c, l)} (en gris) y cada figura añade ${r.d} más (en color). La figura n tiene ${r.d}·n + ${r.c} puntos: ${r.d} · ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplicar ${r.n} por los puntos de la figura 1 (${r.c + r.d}) cuenta varias veces los fijos.`,
+      `${fijos(r.c, l)} (grey) and each figure adds ${r.d} more (coloured). Figure n has ${r.d}n + ${r.c} dots: ${r.d} × ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplying ${r.n} by the dots in figure 1 (${r.c + r.d}) counts the fixed ones several times.`,
+      `${fijos(r.c, l)} (en gris) i cada figura n’afegeix ${r.d} més (en color). La figura n té ${r.d}·n + ${r.c} punts: ${r.d} · ${r.n} + ${r.c} = ${num(r.bueno, l)}. Multiplicar ${r.n} pels punts de la figura 1 (${r.c + r.d}) compta diverses vegades els fixos.`)
     case 'termino': return r.clase === 'arit'
       ? s(l, `aₙ = a₁ + (n − 1)·d. Del primero al término ${r.n} hay ${r.n - 1} saltos, no ${r.n}: ${num(r.a1, l)} + ${r.n - 1} · ${num(r.d, l)} = ${num(r.bueno, l)}.`, `aₙ = a₁ + (n − 1)d. From the first term to term ${r.n} there are ${r.n - 1} steps, not ${r.n}: ${num(r.a1, l)} + ${r.n - 1} × ${num(r.d, l)} = ${num(r.bueno, l)}.`, `aₙ = a₁ + (n − 1)·d. Del primer al terme ${r.n} hi ha ${r.n - 1} salts, no ${r.n}: ${num(r.a1, l)} + ${r.n - 1} · ${num(r.d, l)} = ${num(r.bueno, l)}.`)
       : s(l, `aₙ = a₁ · rⁿ⁻¹. Del primero al término ${r.n} se multiplica ${r.n - 1} veces por ${r.r}: ${r.a1} · ${r.r}${sup(r.n - 1)} = ${num(r.bueno, l)}.`, `aₙ = a₁ × rⁿ⁻¹. From the first term to term ${r.n} you multiply by ${r.r} ${r.n - 1} times: ${r.a1} × ${r.r}${sup(r.n - 1)} = ${num(r.bueno, l)}.`, `aₙ = a₁ · rⁿ⁻¹. Del primer al terme ${r.n} es multiplica ${r.n - 1} vegades per ${r.r}: ${r.a1} · ${r.r}${sup(r.n - 1)} = ${num(r.bueno, l)}.`)
@@ -298,9 +303,9 @@ export function enunciado(r, l) {
 export function explicacion(r, l) {
   if (r.tipo === 'clasifica') return r.series.map(x => `${lista(x.terminos, l)} ${(CLASE[x.clase][l] ?? CLASE[x.clase].es).toLowerCase()}`).join(' · ')
   if (r.tipo === 'dibuja') return s(l,
-    `Hay ${r.c} puntos que no cambian y cada figura añade ${r.d} más: la figura ${FIGURA_DIBUJO} tiene ${r.c} + ${FIGURA_DIBUJO} · ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} puntos, y la figura n, ${r.d}·n${r.c ? ` + ${r.c}` : ''}.`,
-    `There are ${r.c} dots that never change and each figure adds ${r.d} more: figure ${FIGURA_DIBUJO} has ${r.c} + ${FIGURA_DIBUJO} × ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} dots, and figure n, ${r.d}n${r.c ? ` + ${r.c}` : ''}.`,
-    `Hi ha ${r.c} punts que no canvien i cada figura n’afegeix ${r.d} més: la figura ${FIGURA_DIBUJO} té ${r.c} + ${FIGURA_DIBUJO} · ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} punts, i la figura n, ${r.d}·n${r.c ? ` + ${r.c}` : ''}.`)
+    `${fijos(r.c, l)} y cada figura añade ${r.d} más: la figura ${FIGURA_DIBUJO} tiene ${r.c} + ${FIGURA_DIBUJO} · ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} puntos, y la figura n, ${r.d}·n${r.c ? ` + ${r.c}` : ''}.`,
+    `${fijos(r.c, l)} and each figure adds ${r.d} more: figure ${FIGURA_DIBUJO} has ${r.c} + ${FIGURA_DIBUJO} × ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} dots, and figure n, ${r.d}n${r.c ? ` + ${r.c}` : ''}.`,
+    `${fijos(r.c, l)} i cada figura n’afegeix ${r.d} més: la figura ${FIGURA_DIBUJO} té ${r.c} + ${FIGURA_DIBUJO} · ${r.d} = ${r.c + FIGURA_DIBUJO * r.d} punts, i la figura n, ${r.d}·n${r.c ? ` + ${r.c}` : ''}.`)
   return explicacionVieja({ ...r, tipo: r.sub }, l)
 }
 export function schemaQuestion(r, l) {

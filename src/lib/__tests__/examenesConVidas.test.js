@@ -8,8 +8,7 @@ import { formatLevels, topicFormats, topicIds } from '../topicCatalog'
 // vidas y pedían todas las cartas: con un solo fallo ya no se podía aprobar.
 const eventosDe = (id, nivel) => EVENTOS_HISTORIA.filter(e => e.categoria === id && (!e.nivel || e.nivel.includes(nivel)))
 const epocas = EXAMENES_HISTORIA.flatMap(ex => ex.niveles.map(n => [ex.id, n, eventosDe(ex.id, n)]))
-// Del catálogo y no de EXAMENES_HISTORIA, que no trae la Edad Antigua. La primera
-// carta sale puesta
+// La primera carta sale puesta
 const lineas = topicIds('historia').filter(t => topicFormats('historia', t).some(f => f.id === 'linea-temporal'))
   .flatMap(t => formatLevels('historia', t, 'linea-temporal').map(n => [t, n, eventosDe(t, n).length]))
   .map(([t, n, eventos]) => [`${t} · ${n}`, eventos - 1, reglasLineaTiempo(n, eventos)])

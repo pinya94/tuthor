@@ -42,7 +42,7 @@ const TOLERANCIA_NIVEL = { facil: 800, medio: 500, dificil: 250 }
 
 // Mismo filtro por continente que GeoRushExamen.jsx/GeografiaTema.jsx (RUS y
 // TUR pueden salir en Europa o Asia, como allí). El examen compartido de
-// cada región recibe `region` por location.state — ver topicCatalog.js.
+// cada región la recibe en la dirección (?tema=asia) — ver topicCatalog.js.
 export const REGION_FILTER = {
   europa:  p => p.continente === 'Europa' || p.continente === 'Europa/Asia',
   america: p => p.continente === 'América',

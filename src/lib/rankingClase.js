@@ -296,6 +296,12 @@ export function nivelDelReto(levels, nivel = 0) {
   const lv = levels?.[Math.min(nivel, (levels?.length ?? 1) - 1)] ?? levels?.[0]
   return { lv, difficulty: lv?.difficulty ?? lv?.key ?? lv }
 }
+// El nivel que sale puesto, entre los nombres { es, en, ca } de un examen: el de ESO
+// y, si ninguno lo dice, el de en medio (de dos, el primero)
+export function nivelInicial(niveles = []) {
+  const eso = niveles.findIndex(n => /^(ESO|Sec)/.test(n?.es))
+  return eso >= 0 ? eso : Math.max(0, Math.ceil(niveles.length / 2) - 1)
+}
 
 // ── Con la clase (profe) ────────────────────────────────────────────────────
 // Quién ha jugado el reto (apodo y pid), para emparejarlo con la lista real

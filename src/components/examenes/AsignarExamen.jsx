@@ -62,7 +62,7 @@ export default function AsignarExamen({ uid, examen, onCerrar, onHecho }) {
         {hecho ? (
           <>
             <p className="text-green-400 font-bold">✓ {tr({ es: `Asignado a ${hecho.name}.`, en: `Assigned to ${hecho.name}.`, ca: `Assignat a ${hecho.name}.` })}</p>
-            <p className="text-white/50 text-[12.5px]">{tr({ es: 'Lo verás en la pestaña Deberes de la clase, con las respuestas de cada alumno para corregir.', en: 'You will find it in the class Tasks tab, with each student’s answers to mark.', ca: 'El veuràs a la pestanya Deures de la classe, amb les respostes de cada alumne per corregir.' })}</p>
+            <p className="text-white/50 text-[12.5px]">{tr({ es: 'Lo verás en la pestaña Actividades de la clase, con las respuestas de cada alumno para corregir.', en: 'You will find it in the class Activities tab, with each student’s answers to mark.', ca: 'El veuràs a la pestanya Activitats de la classe, amb les respostes de cada alumne per corregir.' })}</p>
             <div className="flex gap-2">
               <a href={localPath(`/profesor/clase/${hecho.id}`)} className="flex-1 text-center py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">{tr({ es: 'Ir a la clase', en: 'Go to the class', ca: 'Anar a la classe' })}</a>
               <button type="button" onClick={onCerrar} className="flex-1 py-2.5 rounded-xl border border-white/15 text-white/70 font-bold text-sm">{tr({ es: 'Cerrar', en: 'Close', ca: 'Tancar' })}</button>

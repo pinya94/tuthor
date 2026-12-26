@@ -10,6 +10,8 @@
 // respuesta vale si no se aleja del valor exacto más de 1 unidad o del 1 %
 // (lo que sea mayor), y se pide redondeada a las unidades.
 
+import { cuantos } from './numeros'
+
 export const NIVELES = { facil: {}, medio: {}, dificil: {} }
 
 const ent = (rand, a, b) => a + Math.floor(rand() * (b - a + 1))
@@ -78,9 +80,9 @@ export function explicacion(r, l) {
   const aprox = usaPi(r) ? ` ≈ ${res}` : ` = ${res}`
   switch (`${r.cuerpo}:${r.magnitud}`) {
     case 'cubitos:V': return s(l,
-      `Hay ${m.a} cubitos de largo, ${m.b} de ancho y ${m.c} capas de alto: V = ${m.a} · ${m.b} · ${m.c} = ${res}. Cada capa tiene ${m.a * m.b} cubitos.`,
-      `There are ${m.a} cubes along, ${m.b} across and ${m.c} layers high: V = ${m.a} × ${m.b} × ${m.c} = ${res}. Each layer has ${m.a * m.b} cubes.`,
-      `Hi ha ${m.a} cubets de llarg, ${m.b} d’ample i ${m.c} capes d’alt: V = ${m.a} · ${m.b} · ${m.c} = ${res}. Cada capa té ${m.a * m.b} cubets.`)
+      `Hay ${m.a} cubitos de largo, ${m.b} de ancho y ${cuantos(m.c, 'capa', 'capas')} de alto: V = ${m.a} · ${m.b} · ${m.c} = ${res}. Cada capa tiene ${m.a * m.b} cubitos.`,
+      `There are ${m.a} cubes along, ${m.b} across and ${cuantos(m.c, 'layer', 'layers')} high: V = ${m.a} × ${m.b} × ${m.c} = ${res}. Each layer has ${m.a * m.b} cubes.`,
+      `Hi ha ${m.a} cubets de llarg, ${m.b} d’ample i ${cuantos(m.c, 'capa', 'capes')} d’alt: V = ${m.a} · ${m.b} · ${m.c} = ${res}. Cada capa té ${m.a * m.b} cubets.`)
     case 'ortoedro:V': return `V = a · b · c = ${m.a} · ${m.b} · ${m.c}${aprox}.` + s(l, ' Volumen de un prisma: área de la base por la altura.', ' Volume of a prism: base area times height.', ' Volum d’un prisma: àrea de la base per l’altura.')
     case 'cilindro:V': return `V = π · r² · h = 3,14 · ${m.r}² · ${m.h}${aprox}.`.replace('3,14', l === 'en' ? '3.14' : '3,14') + s(l, ' Es un prisma de base circular: área del círculo por la altura.', ' It is a prism with a circular base: circle area times height.', ' És un prisma de base circular: àrea del cercle per l’altura.')
     case 'piramide:V': return `V = (l² · h) / 3 = (${m.l}² · ${m.h}) / 3${aprox}.` + s(l, ' Una pirámide es un tercio del prisma con la misma base y altura.', ' A pyramid is one third of the prism with the same base and height.', ' Una piràmide és un terç del prisma amb la mateixa base i altura.')

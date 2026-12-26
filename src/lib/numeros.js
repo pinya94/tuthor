@@ -5,6 +5,19 @@ const LOCALE = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 export const miles = (n, lang = 'es') => Math.round(n).toLocaleString(LOCALE[lang] ?? LOCALE.es, { useGrouping: 'always' })
 // Una nota: 7,5 en castellano y catalán, 7.5 en inglés
 export const decimal = (n, lang = 'es') => n.toLocaleString(LOCALE[lang] ?? LOCALE.es, { maximumFractionDigits: 2 })
+// Una fórmula ya escrita, «f(x) = 1.5x»: con coma, salvo en inglés
+export const conComa = (texto, lang) => (lang === 'en' ? texto : texto.replace(/(\d)\.(?=\d)/g, '$1,'))
+// «1 punto», «3 puntos»
+export const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+// Una frase en catalán montada con una palabra que cambia: «de aigua» es «d’aigua»,
+// «del oxigen», «de l’oxigen» y «de el Marroc», «del Marroc». «De iode» se queda.
+const VOCAL = '(?=[hH]?(?:[aeouàèéíòóúAEOUÀÈÉÍÒÓÚ]|[iI](?!o[dg])\\p{L}))'
+const ante = letras => new RegExp(`(^|[^\\p{L}’])${letras} ${VOCAL}`, 'gu')
+const EL = ante('el'), EL_MAYUSCULA = ante('El'), DEL = ante('([Dd]e|[Aa])l'), DE = ante('([Dd])e')
+export const contrae = (texto, lang) => (lang === 'ca'
+  ? texto.replace(/(^|[^\p{L}])([Dd]e|[Aa]) el(?=s? )/gu, '$1$2l')
+    .replace(EL, '$1l’').replace(EL_MAYUSCULA, '$1L’').replace(DEL, '$1$2 l’').replace(DE, '$1$2’')
+  : texto)
 
 // Lo que deja la cuenta del ordenador: 1.5 / 0.30000000000000004 no es un
 // 4.999999999999999, es un 5.

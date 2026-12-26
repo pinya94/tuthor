@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useLocation } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import DondeVuelve from '../components/DondeVuelve'
 import ArteExamen from '../components/ArteExamen'
@@ -7,6 +7,7 @@ import { HudExamen } from '../components/HudExamen'
 import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
 import { useExamen } from '../lib/useExamen'
 import { MODOS, GRADOS, rng } from '../lib/mathEngine'
+import { nivelPedido } from '../lib/topicCatalog'
 import PageMeta from '../components/PageMeta'
 
 const TOTAL = 10
@@ -30,21 +31,20 @@ function generarPregunta(ops, grado) {
   return { a, b, op: opLabel, resp }
 }
 
-// Cada intento es un examen nuevo: con otra `key`, React lo monta de cero (otras
-// preguntas, el tiempo a cero y su propio guardado). Un enlace a esta misma
-// página no reinicia nada.
+// Cada intento es un examen nuevo, y otro nivel también (va en la dirección): con
+// otra `key`, React lo monta de cero (otras preguntas, el tiempo a cero y su
+// propio guardado). Un enlace a esta misma página no reinicia nada.
 export default function ExamenMatematicas() {
   const [intento, setIntento] = useState(1)
-  return <Examen key={intento} onRepetir={() => setIntento(n => n + 1)} />
+  const [params] = useSearchParams()
+  const { modo } = useParams()
+  const nivel = nivelPedido('matematicas', modo, 'examen-practica', params.get('nivel')) ?? 'primaria'
+  return <Examen key={`${modo}-${nivel}-${intento}`} modo={modo} grado={GRADOS[nivel]} onRepetir={() => setIntento(n => n + 1)} />
 }
 
-function Examen({ onRepetir }) {
+function Examen({ modo, grado, onRepetir }) {
   const { lang, localPath, tr } = useLang()
-  const location   = useLocation()
-  const { modo }   = useParams()
   const modoCfg    = MODOS[modo] || MODOS.combinado
-  const gradoId    = location.state?.nivel || 'primaria'
-  const grado      = GRADOS[gradoId] || GRADOS.primaria
 
   const titulo = tr({ es: modoCfg.titulo, en: modoCfg.tituloEn, ca: modoCfg.tituloCa })
   const pageMeta = <PageMeta
@@ -94,7 +94,7 @@ function Examen({ onRepetir }) {
     return (
       <>
         {pageMeta}
-        <ResultadoExamen id="matematicas-examen" titulo={titulo} resultados={ex.resultados} actividad={ex.acabado}
+        <ResultadoExamen id="matematicas-examen" tema={modo} titulo={titulo} resultados={ex.resultados} actividad={ex.acabado}
           dibujo={<ArteExamen id="matematicas-examen" emoji="🧮" />}
           onRepetir={onRepetir} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]}>
           <RepasoExamen filas={preguntas.map((p, i) => ({

@@ -13,6 +13,11 @@ describe('insertar un juego en otra web', () => {
     expect(c).toContain('width="100%"')
     expect(c.match(/<iframe/g)).toHaveLength(1)
   })
+  it('un examen que sirve para varios temas se inserta con el suyo', () => {
+    const ruta = '/examen/linea-temporal?tema=roma&nivel=eso'
+    expect(sePuedeInsertar(ruta)).toBe(true)
+    expect(codigoInsertar(ruta, 'x')).toContain('src="https://www.tuthor.es/examen/linea-temporal?tema=roma&amp;nivel=eso"')
+  })
   it('el micrófono solo se pide en los juegos que lo usan', () => {
     expect(codigoInsertar('/juegos/dilo-en-ingles', 'x')).toContain('microphone')
     expect(codigoInsertar('/en/juegos/climograma', 'x')).not.toContain('microphone')

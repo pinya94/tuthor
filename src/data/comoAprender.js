@@ -217,7 +217,7 @@ export const COMO_APRENDER = {
           'Cuando te salgan casi todos en el mapa, ponte a prueba con diez países seguidos.',
           'Once you know nearly all of them on the map, test yourself with ten countries in a row.',
           'Quan et surtin gairebé tots al mapa, posa’t a prova amb deu països seguits.'),
-        practica: { examen: '/examen/geomapa', state: { region: 'europa', backPath: '/estudiar/geografia/europa' }, titulo: T('Examen de mapa de Europa', 'Europe map quiz', 'Examen de mapa d’Europa'), hace: T(
+        practica: { examen: '/examen/geomapa?tema=europa', state: { backPath: '/estudiar/geografia/europa' }, titulo: T('Examen de mapa de Europa', 'Europe map quiz', 'Examen de mapa d’Europa'), hace: T(
           'diez países, todos europeos, y nota al final.', 'ten countries, all of them European, and a grade at the end.', 'deu països, tots europeus, i nota al final.') } },
     ],
   },

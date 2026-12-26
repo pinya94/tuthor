@@ -9,8 +9,9 @@ import path from 'path'
 import { fileURLToPath } from 'node:url'
 import { EXAMS } from '../exams'
 import { RETOS_EXAMENES, RETOS_TEST, RETOS_TODOS } from '../../data/retosExamenes'
-import { generadorTest, esCorrectaTest, indiceCorrecto } from '../retoTest'
-import { nivelDelReto, sugiereEmparejado, notaDe, csvResultados } from '../rankingClase'
+import { NIVELES_RETO } from '../../data/nivelesRetos'
+import { generadorTest, esCorrectaTest, indiceCorrecto, nivelesDeTest } from '../retoTest'
+import { nivelDelReto, nivelInicial, sugiereEmparejado, notaDe, csvResultados } from '../rankingClase'
 import { puntosDirecto } from '../apodo'
 
 const espia = vi.hoisted(() => ({ props: null }))
@@ -37,6 +38,13 @@ function noJson(o, ruta, malos) {
     if (Array.isArray(o)) o.forEach(v => { if (v === undefined) malos.add(`${ruta}[]: undefined`); else noJson(v, `${ruta}[]`, malos) })
     else for (const [k, v] of Object.entries(o)) noJson(v, `${ruta}.${k}`, malos)
   }
+}
+
+// El profe elige el nivel en su panel, sin abrir el examen: los nombres y el orden
+// de nivelesRetos.js son los de la página. Uno solo que no es un curso, no se pone.
+function mismosNiveles(id, levels = []) {
+  const suyos = NIVELES_RETO[id]
+  if (suyos || levels.length > 1) expect(suyos?.map(n => n.es), `los niveles de ${id} en nivelesRetos.js`).toEqual(levels.map(lv => lv.label.es))
 }
 
 describe('Retos · exámenes que se pueden mandar', () => {
@@ -67,6 +75,7 @@ describe('Retos · exámenes que se pueden mandar', () => {
       renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Pagina)))
       const { genRound, levels } = espia.props ?? {}
       expect(typeof genRound, id).toBe('function')
+      mismosNiveles(id, levels)
       for (let n = 0; n < (levels?.length ?? 1); n++) {
         const { difficulty } = nivelDelReto(levels, n)
         for (let k = 0; k < 10; k++) {
@@ -90,6 +99,7 @@ describe('Retos · exámenes que se pueden mandar', () => {
       renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Pagina)))
       const { nivelInfo } = espia.props ?? {}
       expect(nivelInfo, id).toBeTruthy()
+      mismosNiveles(id, nivelesDeTest(nivelInfo))
       for (const nivel of Object.keys(nivelInfo)) {
         // Un generador por nivel, como en un reto (que es de un solo nivel)
         const gen = generadorTest(nivelInfo)
@@ -121,6 +131,18 @@ describe('Retos · nivel y puntos', () => {
     expect(nivelDelReto(levels, 0).difficulty).toBe('facil')
     expect(nivelDelReto(levels, 2).difficulty).toBe('medio')
     expect(nivelDelReto([{ key: 'facil' }], 1).difficulty).toBe('facil')
+  })
+  // «Medio» fijo mandaba Bachillerato en los 30 tests de ESO y Bachillerato
+  it('sale puesto el nivel de ESO; quien quiere otro, lo elige', () => {
+    const puesto = id => NIVELES_RETO[id][nivelInicial(NIVELES_RETO[id])].es
+    expect(['roma', 'antigua', 'climograma-test', 'algebra', 'quien-lo-penso-antigua-test', 'ingles-grammar-conditionals-test'].map(puesto))
+      .toEqual(['ESO', 'ESO', 'Secundaria (ESO)', 'ESO', 'ESO', 'Secondary'])
+    expect(['lee-grafico-tabla', 'usa', 'primaria', 'cambio-estado-test'].map(puesto)).toEqual(['Medio', 'Bachillerato', 'Primaria', 'Con los datos'])
+    expect(nivelInicial(undefined)).toBe(0) // sin niveles
+    for (const id of Object.keys(NIVELES_RETO)) {
+      expect(RETOS_TODOS, id).toContain(id)
+      if (NIVELES_RETO[id].some(n => /^(ESO|Sec)/.test(n.es))) expect(puesto(id), id).toMatch(/^(ESO|Sec)/)
+    }
   })
   it('acertar rápido da más; fallar, nada', () => {
     expect(puntosDirecto(false, 1000, 30000)).toBe(0)

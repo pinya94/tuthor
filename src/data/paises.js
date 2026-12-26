@@ -1463,7 +1463,7 @@ export const PAISES = [
   {
     nombre: 'Costa de Marfil',
     nombreEn: 'Ivory Coast',
-    nombreCa: "Costa d'Ivori",
+    nombreCa: 'Costa d’Ivori',
     iso: 'CIV',
     bandera: '🇨🇮',
     capital: 'Yamusukro',

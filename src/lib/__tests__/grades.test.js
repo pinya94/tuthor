@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest'
 import {
   APROBADO, NP, notaValida, hayNota, parseNota, textoNota, promedioColumna, promedioAlumno, suspenso,
   PESO_POR_DEFECTO, PESO_MAX, pesoValido, pesoDe, porcentajeDeColumna,
-  notaSobre10, notaDeCompletion, notasDeTarea, cuantasNotasTiene,
+  notaSobre10, notaDeCompletion, notasDeTarea, cuantasNotasTiene, novedadesDeTarea,
 } from '../grades'
 
 describe('notaValida', () => {
@@ -362,5 +362,13 @@ describe('notasDeTarea', () => {
   it('las notas traídas cuentan en la media como cualquier otra columna', () => {
     const columna = { id: 'x', peso: 2, values: notasDeTarea(tarea) }
     expect(promedioAlumno([columna], 'a')).toBe(9)
+  })
+
+  // Traerla otra vez creaba otra columna igual, y la nota contaba dos veces
+  it('traerla otra vez solo añade las notas que faltan: las del cuaderno no se tocan', () => {
+    expect(novedadesDeTarea(undefined, tarea)).toEqual({ nuevas: { a: 9, b: 4 }, distintas: [] })
+    expect(novedadesDeTarea({ values: { a: 9 } }, tarea)).toEqual({ nuevas: { b: 4 }, distintas: [] })
+    expect(novedadesDeTarea({ values: { a: 9.5, b: NP } }, tarea)).toEqual({ nuevas: {}, distintas: [['a', 9.5, 9], ['b', NP, 4]] })
+    expect(novedadesDeTarea({ values: { a: 9, b: 4, z: 7 } }, tarea)).toEqual({ nuevas: {}, distintas: [] })
   })
 })

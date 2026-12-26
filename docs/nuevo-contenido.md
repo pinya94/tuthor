@@ -118,6 +118,10 @@ ningún juego tiene que hacer nada).
    (texto en `CONTENIDO_TEMA`), nunca en una segunda página que cuente lo
    mismo. Las guías de `/info/estudiar` se juntaron con ellas en dic-2026
    (`src/data/guiasUnidas.js` + redirecciones de `vercel.json`).
+7. **Para jugarlo con la clase** (en directo o de deberes; vale para los de
+   `ExamenMC` y `MechanicExam`): su id en `src/data/retosExamenes.js` y sus
+   niveles, con los nombres de su página, en `src/data/nivelesRetos.js`. Lo
+   vigila `retos.test.js`.
 
 Gratis al registrar: ruta, meta, perfil, aprobados/suspensos por materia,
 desplegable de exámenes del profesor, tarea clicable del alumno.
@@ -161,11 +165,10 @@ Hay dos formas de declarar un tema, según de dónde salga el contenido:
   necesita ningún caso por materia en `destinoTema.js` (se enruta con
   `examRoute`). Los exámenes cubiertos por un tema desaparecen de la lista
   plana "Examen general (sin tema)" para no ofrecerlos dos veces.
-  Si varios temas comparten el mismo examen (los 5 continentes comparten el
-  de GeoMapa y reciben la región por `location.state`), se declara con
-  `compartido(examId)` + `stateKey` en la materia: la `category` de la tarea
-  pasa a ser el tema (para etiquetar y enrutar) y el match cae a solo-juego,
-  porque esa página no puede decir qué tema se jugó.
+  Si varios temas comparten el mismo examen (cuatro continentes comparten el
+  de GeoMapa: `/examen/geomapa?tema=asia`), se declara con `compartido(examId)`:
+  la `category` de la tarea pasa a ser el tema (para etiquetar y enrutar) y el
+  match cae a solo-juego, porque esa página no puede decir qué tema se jugó.
 
 Una materia puede mezclar ambas: matemáticas usa mecánica para los 7 modos
 de cálculo y examen para los 6 temas con página propia (Álgebra, Funciones…).
@@ -186,8 +189,12 @@ Funciones: `topicFormats(materia, tema)`, `formatLevels(materia, tema, fmt)`,
 
 ### Añadir un tema o formato
 
-1. La página destino debe **filtrar por tema/nivel** vía `location.state` y,
-   si el formato es `tracksTopic: true`, guardar `saveActivity({ category })`
+1. La página destino debe **filtrar por tema/nivel**. En un examen van en la
+   **dirección** (`?tema=roma&nivel=eso`), nunca en `location.state`: la
+   dirección es lo que copian «Enviar a mi clase», el QR y la barra del
+   navegador. Se escribe con `conTema()` (`src/lib/temaEnDireccion.js`) y se lee
+   con `temaPedido()`; la página lleva `key` con el tema y el nivel. Si el
+   formato es `tracksTopic: true`, guarda `saveActivity({ category })`
    EXACTAMENTE igual que lo que devuelve `topicTask` (hay test de ida y
    vuelta que lo vigila).
 2. Entrada en `TOPIC_CATALOG` (+ su `<Route>` en App.jsx si la materia es
@@ -196,9 +203,10 @@ Funciones: `topicFormats(materia, tema)`, `formatLevels(materia, tema, fmt)`,
    `ExamenTema.jsx`): si el formato apunta a un juego del registro `GAMES`, se
    va a su `route` con `{ tema }` en el state. Basta con que la página del juego
    lea `location.state.tema`. Solo hacen falta casos propios cuando el tema hay
-   que traducirlo a otro state (historia usa `pool`, `categoria`, `examen`;
-   matemáticas, `modoExamen`). `destinoTema.test.js` comprueba que cada
-   combinación abre la página que hace esa tarea.
+   que traducirlo a otro state (¿Quién es quién? lo llama `pool`) o es un examen
+   con ruta fuera del registro. `destinoTema.test.js` comprueba que cada
+   combinación abre la página que hace esa tarea, y `temaEnDireccion.test.js`,
+   que su enlace abre ese examen.
 3. Etiqueta del tema en `SUBJECT_DEFS[materia].catLabels` — si se puede
    derivar de datos existentes (caso mates ← mathEngine), generarla.
 4. Si el formato guarda stats con un id SIN entrada en games.js

@@ -196,12 +196,12 @@ export default function ElCambio() {
         {ronda.modo === 'forma' ? (
           <>
             <p className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Forma esta cantidad', en: 'Make this amount', ca: 'Forma aquesta quantitat' }, l)}</p>
-            <p className="text-white font-black text-3xl tabular-nums">{formatoEuro(ronda.objetivo)}</p>
+            <p className="text-white font-black text-3xl tabular-nums">{formatoEuro(ronda.objetivo, l)}</p>
           </>
         ) : (
           <p className="text-white text-base leading-snug px-2">
-            {tr({ es: 'Cuesta', en: 'It costs', ca: 'Costa' }, l)} <span className="font-black">{formatoEuro(ronda.precio)}</span>{' '}
-            {tr({ es: 'y pagas con', en: 'and you pay with', ca: 'i pagues amb' }, l)} <span className="font-black">{formatoEuro(ronda.pago)}</span>.{' '}
+            {tr({ es: 'Cuesta', en: 'It costs', ca: 'Costa' }, l)} <span className="font-black">{formatoEuro(ronda.precio, l)}</span>{' '}
+            {tr({ es: 'y pagas con', en: 'and you pay with', ca: 'i pagues amb' }, l)} <span className="font-black">{formatoEuro(ronda.pago, l)}</span>.{' '}
             <span className="text-[#EDAE49] font-bold">{tr({ es: 'Da el cambio.', en: 'Give the change.', ca: 'Dona el canvi.' }, l)}</span>
           </p>
         )}
@@ -211,7 +211,7 @@ export default function ElCambio() {
       <div className="w-full max-w-[440px] rounded-2xl border border-white/[0.08] bg-[#141b2e] p-3 mb-3 min-h-[64px]">
         <div className="flex items-center justify-between mb-2">
           <span className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Llevas', en: 'You have', ca: 'Portes' }, l)}</span>
-          <span className={`font-black text-xl tabular-nums ${totalOk ? 'text-green-400' : 'text-white'}`}>{formatoEuro(total)}</span>
+          <span className={`font-black text-xl tabular-nums ${totalOk ? 'text-green-400' : 'text-white'}`}>{formatoEuro(total, l)}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {bandeja.length === 0 && <span className="text-white/25 text-sm">{tr({ es: 'Toca monedas para empezar…', en: 'Tap coins to start…', ca: 'Toca monedes per començar…' }, l)}</span>}
@@ -234,7 +234,7 @@ export default function ElCambio() {
       {isResult && (
         <div className="w-full max-w-[440px] text-center mb-3">
           <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
-            {won ? `✅ ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }, l)}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' }, l)} ${formatoEuro(ronda.objetivo)}`}
+            {won ? `✅ ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }, l)}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' }, l)} ${formatoEuro(ronda.objetivo, l)}`}
           </p>
         </div>
       )}

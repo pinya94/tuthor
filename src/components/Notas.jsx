@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   NOTA_MAX, NP, parseNota, hayNota, textoNota, promedioColumna, promedioAlumno, suspenso,
   pesoDe, pesoValido, porcentajeDeColumna, PESO_POR_DEFECTO,
-  notasDeTarea, cuantasNotasTiene, crearColumnaConNotas,
-  getGradeColumns, createGradeColumn, setGrade, setColumnPeso, deleteGradeColumn,
+  notasDeTarea, cuantasNotasTiene, novedadesDeTarea, crearColumnaConNotas,
+  getGradeColumns, createGradeColumn, setGrade, setGrades, setColumnPeso, deleteGradeColumn,
 } from '../lib/grades'
 import { trimestresDelCurso, trimestreDe } from '../lib/report'
 import { getClassAssignments } from '../lib/assignments'
@@ -142,11 +142,41 @@ function PesoCelda({ columna, columnas, onGuardar, tr }) {
   )
 }
 
+// Una tarea de la lista: cuántas notas trae o, si ya tiene su columna (lleva el
+// mismo id), cuántas faltan en ella
+function FilaTarea({ tarea, nombre, columnas, students, lang, tr, ocupado, trayendo, onTraer }) {
+  const suya = columnas.find(c => c.id === tarea.id)
+  const { nuevas, distintas } = novedadesDeTarea(suya, tarea)
+  const n = Object.keys(nuevas).length
+  const otras = students.flatMap(s => distintas.filter(([uid]) => uid === s.uid)
+    .map(([, aqui, alli]) => `${s.name} (${tr({ es: 'aquí', en: 'here', ca: 'aquí' })} ${textoNota(aqui, lang)}, ${tr({ es: 'en la tarea', en: 'in the task', ca: 'a la tasca' })} ${textoNota(alli, lang)})`))
+  const aviso = otras.length
+    ? `${tr({ es: 'No coinciden con la tarea y se quedan como están', en: 'They don’t match the task and stay as they are', ca: 'No coincideixen amb la tasca i es queden com estan' })}: ${otras.join(', ')}.`
+    : !suya && columnas.some(c => c.name === nombre)
+      ? tr({ es: 'Ya hay una columna con este nombre: se creará otra.', en: 'There is already a column with this name: another one will be created.', ca: 'Ja hi ha una columna amb aquest nom: se’n crearà una altra.' })
+      : null
+  return (
+    <button type="button" disabled={ocupado || n === 0} onClick={onTraer}
+      className={`text-left px-2.5 py-2 rounded-lg border border-white/10 enabled:hover:border-teal-500/40 enabled:hover:bg-teal-500/5 transition-colors ${ocupado ? 'opacity-30' : ''}`}>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-white text-[12.5px] font-semibold truncate">{nombre}</span>
+        <span className={`shrink-0 text-[11.5px] ${suya ? 'text-teal-300 font-bold' : 'text-white/40'}`}>
+          {trayendo ? tr({ es: 'Trayendo…', en: 'Bringing…', ca: 'Portant…' })
+            : n === 0 ? `✓ ${tr({ es: 'En el cuaderno', en: 'In the gradebook', ca: 'Al quadern' })}`
+              : suya ? tr({ es: `Actualizar · ${n} ${n === 1 ? 'nueva' : 'nuevas'}`, en: `Update · ${n} new`, ca: `Actualitzar · ${n} ${n === 1 ? 'nova' : 'noves'}` })
+                : tr({ es: `${n} ${n === 1 ? 'nota' : 'notas'}`, en: `${n} ${n === 1 ? 'grade' : 'grades'}`, ca: `${n} ${n === 1 ? 'nota' : 'notes'}` })}
+        </span>
+      </span>
+      {aviso && <span className="block text-amber-200/80 text-[11.5px] leading-snug mt-1">{aviso}</span>}
+    </button>
+  )
+}
+
 // El selector de tarea: lista lo que ya está corregido y cuántas notas trae
 // cada cosa, para poder decidir antes de crear la columna. Solo salen las que
 // tienen al menos una nota convertible — una tarea que nadie ha hecho todavía
 // no es una columna, es una columna vacía.
-function TraerTarea({ classId, teacherId, lang, tr, trimestre, onCreada, onCerrar }) {
+function TraerTarea({ classId, teacherId, columnas, students, lang, tr, onTraer, onCerrar }) {
   const [tareas, setTareas] = useState(null)
   const [creando, setCreando] = useState(null)
   const [fallo, setFallo] = useState('')
@@ -159,16 +189,17 @@ function TraerTarea({ classId, teacherId, lang, tr, trimestre, onCreada, onCerra
     return () => { vivo = false }
   }, [classId, teacherId, tr])
 
+  const nombreDe = tarea => ((tarea.kind === 'catalog'
+    ? catalogTaskLabel(tarea, lang, { games: GAMES, exams: EXAMS, subjects: SUBJECTS })
+    : tarea.title) || tr({ es: 'Tarea', en: 'Task', ca: 'Tasca' })).slice(0, 80)
+
   async function traer(tarea) {
     setCreando(tarea.id); setFallo('')
     try {
-      const nombre = (tarea.kind === 'catalog'
-        ? catalogTaskLabel(tarea, lang, { games: GAMES, exams: EXAMS, subjects: SUBJECTS })
-        : tarea.title) || tr({ es: 'Tarea', en: 'Task', ca: 'Tasca' })
-      await onCreada(nombre.slice(0, 80), notasDeTarea(tarea))
+      await onTraer(tarea, nombreDe(tarea))
       onCerrar()
     } catch {
-      setFallo(tr({ es: 'No se pudo crear la columna.', en: 'Could not create the column.', ca: 'No s\'ha pogut crear la columna.' }))
+      setFallo(tr({ es: 'No se pudieron traer las notas.', en: 'Could not bring in the grades.', ca: 'No s\'han pogut portar les notes.' }))
       setCreando(null)
     }
   }
@@ -201,30 +232,18 @@ function TraerTarea({ classId, teacherId, lang, tr, trimestre, onCreada, onCerra
         </p>
       ) : (
         <div className="flex flex-col gap-1.5">
-          {tareas.map(t => {
-            const nombre = (t.kind === 'catalog'
-              ? catalogTaskLabel(t, lang, { games: GAMES, exams: EXAMS, subjects: SUBJECTS })
-              : t.title) || tr({ es: 'Tarea', en: 'Task', ca: 'Tasca' })
-            return (
-              <button key={t.id} type="button" disabled={creando !== null} onClick={() => traer(t)}
-                className="flex items-center justify-between gap-3 text-left px-2.5 py-2 rounded-lg border border-white/10 hover:border-teal-500/40 hover:bg-teal-500/5 disabled:opacity-30 transition-colors">
-                <span className="text-white text-[12.5px] font-semibold truncate">{nombre}</span>
-                <span className="shrink-0 text-white/40 text-[11.5px]">
-                  {creando === t.id
-                    ? tr({ es: 'Trayendo…', en: 'Bringing…', ca: 'Portant…' })
-                    : `${cuantasNotasTiene(t)} ${tr({ es: 'notas', en: 'grades', ca: 'notes' })}`}
-                </span>
-              </button>
-            )
-          })}
+          {tareas.map(t => (
+            <FilaTarea key={t.id} tarea={t} nombre={nombreDe(t)} columnas={columnas} students={students} lang={lang} tr={tr}
+              ocupado={creando !== null} trayendo={creando === t.id} onTraer={() => traer(t)} />
+          ))}
         </div>
       )}
 
       <p className="text-white/25 text-[11px] mt-2 leading-relaxed">
         {tr({
-          es: `Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido${trimestre ? '' : ''}. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra. Los juegos dan puntos, no nota: por eso no salen aquí.`,
-          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other. Games give points, not a grade, so they are not listed here.',
-          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra. Els jocs donen punts, no nota: per això no surten aquí.',
+          es: 'Se crea una columna con las notas sobre 10 y el trimestre que tengas elegido. Quien no la haya hecho se queda sin nota, no con un cero. Después puedes editarla como cualquier otra y, si vuelves a traer la tarea, solo se añaden las notas que falten. Los juegos dan puntos, no nota: por eso no salen aquí.',
+          en: 'It creates a column with the grades out of 10 and the term you have selected. Anyone who has not done it is left with no grade, not a zero. You can edit it afterwards like any other, and bringing the task in again only adds the missing grades. Games give points, not a grade, so they are not listed here.',
+          ca: 'Es crea una columna amb les notes sobre 10 i el trimestre que tinguis triat. Qui no l\'hagi feta es queda sense nota, no amb un zero. Després la pots editar com qualsevol altra i, si tornes a portar la tasca, només s\'hi afegeixen les notes que falten. Els jocs donen punts, no nota: per això no surten aquí.',
         })}
       </p>
     </div>
@@ -326,9 +345,24 @@ export default function Notas({ classId, teacherId, students, claseName, lang, t
     }
   }
 
-  async function traerTarea(nombre, values) {
-    const id = await crearColumnaConNotas(classId, nombre, nuevoTrimestre, values)
-    setColumnas(cs => [...cs, { id, name: nombre, trimestre: nuevoTrimestre, values }])
+  // Si la tarea ya tiene su columna, se queda con su nombre, su trimestre y su peso
+  async function traerTarea(tarea, nombre) {
+    const suya = columnas.find(c => c.id === tarea.id)
+    if (suya) {
+      const { nuevas } = novedadesDeTarea(suya, tarea)
+      await setGrades(classId, suya.id, nuevas)
+      setColumnas(cs => cs.map(c => (c.id === suya.id ? { ...c, values: { ...c.values, ...nuevas } } : c)))
+      return
+    }
+    const values = notasDeTarea(tarea)
+    try {
+      await crearColumnaConNotas(classId, nombre, nuevoTrimestre, values, tarea.id)
+      setColumnas(cs => [...cs, { id: tarea.id, name: nombre, trimestre: nuevoTrimestre, values }])
+    } catch (e) {
+      // Puede que ya exista, creada desde otro dispositivo o a medias: se relee para que salga
+      await getGradeColumns(classId).then(setColumnas).catch(() => {})
+      throw e
+    }
   }
 
   async function borrarColumna(colId) {
@@ -486,8 +520,8 @@ export default function Notas({ classId, teacherId, students, claseName, lang, t
       )}
 
       {traendo && (
-        <TraerTarea classId={classId} teacherId={teacherId} lang={lang} tr={tr} trimestre={nuevoTrimestre}
-          onCreada={traerTarea} onCerrar={() => setTraendo(false)} />
+        <TraerTarea classId={classId} teacherId={teacherId} columnas={columnas} students={students} lang={lang} tr={tr}
+          onTraer={traerTarea} onCerrar={() => setTraendo(false)} />
       )}
 
       <form onSubmit={anadirColumna} className="flex items-center gap-2 flex-wrap">

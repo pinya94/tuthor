@@ -4,8 +4,10 @@ import MechanicExam from '../components/MechanicExam'
 import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenadas'
 import { genRound, isCorrectGuess, distanciaKm } from '../lib/coordenadas'
 import { capitalDe, nombrePais } from '../lib/nombresPaises'
-import { enIdioma } from '../lib/pistasPaises'
 import { miles } from '../lib/numeros'
+import { enIdioma } from '../lib/pistasPaises'
+import { SUBJECTS } from '../lib/statsAggregation'
+import { temaPedido } from '../lib/topicCatalog'
 
 // Examen con la mecánica del juego Coordenadas: mueves latitud y longitud
 // hasta marcar el país en el mapa. 10 preguntas, sin tiempo. A diferencia
@@ -86,21 +88,19 @@ function Question({ round, phase, onAnswer, l }) {
 }
 
 export default function CoordenadasExamen() {
-  // Cuando se llega desde una región de /estudiar/geografia (europa, asia…)
-  // location.state trae `region` + `titulo` + `backPath` — mismo contrato
-  // que geografia-examen/geomapa-examen (ver GeografiaTema.jsx). Sin state
-  // (llegando desde el juego o directamente), examina el pool completo.
-  const location = useLocation()
-  const { region, titulo, backPath } = location.state || {}
-  const subT = titulo
-    ? { es: `Mueve la latitud y la longitud hasta marcar cada país de ${titulo}`, en: `Move latitude and longitude to mark each country in ${titulo}`, ca: `Mou la latitud i la longitud fins a marcar cada país de ${titulo}` }
+  // Con el continente en la dirección (?tema=asia) solo salen sus países; sin
+  // él (desde el juego o directamente), los de todo el mundo.
+  const { search, state } = useLocation()
+  const { tema: region } = temaPedido(search, 'geografia', 'coordenadas')
+  const backPath = state?.backPath
+  const lugar = SUBJECTS.find(s => s.id === 'geografia').examLabels[region]
+  const subT = lugar
+    ? { es: `Mueve la latitud y la longitud hasta marcar cada país de ${lugar.es}`, en: `Move latitude and longitude to mark each country in ${lugar.en}`, ca: `Mou la latitud i la longitud fins a marcar cada país d’${lugar.ca}` }
     : { es: 'Mueve la latitud y la longitud hasta marcar cada país', en: 'Move latitude and longitude to mark each country', ca: 'Mou la latitud i la longitud fins a marcar cada país' }
-  const backLbl = titulo
-    ? { es: `← Volver a ${titulo}`, en: `← Back to ${titulo}`, ca: `← Torna a ${titulo}` }
-    : undefined
 
   return (
     <MechanicExam
+      key={region}
       gameId="coordenadas-test"
       emoji="🌐"
       badge={{ es: 'Examen · Geografía', en: 'Exam · Geography', ca: 'Examen · Geografia' }}
@@ -111,7 +111,6 @@ export default function CoordenadasExamen() {
       metaPath="/examen/coordenadas-test"
       subjectSchema="Geografía"
       backGamePath={backPath || '/juegos/coordenadas'}
-      backLabel={backLbl}
       playLabel={backPath ? { es: '← Volver', en: '← Back', ca: '← Enrere' } : { es: 'Modo arcade', en: 'Arcade mode', ca: 'Mode arcade' }}
       levels={LEVELS}
       genRound={difficulty => genRound(difficulty, region)}
