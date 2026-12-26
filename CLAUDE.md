@@ -68,6 +68,14 @@ Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL d
 - Otros topes: almacenamiento de despliegues 10 GB (7,6 el 12-dic; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
 - Revisar el consumo en el panel Usage de Vercel antes de cada tanda grande.
 
+## Varios chats a la vez
+
+- Cada chat trabaja en su rama `audit/<tema>`, sacada de `main` al día, y en este ordenador en su propia carpeta (`git worktree`). No se tocan la rama, la carpeta ni los cambios sin guardar de otro chat.
+- A `main`, solo con permiso del usuario para esa publicación, y de una en una: `git fetch`, juntar `origin/main` en la rama, repetir tests y build, y esperar a que Vercel acabe la anterior. Si algo choca, se conserva lo de `main` y lo nuevo va encima.
+- Las reglas de Firestore se publican siempre desde `main` al día: desde una rama antigua se pisarían las nuevas.
+- No volver en Vercel a una versión de la web anterior al 25-dic-2026: buscaría las entregas de clase donde ya no están. Un fallo se arregla con otra publicación.
+- Lo que esté a medias se guarda con un commit en su rama, no con `git stash`, que es común a todas las carpetas.
+
 ## Verificación
 
 - `npm run build` antes de commitear (incluye el prerender; falla si el sitemap y las fuentes de meta se desincronizan). El build NO detecta referencias runtime rotas (setters sin estado, etc.) — verificar en el preview.
