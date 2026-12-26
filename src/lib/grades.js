@@ -1,6 +1,6 @@
 import { db } from './firebase'
 import {
-  doc, collection, addDoc, deleteDoc, getDocs, updateDoc, deleteField, serverTimestamp, query, orderBy,
+  doc, collection, setDoc, deleteDoc, getDocs, updateDoc, deleteField, serverTimestamp, query, orderBy,
 } from 'firebase/firestore'
 import { EXAMS } from './exams'
 import { decimal, redondeaNota, sinPolvo } from './numeros'
@@ -150,6 +150,20 @@ export function notasDeTarea(tarea) {
 // pena traerla o si todavía falta gente por hacerla.
 export const cuantasNotasTiene = tarea => Object.keys(notasDeTarea(tarea)).length
 
+// Lo que cambia al traer una tarea a su columna (sin columna, todo es nuevo). Solo
+// entran las `nuevas`, de quien no tenía nota ({ uid: nota }). En `distintas` ([uid,
+// la del cuaderno, la de la tarea]) manda el cuaderno, que el profesor corrige a
+// mano: se enseñan y no se tocan.
+export function novedadesDeTarea(columna, tarea) {
+  const nuevas = {}, distintas = []
+  for (const [uid, nota] of Object.entries(notasDeTarea(tarea))) {
+    const puesta = columna?.values?.[uid]
+    if (!hayNota(puesta)) nuevas[uid] = nota
+    else if (puesta !== nota) distintas.push([uid, puesta, nota])
+  }
+  return { nuevas, distintas }
+}
+
 // ── Ponderaciones ────────────────────────────────────────────────────────────
 // Cada columna pesa lo que diga su `peso`; si no lo trae, 1. Antes la media era
 // la media aritmética de las columnas, y para casi cualquier profesor eso es
@@ -221,8 +235,9 @@ export async function getGradeColumns(classId) {
 // columnas a lo largo del curso, filtrando por trimestre en Notas.jsx. Se
 // preselecciona con trimestreDe() (src/lib/report.js) al crear la columna,
 // pero es solo una sugerencia — el profesor la cambia si no encaja.
-export async function createGradeColumn(classId, name, trimestre = null) {
-  const ref = await addDoc(columnasRef(classId), {
+export async function createGradeColumn(classId, name, trimestre = null, id = null) {
+  const ref = id ? doc(columnasRef(classId), id) : doc(columnasRef(classId))
+  await setDoc(ref, {
     name, trimestre: trimestre || null, values: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
   })
   return ref.id
@@ -248,10 +263,22 @@ export async function setColumnPeso(classId, colId, peso) {
 // `values == {}` (para que nadie pueda crear un cuaderno entero de golpe), así
 // que se crea vacía y se rellena con un único update. Dos escrituras siguen
 // siendo muchísimo menos que las 25 que hacía el profesor tecleando.
-export async function crearColumnaConNotas(classId, nombre, trimestre, values) {
-  const id = await createGradeColumn(classId, nombre, trimestre)
-  await updateDoc(doc(columnasRef(classId), id), { values, updatedAt: serverTimestamp() })
-  return id
+//
+// La de una tarea lleva el `id` de la tarea: así se sabe que ya está en el
+// cuaderno y la segunda vez se actualiza. Antes salía otra columna igual y la nota
+// contaba dos veces en la media.
+export async function crearColumnaConNotas(classId, nombre, trimestre, values, id = null) {
+  const colId = await createGradeColumn(classId, nombre, trimestre, id)
+  await updateDoc(doc(columnasRef(classId), colId), { values, updatedAt: serverTimestamp() })
+  return colId
+}
+
+// Varias notas de una vez en una columna que ya existe; las demás no se tocan
+export async function setGrades(classId, colId, values) {
+  await updateDoc(doc(columnasRef(classId), colId), {
+    ...Object.fromEntries(Object.entries(values).map(([uid, nota]) => [`values.${uid}`, nota])),
+    updatedAt: serverTimestamp(),
+  })
 }
 
 export async function setGrade(classId, colId, uid, nota) {
