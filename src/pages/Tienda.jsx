@@ -6,7 +6,7 @@
 // Desde el 25-dic-2026 también entra quien juega sin cuenta: se lo prueba todo
 // (con un maniquí ya vestido) y abre su caja sorpresa; para quedarse algo, la
 // cuenta. Sus visitas se cuentan en el canal «tienda» (lib/pruebaRegistro.js).
-import { useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
@@ -147,6 +147,15 @@ export default function Tienda() {
     return () => o.disconnect()
   }, [listo])
 
+  // Al abrir la tienda o cambiar de pestaña salen antes los dos tramos de
+  // arriba y, justo después, el resto: pintar tantos dibujos de golpe dejaba
+  // parado un momento a un móvil modesto. Mientras, la rejilla guarda el alto
+  // que tenía, o la página daría un tirón. Si lo que se mira está más abajo
+  // (`lejos`), todo a la vez.
+  const alDia = useDeferredValue(listo ? tab : null, null) === tab
+  const tramos = alDia || lejos ? RAREZAS : RAREZAS.slice(0, 2)
+  const [alto, setAlto] = useState(0)
+
   useEffect(() => {
     if (!aviso) return
     const t = setTimeout(() => setAviso(null), 2800)
@@ -203,6 +212,7 @@ export default function Tienda() {
   function cambiarTab(id) {
     if (!sinCuenta) setProbando(p => Object.fromEntries(Object.entries(p).filter(([k, it]) => it && CATS[k].propio(it))))
     setConfirma(null)
+    setAlto(document.getElementById('rejilla')?.offsetHeight ?? 0)
     setTab(id)
   }
   // Tocar una pieza: se prueba (y si es de otra pestaña, se va a ella)
@@ -386,23 +396,25 @@ export default function Tienda() {
                   </div>
                 </div>
 
-                {RAREZAS.map((r, i) => {
-                  const items = cat.items.filter(it => rarezaDe(it) === r)
-                  return items.length > 0 && (
-                    <section key={r.id} className="mb-6 lg:mb-7">
-                      <h2 className={`text-sm font-black mb-2 ${r.texto}`}>{tr(r.varios)}</h2>
-                      <div className={`grid gap-2.5 ${tab === 'banners' ? 'sm:grid-cols-2' : REJILLA}`}>
-                        {items.map(it => (
-                          <Casilla key={it.id} item={it} ancha={tab === 'banners'} seleccionada={actual === it} equipada={cat.equipado(it)} propia={!sinCuenta && cat.propio(it)}
-                            puedePagar={sinCuenta || d.coins >= it.price} onClick={() => probar(tab, it)}>
-                            {pinta(tab, it)}
-                          </Casilla>
-                        ))}
-                      </div>
-                      {i === 0 && pieza(`mt-6 flex ${caja ? '' : 'lg:hidden'}`)}
-                    </section>
-                  )
-                })}
+                <div id="rejilla" className="flow-root" style={{ minHeight: alDia ? undefined : alto }}>
+                  {tramos.map((r, i) => {
+                    const items = cat.items.filter(it => rarezaDe(it) === r)
+                    return items.length > 0 && (
+                      <section key={r.id} className="mb-6 lg:mb-7">
+                        <h2 className={`text-sm font-black mb-2 ${r.texto}`}>{tr(r.varios)}</h2>
+                        <div className={`grid gap-2.5 ${tab === 'banners' ? 'sm:grid-cols-2' : REJILLA}`}>
+                          {items.map(it => (
+                            <Casilla key={it.id} item={it} ancha={tab === 'banners'} seleccionada={actual === it} equipada={cat.equipado(it)} propia={!sinCuenta && cat.propio(it)}
+                              puedePagar={sinCuenta || d.coins >= it.price} onClick={() => probar(tab, it)}>
+                              {pinta(tab, it)}
+                            </Casilla>
+                          ))}
+                        </div>
+                        {i === 0 && pieza(`mt-6 flex ${caja ? '' : 'lg:hidden'}`)}
+                      </section>
+                    )
+                  })}
+                </div>
               </div>
             </div>
 

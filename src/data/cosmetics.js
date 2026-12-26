@@ -7,6 +7,11 @@
 
 export const FRAMES = [
   { id: 'default', name: { es: 'Violeta', en: 'Violet', ca: 'Violeta' }, emoji: '💜', price: 0, color: '#7c3aed' },
+  { id: 'frame_dots', name: { es: 'Lunares', en: 'Polka dots', ca: 'Topos' }, emoji: '⚪', price: 100, color: '#14b8a6' },
+  { id: 'frame_candy', name: { es: 'Caramelo', en: 'Candy cane', ca: 'Caramel' }, emoji: '🍬', price: 200, color: '#fb7185' },
+  { id: 'frame_flags', name: { es: 'Banderines', en: 'Bunting', ca: 'Banderoles' }, emoji: '🎉', price: 300, color: '#facc15' },
+  { id: 'frame_compass', name: { es: 'Brújula', en: 'Compass', ca: 'Brúixola' }, emoji: '🧭', price: 400, color: '#fbbf24' },
+  { id: 'frame_stars', name: { es: 'Estrellitas', en: 'Little stars', ca: 'Estrelletes' }, emoji: '✨', price: 500, color: '#3b82f6' },
   { id: 'silver', name: { es: 'Engranaje de plata', en: 'Silver gear', ca: 'Engranatge de plata' }, emoji: '🥈', price: 1000, color: '#94a3b8' },
   { id: 'frame_pencils', name: { es: 'Lápices de colores', en: 'Colouring pencils', ca: 'Llapis de colors' }, emoji: '✏️', price: 3000, color: '#facc15' },
   { id: 'frame_rope', name: { es: 'Cuerda', en: 'Rope', ca: 'Corda' }, emoji: '🎀', price: 3000, color: '#d9a866' },
@@ -31,6 +36,11 @@ export const FRAME_BY_ID = Object.fromEntries(FRAMES.map(f => [f.id, f]))
 
 export const BANNERS = [
   { id: 'banner_default', name: { es: 'Sin banner', en: 'No banner', ca: 'Sense banner' }, emoji: '⬜', price: 0, border: null },
+  { id: 'banner_windmills', name: { es: 'Molinos', en: 'Windmills', ca: 'Molins' }, emoji: '🌾', price: 100, border: '#cf9f45' },
+  { id: 'banner_balloons', name: { es: 'Globos', en: 'Balloons', ca: 'Globus' }, emoji: '🎈', price: 200, border: '#e2504a' },
+  { id: 'banner_snow', name: { es: 'Nevada', en: 'Snow day', ca: 'Nevada' }, emoji: '⛄', price: 300, border: '#e4eef9' },
+  { id: 'banner_farm', name: { es: 'Granja', en: 'Farm', ca: 'Granja' }, emoji: '🚜', price: 400, border: '#b3372f' },
+  { id: 'banner_camp', name: { es: 'Acampada', en: 'Camping', ca: 'Acampada' }, emoji: '⛺', price: 500, border: '#e0793a' },
   { id: 'banner_notebook', name: { es: 'Cuaderno', en: 'Notebook', ca: 'Quadern' }, emoji: '📓', price: 3000, border: '#f59e0b' },
   { id: 'banner_chalk', name: { es: 'Pizarra', en: 'Blackboard', ca: 'Pissarra' }, emoji: '📐', price: 3000, border: '#e8f5ee' },
   { id: 'banner_crimson', name: { es: 'Volcán', en: 'Volcano', ca: 'Volcà' }, emoji: '🔴', price: 7500, border: '#dc2626' },
@@ -57,6 +67,14 @@ export const DEFAULT_AVATAR_EMOJI = '🦉'
 
 export const AVATARS = [
   { id: 'av_default', emoji: '🦉', name: { es: 'Búho',      en: 'Owl',      ca: 'Mussol'   }, price: 0 },
+  { id: 'av_chick',   emoji: '🐥', name: { es: 'Pollito',   en: 'Chick',    ca: 'Pollet'   }, price: 100 },
+  { id: 'av_pig',     emoji: '🐷', name: { es: 'Cerdito',   en: 'Piglet',   ca: 'Porquet'  }, price: 150 },
+  { id: 'av_mouse',   emoji: '🐭', name: { es: 'Ratón',     en: 'Mouse',    ca: 'Ratolí'   }, price: 200 },
+  { id: 'av_rabbit',  emoji: '🐰', name: { es: 'Conejo',    en: 'Rabbit',   ca: 'Conill'   }, price: 250 },
+  { id: 'av_cow',     emoji: '🐮', name: { es: 'Vaca',      en: 'Cow',      ca: 'Vaca'     }, price: 300 },
+  { id: 'av_monkey',  emoji: '🐵', name: { es: 'Mono',      en: 'Monkey',   ca: 'Mico'     }, price: 350 },
+  { id: 'av_sheep',   emoji: '🐑', name: { es: 'Oveja',     en: 'Sheep',    ca: 'Ovella'   }, price: 400 },
+  { id: 'av_hedgehog', emoji: '🦔', name: { es: 'Erizo',    en: 'Hedgehog', ca: 'Eriçó'    }, price: 500 },
   { id: 'av_cat',     emoji: '🐱', name: { es: 'Gato',      en: 'Cat',      ca: 'Gat'      }, price: 3000 },
   { id: 'av_dog',     emoji: '🐶', name: { es: 'Perro',     en: 'Dog',      ca: 'Gos'      }, price: 3000 },
   { id: 'av_fox',     emoji: '🦊', name: { es: 'Zorro',     en: 'Fox',      ca: 'Guineu'   }, price: 3000 },
@@ -102,7 +120,9 @@ export const AVATAR_BY_ID = Object.fromEntries(AVATARS.map(a => [a.id, a]))
 // ── Rarezas ───────────────────────────────────────────────────────────────────
 // Salen del precio. Las usan la tienda (tramos de la rejilla) y la caja
 // sorpresa (lib/caja.js). texto: clase del rótulo; color: el de los efectos.
+// «Para empezar» es lo que se puede pagar el primer día: no sale en la caja.
 export const RAREZAS = [
+  { id: 'inicial',    max: 500,      uno: { es: 'Inicial',    en: 'Starter',   ca: 'Inicial' },   varios: { es: 'Para empezar', en: 'Starter',   ca: 'Per començar' }, texto: 'text-lime-300',   color: '#a3e635' },
   { id: 'basico',     max: 3000,     uno: { es: 'Básico',     en: 'Basic',     ca: 'Bàsic' },     varios: { es: 'Básicos',     en: 'Basic',     ca: 'Bàsics' },      texto: 'text-sky-300',    color: '#38bdf8' },
   { id: 'raro',       max: 7500,     uno: { es: 'Raro',       en: 'Rare',      ca: 'Rar' },       varios: { es: 'Raros',       en: 'Rare',      ca: 'Rars' },        texto: 'text-violet-300', color: '#a78bfa' },
   { id: 'legendario', max: 35000,    uno: { es: 'Legendario', en: 'Legendary', ca: 'Llegendari' }, varios: { es: 'Legendarios', en: 'Legendary', ca: 'Llegendaris' }, texto: 'text-amber-300',  color: '#fbbf24' },

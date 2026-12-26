@@ -12,6 +12,7 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - **`src/lib/exams.js`** — registro de exámenes (label, emoji, subject + `path`/`page` → ruta y meta automáticas). `route` solo para rutas hardcodeadas heredadas; `retired: true` para retirar sin perder etiquetas. No crear rutas hardcoded nuevas de exámenes.
 - **`src/lib/statsAggregation.js`** — SUBJECT_DEFS: las materias. `gameIds` se deriva de games.js (la lista manual es SOLO para ids de stats sin juego propio, p.ej. juego-fechas). Materia nueva = entrada aquí + hub + STATIC_META.
 - **`src/lib/topicCatalog.js`** — el modelo uniforme **materia → tema → formato → nivel**. `formato` es SIEMPRE la mecánica (Línea del Tiempo, NumPath…), nunca el nivel. Fuente única de qué combinaciones existen: la usan las páginas del alumno (deciden cómo se ve la tarjeta, no cuál está disponible), el selector de tareas del profesor y el enrutado/etiquetado. Ver `docs/nuevo-contenido.md` §3.
+- **`src/data/diasSenalados.js`** — clases preparadas para un día concreto (11 de febrero…): una entrada las pone en /recursos, en su tema, en el buscador y en el aviso del panel del profesor. Versiones de un juego (`VARIANTES`) y hojas para imprimir: `docs/nuevo-contenido.md` §6.
 
 ## Monedas
 
@@ -32,6 +33,8 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 ## Tienda y caja sorpresa
 
 - Avatares, marcos y banners: `src/data/cosmetics.js` (rarezas y `CATEGORIAS`). Los ids y precios ya vendidos no se cambian. Comprar y equipar: `comprarItem` / `equiparItem` en `src/lib/activity.js`.
+- Todos los dibujos son de la misma familia: colores planos, formas grandes y, en los avatares, facetas y escena de fondo. Avatar nuevo: `dibujo()` de `src/components/avatares/piezas.jsx`. Los míticos tienen que seguir siendo los que más impresionan.
+- «Para empezar» (100-500 monedas) es lo que se puede comprar el primer día; no sale en la caja.
 - `/tienda` se abre también sin cuenta (se prueba todo; para quedárselo, la cuenta).
 - Caja sorpresa: `src/lib/caja.js`. Una por cuenta, gratis, con las probabilidades a la vista. No venderla ni repetirla, tampoco con monedas: aquí juegan menores.
 - Entrar con Google: siempre con `<EntrarConGoogle>` (botón, casilla de novedades y texto legal). `<AuthModal regalo>` enseña la caja a quien se registra.
@@ -72,6 +75,14 @@ Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL d
 - **Peticiones: 1M cada 30 días, el tope que más crece** (113k el 2-nov → 473k el 12-dic-2026). Si se supera, Vercel puede parar la web hasta 30 días. Cada página pide ~40 archivos: `vercel.json` guarda `/assets` un año en el navegador (llevan hash); no quitarlo. No partir el código en más trozos sin motivo.
 - Otros topes: almacenamiento de despliegues 10 GB (7,6 el 12-dic; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
 - Revisar el consumo en el panel Usage de Vercel antes de cada tanda grande.
+
+## Varios chats a la vez
+
+- Cada chat trabaja en su rama `audit/<tema>`, sacada de `main` al día, y en este ordenador en su propia carpeta (`git worktree`). No se tocan la rama, la carpeta ni los cambios sin guardar de otro chat.
+- A `main`, solo con permiso del usuario para esa publicación, y de una en una: `git fetch`, juntar `origin/main` en la rama, repetir tests y build, y esperar a que Vercel acabe la anterior. Si algo choca, se conserva lo de `main` y lo nuevo va encima.
+- Las reglas de Firestore se publican siempre desde `main` al día: desde una rama antigua se pisarían las nuevas.
+- No volver en Vercel a una versión de la web anterior al 25-dic-2026: buscaría las entregas de clase donde ya no están. Un fallo se arregla con otra publicación.
+- Lo que esté a medias se guarda con un commit en su rama, no con `git stash`, que es común a todas las carpetas.
 
 ## Verificación
 

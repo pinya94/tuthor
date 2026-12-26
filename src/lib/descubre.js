@@ -18,6 +18,7 @@ import { GAMES, disponibleEn } from './games'
 import { EXAMS, examRoute } from './exams'
 import { juegosDelDiaPosibles } from './juegoDelDia'
 import { TEMA_DISCIPLINA } from '../data/ciencias'
+import { DIAS_SENALADOS } from '../data/diasSenalados'
 
 const CIENCIAS = new Set(['fisica', 'quimica', 'biologia', 'geologia'])
 // Las regiones con página de estudio (GeografiaTema).
@@ -188,6 +189,7 @@ function indice(lang) {
     if (!g.route || (g.idiomas && !g.idiomas.includes(lang))) continue
     out.push({ tipo: 'juego', label: tx(g.label, lang), sub: tx({ es: 'Juego', en: 'Game', ca: 'Joc' }, lang), emoji: g.emoji, ruta: g.route })
   }
+  for (const d of DIAS_SENALADOS) out.push({ tipo: 'clase', label: tx(d.titulo, lang), sub: `${tx({ es: 'Clase preparada', en: 'Ready-made lesson', ca: 'Classe preparada' }, lang)} · ${tx(d.fecha, lang)}`, emoji: d.emoji, ruta: d.path, extra: d.buscar })
   // Un formato solo se encuentra por su propio nombre: si no, «fracciones»
   // sacaría «Teoría (tipo test)» y el resto de formatos del tema.
   for (const e of out) e.clave = normaliza(e.formato ? e.label : `${e.label} ${e.sub} ${e.extra || ''}`)

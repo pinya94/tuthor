@@ -49,12 +49,14 @@ const L = {
  *  - onPlayAgain acción principal
  *  - playAgainLabel  etiqueta del botón principal (por defecto "Jugar de nuevo")
  *  - secondaryActions [{ label, onClick }] botones secundarios (menú, cambiar dificultad…)
+ *  - variante    si es una variante del juego con página propia (games.js VARIANTES):
+ *                se cuenta aparte en /admin, pero ranking y monedas son los del juego
  *  - user, lang  contexto
  *  - children    contenido específico del juego (detalles, mejoras…), encima del ranking
  */
 export default function GameEndScreen({
   game, result, emoji, title, score, scoreLabel, message, stats,
-  shareText, onPlayAgain, playAgainLabel, secondaryActions = [],
+  shareText, onPlayAgain, playAgainLabel, secondaryActions = [], variante,
   user, lang = 'es', children,
 }) {
   const coins = computeCoins(game, result ?? { score })
@@ -64,7 +66,7 @@ export default function GameEndScreen({
   useEffect(() => {
     if (contada.current) return
     contada.current = true
-    trackFin('juego', game, { score: Number(score) || 0 })
+    trackFin('juego', variante ? `${game}/${variante}` : game, { score: Number(score) || 0 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const sLabel = typeof scoreLabel === 'object'
     ? (scoreLabel[lang] ?? scoreLabel.es)

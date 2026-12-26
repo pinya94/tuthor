@@ -1009,14 +1009,21 @@ export function isKnownGame(id) {
   return Boolean(GAMES[id])
 }
 
+// Variantes de un juego con página propia: comparten ranking, monedas y ficha
+// con él, pero /admin las cuenta aparte (`juego/variante`, que es también el
+// final de su ruta). No salen en el catálogo ni son juegos nuevos.
+export const VARIANTES = {
+  'quien-es-quien/cientificas': { label: { es: '¿Quién es Quién? de científicas', en: 'Who is Who? Women in science', ca: 'Qui és qui? de científiques' }, emoji: '🔬' },
+}
+
 export function gameLabel(id, lang = 'es') {
-  const g = GAMES[id]
+  const g = GAMES[id] ?? VARIANTES[id]
   if (!g) return id
   return g.label[lang] ?? g.label.es
 }
 
 export function gameEmoji(id) {
-  return GAMES[id]?.emoji ?? '🎮'
+  return (GAMES[id] ?? VARIANTES[id])?.emoji ?? '🎮'
 }
 
 // Calcula las monedas de una partida. Única fuente de verdad: el mismo valor

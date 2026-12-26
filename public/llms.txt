@@ -24,6 +24,7 @@ Tuthor cubre matemáticas, lengua castellana, inglés, física, química, biolog
 - [Calculadora de funciones](https://www.tuthor.es/recursos/funciones): dibuja una función con sus cortes con los ejes, vértice y pendiente; punto de corte de dos funciones; recta por dos puntos.
 - [Media, mediana y moda](https://www.tuthor.es/recursos/estadistica): estadística de una lista de datos o de una tabla de frecuencias, con media, mediana, moda, rango y desviación típica.
 - [Desviación típica y varianza](https://www.tuthor.es/recursos/estadistica/desviacion-tipica): calculadora paso a paso.
+- [Mujeres científicas para clase, 11 de febrero](https://www.tuthor.es/recursos/cientificas): la historia de 24 científicas, tablero, cartas para recortar, dibujos para colorear, ficha con soluciones y una clase de 50 minutos. Con su juego: [¿Quién es quién? de mujeres científicas](https://www.tuthor.es/juegos/quien-es-quien/cientificas).
 - [Sistema solar en 3D](https://www.tuthor.es/recursos/sistema-solar): posiciones reales de los planetas en cualquier fecha.
 - [Globo terráqueo en 3D](https://www.tuthor.es/recursos/globo-terraqueo): países, coordenadas y dónde es de día ahora.
 - [Todos los recursos](https://www.tuthor.es/recursos): índice, incluye tarjetas imprimibles para clase.

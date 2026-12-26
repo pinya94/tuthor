@@ -13,7 +13,7 @@ export default function TarjetaCaja({ uid = null, actividad, titulo, texto, onAb
   const premio = vista ? premioDe(uid) : null
   const abre = () => { onAbrir?.(); abrirCaja({ uid, actividad, vista }) }
   return (
-    <button type="button" onClick={abre} className={`caja-tarjeta group relative w-full overflow-hidden rounded-2xl border border-amber-400/50 hover:border-amber-300 text-left flex items-center gap-3 px-3 sm:px-5 py-3 transition-colors ${className}`}>
+    <button type="button" data-bajo-monedas onClick={abre} className={`caja-tarjeta group relative w-full overflow-hidden rounded-2xl border border-amber-400/50 hover:border-amber-300 text-left flex items-center gap-3 px-3 sm:px-5 py-3 transition-colors ${className}`}>
       <span className="relative shrink-0 w-[6.5rem] sm:w-28 grid place-items-center">
         {premio ? <PremioDibujo premio={premio} px={premio.cat === 'banners' ? 54 : 88} /> : <CajaDibujo className="caja-viva w-full" />}
       </span>

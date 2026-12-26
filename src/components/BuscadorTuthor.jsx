@@ -43,7 +43,7 @@ export default function BuscadorTuthor({ className = '' }) {
               <span className="text-xl shrink-0" aria-hidden="true">{r.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-white font-bold text-sm truncate">{r.label}</span>
-                <span className="block text-white/40 text-xs truncate">{r.tipo === 'tema' ? r.sub : tr(TIPO[r.tipo])}</span>
+                <span className="block text-white/40 text-xs truncate">{TIPO[r.tipo] && r.tipo !== 'tema' ? tr(TIPO[r.tipo]) : r.sub}</span>
               </span>
               <span className="text-white/30 text-sm" aria-hidden="true">→</span>
             </Link>

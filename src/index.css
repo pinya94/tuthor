@@ -97,7 +97,31 @@ button, [role="button"] {
   .imprimir-solo-esto tr { break-inside: avoid; }
 
   .no-imprimir { display: none !important; }
+
+  /* Los retratos y otros dibujos que se salen de su marco: aquí sí se recorta */
+  .imprimir-solo-esto .recorta, .imprimir-solo-esto .recorta svg { overflow: hidden !important; }
 }
+
+/* Hojas con medidas de papel (cientificas/Hojas.jsx): 255 mm caben en A4 y en
+   carta con los márgenes del navegador. En pantalla se ven como folios. */
+.hoja-papel { width: 210mm; min-height: 279mm; padding: 12mm 10mm; margin-bottom: 14px; }
+.recorta, .recorta svg { overflow: hidden; }
+@media print {
+  .hoja-papel { width: 100%; min-height: 0; height: 255mm; padding: 0 .4mm; margin: 0; break-after: page; }
+  .hoja-papel:last-child { break-after: auto; }
+}
+
+/* Un dibujo de color plano convertido en uno de línea, para colorear: lo relleno
+   va en blanco con borde y las sombras se quitan. Quedan las pupilas, el cristal
+   de las gafas transparente y, detrás, el motivo de su ciencia (.motivo). */
+.para-colorear svg [fill]:not([fill="none"]) { fill: #fff !important; stroke: #1f2937 !important; stroke-width: .5px !important; stroke-linejoin: round; }
+.para-colorear svg [stroke]:not([stroke="none"]) { stroke: #1f2937 !important; stroke-width: .65px !important; }
+.para-colorear svg [opacity], .para-colorear svg [stroke-opacity], .para-colorear svg [fill-opacity], .para-colorear svg [r="0.6"] { display: none; }
+.para-colorear svg [fill][fill="#120C08"]:not([r="0"]) { fill: #1f2937 !important; }
+.para-colorear svg [fill][fill^="rgba"]:not([r="0"]) { fill: none !important; }
+.para-colorear svg.motivo { background: none !important; }
+.para-colorear svg.motivo > g { display: inline; opacity: 1; }
+.letra-hueca { color: #fff; -webkit-text-stroke: .5mm #1f2937; paint-order: stroke fill; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
 /* Vídeo de los retos (VideoRetos.jsx): aparición suave de cada escena */
 @keyframes fadeIn {
@@ -107,6 +131,7 @@ button, [role="button"] {
 
 /* Marcos y banners de la tienda (components/cosmeticos): solo los legendarios
    y algún detalle se mueven, y poco. */
+@keyframes tiembla { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @keyframes cosGira { to { transform: rotate(360deg); } }
 @keyframes cosParpadea { 50% { opacity: .25; } }
 @keyframes cosFlota { 50% { transform: translateX(5px); } }

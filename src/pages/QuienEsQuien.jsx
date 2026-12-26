@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { PERSONAJES_TODOS, PERSONAJES_GCE, PERSONAJES_WWII, PERSONAJES_USA, PERSONAJES_GLOBAL, PERSONAJES_FRANQUISMO, PERSONAJES_EDADMEDIA, PERSONAJES_EDADMODERNA, PERSONAJES_CIENCIA, montarTablero, generarPistas } from '../data/personajes'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
@@ -141,6 +141,7 @@ function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
 
 // ── INTRO ─────────────────────────────────────────────────────────────────────
 function Intro({ pool, onStart, lang }) {
+  const { tr, localPath } = useLang()
   const en = lang === 'en'
   const q = QUI[lang] || QUI.es
   return (
@@ -160,6 +161,13 @@ function Intro({ pool, onStart, lang }) {
         >
           {lang === 'ca' ? 'Començar partida →' : en ? 'Start game →' : 'Empezar partida →'}
         </button>
+        <Link to={localPath('/juegos/quien-es-quien/cientificas')} className="group mt-3 flex items-stretch rounded-2xl border border-white/10 hover:border-white/35 bg-[#141b2e] overflow-hidden transition-colors">
+          <img src="/dias/cientificas.webp" alt="" width="640" height="360" loading="lazy" className="w-28 shrink-0 object-cover" />
+          <span className="p-3 self-center">
+            <span className="block text-white font-bold text-[15px] leading-tight">{tr({ es: 'Con 24 mujeres científicas', en: 'With 24 women scientists', ca: 'Amb 24 dones científiques' })} <span aria-hidden="true">→</span></span>
+            <span className="block text-white/60 text-[13px] leading-snug mt-0.5">{tr({ es: 'En esta versión las preguntas las haces tú, y sin reloj.', en: 'In this version you ask the questions, and there is no clock.', ca: 'En aquesta versió les preguntes les fas tu, i sense rellotge.' })}</span>
+          </span>
+        </Link>
         <ComoSeJuega>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6 space-y-4">
           {(lang === 'ca' ? [
@@ -428,7 +436,10 @@ export default function QuienEsQuien() {
         shareText={shareText}
         onPlayAgain={startGame}
         playAgainLabel={lang === 'ca' ? 'Tornar-ho a provar' : en ? 'Try again' : 'Intentarlo de nuevo'}
-        secondaryActions={[{ label: lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver', onClick: () => navigate(localPath(backPath)) }]}
+        secondaryActions={[
+          { label: tr({ es: 'Jugar con 24 científicas', en: 'Play with 24 women scientists', ca: 'Jugar amb 24 científiques' }), onClick: () => navigate(localPath('/juegos/quien-es-quien/cientificas')) },
+          { label: lang === 'ca' ? '← Tornar' : en ? '← Back' : '← Volver', onClick: () => navigate(localPath(backPath)) },
+        ]}
         user={user} lang={lang}
       />
     )

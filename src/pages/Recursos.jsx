@@ -5,6 +5,8 @@ import RecursosImprimibles from '../components/RecursosImprimibles'
 import RecursosInteractivos from '../components/RecursosInteractivos'
 import { RECURSOS_INTERACTIVOS } from '../lib/recursosInteractivos'
 import { IMPRIMIBLE_IDS } from '../lib/materialImprimible'
+import ClasePreparada from '../components/ClasePreparada'
+import { DIAS_SENALADOS } from '../data/diasSenalados'
 
 // Página PÚBLICA de recursos: el mismo material que ve el profesor en su
 // panel, pero sin cuenta ni código de beta. Es a la vez captación y producto:
@@ -78,6 +80,12 @@ export default function Recursos() {
       n: cuantos('explorar'), unidad: tr({ es: 'modelos', en: 'models', ca: 'models' }),
     },
     {
+      id: 'clases', emoji: '📅', acento: 'hover:border-amber-400/50',
+      titulo: tr({ es: 'Clases preparadas', en: 'Ready-made lessons', ca: 'Classes preparades' }),
+      texto: DIAS_SENALADOS.map(d => `${tr(d.fecha)}: ${tr(d.titulo).toLowerCase()}`).join(' · '),
+      n: DIAS_SENALADOS.length, unidad: DIAS_SENALADOS.length === 1 ? tr({ es: 'clase', en: 'lesson', ca: 'classe' }) : tr({ es: 'clases', en: 'lessons', ca: 'classes' }),
+    },
+    {
       id: 'imprimir', emoji: '🖨️', acento: 'hover:border-teal-400/50',
       titulo: tr({ es: 'Imprimir para clase', en: 'Print for class', ca: 'Imprimir per a classe' }),
       texto: tr({ es: 'Tarjetas listas para recortar', en: 'Cards ready to cut out', ca: 'Targetes a punt per retallar' }),
@@ -105,7 +113,7 @@ export default function Recursos() {
           })}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7">
           {ACCESOS.map(a => (
             <button key={a.id} type="button" onClick={() => irA(a.id)}
               className={`group text-left flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] px-4 py-4 transition-colors ${a.acento}`}>
@@ -121,7 +129,7 @@ export default function Recursos() {
         </div>
       </header>
 
-      {/* Tres bloques y no una lista: quien tiene un ejercicio delante (casi
+      {/* Bloques y no una lista: quien tiene un ejercicio delante (casi
           siempre un alumno) y quien prepara una clase tienen que encontrar lo
           suyo sin leer lo del otro. */}
       <Bloque id="resolver" numero="1"
@@ -136,7 +144,13 @@ export default function Recursos() {
         <RecursosInteractivos destacado tipo="explorar" />
       </Bloque>
 
-      <Bloque id="imprimir" numero="3"
+      <Bloque id="clases" numero="3"
+        titulo={tr({ es: 'Clases preparadas', en: 'Ready-made lessons', ca: 'Classes preparades' })}
+        frase={tr({ es: 'Para un día señalado: el juego, lo que se imprime y la sesión, todo en la misma página.', en: 'For a special day: the game, the printables and the lesson plan, all on one page.', ca: 'Per a un dia assenyalat: el joc, el que s’imprimeix i la sessió, tot a la mateixa pàgina.' })}>
+        <div className="grid gap-4">{DIAS_SENALADOS.map(d => <ClasePreparada key={d.id} dia={d} />)}</div>
+      </Bloque>
+
+      <Bloque id="imprimir" numero="4"
         titulo={tr({ es: 'Imprime para clase', en: 'Print for class', ca: 'Imprimeix per a classe' })}
         frase={tr({ es: 'Tarjetas ya escritas para recortar y repartir, e ideas para llevar cada juego al papel.', en: 'Cards already written to cut out and hand round, and ideas for taking each game to paper.', ca: 'Targetes ja escrites per retallar i repartir, i idees per portar cada joc al paper.' })}>
         <RecursosImprimibles />
@@ -145,7 +159,7 @@ export default function Recursos() {
       {/* Enlace de vuelta a Didákora (dic-2026), que recoge Tuthor en su
           catálogo. Tarjeta discreta, sin destacado. El ?ref=tuthor es para que
           Jorge vea las visitas que le llegan desde aquí: no lo quites. */}
-      <Bloque id="otros" numero="4"
+      <Bloque id="otros" numero="5"
         titulo={tr({ es: 'Otros recursos', en: 'Other resources', ca: 'Altres recursos' })}
         frase={tr({ es: 'Webs de otros que nos parecen útiles para dar clase.', en: 'Other people’s websites we find useful for teaching.', ca: 'Webs d’altres que ens semblen útils per fer classe.' })}>
         <a href="https://didakora.es/?ref=tuthor" target="_blank" rel="noopener"

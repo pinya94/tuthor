@@ -6,6 +6,8 @@
 import { GAMES } from './games.js'
 
 export const DIAS = 14
+// Una variante con página propia («quien-es-quien/cientificas») suma a su juego
+const base = id => id.split('/')[0]
 const slugDe = ruta => (ruta && ruta.startsWith('/juegos/') ? ruta.slice('/juegos/'.length) : null)
 
 // docs: los documentos _estadisticas/{día} → [{ slug, n }] de más a menos
@@ -13,10 +15,11 @@ export function ordenMasJugados(docs) {
   const terminadas = {}, empezadas = {}
   for (const d of docs) {
     for (const [id, v] of Object.entries(d?.juegos ?? {})) {
-      const slug = slugDe(GAMES[id]?.route)
+      const slug = slugDe(GAMES[base(id)]?.route)
       if (slug) terminadas[slug] = (terminadas[slug] ?? 0) + (Number(v?.partidas) || 0)
     }
-    for (const [slug, v] of Object.entries(d?.entradas ?? {})) {
+    for (const [ruta, v] of Object.entries(d?.entradas ?? {})) {
+      const slug = base(ruta)
       empezadas[slug] = (empezadas[slug] ?? 0) + (Number(v?.empezadas) || 0)
     }
   }
