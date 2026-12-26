@@ -91,7 +91,7 @@ const UI = {
 }
 
 export default function Coordenadas() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, lt } = useLang()
   const { user } = useAuth()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
   const t = UI[l]
@@ -242,7 +242,7 @@ export default function Coordenadas() {
           {corregido ? <>{t[corregido.resultado]}{corregido.pts > 0 && ` · +${corregido.pts}`}</> : t.objetivo}
         </p>
         <p className="text-center text-2xl font-black text-white mb-3">
-          <FlagImg bandera={p.bandera} /> {l === 'en' && p.nombreEn ? p.nombreEn : p.nombre}
+          <FlagImg bandera={p.bandera} /> {lt(p, 'nombre')}
         </p>
 
         {corregido
@@ -256,7 +256,7 @@ export default function Coordenadas() {
               {t.distanciaLbl}: <b className="text-white tabular-nums">{corregido.km.toLocaleString()} km</b>
             </p>
             <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-2 text-sm text-white/60 leading-relaxed">
-              <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {p.capital}
+              <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {lt(p, 'capital')}
               {p.famoso && <span> · {p.famoso}</span>}
             </div>
             <button onClick={siguiente}

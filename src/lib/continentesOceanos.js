@@ -19,6 +19,8 @@
 // Arábigo…) solo se preguntan en su propio nivel, donde no hay puntos de
 // océano con los que confundirse.
 
+import { contrae } from './numeros'
+
 export const tx = (o, l) => o[l] ?? o.es
 const T = (es, en, ca) => ({ es, en, ca })
 
@@ -226,7 +228,7 @@ export function esCorrecta(r, x) {
   return k === 'm' && v === r.objetivo
 }
 
-const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
+const s = (l, es, en, ca) => contrae(l === 'en' ? en : l === 'ca' ? ca : es, l)
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 export const nombreObjetivo = (r, l) => tx(
   enContinente(r) ? CONTINENTES[r.objetivo].nombre : enOceano(r) ? OCEANOS[r.objetivo].nombre : MARES[r.objetivo].nombre, l)

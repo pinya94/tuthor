@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
-import { PAISES, NOMBRES_PAISES } from '../data/paises'
+import { PAISES } from '../data/paises'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
@@ -273,7 +273,8 @@ const UI = {
 }
 
 export default function GeoRush() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, lt, tr } = useLang()
+  const nombres = PAISES.map(p => lt(p, 'nombre'))
   const { user } = useAuth()
   const u = UI[lang] || UI.es
   const difLabel = d => lang === 'en' ? (d.labelEn || d.label) : lang === 'ca' ? (d.labelCa || d.label) : d.label
@@ -373,14 +374,14 @@ export default function GeoRush() {
 
   function handleRespuesta(val) {
     const nombreInput = val || inputVal
-    const paisResp = PAISES.find(p => p.nombre === nombreInput)
+    const paisResp = PAISES[nombres.indexOf(nombreInput)]
     if (!paisResp) {
       setFeedback({ ok: false, msg: u.noReconocido })
       espera(() => setFeedback(null), 1200)
       return
     }
 
-    if (nombreInput === paisActual.nombre) {
+    if (paisResp === paisActual) {
       acertarPais()
       return
     }
@@ -388,7 +389,7 @@ export default function GeoRush() {
     const pista = pistas[pistaIdx]
     if (!pista) return
 
-    if (pista.tipo === 'regalo' || pista.validar(nombreInput)) {
+    if (pista.tipo === 'regalo' || pista.validar(paisResp.nombre)) {
       const msg = pista.tipo === 'regalo'
         ? `→ ${u.siguientePista}`
         : `✓ ${nombreInput} ${u.cumple}`
@@ -413,7 +414,7 @@ export default function GeoRush() {
       setCombo(0)
       tiempoRef.current = Math.max(0, tiempoRef.current - 5)
       setTimeLeft(tiempoRef.current)
-      setFeedback({ ok: false, msg: `❌ Era ${paisActual.nombre} · −5s` })
+      setFeedback({ ok: false, msg: `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${lt(paisActual, 'nombre')} · −5s` })
       if (tiempoRef.current <= 0) { setFase('fin'); return }
       espera(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
       return
@@ -432,7 +433,7 @@ export default function GeoRush() {
     setPuntos(p => p + pts)
     setPaisesAcertados(n => n + 1)
     setCombo(nuevoCombo)
-    setFeedback({ ok: true, msg: `🎉 ${paisActual.nombre}! +${pts} pts · +20s` })
+    setFeedback({ ok: true, msg: `🎉 ${lt(paisActual, 'nombre')}! +${pts} pts · +20s` })
     setFaseRonda('recompensa')
   }
 
@@ -550,7 +551,7 @@ export default function GeoRush() {
   }
 
   // ── FIN ───────────────────────────────────────────────────────────────────
-  const ultimoPais = paisActual?.nombre
+  const ultimoPais = paisActual && lt(paisActual, 'nombre')
   if (fase === 'fin') {
     const shareText = `He acertado ${paisesAcertados} países y conseguido ${puntos.toLocaleString()} pts en GeoRush 🌍 — ¿puedes superarme? https://tuthor.es/juegos/georush`
     return (
@@ -658,7 +659,7 @@ export default function GeoRush() {
                 <p className="text-white font-bold text-sm">{pistaActual.texto}</p>
               </div>
               <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
-                paises={NOMBRES_PAISES} disabled={!!feedback} focusKey={pistaIdx} />
+                paises={nombres} disabled={!!feedback} focusKey={pistaIdx} />
               {feedback && (
                 <div className={`text-center py-2 rounded-xl font-bold text-sm ${
                   feedback.ok === true ? 'bg-green-500/20 text-green-400'

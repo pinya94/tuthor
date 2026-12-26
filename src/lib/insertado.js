@@ -14,7 +14,7 @@ const DE_JUEGO = /^\/(?:(?:en|ca)\/)?(?:juegos|examen)\/([a-z0-9-]+)(?:\/[a-z0-9
 const POR_CURSO = new Set(['primaria', 'eso', 'bachillerato'])
 const CON_MICRO = new Set(['dilo-en-ingles', 'toca-con-la-orquesta'])
 
-const slugDe = ruta => DE_JUEGO.exec(ruta)?.[1] ?? null
+const slugDe = ruta => DE_JUEGO.exec(ruta.split('?')[0])?.[1] ?? null
 export const sePuedeInsertar = ruta => { const s = slugDe(ruta); return !!s && !POR_CURSO.has(s) }
 
 const atributo = t => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -23,7 +23,7 @@ const atributo = t => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quo
 // usan: verlo en todos echaría para atrás a quien administra el aula virtual.
 export function codigoInsertar(ruta, titulo) {
   const permisos = ['fullscreen', 'autoplay', 'clipboard-write', ...(CON_MICRO.has(slugDe(ruta)) ? ['microphone'] : [])].join('; ')
-  return `<iframe src="${WEB}${ruta}" title="${atributo(titulo)}" width="100%" height="700" style="border:0;border-radius:12px" allow="${permisos}" loading="lazy"></iframe>`
+  return `<iframe src="${atributo(WEB + ruta)}" title="${atributo(titulo)}" width="100%" height="700" style="border:0;border-radius:12px" allow="${permisos}" loading="lazy"></iframe>`
 }
 
 // Dentro de otra web, un enlace a otra página se abre en pestaña nueva: el

@@ -268,7 +268,7 @@ export default function LeeElGrafico() {
                     esto, las de media salían con la cabecera colgando:
                     "📕 Matemáticas ·" y nada detrás. */}
                 {ctx.emoji} {tr(ctx.materia)}
-                {ronda.leyenda ? ` · ${ronda.leyenda.join(" y ")}`
+                {ronda.leyenda ? ` · ${new Intl.ListFormat(lang).format(ronda.leyenda)}`
                   : ctx.magnitud ? ` · ${tr(ctx.magnitud)}`
                     : ctx.corto ? ` · ${tr(ctx.corto)}` : ""}
               </p>

@@ -5,7 +5,8 @@
 //   onEnviar  (texto) lo elegido o lo que haya escrito
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
-export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+// Sin tildes ni mayúsculas, y con el apóstrofo del teclado (Costa d'Ivori)
+export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, '\'').toLowerCase().trim()
 
 export default function EscribeNombre({ nombres, onEnviar, placeholder }) {
   const id = useId()

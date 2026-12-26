@@ -4,6 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { conComa } from '../lib/numeros'
 import GameEndScreen from '../components/GameEndScreen'
 import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
@@ -690,7 +691,7 @@ export default function Trayectoria() {
                   style={{ background: optColors[i] }}>
                   {String.fromCharCode(65 + i)}
                 </span>
-                {opt.label}
+                {conComa(opt.label, l)}
               </button>
             )
           })}

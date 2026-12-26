@@ -13,6 +13,7 @@
 //   inflacion    teclear lo que costará algo dentro de unos años
 //   ordena       tocar los planes de ahorro de más a menos dinero final
 //   deuda        teclear en cuántos pagos se salda una tarjeta
+import { decimal } from './numeros'
 
 export const tx = (o, l) => o[l] ?? o.es
 const s = (l, es, en, ca) => ({ es, en, ca })[l] ?? es
@@ -215,9 +216,9 @@ export function enunciado(r, l) {
       `Today ${tx(r.cosa, 'en')} costs ${eur(r.precio, l)}. If prices rise by ${r.pct}% every year, how much will it cost in ${r.anios} ${r.anios === 1 ? 'year' : 'years'}?`,
       `Avui ${tx(r.cosa, 'ca')} costa ${eur(r.precio, l)}. Si els preus pugen un ${r.pct} % cada any, quant costarà d’aquí a ${r.anios} ${r.anios === 1 ? 'any' : 'anys'}?`)
     case 'ordena': return s(l, `Ordena los planes de más a menos dinero al cabo de ${r.anios} años`, `Order the plans from most to least money after ${r.anios} years`, `Ordena els plans de més a menys diners al cap de ${r.anios} anys`)
-    default: return s(l, `Debes ${eur(r.debe, l)} en la tarjeta. Cada mes el banco suma un ${r.pctMes} % de lo que debes y tú pagas ${eur(r.cuota, l)}. ¿En cuántos pagos la saldas?`,
-      `You owe ${eur(r.debe, l)} on a credit card. Each month the bank adds ${r.pctMes}% of what you owe and you pay ${eur(r.cuota, l)}. How many payments will it take to clear it?`,
-      `Deus ${eur(r.debe, l)} a la targeta. Cada mes el banc suma un ${r.pctMes} % del que deus i tu pagues ${eur(r.cuota, l)}. En quants pagaments la saldes?`)
+    default: return s(l, `Debes ${eur(r.debe, l)} en la tarjeta. Cada mes el banco suma un ${decimal(r.pctMes, l)} % de lo que debes y tú pagas ${eur(r.cuota, l)}. ¿En cuántos pagos la saldas?`,
+      `You owe ${eur(r.debe, l)} on a credit card. Each month the bank adds ${decimal(r.pctMes, l)}% of what you owe and you pay ${eur(r.cuota, l)}. How many payments will it take to clear it?`,
+      `Deus ${eur(r.debe, l)} a la targeta. Cada mes el banc suma un ${decimal(r.pctMes, l)} % del que deus i tu pagues ${eur(r.cuota, l)}. En quants pagaments la saldes?`)
   }
 }
 // 5 % → «1,05» (o «1.05» en inglés)

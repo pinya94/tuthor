@@ -4,6 +4,7 @@ import TarjetaPractica from '../components/TarjetaPractica'
 import { NivelBarras } from '../components/IntroJuego'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import { topicFormats, formatLevels, defaultLevel, resolveFormat, TOPIC_CATALOG } from '../lib/topicCatalog'
+import { conTema } from '../lib/temaEnDireccion'
 import { useLang } from '../context/LangContext'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
@@ -101,7 +102,8 @@ const TEMAS_META = {
 // (src/lib/topicCatalog.js), el mismo que usa el profesor al asignar tareas:
 // aquí solo se decide CÓMO se ve cada tarjeta, no CUÁL está disponible.
 
-export default function HistoriaTema() {  const location       = useLocation()
+export default function HistoriaTema() {
+  const location       = useLocation()
   const { lang, localPath, tr } = useLang()
   const { categoria }  = useParams()
   const temasMeta      = TEMAS_META[lang] || TEMAS_META.es
@@ -154,7 +156,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       descripcion: ca ? 'Col·loca els esdeveniments en ordre cronològic sense veure l\'any. Pura intuïció històrica.' : en ? 'Place events in chronological order without seeing the year. Pure historical intuition.' : 'Coloca los eventos en orden cronológico sin ver el año. Solo intuición histórica.',
       emoji: '📜',
       detalles: [ltConfig.livesLabel, ltConfig.winLabel, `${nEventos} ${ca ? 'esdeveniments' : en ? 'events' : 'eventos'}`],
-      to: localPath('/examen/linea-temporal'), state: { categoria, nivel, backPath: `/estudiar/historia/${categoria}` },
+      to: localPath(conTema('/examen/linea-temporal', categoria, nivel)), state: { backPath: `/estudiar/historia/${categoria}` },
     },
     disponible('quien-es-quien') && {
       id: 'personajes',
@@ -170,7 +172,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       descripcion: ca ? 'Llegeix titulars reals de diaris històrics i decideix si són veritat o mentida. 10 portades, nota al final.' : en ? 'Read real historical newspaper headlines and decide if they are true or false. 10 headlines, graded.' : 'Lee titulares reales de periódicos históricos y decide si son verdad o mentira. 10 portadas, nota al final.',
       emoji: '📰',
       detalles: [`${(datos?.portadas ?? 0)} ${ca ? 'titulars' : en ? 'headlines' : 'titulares'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Veritat o mentida' : en ? 'True or false' : 'Verdad o mentira'],
-      to: localPath('/examen/portadas'), state: { categoria, backPath: `/estudiar/historia/${categoria}` },
+      to: localPath(conTema('/examen/portadas', categoria)), state: { backPath: `/estudiar/historia/${categoria}` },
     },
     disponible('juego-fechas') && {
       id: 'fechas',
@@ -178,11 +180,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       descripcion: tr({ es: `Escribe el año exacto de cada evento. Margen de ${margen} años. Una vida.`, en: `Write the exact year of each event. Margin of ${margen} years. One life.`, ca: `Escriu l’any exacte de cada esdeveniment. Marge de ${margen} anys. Una vida.` }),
       emoji: '📅',
       detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', tr({ es: `${margen} años de margen`, en: `${margen} years margin`, ca: `${margen} anys de marge` }), `${nEventos} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
-      to: localPath('/examen/historia'), state: {
-          examen: { id: categoria, ...meta },
-          nivel,
-          backPath: `/estudiar/historia/${categoria}`,
-        },
+      to: localPath(conTema('/examen/historia', categoria, nivel)), state: { backPath: `/estudiar/historia/${categoria}` },
     },
     // Cada tema tiene aquí su propia página de examen (a diferencia de los
     // otros modos, una página compartida). El id lo da topicCatalog.js: casi

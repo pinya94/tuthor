@@ -49,8 +49,9 @@ export default function GraficoDatos({
   const y = v => M.top + altoUtil - ((v - min) / (max - min || 1)) * altoUtil
 
   // Cuatro marcas de eje: suficientes para leer la escala, pocas para no
-  // convertir el fondo en una rejilla ilegible en el móvil.
-  const ticks = Array.from({ length: 4 }, (_, i) => min + ((max - min) * i) / 3)
+  // convertir el fondo en una rejilla ilegible en el móvil. Cada línea va donde
+  // dice su número: si no, la barra que vale 2 no llegaba a la línea del 2.
+  const ticks = [...new Set(Array.from({ length: 4 }, (_, i) => Math.round(min + ((max - min) * i) / 3)))]
 
   // En barras cada valor ocupa una banda, no un punto: se reparte el ancho.
   const banda = anchoUtil / valores.length
@@ -64,11 +65,11 @@ export default function GraficoDatos({
       {titulo && <p className="text-white/45 text-[11.5px] font-semibold text-center mb-1">{titulo}</p>}
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={titulo ?? 'gráfico'}>
         {/* Líneas de referencia y escala */}
-        {ticks.map((t, i) => (
-          <g key={i}>
+        {ticks.map(t => (
+          <g key={t}>
             <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
             <text x={M.left - 5} y={y(t) + 3.5} textAnchor="end" fontSize="9" fill="rgba(255,255,255,0.45)">
-              {formatEje(Math.round(t))}
+              {formatEje(t)}
             </text>
           </g>
         ))}

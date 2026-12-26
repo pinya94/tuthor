@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { MODOS, GRADOS } from '../lib/mathEngine'
+import { nivelPedido } from '../lib/topicCatalog'
 import CombinaNumeros from '../components/CombinaNumeros'
 import DondeVuelve from '../components/DondeVuelve'
 import { ArteJuego } from '../components/arte'
@@ -17,16 +18,18 @@ const TOTAL_RONDAS = 10
 
 export default function MatematicasPractica() {
   const navigate   = useNavigate()
-  const location   = useLocation()
   const { tr, localPath } = useLang()
   const { modo }   = useParams()
   const { user }   = useAuth()
   const [runId, setRunId] = useState(0)
 
-  const modoExamen = location.state?.modoExamen === true
+  // Con el nivel en la dirección (?nivel=eso: desde su tema, una tarea o el enlace
+  // de un profe) es el examen de 10; sin él, se practica suelto.
+  const [params]   = useSearchParams()
+  const modoExamen = params.has('nivel')
   const modoCfg    = MODOS[modo] || MODOS.combinado
-  const gradoId    = location.state?.nivel || 'primaria'
-  const grado      = GRADOS[gradoId] || GRADOS.primaria
+  const gradoId    = nivelPedido('matematicas', modo, 'acercate', params.get('nivel')) ?? 'primaria'
+  const grado      = GRADOS[gradoId]
 
   const [resultados, setResultados] = useState([]) // del examen: [true, false…]
   const [hecha, setHecha] = useState(false) // la que se ve ya está acabada
@@ -64,7 +67,7 @@ export default function MatematicasPractica() {
   // ── Resultado del examen ────────────────────────────────────────────────────
   if (acabado) {
     return (
-      <ResultadoExamen id="matematicas" titulo={titulo} resultados={resultados} actividad={acabado} dibujo={<ArteJuego slug="matematicas" className="w-full aspect-video block" />}
+      <ResultadoExamen id="matematicas" tema={modo} titulo={titulo} resultados={resultados} actividad={acabado} dibujo={<ArteJuego slug="matematicas" className="w-full aspect-video block" />}
         onRepetir={() => { setResultados([]); setAcabado(null); segundos.current = 0; otra() }} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
     )
   }

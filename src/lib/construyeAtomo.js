@@ -16,8 +16,12 @@
 // 4s¹ 3d⁵); y las configuraciones de iones de metales de transición, que
 // pierden antes el 4s que el 3d (lo de Bachillerato avanzado).
 import { ELEMENTOS } from '../data/tablaperiodica'
+import { cuantos } from './numeros'
 
 const s = (l, es, en, ca) => ({ es, en, ca })[l] ?? es
+const protones = (n, l) => cuantos(n, s(l, 'protón', 'proton', 'protó'), s(l, 'protones', 'protons', 'protons'))
+const neutrones = (n, l) => cuantos(n, s(l, 'neutrón', 'neutron', 'neutró'), s(l, 'neutrones', 'neutrons', 'neutrons'))
+const electrones = (n, l) => cuantos(n, s(l, 'electrón', 'electron', 'electró'), s(l, 'electrones', 'electrons', 'electrons'))
 
 export const el = z => ELEMENTOS.find(e => e.z === z)
 export const nombre = (z, l) => (l === 'en' ? el(z).nombreEn : l === 'ca' ? el(z).nombreCa : el(z).nombre)
@@ -176,13 +180,13 @@ export function enunciado(r, l) {
     case 'notacion':
       return s(l, `Construye este átomo: ${notacion(r.z, r.a)}`, `Build this atom: ${notacion(r.z, r.a)}`, `Construeix aquest àtom: ${notacion(r.z, r.a)}`)
     case 'isotopo':
-      return s(l, `Construye el isótopo ${de(r.z, l)} (Z = ${r.z}) que tiene ${r.a - r.z} neutrones`, `Build the isotope of ${de(r.z, l)} (Z = ${r.z}) that has ${r.a - r.z} neutrons`, `Construeix l’isòtop ${de(r.z, l)} (Z = ${r.z}) que té ${r.a - r.z} neutrons`)
+      return s(l, `Construye el isótopo ${de(r.z, l)} (Z = ${r.z}) que tiene ${neutrones(r.a - r.z, l)}`, `Build the isotope of ${de(r.z, l)} (Z = ${r.z}) that has ${neutrones(r.a - r.z, l)}`, `Construeix l’isòtop ${de(r.z, l)} (Z = ${r.z}) que té ${neutrones(r.a - r.z, l)}`)
     case 'ion':
       return s(l, `Construye el ion ${notacion(r.z, r.a, r.q)}`, `Build the ion ${notacion(r.z, r.a, r.q)}`, `Construeix l’ió ${notacion(r.z, r.a, r.q)}`)
     case 'config':
       return r.q
         ? s(l, `Reparte en orbitales los electrones del ion ${ionTexto(r.z, r.q)} (Z = ${r.z})`, `Fill the orbitals with the electrons of the ion ${ionTexto(r.z, r.q)} (Z = ${r.z})`, `Reparteix en orbitals els electrons de l’ió ${ionTexto(r.z, r.q)} (Z = ${r.z})`)
-        : s(l, `Reparte en orbitales los electrones de un átomo ${de(r.z, l)} (Z = ${r.z})`, `Fill the orbitals with the electrons of a ${de(r.z, l)} atom (Z = ${r.z})`, `Reparteix en orbitals els electrons d’un àtom ${de(r.z, l)} (Z = ${r.z})`)
+        : s(l, `Reparte en orbitales los electrones de un átomo ${de(r.z, l)} (Z = ${r.z})`, `Fill the orbitals with the electrons of ${/^[aeio]/.test(de(r.z, l)) ? 'an' : 'a'} ${de(r.z, l)} atom (Z = ${r.z})`, `Reparteix en orbitals els electrons d’un àtom ${de(r.z, l)} (Z = ${r.z})`)
     default:
       return s(l, '¿Qué elemento tiene esta configuración? Tócalo en la tabla', 'Which element has this configuration? Tap it in the table', 'Quin element té aquesta configuració? Toca’l a la taula')
   }
@@ -216,7 +220,7 @@ export function explicacion(r, l) {
     const conf = textoConfig(configDe(e))
     if (r.tipo === 'config') {
       const cuenta = r.q
-        ? s(l, `El ${ionTexto(r.z, r.q)} tiene ${r.z} protones y carga ${cargaTexto(r.q)}: ${e} electrones.`, `${ionTexto(r.z, r.q)} has ${r.z} protons and a charge of ${cargaTexto(r.q)}: ${e} electrons.`, `El ${ionTexto(r.z, r.q)} té ${r.z} protons i càrrega ${cargaTexto(r.q)}: ${e} electrons.`)
+        ? s(l, `El ${ionTexto(r.z, r.q)} tiene ${protones(r.z, l)} y carga ${cargaTexto(r.q)}: ${electrones(e, l)}.`, `${ionTexto(r.z, r.q)} has ${protones(r.z, l)} and a charge of ${cargaTexto(r.q)}: ${electrones(e, l)}.`, `El ${ionTexto(r.z, r.q)} té ${protones(r.z, l)} i càrrega ${cargaTexto(r.q)}: ${electrones(e, l)}.`)
         : s(l, `Un átomo neutro tiene tantos electrones como protones: ${e}.`, `A neutral atom has as many electrons as protons: ${e}.`, `Un àtom neutre té tants electrons com protons: ${e}.`)
       const orden = s(l, 'Se llenan en el orden 1s 2s 2p 3s 3p 4s 3d 4p: el 4s va antes que el 3d porque tiene menos energía.', 'They fill in the order 1s 2s 2p 3s 3p 4s 3d 4p: 4s comes before 3d because it has lower energy.', 'S’omplen en l’ordre 1s 2s 2p 3s 3p 4s 3d 4p: el 4s va abans que el 3d perquè té menys energia.')
       const gas = r.q && [2, 10, 18].includes(e)
@@ -234,7 +238,7 @@ export function explicacion(r, l) {
     return `${per} ${gr} ${s(l, `Es el ${nom.toLowerCase()} (${simbolo(r.z)}, Z = ${r.z}).`, `It is ${nom.toLowerCase()} (${simbolo(r.z)}, Z = ${r.z}).`, `És ${elDe(r.z, l)} (${simbolo(r.z)}, Z = ${r.z}).`)}`
   }
   const n = r.a - r.z, e = r.z - r.q
-  const pro = s(l, `Z = ${r.z}: ${r.z} protones (los protones deciden qué elemento es).`, `Z = ${r.z}: ${r.z} protons (the protons decide which element it is).`, `Z = ${r.z}: ${r.z} protons (els protons decideixen quin element és).`)
+  const pro = s(l, `Z = ${r.z}: ${protones(r.z, l)} (los protones deciden qué elemento es).`, `Z = ${r.z}: ${protones(r.z, l)} (the protons decide which element it is).`, `Z = ${r.z}: ${protones(r.z, l)} (els protons decideixen quin element és).`)
   const neu = s(l, `Neutrones = A − Z = ${r.a} − ${r.z} = ${n}.`, `Neutrons = A − Z = ${r.a} − ${r.z} = ${n}.`, `Neutrons = A − Z = ${r.a} − ${r.z} = ${n}.`)
   let ele
   if (r.q > 0) ele = s(l, `Carga ${cargaTexto(r.q)}: ha PERDIDO ${r.q} electr${r.q === 1 ? 'ón' : 'ones'} → ${r.z} − ${r.q} = ${e}.`, `Charge ${cargaTexto(r.q)}: it has LOST ${r.q} electron${r.q === 1 ? '' : 's'} → ${r.z} − ${r.q} = ${e}.`, `Càrrega ${cargaTexto(r.q)}: ha PERDUT ${r.q} electr${r.q === 1 ? 'ó' : 'ons'} → ${r.z} − ${r.q} = ${e}.`)
@@ -242,7 +246,7 @@ export function explicacion(r, l) {
   else ele = s(l, `Neutro: tantos electrones como protones, ${e}.`, `Neutral: as many electrons as protons, ${e}.`, `Neutre: tants electrons com protons, ${e}.`)
   let extra = ''
   if (r.q) extra = s(l, ' En un ion solo cambian los electrones: si cambiaras los protones, sería otro elemento.', ' In an ion only the electrons change: change the protons and it becomes another element.', ' En un ió només canvien els electrons: si canviessis els protons, seria un altre element.')
-  else if (r.tipo === 'isotopo') extra = s(l, ` Todos los isótopos ${de(r.z, l)} tienen ${r.z} protones; cambian los neutrones. A = ${r.z} + ${n} = ${r.a}: es el ${nom.toLowerCase()}-${r.a}.`, ` All isotopes of ${de(r.z, l)} have ${r.z} protons; the neutrons change. A = ${r.z} + ${n} = ${r.a}: it is ${nom.toLowerCase()}-${r.a}.`, ` Tots els isòtops ${de(r.z, l)} tenen ${r.z} protons; canvien els neutrons. A = ${r.z} + ${n} = ${r.a}: és ${elDe(r.z, l)}-${r.a}.`)
+  else if (r.tipo === 'isotopo') extra = s(l, ` Todos los isótopos ${de(r.z, l)} tienen ${protones(r.z, l)}; cambian los neutrones. A = ${r.z} + ${n} = ${r.a}: es el ${nom.toLowerCase()}-${r.a}.`, ` All isotopes of ${de(r.z, l)} have ${protones(r.z, l)}; the neutrons change. A = ${r.z} + ${n} = ${r.a}: it is ${nom.toLowerCase()}-${r.a}.`, ` Tots els isòtops ${de(r.z, l)} tenen ${protones(r.z, l)}; canvien els neutrons. A = ${r.z} + ${n} = ${r.a}: és ${elDe(r.z, l)}-${r.a}.`)
   const iso = ISO_NOMBRE[`${r.z}-${r.a}`]
   if (iso) extra += s(l, ` El hidrógeno-${r.a} tiene nombre propio: ${iso.es}.`, ` Hydrogen-${r.a} has its own name: ${iso.en}.`, ` L’hidrogen-${r.a} té nom propi: ${iso.ca}.`)
   return `${pro} ${neu} ${ele}${extra}`
@@ -255,7 +259,7 @@ export function pistaFallo(r, x, l) {
     const c = leeConfig(x)
     if (!c) return null
     const total = c.reduce((a, b) => a + b, 0), e = r.z - r.q
-    if (total !== e) return s(l, `Has puesto ${total} electrones y hacían falta ${e}.`, `You placed ${total} electrons and it needed ${e}.`, `Hi has posat ${total} electrons i en calien ${e}.`)
+    if (total !== e) return s(l, `Has puesto ${electrones(total, l)} y hacían falta ${e}.`, `You placed ${electrones(total, l)} and it needed ${e}.`, `Hi has posat ${electrones(total, l)} i en calien ${e}.`)
     if (c[idx('3d')] > 0 && c[idx('4s')] < 2) return s(l, 'El 4s se llena antes que el 3d.', '4s fills before 3d.', 'El 4s s’omple abans que el 3d.')
     return s(l, 'Hay que llenar cada subnivel antes de pasar al siguiente.', 'Each sublevel has to be full before moving on to the next.', 'Cal omplir cada subnivell abans de passar al següent.')
   }
@@ -263,12 +267,12 @@ export function pistaFallo(r, x, l) {
   if (!v) return null
   const n = r.a - r.z, e = r.z - r.q
   if (v.p !== r.z && r.q && v.e === r.z && v.p === r.z - r.q) return s(l, 'Has cambiado los protones: en un ion solo cambian los electrones.', 'You changed the protons: in an ion only the electrons change.', 'Has canviat els protons: en un ió només canvien els electrons.')
-  if (v.p !== r.z) return s(l, `Con ${v.p} protones ${v.p >= 1 && v.p <= Z_MAX ? `sería ${elDe(v.p, l)}` : 'no es este elemento'}.`, `With ${v.p} protons ${v.p >= 1 && v.p <= Z_MAX ? `it would be ${elDe(v.p, l)}` : 'it is not this element'}.`, `Amb ${v.p} protons ${v.p >= 1 && v.p <= Z_MAX ? `seria ${elDe(v.p, l)}` : 'no és aquest element'}.`)
+  if (v.p !== r.z) return s(l, `Con ${protones(v.p, l)} ${v.p >= 1 && v.p <= Z_MAX ? `sería ${elDe(v.p, l)}` : 'no es este elemento'}.`, `With ${protones(v.p, l)} ${v.p >= 1 && v.p <= Z_MAX ? `it would be ${elDe(v.p, l)}` : 'it is not this element'}.`, `Amb ${protones(v.p, l)} ${v.p >= 1 && v.p <= Z_MAX ? `seria ${elDe(v.p, l)}` : 'no és aquest element'}.`)
   if (v.n === r.a) return s(l, 'A cuenta protones y neutrones juntos: los neutrones son A − Z.', 'A counts protons and neutrons together: the neutrons are A − Z.', 'A compta protons i neutrons junts: els neutrons són A − Z.')
   if (v.n !== n) return s(l, `Neutrones: ${r.a} − ${r.z} = ${n}.`, `Neutrons: ${r.a} − ${r.z} = ${n}.`, `Neutrons: ${r.a} − ${r.z} = ${n}.`)
   if (r.q && v.e === r.z + r.q) return s(l, 'Al revés: un ion positivo ha perdido electrones y uno negativo los ha ganado.', 'The other way round: a positive ion has lost electrons and a negative one has gained them.', 'Al revés: un ió positiu ha perdut electrons i un de negatiu n’ha guanyat.')
   if (v.e !== e) return r.q
-    ? s(l, `Electrones: ${r.z} protones y carga ${cargaTexto(r.q)} → ${e}.`, `Electrons: ${r.z} protons and a charge of ${cargaTexto(r.q)} → ${e}.`, `Electrons: ${r.z} protons i càrrega ${cargaTexto(r.q)} → ${e}.`)
+    ? s(l, `Electrones: ${protones(r.z, l)} y carga ${cargaTexto(r.q)} → ${e}.`, `Electrons: ${protones(r.z, l)} and a charge of ${cargaTexto(r.q)} → ${e}.`, `Electrons: ${protones(r.z, l)} i càrrega ${cargaTexto(r.q)} → ${e}.`)
     : s(l, 'Un átomo neutro tiene tantos electrones como protones.', 'A neutral atom has as many electrons as protons.', 'Un àtom neutre té tants electrons com protons.')
   return null
 }
@@ -287,7 +291,7 @@ export function schemaQuestion(r, l) {
     return { question: q, correctAnswer: buena, wrongAnswers: [...new Set(malas)].filter(x => x !== buena).slice(0, 3) }
   }
   const n = r.a - r.z, e = r.z - r.q
-  const t = (p, nn, ee) => s(l, `${p} protones, ${nn} neutrones y ${ee} electrones`, `${p} protons, ${nn} neutrons and ${ee} electrons`, `${p} protons, ${nn} neutrons i ${ee} electrons`)
+  const t = (p, nn, ee) => `${protones(p, l)}, ${neutrones(nn, l)} ${s(l, 'y', 'and', 'i')} ${electrones(ee, l)}`
   const malas = [t(r.z, r.a, e), t(r.z, n, r.z + r.q), t(e, n, e), t(r.z, n + 1, e), t(r.z, n, e + 1), t(r.a, n, e), t(r.z + 1, n, e + 1), t(r.z, n + 2, e)]
   const buena = t(r.z, n, e)
   return { question: q, correctAnswer: buena, wrongAnswers: [...new Set(malas)].filter(x => x !== buena).slice(0, 3) }

@@ -266,6 +266,14 @@ export const genRound = (difficulty = 'facil') => genRonda(difficulty)
 export const esCorrecta = (r, o) => String(o) === r.bueno
 
 // ── Textos ────────────────────────────────────────────────────────────────
+// Como se conoce a cada uno, donde no cabe el nombre entero: Platón, pero Descartes
+// y no René
+const CORTO = { tomas: T('Tomás', 'Aquinas', 'Tomàs'), ockham: T('Ockham', 'Ockham', 'Ockham'), ortega: T('Ortega', 'Ortega', 'Ortega') }
+export function nombreCorto(f, l) {
+  if (CORTO[f.id]) return tx(CORTO[f.id], l)
+  const palabras = tx(f.nombre, l).split(' ')
+  return f.epoca === 'moderna' ? palabras.at(-1) : palabras[0]
+}
 export const fechas = (f, l) => {
   const y = n => (n < 0 ? s(l, `${-n} a. C.`, `${-n} BC`, `${-n} aC`) : String(n))
   return `${y(f.nace)} – ${y(f.muere)}`

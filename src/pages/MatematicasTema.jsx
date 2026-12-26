@@ -11,6 +11,7 @@ import { MODOS, GRADOS } from '../lib/mathEngine'
 import { NIVELES_CUENTA } from '../lib/cuentas'
 import { tituloVisible } from '../lib/lectura'
 import { topicFormats, formatLevels, defaultLevel } from '../lib/topicCatalog'
+import { conTema } from '../lib/temaEnDireccion'
 import { useLang } from '../context/LangContext'
 
 const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
@@ -45,21 +46,21 @@ export default function MatematicasTema() {
       titulo: tr({ es: 'Examen de práctica', en: 'Practice exam', ca: 'Examen de pràctica' }),
       desc: tr({ es: '10 operaciones directas. Escribe el resultado exacto y descubre tu nota al final.', en: '10 direct operations. Write the exact answer and see your grade.', ca: '10 operacions directes. Escriu el resultat exacte i descobreix la teva nota al final.' }),
       detalles: tr({ es: ['10 preguntas', 'Respuesta exacta', 'Nota final'], en: ['10 questions', 'Exact answer', 'Final grade'], ca: ['10 preguntes', 'Resposta exacta', 'Nota final'] }),
-      to: `${base}/examen`, state: { nivel },
+      to: conTema(`${base}/examen`, null, nivel),
     },
     {
       id: 'acercate',
       titulo: tr({ es: 'Acércate al número', en: 'Target Number', ca: 'Apropa’t al nombre' }),
       desc: tr({ es: '10 puzzles: combina los números con las operaciones permitidas hasta llegar al objetivo. Se aprueba con 5 o más acertados.', en: '10 puzzles: combine numbers with allowed operations to reach the target. Pass with 5 or more correct.', ca: '10 puzzles: combina els nombres amb les operacions permeses fins arribar a l’objectiu. S’aprova amb 5 o més encerts.' }),
       detalles: tr({ es: ['10 puzzles', 'Apruebas con 5+', `${grado.tiempo}s por puzzle`], en: ['10 puzzles', 'Pass with 5+', `${grado.tiempo}s per puzzle`], ca: ['10 puzzles', 'Aproves amb 5+', `${grado.tiempo}s per puzzle`] }),
-      to: `${base}/jugar`, state: { nivel, modoExamen: true },
+      to: conTema(`${base}/jugar`, null, nivel),
     },
     {
       id: 'numpath',
       titulo: 'NumPath',
       desc: tr({ es: '10 tableros: navega hasta las metas con la puntuación exacta usando las operaciones permitidas. Se aprueba con 5 o más.', en: '10 grids: navigate to goals with the exact score using the allowed operations. Pass with 5 or more.', ca: '10 taulers: navega fins a les metes amb la puntuació exacta usant les operacions permeses. S’aprova amb 5 o més.' }),
       detalles: [tr({ es: '10 tableros', en: '10 boards', ca: '10 taulers' }), tr({ es: 'Apruebas con 5+', en: 'Pass with 5+', ca: 'Aproves amb 5+' }), modo.ops.join(' ')],
-      to: '/juegos/numpath', state: { modoExamen: true, ops: modo.ops, nivel, backPath: base },
+      to: conTema('/juegos/numpath', modoId, nivel),
     },
   ].filter(m => disponibles.has(m.id))
 
@@ -95,7 +96,7 @@ export default function MatematicasTema() {
           ))}
         </div>
         {modos.map(m => (
-          <TarjetaPractica key={m.id} to={localPath(m.to)} state={m.state} titulo={m.titulo} desc={m.desc} detalles={m.detalles} />
+          <TarjetaPractica key={m.id} to={localPath(m.to)} titulo={m.titulo} desc={m.desc} detalles={m.detalles} />
         ))}
       </div>
     </div>

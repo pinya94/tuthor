@@ -114,6 +114,7 @@ function GoalZones({ goalX, chosen, correctZone, phase }) {
 }
 
 function ExamField({ question, phase, chosen, ballPos, trail }) {
+  const { tr } = useLang()
   if (!question) return null
   const { fn, startX, goalX } = question
   const correctZone = getZone(fn(goalX))
@@ -131,7 +132,7 @@ function ExamField({ question, phase, chosen, ballPos, trail }) {
           <circle cx={startPx} cy={startPy} r={22} fill="none" stroke="#EDAE4930" strokeWidth={1.5} />
           <circle cx={startPx} cy={startPy} r={15} fill="#EDAE4918" stroke="#EDAE4960" strokeWidth={1.5} />
           <text x={startPx} y={startPy - 20} textAnchor="middle" fontSize="7" fill="#EDAE49cc"
-            fontWeight="bold" letterSpacing="1" style={{ userSelect: 'none' }}>INICIO</text>
+            fontWeight="bold" letterSpacing="1" style={{ userSelect: 'none' }}>{tr({ es: 'INICIO', en: 'START', ca: 'INICI' })}</text>
           <line x1={startPx} y1={startPy - 16} x2={startPx} y2={startPy - 12} stroke="#EDAE4970" strokeWidth={1} />
           <text x={startPx} y={startPy + 6} textAnchor="middle" fontSize="17" style={{ userSelect: 'none' }}>⚽</text>
         </g>

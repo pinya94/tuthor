@@ -20,7 +20,7 @@ export default function GraficoPregunta({ round, phase, onAnswer, l }) {
       <div className="rounded-2xl border border-white/10 p-3 mb-3" style={{ background: 'rgba(17,20,29,0.86)' }}>
         <p className="text-white/40 text-[10.5px] font-bold uppercase tracking-widest text-center mb-1">
           {ctx.emoji} {tr3(ctx.materia)}
-          {round.leyenda ? ` · ${round.leyenda.join(' y ')}`
+          {round.leyenda ? ` · ${new Intl.ListFormat(l).format(round.leyenda)}`
             : ctx.magnitud ? ` · ${tr3(ctx.magnitud)}`
               : ctx.corto ? ` · ${tr3(ctx.corto)}` : ''}
         </p>

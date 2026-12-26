@@ -4,6 +4,7 @@
 // que da, o clasificar tres series. La usan el juego y el examen.
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
+import { cuantos } from '../../lib/numeros'
 import { enunciado, explicacion, num, esCorrecta, figura, formulaDe, terminosDe, FIGURA_DIBUJO } from '../../lib/sigueSerie'
 
 const R = 4.6, PASO = 12
@@ -120,7 +121,7 @@ function Dibuja({ r, revelado, onResponder, tr, l }) {
             return <button key={k} onClick={() => toca(k)} className={`w-8 h-8 rounded-full transition-colors ${fondo}`} aria-label={k} />
           }))}
         </div>
-        <p className="text-center text-xs text-white/50 mt-2">{tr({ es: `Figura ${FIGURA_DIBUJO}`, en: `Figure ${FIGURA_DIBUJO}`, ca: `Figura ${FIGURA_DIBUJO}` })} · {puestos.length} {tr({ es: 'puntos', en: 'dots', ca: 'punts' })}</p>
+        <p className="text-center text-xs text-white/50 mt-2">{tr({ es: `Figura ${FIGURA_DIBUJO}`, en: `Figure ${FIGURA_DIBUJO}`, ca: `Figura ${FIGURA_DIBUJO}` })} · {cuantos(puestos.length, tr({ es: 'punto', en: 'dot', ca: 'punt' }), tr({ es: 'puntos', en: 'dots', ca: 'punts' }))}</p>
       </div>
       {!revelado && <button className={boton} disabled={!puestos.length} onClick={() => onResponder(bien ? 'dibuja:ok' : 'dibuja:no')}>{tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}</button>}
     </>

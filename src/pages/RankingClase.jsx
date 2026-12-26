@@ -19,8 +19,9 @@ import { examLabel, examRoute, EXAMS } from '../lib/exams'
 import { normalizaCodigo, codigoValido } from '../lib/apodo'
 import {
   miRanking, miembroDe, salirDelRanking, escuchaRanking, escuchaColeccion, cuentaAlumnos, porJuego, posiciones,
-  cerrarRanking, borrarAlumno, borrarRanking, csvResultados, preguntasJugadas,
+  cerrarRanking, borrarAlumno, borrarRanking, csvResultados, preguntasJugadas, nivelDelReto,
 } from '../lib/rankingClase'
+import { NIVELES_RETO } from '../data/nivelesRetos'
 
 const ORIGEN = 'https://www.tuthor.es'
 const tarjeta = 'rounded-2xl bg-[#141b2e] border border-white/[0.08] p-4'
@@ -139,7 +140,8 @@ function UnRanking({ codigo, profe }) {
   // «2 de 10 preguntas»: una partida en directo a medias o cortada antes de tiempo
   const nPreguntas = ranking.nPreguntas ?? 10
   const jugadas = modo === 'directo' ? preguntasJugadas(ranking) : 0
-  const examen = ranking.examen && EXAMS[ranking.examen] ? `${EXAMS[ranking.examen].emoji ?? ''} ${examLabel(ranking.examen, lang)}` : null
+  const { lv } = nivelDelReto(NIVELES_RETO[ranking.examen], ranking.nivel)
+  const examen = ranking.examen && EXAMS[ranking.examen] ? `${EXAMS[ranking.examen].emoji ?? ''} ${examLabel(ranking.examen, lang)}${lv ? ` · ${tr(lv)}` : ''}` : null
 
   return (
     <div className={`relative z-10 mx-auto px-4 py-6 ${proyectar ? 'max-w-6xl' : 'max-w-3xl'}`}>

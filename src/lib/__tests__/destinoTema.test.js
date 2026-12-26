@@ -3,7 +3,7 @@
 // es, el alumno hace otra cosa y la tarea se queda pendiente para siempre.
 import { describe, it, expect } from 'vitest'
 import { destinoDeTema } from '../destinoTema'
-import { TOPIC_CATALOG, topicIds, topicFormats, topicTask, topicRoute, formatLevels } from '../topicCatalog'
+import { TOPIC_CATALOG, topicIds, topicFormats, topicTask, topicRoute, formatLevels, temaPedido } from '../topicCatalog'
 import { GAMES } from '../games'
 import { examRoute } from '../exams'
 
@@ -26,19 +26,28 @@ describe('destinoDeTema', () => {
     expect(combinaciones.length).toBeGreaterThan(400)
     for (const { materia, tema, formato, nivel, gameId } of combinaciones) {
       const donde = topicRoute(materia, tema, formato, nivel), d = destinoDeTema(materia, tema, formato, { nivel })
-      expect(d?.ruta, donde).toBe(paginaDe(gameId, tema))
-      if (nivel) expect(d.state.nivel, donde).toBe(nivel)
+      const [pagina, pide] = d?.ruta.split('?') ?? []
+      expect(pagina, donde).toBe(paginaDe(gameId, tema))
+      if (nivel) expect(new URLSearchParams(pide).get('nivel'), donde).toBe(nivel)
     }
   })
 
-  it('las páginas que sirven para varios temas reciben el suyo', () => {
-    const temaQueRecibe = { portadas: 'categoria', 'linea-temporal': 'categoria', 'quien-es-quien': 'pool', 'por-que-paso': 'tema', pistas: 'region' }
-    for (const { materia, tema, formato } of combinaciones.filter(c => c.formato in temaQueRecibe)) {
-      expect(destinoDeTema(materia, tema, formato).state[temaQueRecibe[formato]], `${materia}/${tema}/${formato}`).toBe(tema)
+  // El enlace que copia el profe es la dirección de la página: si el tema no va
+  // ahí, a la clase le llega otro examen (31 de los 33 de Historia, dic-2026).
+  it('las páginas que sirven para varios temas reciben el suyo; los exámenes, en la dirección', () => {
+    // Un examen propio (su category es él mismo) es el mismo en todos sus temas
+    const destinos = combinaciones.filter(c => topicTask(c.materia, c.tema, c.formato, c.nivel).category !== c.gameId)
+      .map(c => ({ ...c, ...destinoDeTema(c.materia, c.tema, c.formato, c) }))
+    const temasDe = {}
+    for (const { ruta, tema } of destinos) (temasDe[ruta.split('?')[0]] ??= new Set()).add(tema)
+    const deVarios = destinos.filter(d => temasDe[d.ruta.split('?')[0]].size > 1)
+    for (const { materia, tema, formato, nivel, ruta, state } of deVarios) {
+      const donde = `${materia}/${tema}/${formato}`
+      if (state) expect(Object.values(state), donde).toContain(tema) // un juego
+      else expect(temaPedido(ruta.split('?')[1], materia, formato), donde).toEqual({ tema, nivel })
     }
-    expect(destinoDeTema('historia', 'roma', 'juego-fechas').state.examen.id).toBe('roma')
-    expect(destinoDeTema('matematicas', 'restas', 'numpath').state).toMatchObject({ modoExamen: true, ops: ['-'] })
-    expect(destinoDeTema('geografia', 'asia', 'mapa', { lang: 'en' }).state).toEqual({ region: 'asia', titulo: 'Asia' })
+    const examenes = new Set(deVarios.filter(d => !d.state).map(d => d.ruta.split('?')[0]))
+    expect([...examenes].sort()).toEqual(['/examen/coordenadas-test', '/examen/geografia', '/examen/geomapa', '/examen/historia', '/examen/linea-temporal', '/examen/portadas', '/juegos/numpath'])
   })
 
   it('lo que no existe no lleva a ningún sitio', () => {

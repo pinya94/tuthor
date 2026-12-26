@@ -27,7 +27,7 @@ describe('Cómo aprender…', () => {
             expect(disponibleEn(idDe(p.juego), lang), p.juego).toBe(true)
             expect(rutaCaptura(p.juego, lang)?.titulo).toBeTruthy()
           } else expect(p.titulo[lang]).toBeTruthy()
-          if (p.examen) expect(sitemap.includes(`www.tuthor.es${p.examen}<`) || !!MODOS[p.examen.match(DE_CALCULO)?.[1]], p.examen).toBe(true)
+          if (p.examen) expect(sitemap.includes(`www.tuthor.es${p.examen.split('?')[0]}<`) || !!MODOS[p.examen.match(DE_CALCULO)?.[1]], p.examen).toBe(true)
           if (p.ancla === 'ejercicios') expect(c.ejercicios?.length).toBeGreaterThan(0)
         }
       }

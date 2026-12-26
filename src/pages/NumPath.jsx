@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { bonusConTope } from '../lib/ritmoPartida'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { MODOS } from '../lib/mathEngine'
+import { temaPedido } from '../lib/topicCatalog'
 import GameEndScreen from '../components/GameEndScreen'
 import ResultadoExamen from '../components/ResultadoExamen'
 import { HudExamen } from '../components/HudExamen'
@@ -149,7 +151,6 @@ const EXAM_TOTAL = 10
 const EXTRA_MAX = 60
 
 export default function NumPath() {
-  const navigate = useNavigate()
   const location = useLocation()
   const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
@@ -158,10 +159,12 @@ export default function NumPath() {
   const ca = lang === 'ca'
   const dl = d => ca ? (d.labelCa || d.label) : en ? (d.labelEn || d.label) : d.label
 
-  // Exam mode from study section
-  const modoExamen = location.state?.modoExamen === true
-  const examOps = location.state?.ops
-  const examBackPath = location.state?.backPath
+  // Con un tema en la dirección (?tema=restas: desde Matemáticas, una tarea o el
+  // enlace de un profe) es el examen: 10 tableros con sus operaciones, sin reloj
+  const { tema: examTema } = temaPedido(location.search, 'matematicas', 'numpath')
+  const modoExamen = !!examTema
+  const examOps = MODOS[examTema]?.ops
+  const examBackPath = location.state?.backPath ?? `/estudiar/matematicas/${examTema}`
 
   // Daily mode
   const modoDaily = location.state?.modoDaily === true
@@ -462,7 +465,7 @@ export default function NumPath() {
       )
     }
 
-    const volver = localPath(examBackPath ?? '/estudiar/matematicas')
+    const volver = localPath(examBackPath)
     return acabado && (
       <ResultadoExamen id="numpath" titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} resultados={exHistorial.map(h => h.passed)} actividad={acabado}
         dibujo={<ArteJuego slug="numpath" className="w-full aspect-video block" />} onRepetir={() => startGame(difId)} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
@@ -505,7 +508,7 @@ export default function NumPath() {
       )}
       {modoExamen && (
         <HudExamen titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} i={exRonda - 1} total={EXAM_TOTAL} resultados={exHistorial.map(h => h.passed)} reserva={0}
-          salir={{ onClick: () => navigate(examBackPath ? localPath(examBackPath) : -1) }} />
+          salir={{ to: localPath(examBackPath) }} />
       )}
       {modoDaily && (
         <div className="flex items-center justify-between mb-2">
