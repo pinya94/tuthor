@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { Link } from 'react-router-dom'
-import { PAISES, NOMBRES_PAISES } from '../data/paises'
+import { PAISES } from '../data/paises'
+import { buscaPais, nombrePais, sugierePaises } from '../lib/nombresPaises'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
@@ -123,11 +124,7 @@ function mezclarPistas(obligatorias, regalos) {
   return result
 }
 
-function normalize(s) {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-}
-
-function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusKey }) {
+function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
   const { lang } = useLang()
   const [focused, setFocused] = useState(false)
   const [highlightIdx, setHighlightIdx] = useState(-1)
@@ -146,11 +143,7 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
     setTimeout(() => inputRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100)
   }
 
-  const filtered = useMemo(() => {
-    if (!value || value.length < 1) return []
-    const norm = normalize(value)
-    return paises.filter(n => normalize(n).includes(norm)).slice(0, 6)
-  }, [value, paises])
+  const filtered = useMemo(() => sugierePaises(value, lang), [value, lang])
 
   function select(name) {
     onChange(name)
@@ -274,7 +267,7 @@ const UI = {
 }
 
 export default function GeoRush() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const u = UI[lang] || UI.es
   const difLabel = d => lang === 'en' ? (d.labelEn || d.label) : lang === 'ca' ? (d.labelCa || d.label) : d.label
@@ -373,35 +366,35 @@ export default function GeoRush() {
   }
 
   function handleRespuesta(val) {
-    const nombreInput = val || inputVal
-    const paisResp = PAISES.find(p => p.nombre === nombreInput)
+    const paisResp = buscaPais(val || inputVal)
     if (!paisResp) {
       setFeedback({ ok: false, msg: u.noReconocido })
       espera(() => setFeedback(null), 1200)
       return
     }
 
-    if (nombreInput === paisActual.nombre) {
+    if (paisResp === paisActual) {
       acertarPais()
       return
     }
+    const nombre = nombrePais(paisResp, lang)
 
     const pista = pistas[pistaIdx]
     if (!pista) return
 
-    if (pista.tipo === 'regalo' || pista.validar(nombreInput)) {
+    if (pista.tipo === 'regalo' || pista.validar(paisResp.nombre)) {
       const msg = pista.tipo === 'regalo'
-        ? `→ ${u.siguientePista}`
-        : `✓ ${nombreInput} ${u.cumple}`
+        ? `→ ${u.siguientePista} ${nombre}`
+        : `✓ ${nombre} ${u.cumple}`
       setFeedback({ ok: true, msg })
       setInputVal('')
       espera(() => { setFeedback(null); avanzar() }, 700)
     } else if (!dif.obligatorio) {
-      setFeedback({ ok: 'neutral', msg: `${nombreInput} ${u.noCumpleAvanzamos}` })
+      setFeedback({ ok: 'neutral', msg: `${nombre} ${u.noCumpleAvanzamos}` })
       setInputVal('')
       espera(() => { setFeedback(null); avanzar() }, 1000)
     } else {
-      setFeedback({ ok: false, msg: `✗ ${nombreInput} ${u.noCumple}` })
+      setFeedback({ ok: false, msg: `✗ ${nombre} ${u.noCumple}` })
       setInputVal('')
       espera(() => setFeedback(null), 1200)
     }
@@ -414,7 +407,7 @@ export default function GeoRush() {
       setCombo(0)
       tiempoRef.current = Math.max(0, tiempoRef.current - 5)
       setTimeLeft(tiempoRef.current)
-      setFeedback({ ok: false, msg: `❌ Era ${paisActual.nombre} · −5s` })
+      setFeedback({ ok: false, msg: `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${nombrePais(paisActual, lang)} · −5s` })
       if (tiempoRef.current <= 0) { setFase('fin'); return }
       espera(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
       return
@@ -433,7 +426,7 @@ export default function GeoRush() {
     setPuntos(p => p + pts)
     setPaisesAcertados(n => n + 1)
     setCombo(nuevoCombo)
-    setFeedback({ ok: true, msg: `🎉 ${paisActual.nombre}! +${pts} pts · +20s` })
+    setFeedback({ ok: true, msg: `🎉 ${nombrePais(paisActual, lang)}! +${pts} pts · +20s` })
     setFaseRonda('recompensa')
   }
 
@@ -551,9 +544,14 @@ export default function GeoRush() {
   }
 
   // ── FIN ───────────────────────────────────────────────────────────────────
-  const ultimoPais = paisActual?.nombre
+  const ultimoPais = paisActual && nombrePais(paisActual, lang)
   if (fase === 'fin') {
-    const shareText = `He acertado ${paisesAcertados} países y conseguido ${puntos.toLocaleString()} pts en GeoRush 🌍 — ¿puedes superarme? https://tuthor.es/juegos/georush`
+    const enlace = `https://tuthor.es${localPath('/juegos/georush')}`
+    const shareText = tr({
+      es: `He acertado ${paisesAcertados} países y conseguido ${puntos.toLocaleString()} pts en GeoRush 🌍 — ¿puedes superarme? ${enlace}`,
+      en: `I guessed ${paisesAcertados} countries and scored ${puntos.toLocaleString()} pts in GeoRush 🌍 — can you beat me? ${enlace}`,
+      ca: `He encertat ${paisesAcertados} països i he aconseguit ${puntos.toLocaleString()} pts a GeoRush 🌍 — em pots superar? ${enlace}`,
+    })
     return (
       <GameEndScreen
         game="georush"
@@ -682,7 +680,7 @@ export default function GeoRush() {
                 <p className="text-white font-bold text-sm">{pistaActual.texto}</p>
               </div>
               <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
-                paises={NOMBRES_PAISES} disabled={!!feedback} focusKey={pistaIdx} />
+                disabled={!!feedback} focusKey={pistaIdx} />
               {feedback && (
                 <div className={`text-center py-2 rounded-xl font-bold text-sm ${
                   feedback.ok === true ? 'bg-green-500/20 text-green-400'

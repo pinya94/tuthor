@@ -3,7 +3,8 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
-import { PAISES, NOMBRES_PAISES, NOMBRES_PAISES_EN } from '../data/paises'
+import { PAISES } from '../data/paises'
+import { nombrePais } from '../lib/nombresPaises'
 import WorldMap from '../components/WorldMap'
 import PageMeta from '../components/PageMeta'
 import { SelectorExamen } from '../components/SobreExamen'
@@ -66,7 +67,7 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey, lang
 
   useEffect(() => { if (!disabled) ref.current?.focus() }, [focusKey, disabled])
 
-  const nombres = lang === 'en' ? NOMBRES_PAISES_EN : NOMBRES_PAISES
+  const nombres = useMemo(() => PAISES.map(p => nombrePais(p, lang)), [lang])
   const filtered = useMemo(() => {
     if (!value || value.length < 1) return []
     const norm = normalize(value)

@@ -1,6 +1,7 @@
 // Base de datos de países para GeoRush
 // Cada país tiene datos factuales para generar pistas y las pistas finales "gratuitas"
 //
+// nombre, nombreEn y nombreCa: los tres, aunque se escriban igual (nombresPaises.test.js)
 // guerras: 'I' = solo WWI, 'II' = solo WWII, 'ambas' = ambas, 'ninguna' = ninguna
 // hemisferio: 'norte', 'sur', 'ambos' (el ecuador lo cruza)
 
@@ -9,6 +10,7 @@ export const PAISES = [
   {
     nombre: 'España',
     nombreEn: 'Spain',
+    nombreCa: 'Espanya',
     iso: 'ESP',
     bandera: '🇪🇸',
     capital: 'Madrid',
@@ -25,6 +27,7 @@ export const PAISES = [
   {
     nombre: 'Francia',
     nombreEn: 'France',
+    nombreCa: 'França',
     iso: 'FRA',
     bandera: '🇫🇷',
     capital: 'París',
@@ -42,6 +45,7 @@ export const PAISES = [
   {
     nombre: 'Alemania',
     nombreEn: 'Germany',
+    nombreCa: 'Alemanya',
     iso: 'DEU',
     bandera: '🇩🇪',
     capital: 'Berlín',
@@ -59,6 +63,7 @@ export const PAISES = [
   {
     nombre: 'Italia',
     nombreEn: 'Italy',
+    nombreCa: 'Itàlia',
     iso: 'ITA',
     bandera: '🇮🇹',
     capital: 'Roma',
@@ -76,6 +81,7 @@ export const PAISES = [
   {
     nombre: 'Reino Unido',
     nombreEn: 'United Kingdom',
+    nombreCa: 'Regne Unit',
     iso: 'GBR',
     bandera: '🇬🇧',
     capital: 'Londres',
@@ -92,6 +98,8 @@ export const PAISES = [
   },
   {
     nombre: 'Portugal',
+    nombreEn: 'Portugal',
+    nombreCa: 'Portugal',
     iso: 'PRT',
     bandera: '🇵🇹',
     capital: 'Lisboa',
@@ -109,6 +117,7 @@ export const PAISES = [
   {
     nombre: 'Países Bajos',
     nombreEn: 'Netherlands',
+    nombreCa: 'Països Baixos',
     iso: 'NLD',
     bandera: '🇳🇱',
     capital: 'Ámsterdam',
@@ -126,6 +135,7 @@ export const PAISES = [
   {
     nombre: 'Bélgica',
     nombreEn: 'Belgium',
+    nombreCa: 'Bèlgica',
     iso: 'BEL',
     bandera: '🇧🇪',
     capital: 'Bruselas',
@@ -143,6 +153,7 @@ export const PAISES = [
   {
     nombre: 'Suiza',
     nombreEn: 'Switzerland',
+    nombreCa: 'Suïssa',
     iso: 'CHE',
     bandera: '🇨🇭',
     capital: 'Berna',
@@ -159,6 +170,8 @@ export const PAISES = [
   },
   {
     nombre: 'Austria',
+    nombreEn: 'Austria',
+    nombreCa: 'Àustria',
     iso: 'AUT',
     bandera: '🇦🇹',
     capital: 'Viena',
@@ -176,6 +189,7 @@ export const PAISES = [
   {
     nombre: 'Suecia',
     nombreEn: 'Sweden',
+    nombreCa: 'Suècia',
     iso: 'SWE',
     bandera: '🇸🇪',
     capital: 'Estocolmo',
@@ -193,6 +207,7 @@ export const PAISES = [
   {
     nombre: 'Noruega',
     nombreEn: 'Norway',
+    nombreCa: 'Noruega',
     iso: 'NOR',
     bandera: '🇳🇴',
     capital: 'Oslo',
@@ -209,6 +224,7 @@ export const PAISES = [
   {
     nombre: 'Dinamarca',
     nombreEn: 'Denmark',
+    nombreCa: 'Dinamarca',
     iso: 'DNK',
     bandera: '🇩🇰',
     capital: 'Copenhague',
@@ -226,6 +242,7 @@ export const PAISES = [
   {
     nombre: 'Finlandia',
     nombreEn: 'Finland',
+    nombreCa: 'Finlàndia',
     iso: 'FIN',
     bandera: '🇫🇮',
     capital: 'Helsinki',
@@ -242,6 +259,7 @@ export const PAISES = [
   {
     nombre: 'Polonia',
     nombreEn: 'Poland',
+    nombreCa: 'Polònia',
     iso: 'POL',
     bandera: '🇵🇱',
     capital: 'Varsovia',
@@ -259,6 +277,7 @@ export const PAISES = [
   {
     nombre: 'Grecia',
     nombreEn: 'Greece',
+    nombreCa: 'Grècia',
     iso: 'GRC',
     bandera: '🇬🇷',
     capital: 'Atenas',
@@ -276,6 +295,7 @@ export const PAISES = [
   {
     nombre: 'Rumanía',
     nombreEn: 'Romania',
+    nombreCa: 'Romania',
     iso: 'ROU',
     bandera: '🇷🇴',
     capital: 'Bucarest',
@@ -293,6 +313,7 @@ export const PAISES = [
   {
     nombre: 'República Checa',
     nombreEn: 'Czech Republic',
+    nombreCa: 'República Txeca',
     iso: 'CZE',
     bandera: '🇨🇿',
     capital: 'Praga',
@@ -310,6 +331,7 @@ export const PAISES = [
   {
     nombre: 'Hungría',
     nombreEn: 'Hungary',
+    nombreCa: 'Hongria',
     iso: 'HUN',
     bandera: '🇭🇺',
     capital: 'Budapest',
@@ -326,6 +348,7 @@ export const PAISES = [
   {
     nombre: 'Irlanda',
     nombreEn: 'Ireland',
+    nombreCa: 'Irlanda',
     iso: 'IRL',
     bandera: '🇮🇪',
     capital: 'Dublín',
@@ -343,6 +366,7 @@ export const PAISES = [
   {
     nombre: 'Ucrania',
     nombreEn: 'Ukraine',
+    nombreCa: 'Ucraïna',
     iso: 'UKR',
     bandera: '🇺🇦',
     capital: 'Kiev',
@@ -359,6 +383,8 @@ export const PAISES = [
   },
   {
     nombre: 'Serbia',
+    nombreEn: 'Serbia',
+    nombreCa: 'Sèrbia',
     iso: 'SRB',
     bandera: '🇷🇸',
     capital: 'Belgrado',
@@ -376,6 +402,7 @@ export const PAISES = [
   {
     nombre: 'Croacia',
     nombreEn: 'Croatia',
+    nombreCa: 'Croàcia',
     iso: 'HRV',
     bandera: '🇭🇷',
     capital: 'Zagreb',
@@ -391,6 +418,8 @@ export const PAISES = [
   },
   {
     nombre: 'Bulgaria',
+    nombreEn: 'Bulgaria',
+    nombreCa: 'Bulgària',
     iso: 'BGR',
     bandera: '🇧🇬',
     capital: 'Sofía',
@@ -410,6 +439,7 @@ export const PAISES = [
   {
     nombre: 'Japón',
     nombreEn: 'Japan',
+    nombreCa: 'Japó',
     iso: 'JPN',
     bandera: '🇯🇵',
     capital: 'Tokio',
@@ -426,6 +456,8 @@ export const PAISES = [
   },
   {
     nombre: 'China',
+    nombreEn: 'China',
+    nombreCa: 'Xina',
     iso: 'CHN',
     bandera: '🇨🇳',
     capital: 'Pekín',
@@ -442,6 +474,8 @@ export const PAISES = [
   },
   {
     nombre: 'India',
+    nombreEn: 'India',
+    nombreCa: 'Índia',
     iso: 'IND',
     bandera: '🇮🇳',
     capital: 'Nueva Delhi',
@@ -459,6 +493,7 @@ export const PAISES = [
   {
     nombre: 'Corea del Sur',
     nombreEn: 'South Korea',
+    nombreCa: 'Corea del Sud',
     iso: 'KOR',
     bandera: '🇰🇷',
     capital: 'Seúl',
@@ -476,6 +511,7 @@ export const PAISES = [
   {
     nombre: 'Turquía',
     nombreEn: 'Turkey',
+    nombreCa: 'Turquia',
     iso: 'TUR',
     bandera: '🇹🇷',
     capital: 'Ankara',
@@ -492,6 +528,7 @@ export const PAISES = [
   {
     nombre: 'Arabia Saudita',
     nombreEn: 'Saudi Arabia',
+    nombreCa: 'Aràbia Saudita',
     iso: 'SAU',
     bandera: '🇸🇦',
     capital: 'Riad',
@@ -509,6 +546,7 @@ export const PAISES = [
   {
     nombre: 'Irán',
     nombreEn: 'Iran',
+    nombreCa: 'Iran',
     iso: 'IRN',
     bandera: '🇮🇷',
     capital: 'Teherán',
@@ -526,6 +564,7 @@ export const PAISES = [
   {
     nombre: 'Irak',
     nombreEn: 'Iraq',
+    nombreCa: 'Iraq',
     iso: 'IRQ',
     bandera: '🇮🇶',
     capital: 'Bagdad',
@@ -542,6 +581,8 @@ export const PAISES = [
   },
   {
     nombre: 'Israel',
+    nombreEn: 'Israel',
+    nombreCa: 'Israel',
     iso: 'ISR',
     bandera: '🇮🇱',
     capital: 'Jerusalén',
@@ -559,6 +600,7 @@ export const PAISES = [
   {
     nombre: 'Tailandia',
     nombreEn: 'Thailand',
+    nombreCa: 'Tailàndia',
     iso: 'THA',
     bandera: '🇹🇭',
     capital: 'Bangkok',
@@ -574,6 +616,8 @@ export const PAISES = [
   },
   {
     nombre: 'Vietnam',
+    nombreEn: 'Vietnam',
+    nombreCa: 'Vietnam',
     iso: 'VNM',
     bandera: '🇻🇳',
     capital: 'Hanói',
@@ -590,6 +634,8 @@ export const PAISES = [
   },
   {
     nombre: 'Indonesia',
+    nombreEn: 'Indonesia',
+    nombreCa: 'Indonèsia',
     iso: 'IDN',
     bandera: '🇮🇩',
     capital: 'Yakarta',
@@ -607,6 +653,7 @@ export const PAISES = [
   {
     nombre: 'Filipinas',
     nombreEn: 'Philippines',
+    nombreCa: 'Filipines',
     iso: 'PHL',
     bandera: '🇵🇭',
     capital: 'Manila',
@@ -623,6 +670,7 @@ export const PAISES = [
   {
     nombre: 'Pakistán',
     nombreEn: 'Pakistan',
+    nombreCa: 'Pakistan',
     iso: 'PAK',
     bandera: '🇵🇰',
     capital: 'Islamabad',
@@ -639,6 +687,7 @@ export const PAISES = [
   {
     nombre: 'Bangladés',
     nombreEn: 'Bangladesh',
+    nombreCa: 'Bangladesh',
     iso: 'BGD',
     bandera: '🇧🇩',
     capital: 'Daca',
@@ -658,6 +707,7 @@ export const PAISES = [
   {
     nombre: 'Estados Unidos',
     nombreEn: 'United States',
+    nombreCa: 'Estats Units',
     iso: 'USA',
     bandera: '🇺🇸',
     capital: 'Washington D.C.',
@@ -674,6 +724,7 @@ export const PAISES = [
   {
     nombre: 'Canadá',
     nombreEn: 'Canada',
+    nombreCa: 'Canadà',
     iso: 'CAN',
     bandera: '🇨🇦',
     capital: 'Ottawa',
@@ -690,6 +741,7 @@ export const PAISES = [
   {
     nombre: 'México',
     nombreEn: 'Mexico',
+    nombreCa: 'Mèxic',
     iso: 'MEX',
     bandera: '🇲🇽',
     capital: 'Ciudad de México',
@@ -707,6 +759,7 @@ export const PAISES = [
   {
     nombre: 'Brasil',
     nombreEn: 'Brazil',
+    nombreCa: 'Brasil',
     iso: 'BRA',
     bandera: '🇧🇷',
     capital: 'Brasilia',
@@ -722,6 +775,8 @@ export const PAISES = [
   },
   {
     nombre: 'Argentina',
+    nombreEn: 'Argentina',
+    nombreCa: 'Argentina',
     iso: 'ARG',
     bandera: '🇦🇷',
     capital: 'Buenos Aires',
@@ -737,6 +792,8 @@ export const PAISES = [
   },
   {
     nombre: 'Colombia',
+    nombreEn: 'Colombia',
+    nombreCa: 'Colòmbia',
     iso: 'COL',
     bandera: '🇨🇴',
     capital: 'Bogotá',
@@ -752,6 +809,8 @@ export const PAISES = [
   },
   {
     nombre: 'Chile',
+    nombreEn: 'Chile',
+    nombreCa: 'Xile',
     iso: 'CHL',
     bandera: '🇨🇱',
     capital: 'Santiago',
@@ -768,6 +827,7 @@ export const PAISES = [
   {
     nombre: 'Perú',
     nombreEn: 'Peru',
+    nombreCa: 'Perú',
     iso: 'PER',
     bandera: '🇵🇪',
     capital: 'Lima',
@@ -783,6 +843,8 @@ export const PAISES = [
   },
   {
     nombre: 'Venezuela',
+    nombreEn: 'Venezuela',
+    nombreCa: 'Veneçuela',
     iso: 'VEN',
     bandera: '🇻🇪',
     capital: 'Caracas',
@@ -798,6 +860,8 @@ export const PAISES = [
   },
   {
     nombre: 'Ecuador',
+    nombreEn: 'Ecuador',
+    nombreCa: 'Equador',
     iso: 'ECU',
     bandera: '🇪🇨',
     capital: 'Quito',
@@ -813,6 +877,8 @@ export const PAISES = [
   },
   {
     nombre: 'Cuba',
+    nombreEn: 'Cuba',
+    nombreCa: 'Cuba',
     iso: 'CUB',
     bandera: '🇨🇺',
     capital: 'La Habana',
@@ -829,6 +895,8 @@ export const PAISES = [
   },
   {
     nombre: 'Uruguay',
+    nombreEn: 'Uruguay',
+    nombreCa: 'Uruguai',
     iso: 'URY',
     bandera: '🇺🇾',
     capital: 'Montevideo',
@@ -844,6 +912,8 @@ export const PAISES = [
   },
   {
     nombre: 'Paraguay',
+    nombreEn: 'Paraguay',
+    nombreCa: 'Paraguai',
     iso: 'PRY',
     bandera: '🇵🇾',
     capital: 'Asunción',
@@ -859,6 +929,8 @@ export const PAISES = [
   },
   {
     nombre: 'Bolivia',
+    nombreEn: 'Bolivia',
+    nombreCa: 'Bolívia',
     iso: 'BOL',
     bandera: '🇧🇴',
     capital: 'Sucre',
@@ -874,6 +946,8 @@ export const PAISES = [
   },
   {
     nombre: 'Costa Rica',
+    nombreEn: 'Costa Rica',
+    nombreCa: 'Costa Rica',
     iso: 'CRI',
     bandera: '🇨🇷',
     capital: 'San José',
@@ -890,6 +964,7 @@ export const PAISES = [
   {
     nombre: 'Panamá',
     nombreEn: 'Panama',
+    nombreCa: 'Panamà',
     iso: 'PAN',
     bandera: '🇵🇦',
     capital: 'Ciudad de Panamá',
@@ -909,6 +984,7 @@ export const PAISES = [
   {
     nombre: 'Egipto',
     nombreEn: 'Egypt',
+    nombreCa: 'Egipte',
     iso: 'EGY',
     bandera: '🇪🇬',
     capital: 'El Cairo',
@@ -926,6 +1002,7 @@ export const PAISES = [
   {
     nombre: 'Sudáfrica',
     nombreEn: 'South Africa',
+    nombreCa: 'Sud-àfrica',
     iso: 'ZAF',
     bandera: '🇿🇦',
     capital: 'Pretoria',
@@ -941,6 +1018,8 @@ export const PAISES = [
   },
   {
     nombre: 'Nigeria',
+    nombreEn: 'Nigeria',
+    nombreCa: 'Nigèria',
     iso: 'NGA',
     bandera: '🇳🇬',
     capital: 'Abuya',
@@ -958,6 +1037,7 @@ export const PAISES = [
   {
     nombre: 'Kenia',
     nombreEn: 'Kenya',
+    nombreCa: 'Kenya',
     iso: 'KEN',
     bandera: '🇰🇪',
     capital: 'Nairobi',
@@ -974,6 +1054,7 @@ export const PAISES = [
   {
     nombre: 'Etiopía',
     nombreEn: 'Ethiopia',
+    nombreCa: 'Etiòpia',
     iso: 'ETH',
     bandera: '🇪🇹',
     capital: 'Adís Abeba',
@@ -991,6 +1072,7 @@ export const PAISES = [
   {
     nombre: 'Marruecos',
     nombreEn: 'Morocco',
+    nombreCa: 'Marroc',
     iso: 'MAR',
     bandera: '🇲🇦',
     capital: 'Rabat',
@@ -1006,6 +1088,8 @@ export const PAISES = [
   },
   {
     nombre: 'Ghana',
+    nombreEn: 'Ghana',
+    nombreCa: 'Ghana',
     iso: 'GHA',
     bandera: '🇬🇭',
     capital: 'Acra',
@@ -1022,6 +1106,8 @@ export const PAISES = [
   },
   {
     nombre: 'Tanzania',
+    nombreEn: 'Tanzania',
+    nombreCa: 'Tanzània',
     iso: 'TZA',
     bandera: '🇹🇿',
     capital: 'Dodoma',
@@ -1038,6 +1124,7 @@ export const PAISES = [
   {
     nombre: 'República Democrática del Congo',
     nombreEn: 'Democratic Republic of the Congo',
+    nombreCa: 'República Democràtica del Congo',
     iso: 'COD',
     bandera: '🇨🇩',
     capital: 'Kinsasa',
@@ -1055,6 +1142,7 @@ export const PAISES = [
   {
     nombre: 'Argelia',
     nombreEn: 'Algeria',
+    nombreCa: 'Algèria',
     iso: 'DZA',
     bandera: '🇩🇿',
     capital: 'Argel',
@@ -1073,6 +1161,8 @@ export const PAISES = [
   // ── OCEANÍA ───────────────────────────────────────────────────────────────
   {
     nombre: 'Australia',
+    nombreEn: 'Australia',
+    nombreCa: 'Austràlia',
     iso: 'AUS',
     bandera: '🇦🇺',
     capital: 'Canberra',
@@ -1089,6 +1179,7 @@ export const PAISES = [
   {
     nombre: 'Nueva Zelanda',
     nombreEn: 'New Zealand',
+    nombreCa: 'Nova Zelanda',
     iso: 'NZL',
     bandera: '🇳🇿',
     capital: 'Wellington',
@@ -1107,6 +1198,7 @@ export const PAISES = [
   {
     nombre: 'Rusia',
     nombreEn: 'Russia',
+    nombreCa: 'Rússia',
     iso: 'RUS',
     bandera: '🇷🇺',
     capital: 'Moscú',
@@ -1127,6 +1219,7 @@ export const PAISES = [
   {
     nombre: 'Islandia',
     nombreEn: 'Iceland',
+    nombreCa: 'Islàndia',
     iso: 'ISL',
     bandera: '🇮🇸',
     capital: 'Reikiavik',
@@ -1144,6 +1237,7 @@ export const PAISES = [
   {
     nombre: 'Lituania',
     nombreEn: 'Lithuania',
+    nombreCa: 'Lituània',
     iso: 'LTU',
     bandera: '🇱🇹',
     capital: 'Vilna',
@@ -1161,6 +1255,7 @@ export const PAISES = [
   {
     nombre: 'Eslovaquia',
     nombreEn: 'Slovakia',
+    nombreCa: 'Eslovàquia',
     iso: 'SVK',
     bandera: '🇸🇰',
     capital: 'Bratislava',
@@ -1177,6 +1272,7 @@ export const PAISES = [
   {
     nombre: 'Eslovenia',
     nombreEn: 'Slovenia',
+    nombreCa: 'Eslovènia',
     iso: 'SVN',
     bandera: '🇸🇮',
     capital: 'Liubliana',
@@ -1194,6 +1290,7 @@ export const PAISES = [
   {
     nombre: 'Kazajistán',
     nombreEn: 'Kazakhstan',
+    nombreCa: 'Kazakhstan',
     iso: 'KAZ',
     bandera: '🇰🇿',
     capital: 'Astaná',
@@ -1211,6 +1308,7 @@ export const PAISES = [
   {
     nombre: 'Uzbekistán',
     nombreEn: 'Uzbekistan',
+    nombreCa: 'Uzbekistan',
     iso: 'UZB',
     bandera: '🇺🇿',
     capital: 'Taskent',
@@ -1227,6 +1325,8 @@ export const PAISES = [
   },
   {
     nombre: 'Nepal',
+    nombreEn: 'Nepal',
+    nombreCa: 'Nepal',
     iso: 'NPL',
     bandera: '🇳🇵',
     capital: 'Katmandú',
@@ -1244,6 +1344,7 @@ export const PAISES = [
   {
     nombre: 'Malasia',
     nombreEn: 'Malaysia',
+    nombreCa: 'Malàisia',
     iso: 'MYS',
     bandera: '🇲🇾',
     capital: 'Kuala Lumpur',
@@ -1259,6 +1360,8 @@ export const PAISES = [
   },
   {
     nombre: 'Myanmar',
+    nombreEn: 'Myanmar',
+    nombreCa: 'Myanmar',
     iso: 'MMR',
     bandera: '🇲🇲',
     capital: 'Naipyidó',
@@ -1276,6 +1379,7 @@ export const PAISES = [
   {
     nombre: 'Afganistán',
     nombreEn: 'Afghanistan',
+    nombreCa: 'Afganistan',
     iso: 'AFG',
     bandera: '🇦🇫',
     capital: 'Kabul',
@@ -1292,6 +1396,7 @@ export const PAISES = [
   {
     nombre: 'Jordania',
     nombreEn: 'Jordan',
+    nombreCa: 'Jordània',
     iso: 'JOR',
     bandera: '🇯🇴',
     capital: 'Amán',
@@ -1309,6 +1414,7 @@ export const PAISES = [
   {
     nombre: 'Emiratos Árabes Unidos',
     nombreEn: 'United Arab Emirates',
+    nombreCa: 'Emirats Àrabs Units',
     iso: 'ARE',
     bandera: '🇦🇪',
     capital: 'Abu Dabi',
@@ -1325,6 +1431,8 @@ export const PAISES = [
   },
   {
     nombre: 'Senegal',
+    nombreEn: 'Senegal',
+    nombreCa: 'Senegal',
     iso: 'SEN',
     bandera: '🇸🇳',
     capital: 'Dakar',
@@ -1341,6 +1449,7 @@ export const PAISES = [
   {
     nombre: 'Camerún',
     nombreEn: 'Cameroon',
+    nombreCa: 'Camerun',
     iso: 'CMR',
     bandera: '🇨🇲',
     capital: 'Yaundé',
@@ -1358,6 +1467,7 @@ export const PAISES = [
   {
     nombre: 'Costa de Marfil',
     nombreEn: 'Ivory Coast',
+    nombreCa: "Costa d'Ivori",
     iso: 'CIV',
     bandera: '🇨🇮',
     capital: 'Yamusukro',
@@ -1374,6 +1484,8 @@ export const PAISES = [
   },
   {
     nombre: 'Uganda',
+    nombreEn: 'Uganda',
+    nombreCa: 'Uganda',
     iso: 'UGA',
     bandera: '🇺🇬',
     capital: 'Kampala',
@@ -1389,6 +1501,8 @@ export const PAISES = [
   },
   {
     nombre: 'Madagascar',
+    nombreEn: 'Madagascar',
+    nombreCa: 'Madagascar',
     iso: 'MDG',
     bandera: '🇲🇬',
     capital: 'Antananarivo',
@@ -1405,6 +1519,7 @@ export const PAISES = [
   {
     nombre: 'Túnez',
     nombreEn: 'Tunisia',
+    nombreCa: 'Tunísia',
     iso: 'TUN',
     bandera: '🇹🇳',
     capital: 'Túnez',
@@ -1421,6 +1536,8 @@ export const PAISES = [
   },
   {
     nombre: 'Angola',
+    nombreEn: 'Angola',
+    nombreCa: 'Angola',
     iso: 'AGO',
     bandera: '🇦🇴',
     capital: 'Luanda',
@@ -1436,6 +1553,8 @@ export const PAISES = [
   },
   {
     nombre: 'Mozambique',
+    nombreEn: 'Mozambique',
+    nombreCa: 'Moçambic',
     iso: 'MOZ',
     bandera: '🇲🇿',
     capital: 'Maputo',
@@ -1451,6 +1570,8 @@ export const PAISES = [
   },
   {
     nombre: 'Guatemala',
+    nombreEn: 'Guatemala',
+    nombreCa: 'Guatemala',
     iso: 'GTM',
     bandera: '🇬🇹',
     capital: 'Ciudad de Guatemala',
@@ -1468,6 +1589,7 @@ export const PAISES = [
   {
     nombre: 'República Dominicana',
     nombreEn: 'Dominican Republic',
+    nombreCa: 'República Dominicana',
     iso: 'DOM',
     bandera: '🇩🇴',
     capital: 'Santo Domingo',
@@ -1483,6 +1605,8 @@ export const PAISES = [
   },
   {
     nombre: 'Honduras',
+    nombreEn: 'Honduras',
+    nombreCa: 'Hondures',
     iso: 'HND',
     bandera: '🇭🇳',
     capital: 'Tegucigalpa',
@@ -1498,6 +1622,8 @@ export const PAISES = [
   },
   {
     nombre: 'Jamaica',
+    nombreEn: 'Jamaica',
+    nombreCa: 'Jamaica',
     iso: 'JAM',
     bandera: '🇯🇲',
     capital: 'Kingston',
@@ -1514,6 +1640,7 @@ export const PAISES = [
   {
     nombre: 'Haití',
     nombreEn: 'Haiti',
+    nombreCa: 'Haití',
     iso: 'HTI',
     bandera: '🇭🇹',
     capital: 'Puerto Príncipe',
@@ -1530,6 +1657,8 @@ export const PAISES = [
   },
   {
     nombre: 'Sri Lanka',
+    nombreEn: 'Sri Lanka',
+    nombreCa: 'Sri Lanka',
     iso: 'LKA',
     bandera: '🇱🇰',
     capital: 'Sri Jayawardenepura Kotte',
@@ -1546,6 +1675,7 @@ export const PAISES = [
   {
     nombre: 'Líbano',
     nombreEn: 'Lebanon',
+    nombreCa: 'Líban',
     iso: 'LBN',
     bandera: '🇱🇧',
     capital: 'Beirut',
@@ -1561,6 +1691,8 @@ export const PAISES = [
   },
   {
     nombre: 'Mongolia',
+    nombreEn: 'Mongolia',
+    nombreCa: 'Mongòlia',
     iso: 'MNG',
     bandera: '🇲🇳',
     capital: 'Ulán Bator',
@@ -1578,6 +1710,7 @@ export const PAISES = [
   {
     nombre: 'Camboya',
     nombreEn: 'Cambodia',
+    nombreCa: 'Cambodja',
     iso: 'KHM',
     bandera: '🇰🇭',
     capital: 'Nom Pen',
@@ -1595,6 +1728,7 @@ export const PAISES = [
   {
     nombre: 'Sudán',
     nombreEn: 'Sudan',
+    nombreCa: 'Sudan',
     iso: 'SDN',
     bandera: '🇸🇩',
     capital: 'Jartum',
@@ -1612,6 +1746,7 @@ export const PAISES = [
   {
     nombre: 'Zimbabue',
     nombreEn: 'Zimbabwe',
+    nombreCa: 'Zimbàbue',
     iso: 'ZWE',
     bandera: '🇿🇼',
     capital: 'Harare',
@@ -1628,6 +1763,7 @@ export const PAISES = [
   {
     nombre: 'Ruanda',
     nombreEn: 'Rwanda',
+    nombreCa: 'Ruanda',
     iso: 'RWA',
     bandera: '🇷🇼',
     capital: 'Kigali',
@@ -1644,6 +1780,7 @@ export const PAISES = [
   {
     nombre: 'Libia',
     nombreEn: 'Libya',
+    nombreCa: 'Líbia',
     iso: 'LBY',
     bandera: '🇱🇾',
     capital: 'Trípoli',
@@ -1660,6 +1797,8 @@ export const PAISES = [
   },
   {
     nombre: 'Nicaragua',
+    nombreEn: 'Nicaragua',
+    nombreCa: 'Nicaragua',
     iso: 'NIC',
     bandera: '🇳🇮',
     capital: 'Managua',
@@ -1675,6 +1814,8 @@ export const PAISES = [
   },
   {
     nombre: 'El Salvador',
+    nombreEn: 'El Salvador',
+    nombreCa: 'El Salvador',
     iso: 'SLV',
     bandera: '🇸🇻',
     capital: 'San Salvador',
@@ -1691,6 +1832,7 @@ export const PAISES = [
   {
     nombre: 'Trinidad y Tobago',
     nombreEn: 'Trinidad and Tobago',
+    nombreCa: 'Trinidad i Tobago',
     iso: 'TTO',
     bandera: '🇹🇹',
     capital: 'Puerto España',
@@ -1708,6 +1850,7 @@ export const PAISES = [
   {
     nombre: 'Papúa Nueva Guinea',
     nombreEn: 'Papua New Guinea',
+    nombreCa: 'Papua Nova Guinea',
     iso: 'PNG',
     bandera: '🇵🇬',
     capital: 'Port Moresby',
@@ -1725,6 +1868,8 @@ export const PAISES = [
 
   {
     nombre: 'Andorra',
+    nombreEn: 'Andorra',
+    nombreCa: 'Andorra',
     iso: 'AND',
     bandera: '🇦🇩',
     capital: 'Andorra la Vieja',
@@ -1742,6 +1887,7 @@ export const PAISES = [
   {
     nombre: 'Mónaco',
     nombreEn: 'Monaco',
+    nombreCa: 'Mònaco',
     iso: 'MCO',
     bandera: '🇲🇨',
     capital: 'Mónaco',
@@ -1758,6 +1904,8 @@ export const PAISES = [
   },
   {
     nombre: 'Liechtenstein',
+    nombreEn: 'Liechtenstein',
+    nombreCa: 'Liechtenstein',
     iso: 'LIE',
     bandera: '🇱🇮',
     capital: 'Vaduz',
@@ -1773,6 +1921,8 @@ export const PAISES = [
   },
   {
     nombre: 'San Marino',
+    nombreEn: 'San Marino',
+    nombreCa: 'San Marino',
     iso: 'SMR',
     bandera: '🇸🇲',
     capital: 'San Marino',
@@ -1789,6 +1939,7 @@ export const PAISES = [
   {
     nombre: 'Luxemburgo',
     nombreEn: 'Luxembourg',
+    nombreCa: 'Luxemburg',
     iso: 'LUX',
     bandera: '🇱🇺',
     capital: 'Luxemburgo',
@@ -1805,6 +1956,8 @@ export const PAISES = [
   },
   {
     nombre: 'Malta',
+    nombreEn: 'Malta',
+    nombreCa: 'Malta',
     iso: 'MLT',
     bandera: '🇲🇹',
     capital: 'La Valeta',
@@ -1822,6 +1975,7 @@ export const PAISES = [
   {
     nombre: 'Chipre',
     nombreEn: 'Cyprus',
+    nombreCa: 'Xipre',
     iso: 'CYP',
     bandera: '🇨🇾',
     capital: 'Nicosia',
@@ -1838,4 +1992,3 @@ export const PAISES = [
 ]
 
 export const NOMBRES_PAISES = PAISES.map(p => p.nombre)
-export const NOMBRES_PAISES_EN = PAISES.map(p => p.nombreEn || p.nombre)
