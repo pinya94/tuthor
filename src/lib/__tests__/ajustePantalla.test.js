@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from '../../context/LangContext'
 import { EXAMS } from '../exams'
-import { GAMES } from '../games'
+import { GAMES, VARIANTES } from '../games'
 import { agranda, encaja, tamanoFinal, ZOOM_MAX, ZOOM_MIN } from '../ajustePantalla'
 import { HudPartida, PanelRespuesta } from '../../components/RitmoPartida'
 import PantallaPartida from '../../components/PantallaPartida'
@@ -112,7 +112,8 @@ const A_SU_MANERA = ['rayos-x'] // la lámina ya ocupa todo el alto
 
 describe('todos los juegos se ajustan a la pantalla', () => {
   const app = fs.readFileSync('src/App.jsx', 'utf8')
-  const rutas = [...new Set(Object.values(GAMES).map(g => g.route).filter(r => r?.startsWith('/juegos/')))]
+  // Con las versiones de un juego que tienen página propia (VARIANTES)
+  const rutas = [...new Set([...Object.values(GAMES).map(g => g.route), ...Object.keys(VARIANTES).map(v => `/juegos/${v}`)].filter(r => r?.startsWith('/juegos/')))]
   it('con <HudPartida> o <PantallaPartida>', () => {
     const faltan = rutas.filter(r => {
       const m = app.match(new RegExp(`path="/?${r.slice(1)}"[^\\n]*?element=\\{[^\\n]*?<([A-Z]\\w+)(?: [^>]*)?/>`))

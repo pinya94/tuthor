@@ -230,6 +230,7 @@ suya: `/juegos/quien-es-quien/cientificas`. No es un juego nuevo: no sale en el 
 y guarda puntos, monedas y ranking con el id del original. Se apunta en `VARIANTES` (`src/lib/games.js`)
 para que en /admin se vea aparte cuánto se juega. Necesita ruta en App.jsx, `STATIC_META`
 (`src/lib/staticMeta.js`), sitemap y `<GameEndScreen variante="…">`.
+La partida va dentro de `<PantallaPartida>` o con `<HudPartida>`, como en cualquier juego (§1).
 
 Una **clase preparada** es una página de /recursos con el juego, lo que se imprime y la sesión organizada
 para un día concreto (`/recursos/cientificas`, 11 de febrero). Se apunta en `src/data/diasSenalados.js`:

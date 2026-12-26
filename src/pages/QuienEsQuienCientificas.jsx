@@ -23,6 +23,7 @@ import Carta, { EtiquetasCampo, RetratoCampo } from '../components/cientificas/C
 import { IconoCampo, MedallaNobel } from '../components/cientificas/Campo'
 import GameEndScreen from '../components/GameEndScreen'
 import SelectorNivel from '../components/SelectorNivel'
+import PantallaPartida from '../components/PantallaPartida'
 import TerminarPartida from '../components/TerminarPartida'
 import { ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { Bombilla, Diana } from '../components/Iconos'
@@ -332,7 +333,7 @@ export default function QuienEsQuienCientificas() {
   const tachando = fase === 'tacha' && !senalando
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-[1240px] 2xl:max-w-[1560px] min-h-[calc(100vh-4rem)] supports-[height:1dvh]:min-h-[calc(100dvh-4rem)] flex flex-col px-2.5 sm:px-6 py-2 sm:py-3">
+    <PantallaPartida pantalla={nivel} corrigiendo={fase === 'descubierta'} className="relative z-10 mx-auto w-full max-w-[1240px] 2xl:max-w-[1560px] min-h-[calc(100vh-4rem)] flex flex-col px-2.5 sm:px-6 py-2 sm:py-3">
       {seo}
       <div className="flex items-start justify-between gap-3 mb-1 sm:mb-2">
         <SelectorNivel niveles={NIVELES} nivel={nivel} puntos={puntos} onCambiar={n => empieza(n)} />
@@ -358,7 +359,7 @@ export default function QuienEsQuienCientificas() {
             onPregunta={pregunta} onPista={pidePista} onSenalar={si => { setSenalando(si); setAviso(null) }} />
         </div>
       )}
-    </div>
+    </PantallaPartida>
   )
 }
 

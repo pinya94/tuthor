@@ -57,7 +57,7 @@ export default function CoinsAnimation({ points, coins: explicitCoins, onDone })
       <div className="text-center select-none">
         <Moneda className="w-24 h-24 mx-auto mb-4" style={{ animation: 'bounce 0.5s infinite alternate' }} />
         <p className="text-amber-400 font-black tabular-nums" style={{ fontSize: 64, lineHeight: 1 }}>+{coins.toLocaleString()}</p>
-        <p className="text-amber-400/60 text-lg mt-2 font-semibold">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</p>
+        <p className="text-amber-400/60 text-lg mt-2 font-semibold">{coins === 1 ? tr({ es: 'moneda', en: 'coin', ca: 'moneda' }) : tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</p>
       </div>
     </div>
   )
