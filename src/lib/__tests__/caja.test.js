@@ -20,11 +20,11 @@ describe('caja sorpresa', () => {
     for (const [r, p] of Object.entries(PROBABILIDADES)) expect(Math.abs((salen[r] / n) * 100 - p), r).toBeLessThan(1)
   })
 
-  it('puede salir cualquier premio, y ninguno es gratis ni mítico', () => {
+  it('puede salir cualquier premio, y ninguno es de los de empezar (0 a 500) ni mítico', () => {
     const vistos = new Set()
     for (let i = 0; i < 30000; i++) vistos.add(claveDe(premioDe(uid(i))))
     expect(vistos.size).toBe(PREMIOS.length)
-    for (const p of PREMIOS) { expect(p.it.price).toBeGreaterThan(0); expect(p.rareza).not.toBe('mitico') }
+    for (const p of PREMIOS) { expect(p.it.price).toBeGreaterThan(500); expect(p.rareza).not.toBe('mitico') }
   })
 
   it('no da algo que ya se tiene; si se tiene todo, no da nada', () => {

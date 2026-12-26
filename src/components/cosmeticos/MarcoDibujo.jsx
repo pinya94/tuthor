@@ -12,7 +12,41 @@ const gira = (n, hijo, desde = 0) => Array.from({ length: n }, (_, i) => (
 ))
 const Aro = ({ r = 48, w = 6, c }) => <circle r={r} fill="none" stroke={c} strokeWidth={w} />
 
-const Liso = () => <Aro c="#7c3aed" />
+const Liso = () => <><Aro c="#7c3aed" /><Aro r={46} w={2} c="#a78bfa" /></>
+const Lunares = () => (
+  <>
+    <Aro r={51} w={12} c="#0d9488" /><Aro r={46} w={2} c="#99f6e4" />
+    {gira(12, () => <circle cy="-52.5" r="3.2" fill="#ccfbf1" />)}
+  </>
+)
+const Caramelo = () => (
+  <>
+    <Aro r={51} w={12} c="#fff1f2" />
+    {gira(12, () => <path d="M-9 -45.5L-2 -57h9.5L1 -45.5z" fill="#e11d48" />)}
+    <Aro r={57} w={1.5} c="#fda4af" /><Aro r={45.5} w={2} c="#be123c" />
+  </>
+)
+const TELA = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#a855f7']
+const Banderines = () => (
+  <>
+    {gira(15, i => <path d="M-8.5 -48H8.5L7 -63L0 -57L-7 -63z" fill={TELA[i % 5]} />)}
+    {gira(15, () => <path d="M0 -48H8.5L7 -63L0 -57z" fill="#0b1020" fillOpacity=".18" />)}
+    <Aro r={48} w={4} c="#fff7e6" />
+  </>
+)
+const Brujula = () => (
+  <>
+    <Aro r={54} w={17} c="#fbbf24" /><Aro r={47} w={3} c="#fff3c4" />
+    {gira(36, i => i % 9 > 0 && <path d={`M0 -62.5v${i % 3 ? 4 : 8}`} stroke="#78350f" strokeWidth={i % 3 ? 1.4 : 2.4} />)}
+    {gira(4, i => <path d="M-6.5 -49L0 -64L6.5 -49z" fill={i ? '#78350f' : '#dc2626'} />)}
+  </>
+)
+const Estrellitas = () => (
+  <>
+    <Aro r={49} w={5} c="#1d4ed8" /><Aro r={46} w={2} c="#93c5fd" />
+    {gira(10, i => <path transform={`translate(0 -53.5) scale(${i % 2 ? 0.75 : 1.1})`} d="M0 -9L2.6 -3.2L9 -2.5L4.3 1.8L5.6 8L0 4.8L-5.6 8L-4.3 1.8L-9 -2.5L-2.6 -3.2z" fill={i % 2 ? '#fde68a' : '#facc15'} />)}
+  </>
+)
 const Engranaje = () => (
   <>
     {gira(12, () => <path d="M-6 -48L-4.5 -61h9L6 -48z" fill="#94a3b8" />)}
@@ -142,7 +176,8 @@ const Neon = () => (
 )
 
 export const MARCO_SVG = {
-  default: Liso, silver: Engranaje, frame_pencils: Lapices, frame_rope: Cuerda, red: Escamas, blue: Olas,
+  default: Liso, frame_dots: Lunares, frame_candy: Caramelo, frame_flags: Banderines, frame_compass: Brujula, frame_stars: Estrellitas,
+  silver: Engranaje, frame_pencils: Lapices, frame_rope: Cuerda, red: Escamas, blue: Olas,
   green: Enredadera, gold: Laurel, pink: Flores, cyan: Hielo, orange: Sol,
   rainbow: Arcoiris, fire: Llamas, galaxy: Orbita, neon: Neon,
 }
