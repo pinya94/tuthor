@@ -6,6 +6,7 @@ import SEOHead from '../components/SEOHead'
 import QuizSchema from '../components/QuizSchema'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenColocar from '../components/ExamenColocar'
+import { paraAprobarConVidas } from '../lib/grades'
 
 const MAX_LIVES = 3
 
@@ -52,7 +53,7 @@ function Intro({ ciclo, total, onStart, tr }) {
             {[
               { icon: '🃏', title: tr({ es: 'Coloca cada paso en su posición', en: 'Place each step in position', ca: 'Col·loca cada pas en la seva posició' }), desc: tr({ es: 'El paso está oculto. Decide si va antes o después de los que ya tienes.', en: "The step is hidden. Decide if it goes before or after the ones you already have.", ca: 'El pas està amagat. Decideix si va abans o després dels que ja tens.' }) },
               { icon: '❤️', title: tr({ es: `${MAX_LIVES} vidas`, en: `${MAX_LIVES} lives`, ca: `${MAX_LIVES} vides` }), desc: tr({ es: 'Cada error te cuesta una vida.', en: 'Each mistake costs a life.', ca: 'Cada error et costa una vida.' }) },
-              { icon: '🏆', title: tr({ es: `Coloca los ${total} pasos → Apruebas`, en: `Place all ${total} steps → Pass`, ca: `Col·loca els ${total} passos → Aproves` }), desc: tr({ es: `Este proceso tiene ${total} pasos.`, en: `This process has ${total} steps.`, ca: `Aquest procés té ${total} passos.` }) },
+              { icon: '🏆', title: tr({ es: 'Llega al final con alguna vida → Apruebas', en: 'Reach the end with a life left → Pass', ca: 'Arriba al final amb alguna vida → Aproves' }), desc: tr({ es: `Este proceso tiene ${total} pasos.`, en: `This process has ${total} steps.`, ca: `Aquest procés té ${total} passos.` }) },
             ].map(r => (
               <div key={r.title} className="flex items-start gap-3">
                 <span className="text-xl shrink-0">{r.icon}</span>
@@ -153,6 +154,7 @@ export default function CicloOrdenExamen() {
   // como acierto.
   const mazo = () => [allSteps[0], ...allSteps.slice(1).sort(() => Math.random() - 0.5)]
   const volver = localPath(backPath || `/estudiar/quimica/${ciclo.home}`)
+  const paraAprobar = paraAprobarConVidas(total - 1, MAX_LIVES)
   const marca = it => it.orden === 1
     ? { text: `🚩 ${tr({ es: 'Inicio', en: 'Start', ca: 'Inici' })}`, cls: 'text-emerald-400', ring: 'ring-1 ring-emerald-400/50' }
     : it.orden === total ? { text: `🏁 ${tr({ es: 'Fin', en: 'End', ca: 'Fi' })}`, cls: 'text-amber-400', ring: 'ring-1 ring-amber-400/50' } : null
@@ -162,8 +164,8 @@ export default function CicloOrdenExamen() {
       mazo={mazo} posicion={getCorrectPosCiclo} vidas={MAX_LIVES}
       actividad={n => ({
         type: 'examen', game: 'ciclo-cientifico', category: categoria,
-        score: (n + 1) * 10, aciertos: n, total: total - 1, paraAprobar: total - 1,
-        coinsEarned: Math.min(Math.round(((n + 1) / total) * 200), 200), passed: n >= total - 1,
+        score: (n + 1) * 10, aciertos: n, total: total - 1, paraAprobar,
+        coinsEarned: Math.min(Math.round(((n + 1) / total) * 200), 200), passed: n >= paraAprobar,
       })}
       tablero={{
         accent: 'emerald', tuLineaLabel: { es: 'Tu línea del proceso', en: 'Your process timeline', ca: 'La teva línia del procés' },

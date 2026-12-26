@@ -552,6 +552,27 @@ export function calcularMargen(categoriaId, nivel = null) {
   return Math.max(1, Math.round(rango / PREGUNTAS_POR_EXAMEN))
 }
 
+// El margen de una fecha: el del examen, sin pasar de la quinta parte de los años
+// que hace de ella. Donde la época es larguísima (Prehistoria, Historia de la
+// ciencia, Grandes hitos) la décima parte de toda ella daba por buena casi
+// cualquier respuesta: la escritura, con 79.700 años de margen.
+export function margenDeFecha(año, margenExamen) {
+  const propio = (new Date().getFullYear() - año) / 5
+  return propio >= margenExamen ? margenExamen : dosCifras(propio)
+}
+
+// ¿Hay fechas con menos margen que el del examen? Entonces se dice «hasta ±…»
+export function margenVaria(categoriaId, nivel = null) {
+  const margen = calcularMargen(categoriaId, nivel)
+  return EVENTOS_HISTORIA.some(e => e.categoria === categoriaId && (!nivel || !e.nivel || e.nivel.includes(nivel)) && margenDeFecha(e.año, margen) < margen)
+}
+
+// 107 → 110, 2.437 → 2.400
+function dosCifras(n) {
+  const paso = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1)
+  return Math.max(1, Math.round(n / paso) * paso)
+}
+
 export function getExamenesPorNivel(nivel) {
   return EXAMENES_HISTORIA.filter(ex => ex.niveles.includes(nivel))
 }

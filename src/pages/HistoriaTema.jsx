@@ -13,6 +13,8 @@ import ClasePreparada from '../components/ClasePreparada'
 import { DIAS_SENALADOS } from '../data/diasSenalados'
 import ContenidoTema from '../components/ContenidoTema'
 import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
+import { paraAprobarConVidas } from '../lib/grades'
+import { miles } from '../lib/numeros'
 
 const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 const TarjetaVideo = lazy(() => import('../components/TarjetaVideo')) // solo un tema tiene vídeo
@@ -100,7 +102,7 @@ const TEMAS_META = {
 // aquí solo se decide CÓMO se ve cada tarjeta, no CUÁL está disponible.
 
 export default function HistoriaTema() {  const location       = useLocation()
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { categoria }  = useParams()
   const temasMeta      = TEMAS_META[lang] || TEMAS_META.es
   const nivelesArr     = NIVELES[lang] || NIVELES.es
@@ -131,11 +133,16 @@ export default function HistoriaTema() {  const location       = useLocation()
     (formatLevels('historia', categoria, id).length === 0 || formatLevels('historia', categoria, id).includes(nivel))
 
   const nEventos = datos?.eventos[nivel] ?? 0
-  const margen   = datos?.margen[nivel] ?? 1
+  const margen   = `${datos?.margenVaria[nivel] ? tr({ es: 'hasta ', en: 'up to ', ca: 'fins a ' }) : ''}±${miles(datos?.margen[nivel] ?? 1, lang)}`
 
-  const ltConfig = nivel === 'primaria'
-    ? { lives: 5, winAt: Math.min(10, nEventos), livesLabel: ca ? '5 vides' : en ? '5 lives' : '5 vidas', winLabel: ca ? `Col·loca ${Math.min(10, nEventos)} → Aprovat` : en ? `Place ${Math.min(10, nEventos)} → Pass` : `Coloca ${Math.min(10, nEventos)} → Apruebas` }
-    : { lives: 3, winAt: null, livesLabel: ca ? '3 vides' : en ? '3 lives' : '3 vidas', winLabel: ca ? `Col·loca ${nEventos} → Aprovat` : en ? `Place ${nEventos} → Pass` : `Coloca ${nEventos} → Apruebas` }
+  const vidasLinea = nivel === 'primaria' ? 5 : 3
+  const metaLinea = paraAprobarConVidas(nEventos - 1, vidasLinea, 10)
+  const ltConfig = {
+    livesLabel: tr({ es: `${vidasLinea} vidas`, en: `${vidasLinea} lives`, ca: `${vidasLinea} vides` }),
+    winLabel: nivel === 'primaria'
+      ? tr({ es: `Coloca ${metaLinea} → Apruebas`, en: `Place ${metaLinea} → Pass`, ca: `Col·loca’n ${metaLinea} → Aproves` })
+      : tr({ es: 'Llega con vidas → Apruebas', en: 'Finish with a life left → Pass', ca: 'Arriba-hi amb vides → Aproves' }),
+  }
 
   const modos = [
     // Hasta ahora TODOS los temas de historia tenían Línea del Tiempo, así que
@@ -169,9 +176,9 @@ export default function HistoriaTema() {  const location       = useLocation()
     disponible('juego-fechas') && {
       id: 'fechas',
       titulo: ca ? 'Joc de Dates' : en ? 'Date Game' : 'Juego de Fechas',
-      descripcion: ca ? `Escriu l'any exacte de cada esdeveniment. Marge de ±${margen} anys. Una vida.` : en ? `Write the exact year of each event. Margin of ±${margen} years. One life.` : `Escribe el año exacto de cada evento. Margen de ±${margen} años. Una vida.`,
+      descripcion: tr({ es: `Escribe el año exacto de cada evento. Margen de ${margen} años. Una vida.`, en: `Write the exact year of each event. Margin of ${margen} years. One life.`, ca: `Escriu l’any exacte de cada esdeveniment. Marge de ${margen} anys. Una vida.` }),
       emoji: '📅',
-      detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', `±${margen} ${ca ? 'anys de marge' : en ? 'years margin' : 'años de margen'}`, `${nEventos} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
+      detalles: [ca ? '1 vida' : en ? '1 life' : '1 vida', tr({ es: `${margen} años de margen`, en: `${margen} years margin`, ca: `${margen} anys de marge` }), `${nEventos} ${ca ? 'preguntes' : en ? 'questions' : 'preguntas'}`],
       to: localPath('/examen/historia'), state: {
           examen: { id: categoria, ...meta },
           nivel,
