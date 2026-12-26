@@ -77,7 +77,7 @@ function Etiquetas({ est, l, falta, celsius, revelado }) {
     <p key={k} className={`tabular-nums ${falta === k ? 'text-amber-300 font-black' : 'text-white/85 font-bold'}`}>{txt}</p>
   )
   return (
-    <div className="text-center text-sm leading-6">
+    <div className={`text-center text-sm leading-[1.35rem] ${est.n !== undefined ? 'grid grid-cols-2 gap-x-6 w-fit mx-auto' : ''}`}>
       {est.n !== undefined && linea('n', `n = ${num(est.n, l)} mol`)}
       {linea('P', `P = ${num(est.P, l)} atm`)}
       {linea('V', `V = ${num(est.V, l)} L`)}
@@ -111,23 +111,25 @@ export default function PreguntaGas({ ronda: r, revelado, elegida, onResponder }
 
   return (
     <div className="w-full">
-      <p className="text-white font-bold text-center mb-3 leading-snug"><ConIndices texto={enunciado(r, l)} /></p>
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2 mb-3">
-        <div className="flex gap-2 items-start">
+      <p className="text-white font-bold text-center mb-2 leading-snug"><ConIndices texto={enunciado(r, l)} /></p>
+      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2 mb-2">
+        <div className="flex gap-2 items-start max-w-[300px] sm:max-w-[360px] mx-auto">
           {antes && (
             <div className="flex-1 min-w-0">
               <Cilindro {...antes} vMax={vMax} pMax={pMax} t={t} titulo={T(tr, 'Antes', 'Before', 'Abans')} />
               <Etiquetas est={antes} l={l} celsius={r.celsius} revelado={revelado} />
             </div>
           )}
-          <div className={`flex-1 min-w-0 ${ideal ? "max-w-[14rem] mx-auto" : ""}`}>
-            <Cilindro {...despues} vMax={vMax} pMax={pMax} t={t} resalta={mag} titulo={ideal ? T(tr, 'El gas', 'The gas', 'El gas') : T(tr, 'Después', 'After', 'Després')} />
+          <div className="flex-1 min-w-0">
+            <div className={ideal ? 'max-w-[11rem] sm:max-w-[12.5rem] mx-auto' : ''}>
+              <Cilindro {...despues} vMax={vMax} pMax={pMax} t={t} resalta={mag} titulo={ideal ? T(tr, 'El gas', 'The gas', 'El gas') : T(tr, 'Después', 'After', 'Després')} />
+            </div>
             <Etiquetas est={despues} l={l} falta={mag} celsius={r.celsius} revelado={revelado} />
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-3 py-3 mb-3">
+      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-3 py-2 mb-2">
         <p className="text-center text-[11px] uppercase tracking-widest text-white/45 font-bold mb-1">{nombreMag}</p>
         <div className="flex items-center justify-center gap-1.5">
           <button type="button" className={b} disabled={revelado} onClick={() => mueve(-grueso)}>−{fmt(grueso)}</button>
@@ -143,8 +145,11 @@ export default function PreguntaGas({ ronda: r, revelado, elegida, onResponder }
 
       {revelado
         ? (
-          <div className={`rounded-xl px-3 py-2.5 mb-3 text-sm font-black border ${ok ? 'bg-green-500/15 border-green-500/40 text-green-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}`}>
-            {ok ? T(tr, '✓ ¡Correcto!', '✓ Correct!', '✓ Correcte!') : `✗ ${T(tr, 'Era', 'It was', 'Era')} ${num(bueno, l)} ${UNIDAD[mag]}.${pista ? ` ${pista}` : ''}`}
+          <div className="text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">
+            <p className={`font-black mb-1 ${ok ? 'text-green-300' : 'text-red-300'}`}>
+              {ok ? T(tr, '✓ ¡Correcto!', '✓ Correct!', '✓ Correcte!') : `✗ ${T(tr, 'Era', 'It was', 'Era')} ${num(bueno, l)} ${UNIDAD[mag]}.${pista ? ` ${pista}` : ''}`}
+            </p>
+            <p className="text-white/75">💡 <ConIndices texto={explicacion(r, l)} /></p>
           </div>
         )
         : (
@@ -155,7 +160,6 @@ export default function PreguntaGas({ ronda: r, revelado, elegida, onResponder }
             <p className="text-center text-xs text-white/40 mt-2">{tr(NOMBRE_LEY[r.tipo])} · {T(tr, 'la temperatura, siempre en kelvin', 'temperature always in kelvin', 'la temperatura, sempre en kelvin')}</p>
           </>
         )}
-      {revelado && <p className="text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 <ConIndices texto={explicacion(r, l)} /></p>}
     </div>
   )
 }

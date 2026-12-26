@@ -12,10 +12,10 @@ import {
 import { TextoMarcable, ResumenRonda, RepasoFallos } from '../components/CorrigeTextoPiezas'
 import SelectorIdioma from '../components/SelectorIdioma'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida } from '../components/RitmoPartida'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
 
 // Corrige el Texto: dos textos, todos los fallos marcados y el reloj como
 // única nota. Lo que hace que se pueda puntuar solo por tiempo es que fallar
@@ -254,41 +254,31 @@ export default function CorrigeElTexto() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      <div className="w-full max-w-[620px] flex items-center justify-between mb-3 px-1">
-        <SelectorNivel niveles={nivelesDe(idioma)} nivel={nivel} onCambiar={n => empezar(n, idioma)}>
-          <p className="text-white/40 text-xs uppercase tracking-widest">
-            {ronda.emoji} {T('texto', l)} {idx + 1} {T('de', l)} {TEXTOS_POR_PARTIDA}
-          </p>
-          <p className="text-white font-bold text-lg">{tr3(ronda.titulo, l)}</p>
-        </SelectorNivel>
-        <p className="text-2xl font-black tabular-nums" style={{ color: revisando ? '#ffffff55' : '#EDAE49' }}>
-          {formatoTiempo(segundos)}
-        </p>
-      </div>
-
       {/* Cuántos fallos hay se dice siempre. Sin el número, el jugador no sabe
           nunca si ha terminado, y con el reloj encima eso es agobio y no
           lectura. */}
-      <div className="w-full max-w-[620px] flex items-center justify-between mb-2 px-1">
-        <p className="text-white/50 text-xs">
-          <span className="text-white font-black">{ronda.nErrores}</span> {T('fallos', l)}
-        </p>
-        <p className="text-white/50 text-xs">
-          <span className="text-white font-black">{marcadas.size}</span> {T('marcadas', l)}
-        </p>
-      </div>
+      <HudPartida niveles={nivelesDe(idioma)} nivel={nivel} onCambiarNivel={n => empezar(n, idioma)} fase={revisando ? 'fallo' : 'jugando'}
+        cifra={`${marcadas.size}/${ronda.nErrores}`} unidad={T('marcadas', l)} reloj={formatoTiempo(segundos)} onTerminar={() => setScreen('intro')} />
+      <p className="w-full max-w-[620px] lg:max-w-[904px] mb-1 px-1 text-white font-bold leading-snug">
+        <span className="text-white/40 text-xs font-normal uppercase tracking-widest mr-2">{ronda.emoji} {T('texto', l)} {idx + 1} {T('de', l)} {TEXTOS_POR_PARTIDA}</span>
+        {tr3(ronda.titulo, l)}
+      </p>
+      <p className="w-full max-w-[620px] lg:max-w-[904px] mb-2 px-1 text-white/60 text-sm">
+        {tr3({ es: `Toca las palabras mal escritas: hay ${ronda.nErrores}`, en: `Tap the misspelled words: there are ${ronda.nErrores}`, ca: `Toca les paraules mal escrites: n’hi ha ${ronda.nErrores}` }, l)}
+      </p>
 
-      <TextoMarcable ronda={ronda} marcadas={marcadas} revisando={revisando} onAlternar={alternar} />
+      <div className="w-full max-w-[620px] lg:max-w-[904px] lg:grid lg:grid-cols-[1fr_320px] lg:gap-6 lg:items-center">
+      <TextoMarcable ronda={ronda} marcadas={marcadas} revisando={revisando} onAlternar={alternar} className="mb-3 lg:mb-0" />
 
       {!revisando && (
         <button onClick={comprobar}
-          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
+          className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
           {T('comprobar', l)}
         </button>
       )}
 
       {revisando && (
-        <div className="w-full max-w-[620px] space-y-3">
+        <div className="space-y-3">
           <ResumenRonda res={res} />
 
           <p className="text-center text-sm font-bold">
@@ -299,12 +289,14 @@ export default function CorrigeElTexto() {
 
           <RepasoFallos ronda={ronda} marcadas={marcadas} />
 
+          {/* Siempre a la vista: con muchos fallos la lista no cabe en un móvil */}
           <button onClick={siguiente}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
+            className="sticky bottom-3 w-full py-3.5 rounded-2xl shadow-lg shadow-black/50 bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {idx + 1 < rondas.length ? T('siguiente', l) : T('verResultado', l)}
           </button>
         </div>
       )}
+      </div>
     </div>
   )
 }

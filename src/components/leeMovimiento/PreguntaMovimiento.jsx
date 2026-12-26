@@ -102,9 +102,9 @@ function Teclea({ r, revelado, elegida, onResponder, l, tr }) {
       </div>
       {!revelado && (
         <>
-          <div className="grid grid-cols-4 gap-1.5 mb-3">
-            {['1', '2', '3', '−', '4', '5', '6', sep, '7', '8', '9', '0'].map(t => <button key={t} className={tecla} onClick={() => escribe(t)}>{t}</button>)}
-            <button className={`${tecla} col-span-4`} onClick={() => escribe('⌫')}>⌫</button>
+          <div className="grid grid-cols-5 gap-1.5 mb-3">
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', sep].map(t => <button key={t} className={tecla} onClick={() => escribe(t)}>{t}</button>)}
+            <button className={`${tecla} col-span-3`} onClick={() => escribe('⌫')}>⌫</button>
           </div>
           <button className={boton} disabled={leeNumero(v) == null} onClick={() => onResponder(v)}>{tr(comprobar)}</button>
         </>

@@ -3,16 +3,12 @@ import fs from 'node:fs'
 
 const leer = n => fs.readFileSync(new URL(`../../pages/${n}`, import.meta.url), 'utf8')
 const paginas = fs.readdirSync(new URL('../../pages/', import.meta.url)).filter(f => f.endsWith('.jsx'))
-// Por niveles y vidas (roguelikes), o con dos textos y botón propio
-const SIN_BOTON = ['AcercateRoguelike.jsx', 'TuthorTimeRoguelike.jsx', 'CorrigeElTexto.jsx']
 
 describe('terminar la partida sin perder los puntos', () => {
-  it('todo juego con cabecera propia y niveles deja terminar', () => {
-    const faltan = paginas.filter(f => {
-      const t = leer(f)
-      return t.includes('<SelectorNivel') && !t.includes('<TerminarPartida') && !t.includes('marcarSalida') && !SIN_BOTON.includes(f)
-    })
-    expect(faltan).toEqual([])
+  it('todo juego con marcador deja terminar', () => {
+    const conMarcador = paginas.filter(f => leer(f).includes('<HudPartida'))
+    expect(conMarcador.length).toBeGreaterThan(100)
+    expect(conMarcador.filter(f => !leer(f).includes('onTerminar='))).toEqual([])
   })
   it('¿Quién es quién? guarda al llegar al final, no dentro del reloj', () => {
     // Dentro del intervalo `puntos` valía siempre 0 y la partida no se guardaba

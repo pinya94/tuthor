@@ -17,17 +17,17 @@ function Monta({ r, revelado, elegida, onResponder, l }) {
   const ok = revelado && elegida === r.bueno
   return (
     <>
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 py-3 mb-3">
-        <p className="text-white/50 text-xs text-center">{enunciado(r, l)}</p>
+      <div className={`rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 ${revelado ? 'py-2 mb-2' : 'py-3 mb-3'}`}>
+        {!revelado && <p className="text-white/50 text-xs text-center">{enunciado(r, l)}</p>}
         <p className="text-white font-black text-lg leading-snug text-center mb-2">{tx(sn.sig, l)}</p>
         <div className="flex justify-center items-center gap-4">
           <div className="text-center">
-            <SenalPieza marco={marco} simbolo={simbolo} className="w-32 h-32 block" />
+            <SenalPieza marco={marco} simbolo={simbolo} className={`${revelado ? 'w-24 h-24' : 'w-32 h-32'} block mx-auto`} />
             {revelado && !ok && <p className="text-red-300 text-xs font-bold mt-1">{tx({ es: 'Tu señal ✗', en: 'Your sign ✗', ca: 'El teu senyal ✗' }, l)}</p>}
           </div>
           {revelado && !ok && (
             <div className="text-center">
-              <Senal id={sn.id} className="w-32 h-32 block" />
+              <Senal id={sn.id} className="w-24 h-24 block mx-auto" />
               <p className="text-green-300 text-xs font-bold mt-1">{tx({ es: 'Así es', en: 'This is it', ca: 'Així és' }, l)}</p>
             </div>
           )}

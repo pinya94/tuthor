@@ -25,7 +25,7 @@ export default function GraficaMovimiento({ ronda, revelado, t }) {
   const triangulo = revelado && (r.tipo === 'velocidad' || r.tipo === 'aceleracion')
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={t.aria}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[14rem] sm:max-h-[16rem]" role="img" aria-label={t.aria}>
       {/* cuadrícula */}
       {Array.from({ length: tMax + 1 }, (_, s) => (
         <g key={`t${s}`}>

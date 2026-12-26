@@ -16,6 +16,7 @@ import { corrigeVarias, PUNTOS } from '../lib/diloIngles'
 import { Reconocedor, escuchaIngles, hablarIngles, callar } from '../lib/vozIngles'
 import { SITUACIONES } from '../data/diloIngles'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import OpinionBeta from '../components/OpinionBeta'
@@ -222,7 +223,7 @@ export default function DiloEnIngles() {
   if (!turno) return null
   const total = situacion.turnos.length
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
+    <PantallaPartida reserva={170} corrigiendo={Boolean(resultado)} className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
       <div className="w-full max-w-2xl">
         <div className="flex items-center justify-between mb-3">
@@ -294,6 +295,6 @@ export default function DiloEnIngles() {
         )}
         <p className="text-center text-white/25 text-xs mt-6"><a href={localPath('/privacidad')} className="underline">Privacidad</a>: Tuthor no guarda tu voz ni lo que dices (salvo si lo adjuntas a tu opinión).</p>
       </div>
-    </div>
+    </PantallaPartida>
   )
 }

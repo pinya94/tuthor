@@ -11,8 +11,7 @@ import { ROLES } from '../data/cadenaTrofica'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Mecánica: "construye la cadena". Se sortea una cadena real (p. ej. hierba →
@@ -295,37 +294,14 @@ export default function CadenaAlimentaria() {
 
   if (!round) return null
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
   const restantes = round.fichas.filter(f => !placed.some(p => p.id === f.id))
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
       <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
 
-      {/* Header */}
-      <div className="w-full max-w-lg flex items-center justify-between mb-3 px-1">
-        <SelectorNivel puntos={score} niveles={DIFS} nivel={dificultad} onCambiar={startGame} racha={streak}>
-          <p className="text-white font-bold text-lg flex items-center gap-2">
-            {score} {t.pts.toLowerCase()}
-            {streak >= 3 && <span className="text-orange-400 text-sm font-black">🔥 {streak}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="flex flex-col items-center gap-1 shrink-0">
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-        <TerminarPartida onTerminar={() => { clearTimeout(nextChainTimeoutRef.current); setScreen('end') }} />
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={dificultad} onCambiarNivel={startGame} puntos={score} racha={streak}
+        restante={timeLeft} total={GAME_TIME} onTerminar={() => { clearTimeout(nextChainTimeoutRef.current); setScreen('end') }} />
 
       <div className="w-full max-w-lg text-center mb-2">
         <p className="text-white/40 text-xs uppercase tracking-widest">

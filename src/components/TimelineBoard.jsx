@@ -144,7 +144,7 @@ export default function TimelineBoard({
     if (!dragRef.current.active || !scrollRef.current) return
     e.preventDefault()
     const x = e.pageX - scrollRef.current.offsetLeft
-    scrollRef.current.scrollLeft = dragRef.current.scrollLeft - (x - dragRef.current.startX)
+    scrollRef.current.scrollLeft = dragRef.current.scrollLeft - (x - dragRef.current.startX) / (scrollRef.current.currentCSSZoom ?? 1)
   }, [])
 
   const lineaLabel = tuLineaLabel ? tr(tuLineaLabel, lang) : tr(T.tuLinea, lang)

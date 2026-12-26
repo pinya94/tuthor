@@ -40,7 +40,7 @@ export default function PreguntaMaquina({ ronda, revelado, onResponder, guia = f
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 py-3 mb-2">
+      <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 py-2 sm:py-3 mb-2">
         <p className="text-white text-[17px] sm:text-lg font-bold leading-snug text-center" lang={ronda.idioma ?? 'en'}>{orden.texto}</p>
       </div>
       <p className={`text-center text-xs mb-2 min-h-4 ${guiaId != null ? 'text-amber-300 font-semibold' : 'text-white/40'}`}>

@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import WorldMap from '../components/WorldMap'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
@@ -383,48 +383,32 @@ export default function GeoMapa() {
   // ── JUGANDO ────────────────────────────────────────────────────────────────
   if (!paisActual) return null
 
-  const timerPct = Math.min(100, (timeLeft / Math.max(TIEMPO_INICIO, timeLeft)) * 100)
-  const timerColor = timeLeft > 20 ? 'bg-green-400' : timeLeft > 10 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'
-
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-4xl mx-auto w-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <TerminarPartida onTerminar={() => setFase('fin')} />
-        <div className="flex items-center gap-4 text-sm text-white/50">
-          {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}
-          <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-          <span className="text-white/30">🗺️ {aciertos}</span>
-        </div>
-      </div>
-
-      {/* Timer */}
-      <div className="mb-4">
-        <div className="flex justify-between text-xs text-white/40 mb-1">
-          <span>{u.tiempo}</span>
-          <span className={`font-bold tabular-nums text-sm ${timeLeft <= 10 ? 'text-red-400' : ''}`}>{timeLeft}s</span>
-        </div>
-        <div className="h-2.5 bg-white/10 rounded-full overflow-hidden">
-          <div className={`h-full rounded-full transition-all duration-1000 ${timerColor}`}
-            style={{ width: `${timerPct}%` }} />
-        </div>
-      </div>
+      <HudPartida puntos={puntos} racha={combo} restante={timeLeft} total={TIEMPO_INICIO} onTerminar={() => setFase('fin')} />
 
       <p className="text-white/70 text-sm font-semibold text-center mb-2">{u.desc}</p>
 
       {/* Map */}
-      <div className="bg-black/40 border border-white/10 rounded-2xl p-3 mb-4">
+      <div className="relative bg-black/40 border border-white/10 rounded-2xl p-3 mb-3">
         <WorldMap
           highlight={paisActual.iso}
           continent={paisActual.continente}
           hemisferio={paisActual.hemisferio}
           className="rounded-xl overflow-hidden"
         />
+        {feedback && (
+          <p role="status" className={`absolute inset-x-6 bottom-6 text-center py-2 px-4 rounded-xl text-base font-bold border ${
+            feedback.ok ? 'bg-[#0f2a1c] border-green-500/50 text-green-300' : 'bg-[#2c1518] border-red-500/50 text-red-300'
+          }`}>
+            {feedback.msg}
+          </p>
+        )}
       </div>
 
       {/* Hints */}
-      <div className="flex gap-3 mb-4">
-        <div className={`flex-1 text-center py-3 rounded-xl border text-sm transition-all ${
+      <div className="grid grid-cols-2 md:grid-cols-[150px_150px_1fr] gap-3 items-center">
+        <div className={`text-center py-2 rounded-xl border text-sm transition-all ${
           intento >= 1
             ? 'bg-amber-500/10 border-amber-500/30 text-white'
             : 'bg-white/5 border-white/10 text-white/20'
@@ -435,7 +419,7 @@ export default function GeoMapa() {
             <><span className="text-3xl block mb-1 opacity-30">🏳️</span><span className="text-xs">{u.pistaFlag}</span></>
           )}
         </div>
-        <div className={`flex-1 text-center py-3 rounded-xl border text-sm transition-all ${
+        <div className={`text-center py-2 rounded-xl border text-sm transition-all ${
           intento >= 2
             ? 'bg-amber-500/10 border-amber-500/30 text-white'
             : 'bg-white/5 border-white/10 text-white/20'
@@ -446,19 +430,9 @@ export default function GeoMapa() {
             <><span className="text-xl block mb-1 opacity-30">🏛️</span><span className="text-xs">{u.pistaCapital}</span></>
           )}
         </div>
-      </div>
-
-      {/* Feedback */}
-      {feedback && (
-        <div className={`text-center py-2 px-4 rounded-xl mb-3 text-sm font-bold ${
-          feedback.ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-        }`}>
-          {feedback.msg}
-        </div>
-      )}
 
       {/* Input */}
-      <div>
+      <div className="col-span-2 md:col-span-1">
         <AutocompleteInput
           value={inputVal}
           onChange={setInputVal}
@@ -468,10 +442,11 @@ export default function GeoMapa() {
           focusKey={`${levelKey}-${intento}`}
           placeholder={u.escribePais}
         />
-        <p className="text-center text-white/20 text-xs mt-2">
+        <p className="text-center text-white/45 text-xs mt-2">
           {intento === 0 ? u.intento1 : intento === 1 ? u.pistaFlag : u.pistaCapital}
           {' · '}{u.intentos} {intento + 1}/3
         </p>
+      </div>
       </div>
     </div>
   )

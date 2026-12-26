@@ -39,7 +39,7 @@ export function Ciudad({ id, rotulo = true, activa = false, marca = null, onClic
 export default function MapaMeteo({ children, className = '', onPointerDown, onPointerMove, onPointerUp, svgRef, provincias: pintar = null, onProvincia }) {
   const prov = useProvincias()
   return (
-    <svg ref={svgRef} viewBox={VIEWBOX} className={`w-full h-auto block select-none touch-none rounded-2xl ${className}`}
+    <svg ref={svgRef} viewBox={VIEWBOX} className={`w-full lg:max-w-[400px] mx-auto h-auto block select-none touch-none rounded-2xl ${className}`}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
       <defs>
         <linearGradient id="meteo-mar" x1="0" y1="0" x2="0" y2="1">

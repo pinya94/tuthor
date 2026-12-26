@@ -10,8 +10,7 @@ import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',     emoji: '💚', tiempoInicio: 60, suma: 10, resta: 10, basePts: 100 },
@@ -104,7 +103,7 @@ function PortadaCard({ p, lang, lt }) {
         <p className="text-[10px] md:text-xs uppercase tracking-widest text-gray-500 mb-1">
           {p.lugar} · {p.mes}
         </p>
-        <h1 className="text-2xl md:text-5xl font-black uppercase tracking-wide text-gray-900 leading-tight">
+        <h1 className="text-2xl md:text-4xl font-black uppercase tracking-wide text-gray-900 leading-tight">
           {p.periodico}
         </h1>
         <div className="flex items-center justify-between mt-2 md:mt-3">
@@ -118,8 +117,8 @@ function PortadaCard({ p, lang, lt }) {
 
       <div className="mx-5 md:mx-10 border-t-2 border-b border-gray-700" style={{ marginTop: '3px', paddingTop: '1px' }} />
 
-      <div className="px-5 md:px-10 py-4 md:py-7">
-        <h2 className="text-lg md:text-3xl font-black leading-snug text-gray-900 mb-3 md:mb-5">
+      <div className="px-5 md:px-10 py-4 md:py-5">
+        <h2 className="text-lg md:text-2xl font-black leading-snug text-gray-900 mb-3 md:mb-4">
           {titular}
         </h2>
         <div className="border-t border-b border-gray-300 py-2.5 md:py-4">
@@ -135,7 +134,7 @@ function PortadaCard({ p, lang, lt }) {
 }
 
 export default function Portadas() {
-  const { lang, localPath, lt } = useLang()
+  const { lang, localPath, lt, tr } = useLang()
   const { user } = useAuth()
   const pu = PUI[lang] || PUI.es
   const dl = d => lang === 'ca' ? (d.labelCa || d.label) : lang === 'en' ? (d.labelEn || d.label) : d.label
@@ -325,128 +324,54 @@ export default function Portadas() {
     )
   }
 
-  // ── JUGANDO ───────────────────────────────────────────────────────────────
-  if (fase === 'jugando' && portada) {
-    const timerPct   = Math.min(100, (timeLeft / dif.tiempoInicio) * 100)
-    const timerColor = timeLeft > 15 ? 'bg-green-400' : timeLeft > 7 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'
-
+  // ── JUGANDO Y CORRIGIENDO ── en la misma pantalla: la portada no se mueve de
+  // sitio (en el móvil, al corregir deja su hueco a la explicación)
+  const corregido = fase === 'feedback' ? feedback : null
+  if ((fase === 'jugando' || corregido) && portada) {
+    const acabaAqui = corregido && timeLeft + corregido.delta <= 0
     return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-4xl mx-auto w-full">
+      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-4 max-w-4xl mx-auto w-full">
+        <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={iniciar} puntos={puntos} racha={racha} restante={timeLeft} total={dif.tiempoInicio}
+          fase={corregido ? 'fallo' : 'jugando'} onTerminar={() => { clearInterval(timerRef.current); setFase('fin') }} />
 
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <TerminarPartida onTerminar={() => { clearInterval(timerRef.current); setFase('fin') }} />
-          <div className="flex items-center gap-4 text-sm text-white/50">
-            {racha >= 2 && (
-              <span className="text-amber-400 font-bold">🔥 Racha ×{racha}</span>
-            )}
-            <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-            <span className="text-white/30">✓{aciertos} ✗{total - aciertos}</span>
-          </div>
-        </div>
-
-        <SelectorNivel puntos={puntos} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={racha} />
-
-        {/* Timer */}
-        <div className="mb-5">
-          <div className="flex justify-between text-xs text-white/40 mb-1.5">
-            <span>{pu.tiempo}</span>
-            <span className={`font-bold tabular-nums text-sm ${timeLeft <= 7 ? 'text-red-400' : ''}`}>{timeLeft}s</span>
-          </div>
-          <div className="h-2.5 bg-white/10 rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-1000 ${timerColor}`}
-              style={{ width: `${timerPct}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Layout: columna única en móvil, dos columnas en desktop */}
-        <div className="flex-1 flex flex-col md:grid md:grid-cols-[1fr_320px] md:gap-8 md:items-center">
-
-          {/* Portada */}
-          <div className="mb-5 md:mb-0">
+        <div className="md:grid md:grid-cols-[1fr_300px] md:gap-6 md:items-center">
+          <div className={`mb-4 md:mb-0 ${corregido ? 'hidden md:block' : ''}`}>
             <PortadaCard p={portada} lang={lang} lt={lt} />
           </div>
 
-          {/* Botones + info lateral */}
-          <div className="flex flex-col gap-4">
-            <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
-              <p className="text-white/30 text-xs uppercase tracking-widest mb-1">{pu.puntuacionFinal}</p>
-              <p className="text-white font-black text-3xl tabular-nums">{puntos.toLocaleString()}</p>
-              {racha >= 2 && (
-                <p className="text-amber-400 text-sm font-bold mt-1">🔥 {lang === 'ca' ? `Ratxa de ${racha}` : lang === 'en' ? `Streak of ${racha}` : `Racha de ${racha}`} — ×{(1 + (racha - 1) * 0.25).toFixed(2)}</p>
-              )}
-            </div>
-
-            <button
-              onClick={() => handleRespuesta(true)}
-              className="py-6 md:py-8 bg-green-700 hover:bg-green-600 text-white font-black text-2xl rounded-2xl transition-all hover:scale-[1.02] active:scale-95 shadow-lg"
-            >
-              {pu.verdad}
-            </button>
-            <button
-              onClick={() => handleRespuesta(false)}
-              className="py-6 md:py-8 bg-red-700 hover:bg-red-600 text-white font-black text-2xl rounded-2xl transition-all hover:scale-[1.02] active:scale-95 shadow-lg"
-            >
-              {pu.mentira}
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ── FEEDBACK ──────────────────────────────────────────────────────────────
-  if (fase === 'feedback' && feedback) {
-    const { correcto, delta, portada: p, ptsSumados, rachaAntes, nuevaRacha } = feedback
-    const newTime   = timeLeft + delta
-    const acabaAqui = newTime <= 0
-
-    return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-6">
-        <div className="max-w-lg w-full space-y-4">
-
-          <div className={`rounded-2xl p-6 border text-center ${
-            correcto ? 'bg-green-900/30 border-green-500/40' : 'bg-red-900/30 border-red-500/40'
-          }`}>
-            <div className="text-5xl mb-2">{correcto ? '✅' : '❌'}</div>
-            <h2 className={`text-3xl font-black ${correcto ? 'text-green-400' : 'text-red-400'}`}>
-              {correcto ? pu.correcto : pu.incorrecto}
-            </h2>
-            <div className="flex items-center justify-center gap-4 mt-2">
-              <span className={`text-lg font-bold ${delta > 0 ? 'text-green-300' : 'text-red-300'}`}>
-                {delta > 0 ? `+${delta}s` : `${delta}s`}
-              </span>
-              {correcto && ptsSumados > 0 && (
-                <span className="text-amber-300 font-bold text-lg">+{ptsSumados} pts</span>
-              )}
-            </div>
-            {correcto && nuevaRacha >= 2 && (
-              <p className="text-amber-400 text-sm font-bold mt-1">
-                🔥 {lang === 'ca' ? `Ratxa de ${nuevaRacha}!` : lang === 'en' ? `Streak of ${nuevaRacha}!` : `¡Racha de ${nuevaRacha}!`} ×{(1 + rachaAntes * 0.25).toFixed(2)} {lang === 'ca' ? 'multiplicador' : lang === 'en' ? 'multiplier' : 'multiplicador'}
+          {corregido ? (
+            <div className={`bg-[#141b2e] border rounded-2xl p-4 ${corregido.correcto ? 'border-green-500/40' : 'border-red-500/40'}`}>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3 mb-3">
+                <span className={`text-xl font-black ${corregido.correcto ? 'text-green-400' : 'text-red-400'}`}>{corregido.correcto ? pu.correcto : pu.incorrecto}</span>
+                <span className="font-bold text-sm">
+                  <span className={corregido.delta > 0 ? 'text-green-300' : 'text-red-300'}>{corregido.delta > 0 ? '+' : ''}{corregido.delta} s</span>
+                  {corregido.ptsSumados > 0 && <span className="text-amber-300"> · +{corregido.ptsSumados} pts</span>}
+                </span>
               </p>
-            )}
-            {acabaAqui && (
-              <p className="text-white/50 text-sm mt-1">{pu.tiempoAgotadoFin}</p>
-            )}
-          </div>
-
-
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-2">{pu.titularEra}</p>
-            <div className={`flex items-center gap-2 font-black text-lg mb-3 ${p.veracidad ? 'text-green-400' : 'text-red-400'}`}>
-              <span>{p.veracidad ? '✓' : '✗'}</span>
-              <span>{p.veracidad ? (lang === 'ca' ? 'VERITAT' : lang === 'en' ? 'TRUE' : 'VERDAD') : (lang === 'ca' ? 'MENTIDA' : lang === 'en' ? 'FALSE' : 'MENTIRA')}</span>
+              <p className="md:hidden text-white font-bold leading-snug mb-3">«{lt(portada, 'titular')}»</p>
+              <p className="text-white/40 text-xs uppercase tracking-widest">{pu.titularEra}</p>
+              <p className={`font-black text-lg mb-2 ${portada.veracidad ? 'text-green-400' : 'text-red-400'}`}>
+                {portada.veracidad ? '✓ ' : '✗ '}{portada.veracidad ? tr({ es: 'VERDAD', en: 'TRUE', ca: 'VERITAT' }) : tr({ es: 'MENTIRA', en: 'FALSE', ca: 'MENTIDA' })}
+              </p>
+              <p className="text-white/65 text-sm leading-relaxed">{lt(portada, 'explicacion')}</p>
+              {acabaAqui && <p className="text-white/50 text-sm mt-2">{pu.tiempoAgotadoFin}</p>}
+              <button onClick={continuar}
+                className="w-full mt-4 py-3.5 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]">
+                {acabaAqui ? pu.verResultado : pu.continuar}
+              </button>
             </div>
-            <p className="text-white/60 leading-relaxed">{lt(p, 'explicacion')}</p>
-          </div>
-          <button
-            onClick={continuar}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
-          >
-            {acabaAqui ? pu.verResultado : pu.continuar}
-          </button>
+          ) : (
+            <div className="flex flex-col gap-3 md:gap-4">
+              <button onClick={() => handleRespuesta(true)}
+                className="py-5 md:py-8 bg-green-700 hover:bg-green-600 text-white font-black text-2xl rounded-2xl transition-all hover:scale-[1.02] active:scale-95 shadow-lg">
+                {pu.verdad}
+              </button>
+              <button onClick={() => handleRespuesta(false)}
+                className="py-5 md:py-8 bg-red-700 hover:bg-red-600 text-white font-black text-2xl rounded-2xl transition-all hover:scale-[1.02] active:scale-95 shadow-lg">
+                {pu.mentira}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     )

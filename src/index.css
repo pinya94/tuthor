@@ -30,6 +30,12 @@ button, [role="button"] {
   cursor: pointer;
 }
 
+/* Con una partida en marcha (lib/useAjustePantalla.js), el menú de arriba se
+   aparta en el móvil y a pantalla completa: su alto es para el juego. Al
+   terminar la partida vuelve. */
+@media (max-width: 639px), (max-height: 480px) { .jugando nav[data-web] { display: none; } }
+.jugando:fullscreen nav[data-web] { display: none; }
+
 /* "Imprimir solo esto": al imprimir (o "Guardar como PDF", que en el
    navegador pasa por aquí), oculta toda la página salvo el elemento marcado
    con .imprimir-solo-esto y lo que hay dentro. Sin esto se imprimiría

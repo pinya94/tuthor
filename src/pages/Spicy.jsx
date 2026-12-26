@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
@@ -321,7 +322,7 @@ export default function Spicy() {
   const opcion = 'w-full text-left bg-white/10 hover:bg-white/20 border border-white/15 hover:border-amber-500/40 text-white font-semibold leading-snug px-4 py-3 rounded-xl transition-colors'
 
   return (
-    <div className="relative z-10 px-4 pt-3 max-w-lg mx-auto min-h-[calc(100dvh-4rem)] flex flex-col">
+    <PantallaPartida lleno conMenu className="relative z-10 px-4 pt-3 max-w-lg mx-auto min-h-[var(--hueco,calc(100dvh-4rem))] flex flex-col">
       {/* Marcador: lo justo para decidir. Lo demás, en los paneles de abajo. */}
       <div className="rounded-2xl border border-white/10 px-3.5 py-2.5" style={{ background: SURF }}>
         <div className="flex items-baseline justify-between gap-2 font-black text-lg leading-tight tabular-nums">
@@ -435,6 +436,6 @@ export default function Spicy() {
       )}
 
       {panel && <PanelSpicy panel={panel} partida={p} historia={vista.logs} nota={accionNota} onAccion={ejecutarAccion} onCerrar={cerrarPanel} />}
-    </div>
+    </PantallaPartida>
   )
 }

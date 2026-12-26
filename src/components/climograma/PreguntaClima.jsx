@@ -46,9 +46,9 @@ function Meses({ r, revelado, elegida, onResponder, tr, l }) {
             <span className="text-white/60 text-sm font-bold">{tr({ es: 'Amplitud', en: 'Range', ca: 'Amplitud' })}: </span>
             <span className="text-amber-300 font-black text-2xl tabular-nums">{v || '?'} °C</span>
           </div>
-          <div className="grid grid-cols-4 gap-1.5 mb-3">
+          <div className="grid grid-cols-6 gap-1.5 mb-2">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(t => (
-              <button key={t} className={tecla} onClick={() => setV(x => (t === '⌫' ? x.slice(0, -1) : x.length < 3 ? x + t : x))}>{t}</button>
+              <button key={t} className={`${tecla} ${t === '⌫' ? 'col-span-2' : ''}`} onClick={() => setV(x => (t === '⌫' ? x.slice(0, -1) : x.length < 3 ? x + t : x))}>{t}</button>
             ))}
           </div>
         </>
@@ -77,7 +77,7 @@ function Clasifica({ r, revelado, onResponder, tr, l }) {
       {activa >= 0 && !revelado && (
         <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2 mb-3">
           <p className="text-white/40 text-xs text-center">{activa + 1} / {r.climas.length}</p>
-          <GraficaClima ronda={{ ...r.climas[activa], pregunta: 'clima' }} revelado={false} iniciales={INICIALES[l]} t={aria} />
+          <GraficaClima ronda={{ ...r.climas[activa], pregunta: 'clima' }} revelado={false} iniciales={INICIALES[l]} t={aria} className="block w-full lg:max-w-[400px] h-auto mx-auto" />
           <Leyenda tr={tr} />
         </div>
       )}

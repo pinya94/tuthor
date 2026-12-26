@@ -138,7 +138,7 @@ function Ecuaciones({ ronda, revelado, t }) {
 
 export default function GraficoMercado({ ronda, revelado, t, mueve = null }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[260px]" role="img" aria-label={t.aria}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[260px] max-sm:[@media(max-height:700px)]:max-h-[235px]" role="img" aria-label={t.aria}>
       <defs>
         <marker id="punta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10Z" fill={AMBAR} />

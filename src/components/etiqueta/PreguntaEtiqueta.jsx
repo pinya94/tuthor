@@ -27,7 +27,7 @@ function Terron({ className = 'w-7 h-7' }) {
 function Teclado({ escribe, l }) {
   const sep = l === 'en' ? '.' : ','
   return (
-    <div className="grid grid-cols-4 gap-1.5 mb-3">
+    <div className="grid grid-cols-6 gap-1.5 mb-2">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', sep, '⌫'].map(t => (
         <button key={t} className={tecla} onClick={() => escribe(t, sep)}>{t}</button>
       ))}
@@ -157,7 +157,7 @@ export default function PreguntaEtiqueta({ ronda, revelado, elegida, onResponder
     cuerpo = (
       <>
         {etiquetas()}
-        <svg viewBox="0 0 300 90" className="w-full h-auto mb-1" aria-hidden="true">
+        <svg viewBox="0 0 300 90" className="block w-full max-w-[250px] sm:max-w-[300px] mx-auto h-auto mb-1" aria-hidden="true">
           <path d="M150 86 L136 86 L150 30 L164 86Z" fill="#64748B" />
           <g transform={`rotate(${giro} 150 30)`} style={{ transition: 'transform .4s' }}>
             <rect x="40" y="27" width="220" height="6" rx="3" fill="#94A3B8" />

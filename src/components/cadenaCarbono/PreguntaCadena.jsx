@@ -55,7 +55,7 @@ export function Molecula({ m, espejo, numerar, hs, onCarbon, onEnlace, diana }) 
   const xs = cs.map((_, k) => 30 + k * PASO)
   const esDiana = (c, k) => diana === 'carbono' || (diana === 'interior' && k > 0 && k < n - 1)
   return (
-    <svg viewBox={`0 0 ${W} 150`} className="w-full mx-auto block" style={{ maxWidth: W * 1.25 }} role="img" aria-label={nombre(m)}>
+    <svg viewBox={`0 0 ${W} 150`} className="w-full max-h-[9.5rem] mx-auto block" style={{ maxWidth: W * 1.25 }} role="img" aria-label={nombre(m)}>
       {cs.slice(0, -1).map((c, k) => {
         const sig = cs[k + 1]
         const menor = Math.min(c.num, sig.num)
@@ -153,7 +153,7 @@ function Constructor({ r, revelado, elegida, onResponder, l, tr }) {
             <p className="text-white font-black text-2xl text-center">{nombre(m, l)}</p>
           </>
         )}
-        <div className="min-h-[8rem] flex items-center">
+        <div className="min-h-[7rem] flex items-center">
           <Molecula m={hecha} onCarbon={revelado ? undefined : onCarbon} onEnlace={revelado ? undefined : onEnlace} diana={revelado ? null : pieza ? (DONDE[pieza] === 'enlace' ? 'enlace' : DONDE[pieza]) : null} />
         </div>
         <p className={`text-center text-sm font-bold ${revelado ? (ok ? 'text-green-300' : 'text-red-300') : 'text-white/60'}`}>

@@ -6,11 +6,12 @@ import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import TimelineBoard from '../components/TimelineBoard'
 import { ArteJuego } from '../components/arte'
 import { ComoSeJuega, IconoIntro } from '../components/IntroJuego'
-import { Corazon } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const MAX_LIVES = 3
@@ -90,7 +91,7 @@ function GameOver({ score, placed, onRepetir, onSalir, lang, user }) {
 // ── MAIN ────────────────────────────────────────────────────────────────────────
 export default function OrdenTemporal() {
   const navigate  = useNavigate()
-  const { lang, localPath, lt } = useLang()
+  const { lang, localPath, lt, tr } = useLang()
   const { user }  = useAuth()
   const [fase, setFase]             = useState('intro')
   const [timeline, setTimeline]     = useState([])
@@ -103,6 +104,7 @@ export default function OrdenTemporal() {
   const [correctSlot, setCorrectSlot] = useState(null)
   const [wasCorrect, setWasCorrect] = useState(null)
   const startRef   = useRef(null)
+  const esperaRef  = useRef(null)
 
   function startGame() {
     const all = getEventosLineaTemporal()
@@ -113,6 +115,13 @@ export default function OrdenTemporal() {
     setFase('jugando'); setPhase('placing')
     setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
     startRef.current = Date.now()
+  }
+
+  function acabar(puntos, colocadas) {
+    clearTimeout(esperaRef.current)
+    const t = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
+    if (user) saveActivity(user.uid, { type: 'juego', game: 'orden-temporal', score: puntos, passed: colocadas >= 8, timeSpent: t, coinsEarned: computeCoins('orden-temporal', { score: puntos }) }).catch(() => {})
+    setFase('gameover')
   }
 
   function placeCard(slot) {
@@ -131,11 +140,9 @@ export default function OrdenTemporal() {
       newLives = lives - 1; setLives(newLives)
     }
 
-    setTimeout(() => {
+    esperaRef.current = setTimeout(() => {
       if (newLives <= 0 || pending.length === 0) {
-        const t = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
-        if (user) saveActivity(user.uid, { type: 'juego', game: 'orden-temporal', score: newScore, passed: newTimeline.length >= 8, timeSpent: t, coinsEarned: computeCoins('orden-temporal', { score: newScore }) }).catch(() => {})
-        setFase('gameover'); return
+        acabar(newScore, newTimeline.length); return
       }
       setCurrent(pending[0]); setPending(p => p.slice(1))
       setPhase('placing'); setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
@@ -148,28 +155,13 @@ export default function OrdenTemporal() {
   if (fase === 'intro')    return <div className="relative z-10"><SEOHead title={lang==='en'?'Timeline — Sort Historical Events':lang==='ca'?'Línia Temporal — Ordena Esdeveniments Històrics':'Línea Temporal — Ordena Eventos Históricos'} description={lang==='en'?'Place historical events in chronological order without dates. Test your historical knowledge in this free educational game.':lang==='ca'?'Col·loca esdeveniments històrics en ordre cronològic sense veure les dates. Posa a prova el teu coneixement.':'Coloca eventos históricos en orden cronológico sin ver las fechas. Pon a prueba tu conocimiento histórico.'} path={lang==='en'?'/en/juegos/linea-temporal':lang==='ca'?'/ca/juegos/linea-temporal':'/juegos/linea-temporal'} lang={lang} /><Intro onStart={startGame} lang={lang} /></div>
   if (fase === 'gameover') return <div className="relative z-10"><GameOver score={score} placed={timeline.length} onRepetir={startGame} onSalir={() => navigate(localPath('/juegos'))} lang={lang} user={user} /></div>
 
-  const progress = Math.round((timeline.length / (timeline.length + pending.length + 1)) * 100)
 
   return (
-    <div className="relative z-10 flex flex-col" style={{ height: 'calc(100dvh - 4rem)' }}>
-
-      {/* ── HEADER ── */}
-      <div className="flex items-center justify-between px-4 sm:px-8 py-2.5 shrink-0 border-b border-white/[0.08] bg-[#141b2e]/80">
-        <div className="flex items-center gap-1.5">
-          {Array.from({ length: MAX_LIVES }).map((_, i) => (
-            <Corazon key={i} className={`w-6 h-6 transition-all ${i < lives ? '' : 'opacity-20 grayscale'}`} />
-          ))}
-        </div>
-        <div className="text-center">
-          <p className="text-white font-black text-lg sm:text-xl leading-none">{score} pts</p>
-          <p className="text-white/30 text-xs">{timeline.length} {lang === 'ca' ? 'col·locades' : lang === 'en' ? 'placed' : 'colocadas'}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-white/50 text-sm font-semibold">{pending.length + 1} {lang === 'ca' ? 'restants' : lang === 'en' ? 'remaining' : 'restantes'}</p>
-          <div className="w-16 h-1.5 bg-white/10 rounded-full mt-1 ml-auto overflow-hidden">
-            <div className="h-full bg-amber-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
+    <PantallaPartida lleno className="relative z-10 flex flex-col h-[var(--hueco,calc(100dvh-4rem))]">
+      <div className="shrink-0 flex justify-center px-3 pt-2 border-b border-white/[0.08] bg-[#141b2e]/80">
+        <HudPartida ajuste={false} puntos={score} extra={<Vidas quedan={lives} de={MAX_LIVES} />} icono=""
+          reloj={tr({ es: `Quedan ${pending.length + 1}`, en: `${pending.length + 1} left`, ca: `En queden ${pending.length + 1}` })}
+          onTerminar={() => acabar(score, timeline.length)} />
       </div>
 
       <TimelineBoard
@@ -177,6 +169,6 @@ export default function OrdenTemporal() {
         chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={placeCard}
         lt={lt} lang={lang} accent="amber"
       />
-    </div>
+    </PantallaPartida>
   )
 }

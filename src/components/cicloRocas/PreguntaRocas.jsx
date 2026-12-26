@@ -54,7 +54,7 @@ function Etiqueta({ r, revelado, onResponder, tr, l, nombres }) {
           <p className="text-white/45 text-xs text-center mb-2">{tr({ es: `Flecha ${activa + 1}: elige su proceso`, en: `Arrow ${activa + 1}: pick its process`, ca: `Fletxa ${activa + 1}: tria el seu procés` })}</p>
           <div className="grid grid-cols-1 gap-1.5 mb-3">
             {Object.keys(PROCESOS).map(p => (
-              <button key={p} onClick={() => pon(p)} className="py-2 px-3 rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-white text-sm font-bold text-left">{nombreProceso(p, l)}</button>
+              <button key={p} onClick={() => pon(p)} className="py-1.5 px-3 rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-white text-sm font-bold text-left">{nombreProceso(p, l)}</button>
             ))}
           </div>
           <button className={boton} disabled={r.flechas.some((_, k) => !puestos[k])} onClick={() => onResponder(`etiqueta:${r.flechas.filter((_, k) => !bien(k)).length}`, puestos)}>{tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}</button>

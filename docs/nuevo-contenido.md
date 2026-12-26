@@ -30,10 +30,26 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
    vive SOLO en games.js — la página no la duplica.
    Desde la lista se entra JUGANDO, en fácil: `useArranqueDirecto(startGame)`
    antes del primer return. Y el nivel se ve y se cambia arriba durante la
-   partida: `<HudPartida>` (ya lo lleva) o `<SelectorNivel>` si la cabecera es
-   propia. Al reempezar, limpiar los temporizadores pendientes del nivel
-   anterior. Lo vigila `entrarJugando.test.js`; con enlace directo o desde
-   Google sigue saliendo la presentación.
+   partida: `<HudPartida>` ya lo lleva. Al reempezar, limpiar los
+   temporizadores pendientes del nivel anterior. Lo vigila
+   `entrarJugando.test.js`; con enlace directo o desde Google sigue saliendo
+   la presentación.
+   **Tamaño**: la partida llena el proyector y se juega sin bajar en un portátil
+   y en un móvil. Lo hace `<HudPartida>`, hija directa de la caja de la partida
+   (`relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] …`): la
+   agranda o la encoge con `zoom` y, si hay sitio, se pone a la izquierda y la
+   respuesta (`<PanelRespuesta>`) a la derecha. Sin ese marcador, la caja es
+   `<PantallaPartida>`. Para que salga bien:
+   - Columna de hasta 480 px (o dos columnas en `lg` si hay mucho texto).
+   - Nada de altos en `vh`: el zoom también los agranda. «Lo que queda de
+     pantalla» es `var(--hueco)`.
+   - Dónde se ha tocado: `getBoundingClientRect` o `getScreenCTM`, que ya salen
+     ampliados; no mezclarlos con `offsetWidth` o `clientWidth`, que no.
+   - Que la corrección no sume mucho alto: mejor en el sitio de los botones y
+     con la foto o el dibujo más pequeños.
+   - Teclado de números con algo encima: dos filas de seis, no tres de cuatro.
+   Lo vigila `ajustePantalla.test.js`; mirarlo a 1920×970, 1366×650 y 375×620 y
+   en los tres niveles: las rondas más altas suelen ser de Medio y Difícil.
 2. **Registro** `src/lib/games.js`: entrada con `label {es,en,ca}`, `emoji`
    (Win10-safe: nada de U+1FA70–1FAFF ni 🟰 — hay test), `subject` (id
    existente de SUBJECT_DEFS), `route: '/juegos/mi-juego'`, `coins(result)`.

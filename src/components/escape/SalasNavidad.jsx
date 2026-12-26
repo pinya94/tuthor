@@ -18,7 +18,7 @@ import {
 
 export const NOCHE = 'bg-[#0f1d3d] border border-sky-300/20'
 export const BOTON_N = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black px-5 py-3 text-base sm:text-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
-const enunciado = 'text-white text-lg sm:text-2xl font-semibold leading-snug mb-4'
+const enunciado = 'text-white text-lg sm:text-xl font-semibold leading-snug mb-3'
 const T2 = (es, ca) => ({ es, ca })
 
 // ── 1. La caldera ───────────────────────────────────────────────────────────
@@ -54,6 +54,7 @@ export function Caldera({ nivel, d, tr, onResuelta, onFallo }) {
     <div>
       <p className={enunciado}>{tr(T2('¿A qué temperatura hay que poner la caldera para que cada tubo esté como pide su etiqueta?', 'A quina temperatura cal posar la caldera perquè cada tub estigui com demana la seva etiqueta?'))}</p>
       <div className="grid sm:grid-cols-3 gap-3">{d.tubos.map(x => <Tubo key={x.s} s={x.s} estado={x.estado} tr={tr} />)}</div>
+      <div className={d.tabla ? 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start' : ''}>
       {d.tabla && (
         <table className="mt-4 w-full text-left text-white text-base sm:text-lg rounded-xl overflow-hidden">
           <thead className="bg-sky-900/70"><tr>
@@ -81,6 +82,7 @@ export function Caldera({ nivel, d, tr, onResuelta, onFallo }) {
         </div>
         <button type="button" className={BOTON_N} onClick={encender}>🔥 {tr(T2('Encender la caldera', 'Encendre la caldera'))}</button>
       </div>
+      </div>
     </div>
   )
 }
@@ -107,19 +109,19 @@ export function Carga({ nivel, d, tr, onResuelta, onFallo }) {
   }
   const etiqueta = i => etiquetaPeso(nivel, d.pesos[i], d.unidad[i])
   return (
-    <div>
-      <p className={enunciado}>{tr(T2('Cargad en el trineo los sacos justos para llegar exactamente al peso de la báscula.', 'Carregueu al trineu els sacs justos per arribar exactament al pes de la bàscula.'))}</p>
-      <div className={`${NOCHE} rounded-2xl p-4 text-center mb-4`}>
+    <div className="lg:grid lg:grid-cols-[1fr_auto] lg:gap-x-4">
+      <p className={`${enunciado} lg:col-span-2`}>{tr(T2('Cargad en el trineo los sacos justos para llegar exactamente al peso de la báscula.', 'Carregueu al trineu els sacs justos per arribar exactament al pes de la bàscula.'))}</p>
+      <div className={`${NOCHE} rounded-2xl p-4 lg:py-2 text-center mb-4 lg:mb-3 lg:flex lg:items-center lg:justify-center lg:gap-4`}>
         <p className="text-sky-200 font-bold text-lg">⚖️ {tr(T2('La báscula pide', 'La bàscula demana'))}</p>
         <p className="text-amber-300 font-black text-4xl sm:text-5xl">{objetivoCarga(nivel, d)}</p>
       </div>
-      <p className="text-white/70 font-bold mb-2">{tr(T2('En el almacén', 'Al magatzem'))}</p>
-      <div className="flex flex-wrap gap-3 min-h-[7rem]">{d.pesos.map((_, i) => !sel.includes(i) && <Saco key={i} etiqueta={etiqueta(i)} onClick={() => toca(i)} />)}</div>
-      <div className="mt-4 rounded-2xl border-2 border-dashed border-red-400/60 bg-red-950/30 p-3 min-h-[8rem]">
+      <p className="text-white/70 font-bold mb-2 lg:col-span-2">{tr(T2('En el almacén', 'Al magatzem'))}</p>
+      <div className="flex flex-wrap gap-3 min-h-[7rem] lg:col-span-2">{d.pesos.map((_, i) => !sel.includes(i) && <Saco key={i} etiqueta={etiqueta(i)} onClick={() => toca(i)} />)}</div>
+      <div className="mt-4 rounded-2xl border-2 border-dashed border-red-400/60 bg-red-950/30 p-3 min-h-[8rem] lg:min-h-[10.5rem] lg:col-span-2">
         <p className="text-red-200 font-bold mb-2">🛷 {tr(T2('En el trineo', 'Al trineu'))}</p>
         <div className="flex flex-wrap gap-3">{sel.map(i => <Saco key={i} etiqueta={etiqueta(i)} cargado onClick={() => toca(i)} />)}</div>
       </div>
-      <button type="button" className={`${BOTON_N} mt-4`} disabled={!sel.length} onClick={despegar}>🛷 {tr(T2('¡Despegar!', 'Enlairar-se!'))}</button>
+      <button type="button" className={`${BOTON_N} mt-4 lg:mt-0 lg:mb-3 lg:col-start-2 lg:row-start-2`} disabled={!sel.length} onClick={despegar}>🛷 {tr(T2('¡Despegar!', 'Enlairar-se!'))}</button>
     </div>
   )
 }
@@ -130,8 +132,8 @@ export function Carga({ nivel, d, tr, onResuelta, onFallo }) {
 function Pieza({ k, l, sel, onClick, pequena }) {
   return (
     <button type="button" onClick={ev => { ev.stopPropagation(); onClick() }} title={nombrePiezaBelen(k, l)}
-      className={`rounded-xl bg-[#3b2414] border-4 p-1.5 text-left transition-all ${sel ? 'border-amber-300 scale-105 shadow-xl' : 'border-[#7c4a23] hover:border-amber-200'} ${pequena ? 'w-24 sm:w-28' : 'w-28 sm:w-36'}`}>
-      <img src={fotoPieza(k)} alt="" draggable={false} className={`w-full ${pequena ? 'h-16 sm:h-20' : 'h-20 sm:h-24'} object-cover rounded-md bg-[#0b1226]`} />
+      className={`rounded-xl bg-[#3b2414] border-4 p-1.5 text-left transition-all ${sel ? 'border-amber-300 scale-105 shadow-xl' : 'border-[#7c4a23] hover:border-amber-200'} ${pequena ? 'w-24 sm:w-28 lg:w-[6.25rem]' : 'w-28 sm:w-36 lg:w-[6.25rem]'}`}>
+      <img src={fotoPieza(k)} alt="" draggable={false} className={`w-full ${pequena ? 'h-16 sm:h-20 lg:h-16' : 'h-20 sm:h-24 lg:h-20'} object-cover rounded-md bg-[#0b1226]`} />
       <span className="block text-amber-50 font-bold text-xs sm:text-sm leading-tight mt-1">{nombrePiezaBelen(k, l)}</span>
     </button>
   )
@@ -169,14 +171,14 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
     </div>
   )
   return (
-    <div>
+    <div className="lg:grid lg:grid-cols-[1fr_auto] lg:gap-x-4">
       <p className={enunciado}>
         {nivel === 'experto' ? tr(T2('Cada maqueta tiene su encargo: pensad de qué estilo es. ', 'Cada maqueta té el seu encàrrec: penseu de quin estil és. ')) : ''}
         {tr(T2('Tocad una pieza y después la maqueta de su estilo.', 'Toqueu una peça i després la maqueta del seu estil.'))}
         {sobran === 1 && tr(T2(' ¡Ojo: una pieza no es de ninguna y se queda en el montón!', ' Compte: una peça no és de cap i es queda a la pila!'))}
         {sobran > 1 && tr(T2(` ¡Ojo: ${sobran} piezas no son de ninguna y se quedan en el montón!`, ` Compte: ${sobran} peces no són de cap i es queden a la pila!`))}
       </p>
-      <div className={`grid gap-3 ${d.estilos.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+      <div className={`grid gap-3 lg:col-span-2 ${d.estilos.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         {d.estilos.map((e, i) => (
           <div key={e} role="button" tabIndex={0} onClick={() => a(e)} onKeyDown={ev => { if (ev.key === 'Enter') a(e) }}
             className={`rounded-2xl border-4 border-dashed p-3 min-h-[11rem] transition-colors ${sel ? 'border-amber-300 bg-amber-300/10 cursor-pointer' : 'border-sky-300/30 bg-[#13254d]'}`}>
@@ -190,13 +192,13 @@ export function Belen({ nivel, d, lang, tr, onResuelta, onFallo }) {
         ))}
       </div>
       <div role="button" tabIndex={0} onClick={() => a(null)} onKeyDown={ev => { if (ev.key === 'Enter') a(null) }}
-        className={`mt-4 rounded-2xl border-2 p-3 ${sel && asign[sel] ? 'border-amber-300 cursor-pointer' : 'border-[#7c4a23]'} bg-[#241509]`}>
+        className={`mt-4 lg:mt-3 lg:col-span-2 rounded-2xl border-2 p-3 ${sel && asign[sel] ? 'border-amber-300 cursor-pointer' : 'border-[#7c4a23]'} bg-[#241509]`}>
         <p className="text-amber-200 font-bold mb-2">🍯 {tr(T2('El montón de piezas derretidas', 'La pila de peces desfetes'))}</p>
         <div className="flex flex-wrap gap-2 min-h-[6rem]">
           {monton.map(k => <Pieza key={k} k={k} l={l} sel={sel === k} onClick={() => toca(k)} />)}
         </div>
       </div>
-      <button type="button" className={`${BOTON_N} mt-4`} onClick={montar} disabled={monton.length > sobran}>⛪ {tr(T2('Montar las maquetas', 'Muntar les maquetes'))}</button>
+      <button type="button" className={`${BOTON_N} mt-4 lg:mt-0 lg:mb-3 lg:self-center lg:col-start-2 lg:row-start-1`} onClick={montar} disabled={monton.length > sobran}>⛪ {tr(T2('Montar las maquetas', 'Muntar les maquetes'))}</button>
     </div>
   )
 }
@@ -242,12 +244,12 @@ export function Copo({ nivel, d, tr, pistasUsadas, onResuelta, onFallo }) {
     else onFallo(n === 1 ? tr(T2('Una casilla no está bien.', 'Una casella no està bé.')) : tr(T2(`${n} casillas no están bien.`, `${n} caselles no estan bé.`)))
   }
   return (
-    <div>
-      <p className={enunciado}>{nivel === 'experto'
+    <div className="lg:grid lg:grid-cols-[1fr_28rem] lg:grid-rows-[1fr_auto_1fr] lg:gap-x-10">
+      <p className={`${enunciado} lg:self-end`}>{nivel === 'experto'
         ? tr(T2('Completad el copo: tiene cuatro ejes de simetría, el vertical, el horizontal y las dos diagonales, aunque esta vez no están dibujados. Tocad las casillas para pintarlas.', 'Completeu el floc: té quatre eixos de simetria, el vertical, l’horitzontal i les dues diagonals, tot i que aquest cop no hi són dibuixats. Toqueu les caselles per pintar-les.'))
         : tr(T2('Completad el copo: cada casilla blanca tiene que repetirse, como en un espejo, al otro lado de las líneas de puntos. Tocad las casillas para pintarlas.', 'Completeu el floc: cada casella blanca s’ha de repetir, com en un mirall, a l’altre costat de les línies de punts. Toqueu les caselles per pintar-les.'))}</p>
-      <Rejilla nivel={nivel} d={d} marcadas={marcadas} onToca={toca} />
-      <div className="flex flex-wrap justify-center gap-3 mt-4">
+      <div className="lg:col-start-2 lg:row-start-1 lg:row-span-3"><Rejilla nivel={nivel} d={d} marcadas={marcadas} onToca={toca} /></div>
+      <div className="flex flex-wrap justify-center lg:justify-start gap-3 mt-4">
         <button type="button" className={BOTON_N} onClick={comprobar}>❄️ {tr(T2('Fabricar el copo', 'Fabricar el floc'))}</button>
         <button type="button" onClick={() => setMarcadas([])} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5">{tr(T2('Borrar', 'Esborrar'))}</button>
       </div>
@@ -284,6 +286,7 @@ export function Ruta({ nivel, d, lang, tr, onResuelta, onFallo }) {
   return (
     <div>
       <p className={enunciado}>{tr(T2('Tocad las ciudades en el orden en que les llega la medianoche: primero la que recibe los regalos antes. Tocad una ciudad ya elegida para deshacer.', 'Toqueu les ciutats en l’ordre en què els arriba la mitjanit: primer la que rep els regals abans. Toqueu una ciutat ja triada per desfer.'))}</p>
+      <div className="lg:grid lg:grid-cols-[1fr_16rem] lg:gap-4 lg:items-start">
       <div className="rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
         <ComposableMap projection="geoEqualEarth" projectionConfig={{ scale: 170, center: [0, 22] }} width={900} height={450} style={{ width: '100%', height: 'auto' }}>
           <MapaMundo />
@@ -301,12 +304,15 @@ export function Ruta({ nivel, d, lang, tr, onResuelta, onFallo }) {
           })}
         </ComposableMap>
       </div>
-      <div className="flex flex-wrap items-center gap-2 mt-3 min-h-[2.75rem]">
+      <div>
+      <div className="flex flex-wrap lg:flex-col items-center lg:items-stretch gap-2 mt-3 lg:mt-0 min-h-[2.75rem] lg:min-h-0">
         {orden.map((id, i) => <span key={id} className="rounded-lg bg-red-700 text-white font-bold px-3 py-1.5">{i + 1}. {ciudad(id).nombre[l] ?? ciudad(id).nombre.es}</span>)}
       </div>
       <div className="flex flex-wrap gap-3 mt-2">
         <button type="button" className={BOTON_N} disabled={orden.length !== d.ciudades.length} onClick={comprobar}>🗺️ {tr(T2('Confirmar la ruta', 'Confirmar la ruta'))}</button>
         <button type="button" onClick={() => setOrden([])} className="rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5">{tr(T2('Empezar de nuevo', 'Tornar a començar'))}</button>
+      </div>
+      </div>
       </div>
     </div>
   )
@@ -334,9 +340,9 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
   }
   const puestas = new Set(Object.values(asign))
   return (
-    <div>
-      <p className={enunciado}>{tr(T2('Tocad una postal y después el país marcado del que viene.', 'Toqueu una postal i després el país marcat d’on ve.'))}</p>
-      <div className="flex flex-wrap gap-2 mb-3">
+    <div className="lg:grid lg:grid-cols-[1fr_44rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-5">
+      <p className={`${enunciado} lg:col-span-2`}>{tr(T2('Tocad una postal y después el país marcado del que viene.', 'Toqueu una postal i després el país marcat d’on ve.'))}</p>
+      <div className="flex flex-wrap lg:flex-col gap-2 mb-3">
         {d.isos.map(iso => (
           <button key={iso} type="button" onClick={() => setSel(s => (s === iso ? null : iso))}
             className={`rounded-xl px-4 py-2.5 font-black text-lg sm:text-xl bg-[#f8f1e1] text-[#3b2a1a] border-4 transition-all ${sel === iso ? 'scale-105 shadow-xl' : puestas.has(iso) ? 'opacity-60' : ''}`}
@@ -345,7 +351,7 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
           </button>
         ))}
       </div>
-      <div className="rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
+      <div className="lg:col-start-2 lg:row-start-2 lg:row-span-2 rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
         <ComposableMap projection="geoMercator" projectionConfig={{ center: [12, 54], scale: 450 }} width={900} height={560} style={{ width: '100%', height: 'auto' }}>
           <Geographies geography={MUNDO}>
             {({ geographies }) => geographies.map(geo => {
@@ -366,7 +372,7 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
           ))}
         </ComposableMap>
       </div>
-      <button type="button" className={`${BOTON_N} mt-4`} disabled={puestas.size !== d.isos.length} onClick={enviar}>📮 {tr(T2('Enviar las postales', 'Enviar les postals'))}</button>
+      <button type="button" className={`${BOTON_N} mt-4 lg:mt-1 lg:self-start`} disabled={puestas.size !== d.isos.length} onClick={enviar}>📮 {tr(T2('Enviar las postales', 'Enviar les postals'))}</button>
     </div>
   )
 }

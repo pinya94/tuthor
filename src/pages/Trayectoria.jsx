@@ -5,11 +5,11 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import { POOLS } from '../data/trayectoriaLevels'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { useEsperas } from '../lib/esperas'
 import {
@@ -238,7 +238,7 @@ function DifficultyScreen({ onSelect, l }) {
 
 function PowerupScreen({ powerups, score, onPick, l }) {
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-sm w-full text-center">
         <div className="text-6xl mb-3 animate-bounce">⚽</div>
         <p className="text-green-400 font-black text-3xl mb-1">
@@ -268,7 +268,7 @@ function PowerupScreen({ powerups, score, onPick, l }) {
           ))}
         </div>
       </div>
-    </div>
+    </PantallaPartida>
   )
 }
 
@@ -608,42 +608,21 @@ export default function Trayectoria() {
   }
 
   const correctFn = question.options[question.correctIndex].fn
-  const timerPct = timeLeft / GAME_TIME
   const optColors = computeOptionColors(question)
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
 
   // Chosen fn startX (for curve display)
   const chosenStartX = selected !== null ? question.options[selected]?.startX ?? question.options[0].startX : question.options[0].startX
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
-      {/* Header */}
-      <div className="w-full max-w-[600px] flex items-center justify-between mb-3 px-2">
-        <SelectorNivel puntos={score} niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
-          <p className="text-white font-bold text-lg">{score} {l === 'es' ? 'goles' : l === 'en' ? 'goals' : 'gols'}</p>
-        </SelectorNivel>
-        {/* Timer circle */}
-        <div className="flex flex-col items-center gap-1 shrink-0">
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`}
-              strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round"
-              style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }}
-            />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-        <TerminarPartida onTerminar={() => { olvida(); setScreen('end') }} />
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score} racha={racha}
+        unidad={score === 1 ? t({ es: 'gol', en: 'goal', ca: 'gol' }) : t({ es: 'goles', en: 'goals', ca: 'gols' })}
+        restante={timeLeft} total={GAME_TIME} onTerminar={() => { olvida(); setScreen('end') }} />
 
+      {/* En pantallas anchas, las funciones van al lado del campo */}
+      <div className="w-full max-w-[600px] lg:max-w-[860px] lg:grid lg:grid-cols-[560px_1fr] lg:gap-4 lg:items-center">
       {/* SVG Field */}
-      <div className="relative w-full max-w-[600px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
+      <div className="relative w-full rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3 lg:mb-0">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block' }}>
           <GridLines />
           {phase === 'result' && chosenFn && <FnCurve fn={chosenFn} color="#EDAE4970" xStart={chosenStartX} xEnd={goal.x + 0.5} />}
@@ -685,8 +664,8 @@ export default function Trayectoria() {
       </div>
 
       {/* Options */}
-      <div className="w-full max-w-[600px] px-2">
-        <p className="text-white/50 text-xs text-center mb-2">
+      <div className="px-2 lg:px-0">
+        <p className="text-white/60 text-xs lg:text-sm text-center mb-2">
           {l === 'es' ? '¿Cuál función mete el balón en la portería?' : l === 'en' ? 'Which function scores the goal?' : 'Quina funció marca el gol?'}
         </p>
         <div className="grid grid-cols-1 gap-2">
@@ -716,6 +695,7 @@ export default function Trayectoria() {
             )
           })}
         </div>
+      </div>
       </div>
     </div>
   )

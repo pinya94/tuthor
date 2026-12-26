@@ -10,9 +10,7 @@ import TableroLuz from '../components/rayoLuz/TableroLuz'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Racha } from '../components/Iconos'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
@@ -216,8 +214,6 @@ export default function RayoDeLuz() {
 
   if (!ronda) return null
 
-  const timerPct = Math.min(1, timeLeft / GAME_TIME)
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
   const esResuelto = fase === 'resuelto'
 
   // ── JUGANDO ────────────────────────────────────────────────────────────────
@@ -225,28 +221,8 @@ export default function RayoDeLuz() {
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-3 sm:px-4 pt-4 pb-6">
       <SEOHead title={seo.title} description={seo.desc} path="/juegos/rayo-de-luz" />
 
-      <div className="w-full max-w-[460px] flex items-center justify-between mb-2 px-1">
-        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={nivel} onCambiar={empezar} racha={racha}>
-          <p className="text-white font-bold text-lg flex items-center gap-2 tabular-nums">
-            {score} {tr({ es: 'puntos', en: 'points', ca: 'punts' })}
-            {racha >= 2 && <span className="flex items-center gap-0.5 text-orange-400 text-sm font-black"><Racha className="w-4 h-4" />{racha}</span>}
-          </p>
-        </SelectorNivel>
-        <div className="flex flex-col items-center gap-1 shrink-0">
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`} strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round" style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-        <TerminarPartida onTerminar={() => { clearTimeout(nextRef.current); setScreen('end') }} />
-        </div>
-      </div>
+      <HudPartida niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={empezar} puntos={score} racha={racha}
+        restante={timeLeft} total={GAME_TIME} onTerminar={() => { clearTimeout(nextRef.current); setScreen('end') }} />
 
       <p className="text-white font-bold text-base text-center">
         {esResuelto
@@ -261,8 +237,7 @@ export default function RayoDeLuz() {
           : tr({ es: 'Toca un espejo para girarlo', en: 'Tap a mirror to turn it', ca: 'Toca un mirall per girar-lo' })}
       </p>
 
-      <div className={`w-full rounded-2xl border bg-[#0b1226] overflow-hidden transition-colors ${esResuelto ? 'border-green-400/60' : 'border-white/[0.08]'}`}
-        style={{ maxWidth: 'min(460px, calc((100dvh - 16rem) * 0.84))' }}>
+      <div className={`w-full max-w-[460px] rounded-2xl border bg-[#0b1226] overflow-hidden transition-colors ${esResuelto ? 'border-green-400/60' : 'border-white/[0.08]'}`}>
         <TableroLuz tablero={ronda.tablero} orient={orient} onGirar={esResuelto ? null : girar} mostrarAngulos={esResuelto} />
       </div>
 

@@ -9,8 +9,7 @@ import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -531,28 +530,32 @@ export default function NumPath() {
   // ── JUGANDO ───────────────────────────────────────────────────────────────
   if (!grid.length) return <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)]"><p className="text-white/30">...</p></div>
   const size = dif.size
-  const timerPct = modoDaily ? Math.min(100, (timeLeft / 30) * 100) : Math.min(100, (timeLeft / dif.time) * 100)
+  const timerPct = Math.min(100, (timeLeft / 30) * 100)
   const timerColor = timeLeft > 20 ? 'bg-green-400' : timeLeft > 10 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'
   const needed = modoExamen || modoDaily ? 1 : dif.goalsNeeded
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
 
-      <div className="flex items-center justify-between mb-2">
-        {modoExamen || modoDaily ? <button onClick={() => modoExamen ? navigate(examBackPath ? localPath(examBackPath) : -1) : setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {u.salir}
-        </button> : <TerminarPartida onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />}
-        <div className="flex items-center gap-3 text-sm text-white/50">
-          {modoExamen ? (
-            <span className="text-white font-bold tabular-nums">{ca ? 'Tauler' : en ? 'Board' : 'Tablero'} {exRonda}/{EXAM_TOTAL}</span>
-          ) : (
-            <span className="text-white font-bold tabular-nums">🧮 {boards}</span>
-          )}
-          {needed > 1 && (
-            <span className="text-amber-400 font-bold">🎯 {grid.flat().filter(c => c.isGoal && c.cleared).length}/{needed}</span>
-          )}
+      {!modoExamen && !modoDaily && (
+        <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={boards} racha={boards} unidad={u.tableros.toLowerCase()}
+          extra={needed > 1 && <span className="text-amber-400 text-sm font-bold">🎯 {grid.flat().filter(c => c.isGoal && c.cleared).length}/{needed}</span>}
+          restante={timeLeft} total={dif.time} onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
+      )}
+      {(modoExamen || modoDaily) && (
+        <div className="flex items-center justify-between mb-2">
+          <button onClick={() => modoExamen ? navigate(examBackPath ? localPath(examBackPath) : -1) : setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
+            {u.salir}
+          </button>
+          <div className="flex items-center gap-3 text-sm text-white/50">
+            {modoExamen ? (
+              <span className="text-white font-bold tabular-nums">{ca ? 'Tauler' : en ? 'Board' : 'Tablero'} {exRonda}/{EXAM_TOTAL}</span>
+            ) : (
+              <span className="text-white font-bold tabular-nums">🧮 {boards}</span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Exam progress dots */}
       {modoExamen && (
@@ -567,11 +570,7 @@ export default function NumPath() {
         </div>
       )}
 
-      {!modoExamen && !modoDaily && (
-        <SelectorNivel puntos={boards} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={boards} />
-      )}
-
-      {!modoExamen && (
+      {modoDaily && (
         <div className="mb-2">
           <div className="flex justify-between text-xs text-white/40 mb-1">
             <span>{u.tiempo}</span>
@@ -628,16 +627,16 @@ export default function NumPath() {
                   }`}
                   style={{ aspectRatio: '1' }}
                 >
-                  {isPlayer && <span className="text-base sm:text-lg">🧑</span>}
+                  {isPlayer && <span className={size > 5 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}>🧑</span>}
                   {isCleared && !isPlayer && <span className="text-base">✓</span>}
                   {isGoal && !isCleared && !isPlayer && (
                     <>
-                      <span className="text-[7px] sm:text-[9px] uppercase font-bold opacity-60 leading-none">{u.meta}</span>
-                      <span className="font-black text-xs sm:text-sm leading-none">{cell.target}</span>
+                      <span className="text-[9px] sm:text-xs uppercase font-bold opacity-70 leading-none mb-0.5">{u.meta}</span>
+                      <span className={`font-black leading-none ${size > 5 ? 'text-sm sm:text-xl' : 'text-lg sm:text-2xl'}`}>{cell.target}</span>
                     </>
                   )}
                   {!isGoal && !isPlayer && !cell.isStart && (
-                    <span className={`font-bold text-[10px] sm:text-xs ${cell.used ? 'opacity-20' : ''}`}>{cell.label}</span>
+                    <span className={`font-bold ${size > 5 ? 'text-xs sm:text-lg' : 'text-base sm:text-xl'} ${cell.used ? 'opacity-20' : ''}`}>{cell.label}</span>
                   )}
                 </button>
               )

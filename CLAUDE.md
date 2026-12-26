@@ -18,6 +18,10 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - `computeCoins(gameId, result)` es la ÚNICA fórmula: el mismo valor va a `saveActivity({ coinsEarned })` y a la UI. Nunca duplicar la fórmula en una página.
 - `saveActivity` avisa en dev si el gameId no está registrado.
 
+## Pantalla de la partida
+
+- Todo juego llena el proyector y se juega sin bajar en portátil y móvil: lo hace `<HudPartida>` (o `<PantallaPartida>`, sin ese marcador) con `zoom`, desde `src/lib/useAjustePantalla.js`. Dentro, nada de altos en `vh` (usar `var(--hueco)`) y la posición del dedo con `getBoundingClientRect`. Reglas en `docs/nuevo-contenido.md` §1.
+
 ## Pantalla final de juego
 
 - Todos los juegos terminan en `<GameEndScreen>` (src/components/GameEndScreen.jsx): puntos, monedas, mensaje, stats propias, ranking, compartir, jugar de nuevo. No montar pantallas finales a mano.

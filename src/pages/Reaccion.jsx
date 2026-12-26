@@ -23,6 +23,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida } from '../components/RitmoPartida'
 import SEOHead from '../components/SEOHead'
 import ReaccionSituacionInicial from '../components/ReaccionSituacionInicial'
 import ReaccionCaso from '../components/ReaccionCaso'
@@ -44,13 +45,6 @@ const CASOS_DE_UNA_FASE = CASOS.map(c => ({
   pasos: [{ situacion: c.situacion, opciones: c.opciones }],
 }))
 const TODOS_LOS_ESCENARIOS = [...ESCENARIOS, ...CASOS_DE_UNA_FASE]
-
-function formatReloj(ms) {
-  const s = Math.ceil(ms / 1000)
-  const m = Math.floor(s / 60)
-  const r = s % 60
-  return `${m}:${String(r).padStart(2, '0')}`
-}
 
 function formatTiempo(s) {
   const m = Math.floor(s / 60)
@@ -251,12 +245,11 @@ export default function Reaccion() {
     )
   }
 
-  const relojPct = Math.max(0, Math.min(100, (relojMs / relojMaxRef.current) * 100))
   const pasoActual = escenarioActual?.pasos[pasoIndex]
   const enCadena = escenarioActual && escenarioActual.pasos.length > 1
 
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <div className={`relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 ${pantalla === 'intro' ? 'py-8' : 'py-4'}`}>
       <SEOHead
         title={tr({ es: 'Reacción — arcade roguelike de primeros auxilios', en: 'Reacción — first-aid roguelike arcade', ca: 'Reacció — arcade roguelike de primers auxilis' })}
         description={tr({
@@ -266,34 +259,23 @@ export default function Reaccion() {
         })}
         path="/juegos/reaccion" lang={lang} />
 
-      <div className="w-full max-w-md mb-4">
-        <div className="flex items-center justify-between">
+      {pantalla === 'intro' ? (
+        <div className="w-full max-w-md mb-4">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm flex items-center gap-1 transition-colors">
             <DondeVuelve to={localPath('/juegos')} />
           </Link>
-          {pantalla === 'jugando' && (
-            <div className="flex items-center gap-3 text-sm font-mono">
-              {escudoActivo && <span>🛡️</span>}
-              <span className={relojMs < 10000 ? 'text-red-400 font-bold' : 'text-white/70'}>⏱️ {formatReloj(relojMs)}</span>
-              <span className="text-white/30">💰 {score}</span>
-            </div>
-          )}
         </div>
-        {pantalla === 'jugando' && (
-          <div className="h-2 bg-white/10 rounded-full overflow-hidden mt-2">
-            <div
-              className={`h-full rounded-full transition-all ${relojPct < 25 ? 'bg-red-500' : relojPct < 50 ? 'bg-orange-400' : 'bg-[#EDAE49]'}`}
-              style={{ width: `${relojPct}%`, transitionDuration: `${TICK_MS}ms`, transitionTimingFunction: 'linear' }}
-            />
-          </div>
-        )}
-        {pantalla === 'jugando' && enCadena && (
-          <p className="text-white/30 text-xs text-center mt-2">
-            {tr(escenarioActual.titulo)} · {tr({ es: 'paso', en: 'step', ca: 'pas' })} {pasoIndex + 1}/{escenarioActual.pasos.length}
-          </p>
-        )}
-      </div>
+      ) : (
+        // El reloj solo corre mientras se decide: al elegir la mejora está parado
+        <HudPartida puntos={score} racha={racha} extra={escudoActivo && <span>🛡️</span>} fase={pantalla === 'mejora' ? 'acierto' : 'jugando'}
+          restante={Math.ceil(relojMs / 1000)} total={Math.round(relojMaxRef.current / 1000)} onTerminar={() => setPantalla('final')} />
+      )}
+      {pantalla === 'jugando' && enCadena && (
+        <p className="text-white/50 text-xs text-center mb-2">
+          {tr(escenarioActual.titulo)} · {tr({ es: 'paso', en: 'step', ca: 'pas' })} {pasoIndex + 1}/{escenarioActual.pasos.length}
+        </p>
+      )}
 
       {pantalla === 'intro' && (
         <ReaccionSituacionInicial onEmpezar={empezar} mejorPuntuacion={best} />

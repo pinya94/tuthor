@@ -4,11 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import { generarNivel } from '../lib/portero'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { useEsperas } from '../lib/esperas'
 import {
@@ -357,7 +357,7 @@ function DifficultyScreen({ onSelect, l }) {
 
 function PowerupScreen({ powerups, score, onPick, l }) {
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-sm w-full text-center">
         <div className="text-6xl mb-3" style={{ animation: 'bounce 0.6s infinite alternate' }}>🧤</div>
         <p className="text-green-400 font-black text-3xl mb-1">{T('save', l)}</p>
@@ -379,7 +379,7 @@ function PowerupScreen({ powerups, score, onPick, l }) {
           ))}
         </div>
       </div>
-    </div>
+    </PantallaPartida>
   )
 }
 
@@ -655,8 +655,6 @@ export default function Portero() {
     return <PowerupScreen powerups={pendingPowerups} score={score} onPick={applyPowerupFixed} l={l} />
   }
 
-  const timerPct = timeLeft / GAME_TIME
-  const timerColor = timeLeft > 30 ? '#22c55e' : timeLeft > 10 ? '#f59e0b' : '#ef4444'
   const correctZone = getZone(question.fn(question.goalX))
   const visibleIds = visibleZonesRef.current ?? GOAL_ZONES.map(z => z.id)
 
@@ -664,32 +662,13 @@ export default function Portero() {
 
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
-      {/* Header */}
-      <div className="w-full max-w-[600px] flex items-center justify-between mb-3 px-2">
-        <SelectorNivel puntos={score} niveles={DIFS} nivel={difficulty} onCambiar={startGame} racha={racha}>
-          <p className="text-white font-bold text-lg">{score} {T('saves', l)}</p>
-        </SelectorNivel>
-        <div className="flex flex-col items-center gap-1 shrink-0">
-        <div className="relative w-14 h-14">
-          <svg className="absolute inset-0" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="24" fill="none" stroke="#ffffff15" strokeWidth="4" />
-            <circle cx="28" cy="28" r="24" fill="none" stroke={timerColor} strokeWidth="4"
-              strokeDasharray={`${2 * Math.PI * 24}`}
-              strokeDashoffset={`${2 * Math.PI * 24 * (1 - timerPct)}`}
-              strokeLinecap="round"
-              style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 1s linear' }}
-            />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}</span>
-          </div>
-        </div>
-        <TerminarPartida onTerminar={() => { olvida(); setScreen('end') }} />
-        </div>
-      </div>
+      <HudPartida niveles={DIFS} nivel={difficulty} onCambiarNivel={startGame} puntos={score} racha={racha} unidad={T('saves', l)}
+        restante={timeLeft} total={GAME_TIME} onTerminar={() => { olvida(); setScreen('end') }} />
 
+      {/* En pantallas anchas, la función y las zonas van al lado del campo */}
+      <div className="w-full max-w-[600px] lg:max-w-[860px] lg:grid lg:grid-cols-[560px_1fr] lg:gap-x-4">
       {/* Function equation */}
-      <div className="w-full max-w-[600px] px-2 mb-2">
+      <div className="px-2 lg:px-0 mb-2 lg:mb-3 lg:col-start-2 lg:self-end">
         <div className="bg-white/8 border border-white/15 rounded-xl px-5 py-3 flex items-center justify-between gap-4">
           <div className="flex-1 min-w-0">
             <p className="text-white/40 text-[10px] uppercase tracking-widest mb-0.5">
@@ -712,7 +691,7 @@ export default function Portero() {
       </div>
 
       {/* SVG Field */}
-      <div className="relative w-full max-w-[600px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
+      <div className="relative w-full rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3 lg:mb-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
         <PorteroField
           question={question}
           phase={phase}
@@ -748,7 +727,7 @@ export default function Portero() {
       </div>
 
       {/* Zone buttons */}
-      <div className="w-full max-w-[600px] px-2">
+      <div className="px-2 lg:px-0 lg:col-start-2">
         {isDoubleWaiting ? (
           <p className="text-amber-400 text-xs text-center mb-2">
             {l === 'es' ? 'Elige la segunda zona →' : l === 'en' ? 'Pick the second zone →' : 'Tria la segona zona →'}
@@ -759,7 +738,7 @@ export default function Portero() {
           </p>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
           {GOAL_ZONES.filter(z => visibleIds.includes(z.id)).map(z => {
             const isChosen  = chosen === z.id || secondChosen === z.id
             const isCorrect = phase === 'result' && correctZone === z.id
@@ -792,6 +771,7 @@ export default function Portero() {
             )
           })}
         </div>
+      </div>
       </div>
     </div>
   )

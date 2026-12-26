@@ -5,14 +5,12 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { marcarSalida } from '../lib/analytics'
 import { genMisionOrbita, nuevaBolsaOrbita, MISIONES_POR_PARTIDA } from '../lib/orbitaMisiones'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
 import PreguntaOrbita from '../components/orbita/PreguntaOrbita'
 import { CabeceraJuego, IconoIntro, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
-import { Corazon } from '../components/Iconos'
-import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Órbita 2.0 (1-dic-2026): campaña de 10 misiones variadas sin reloj, con
@@ -169,15 +167,8 @@ export default function Orbita() {
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
       {head}
-      <div className="flex items-center justify-between gap-2 mb-2 text-sm">
-        <SelectorNivel puntos={puntos} niveles={NIVELES} nivel={nivel} onCambiar={iniciar} racha={racha} />
-        <span className="flex gap-0.5">{Array.from({ length: VIDAS_INICIALES }).map((_, i) => <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />)}</span>
-      </div>
-      <div className="flex items-center justify-between mb-4 text-sm text-white/50">
-        <span>{tr(T('Misión', 'Mission', 'Missió'))} <b className="text-white">{num}/{MISIONES_POR_PARTIDA}</b>{racha >= 2 && <span className="text-amber-400 font-bold ml-2">🔥 ×{racha}</span>}</span>
-        <span className="text-white font-bold tabular-nums">{puntos} pts</span>
-        <button type="button" onClick={() => { marcarSalida(); setFase('fin') }} className="text-white/40 hover:text-white/70 underline text-xs">{tr(T('Terminar', 'Finish', 'Acabar'))}</button>
-      </div>
+      <HudPartida niveles={NIVELES} nivel={nivel} onCambiarNivel={iniciar} puntos={puntos} racha={racha}
+        icono="🚀" reloj={`${num}/${MISIONES_POR_PARTIDA}`} extra={<Vidas quedan={vidas} de={VIDAS_INICIALES} />} onTerminar={() => setFase('fin')} />
 
       {revelado && <p className={`text-center text-xl font-black mb-2 ${color}`}>{tr(titulo[feedback.resultado])}{feedback.pts > 0 && ` · +${feedback.pts}`}</p>}
       <PreguntaOrbita key={mision.uid} ronda={mision} revelado={revelado} elegida={feedback?.elegida} resultado={feedback?.resultado} onResponder={responder} />

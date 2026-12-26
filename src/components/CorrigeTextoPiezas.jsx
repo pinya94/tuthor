@@ -31,9 +31,9 @@ function clase(t, marcada, revisando) {
   return ''
 }
 
-export function TextoMarcable({ ronda, marcadas, revisando, onAlternar }) {
+export function TextoMarcable({ ronda, marcadas, revisando, onAlternar, className = 'max-w-[620px] mb-3' }) {
   return (
-    <div className="w-full max-w-[620px] rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 mb-3">
+    <div className={`w-full rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 ${className}`}>
       <p className="text-white/85 text-[17px] sm:text-lg leading-[2]">
         {ronda.tokens.map((t, i) => (t.palabra
           ? <span key={i} onClick={revisando ? undefined : () => onAlternar(i)} className={clase(t, marcadas.has(i), revisando)}>{t.s}</span>

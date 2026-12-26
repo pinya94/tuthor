@@ -231,7 +231,7 @@ export default function FuerzaNeta() {
 
       {/* Resultado debajo del diagrama: encima tapaba la caja moviéndose */}
       {isResult && (
-          <div className="w-full max-w-[520px] rounded-2xl bg-[#141b2e] border border-white/[0.08] p-3 mb-3 text-center">
+          <div className="w-full max-w-[520px] rounded-2xl bg-[#141b2e] border border-white/[0.08] px-3 py-2 mb-2 text-center">
             <p className={`font-black text-lg ${won ? 'text-green-400' : 'text-red-400'}`}>
               {won ? T('correct', l) : T('wrong', l)} · {DIRS[answer].arrow} {DIRS[answer].label[l] ?? DIRS[answer].label.es}
             </p>
@@ -253,7 +253,7 @@ export default function FuerzaNeta() {
             else if (isResult) cls = 'bg-white/5 border-white/10 opacity-40'
             return (
               <button key={opt} onClick={() => pick(opt)} disabled={isResult}
-                className={`[&:last-child:nth-child(odd)]:col-span-2 px-3 py-3 rounded-xl border font-semibold text-sm text-white transition-all flex items-center gap-2 ${cls}`}>
+                className={`[&:last-child:nth-child(odd)]:col-span-2 px-3 ${isResult ? 'py-1.5' : 'py-3'} rounded-xl border font-semibold text-sm text-white transition-all flex items-center gap-2 ${cls}`}>
                 <span className="text-lg">{DIRS[opt].arrow}</span>
                 <span className="text-left text-xs">{DIRS[opt].label[l] ?? DIRS[opt].label.es}</span>
                 {isCorrect && <span className="ml-auto">✓</span>}
