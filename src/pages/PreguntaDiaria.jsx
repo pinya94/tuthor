@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getDailyStatus, saveDailyChallenge } from '../lib/activity'
 import { getDesafioDeHoy } from '../data/preguntasDiarias'
-import { PAISES, NOMBRES_PAISES, NOMBRES_PAISES_EN } from '../data/paises'
+import { PAISES } from '../data/paises'
 import AuthModal from '../components/AuthModal'
 import JuegoDelDia from '../components/JuegoDelDia'
 import CombinaNumeros from '../components/CombinaNumeros'
@@ -24,21 +24,19 @@ import { makeRng } from '../lib/fuerzaNeta'
 import SentenceBoard from '../components/SentenceBoard'
 import { genRound as genFrase, sameSet } from '../lib/analizaFrases'
 
-function GeoInput({ value, onChange, onSubmit, disabled, useEnglish }) {
+function GeoInput({ value, onChange, onSubmit, disabled }) {
+  const { lt, tr } = useLang()
   const [focused, setFocused] = useState(false)
   const [hlIdx, setHlIdx]     = useState(-1)
   const ref = useRef(null)
-  const lista = useEnglish ? NOMBRES_PAISES_EN : NOMBRES_PAISES
+  const lista = PAISES.map(p => lt(p, 'nombre'))
 
   function normalize(s) {
     return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
   }
 
-  const filtered = useMemo(() => {
-    if (!value || value.length < 1) return []
-    const norm = normalize(value)
-    return lista.filter(n => normalize(n).includes(norm)).slice(0, 5)
-  }, [value, lista])
+  const norm = normalize(value ?? '')
+  const filtered = norm ? lista.filter(n => normalize(n).includes(norm)).slice(0, 5) : []
 
   function select(name) {
     onChange(name); setFocused(false); setHlIdx(-1)
@@ -63,7 +61,7 @@ function GeoInput({ value, onChange, onSubmit, disabled, useEnglish }) {
         onFocus={() => setFocused(true)}
         onBlur={() => setTimeout(() => setFocused(false), 150)}
         onKeyDown={handleKey} disabled={disabled}
-        placeholder={useEnglish ? 'Type a country…' : 'Escribe un país…'}
+        placeholder={tr({ es: 'Escribe un país…', en: 'Type a country…', ca: 'Escriu un país…' })}
         className="w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-2.5 text-white placeholder:text-white/25 outline-none transition-colors disabled:opacity-40"
         autoComplete="off" />
       {focused && filtered.length > 0 && (
@@ -293,15 +291,15 @@ export default function PreguntaDiaria({ embedded = false }) {
   async function handleGeoSubmit(val) {
     const nombreInput = val || geoInput
     if (answered) return
-    const paisResp = PAISES.find(p => p.nombre === nombreInput)
+    const paisResp = PAISES.find(p => lt(p, 'nombre') === nombreInput)
     if (!paisResp) {
       setGeoFeedback({ ok: false, msg: ca ? 'País no reconegut' : en ? 'Country not recognised' : 'País no reconocido' })
       setTimeout(() => setGeoFeedback(null), 1200)
       return
     }
-    if (nombreInput === paisHoy.nombre) {
+    if (paisResp.nombre === paisHoy.nombre) {
       setAnswered(true)
-      setGeoFeedback({ ok: true, msg: `🎉 ${ca ? '' : '¡'}${paisHoy.nombre}!` })
+      setGeoFeedback({ ok: true, msg: `🎉 ${tr({ es: '¡', en: '', ca: '' })}${lt(paisHoy, 'nombre')}!` })
       if (user) {
         const saved = await saveDailyChallenge(user.uid, true)
         if (saved) { setStreak(s => s + 1); triggerCoins() }
@@ -317,7 +315,7 @@ export default function PreguntaDiaria({ embedded = false }) {
         setGeoPistaIdx(i => i + 1)
       } else {
         setAnswered(true)
-        setGeoFeedback({ ok: false, msg: ca ? `Era ${paisHoy.nombre}` : en ? `It was ${paisHoy.nombre}` : `Era ${paisHoy.nombre}` })
+        setGeoFeedback({ ok: false, msg: `${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${lt(paisHoy, 'nombre')}` })
         if (user) saveDailyChallenge(user.uid, false)
       }
     }, 1000)
@@ -562,7 +560,7 @@ export default function PreguntaDiaria({ embedded = false }) {
                       {geoFeedback.msg}
                     </div>
                   )}
-                  <GeoInput value={geoInput} onChange={setGeoInput} onSubmit={handleGeoMapaSubmit} disabled={answered} useEnglish={en} />
+                  <GeoInput value={geoInput} onChange={setGeoInput} onSubmit={handleGeoMapaSubmit} disabled={answered} />
                   <p className="text-center text-white/20 text-xs mt-2">{ca ? 'Intent' : en ? 'Attempt' : 'Intento'} {geoPistaIdx + 1}/3</p>
                 </>
               ) : (
@@ -610,7 +608,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               {!answered ? (
                 <>
                   <div className="relative mb-3">
-                    <GeoInput value={geoInput} onChange={setGeoInput} onSubmit={handleGeoSubmit} disabled={!!geoFeedback} useEnglish={en} />
+                    <GeoInput value={geoInput} onChange={setGeoInput} onSubmit={handleGeoSubmit} disabled={!!geoFeedback} />
                   </div>
                   {geoFeedback && (
                     <div className={`text-center py-2 rounded-xl font-bold text-sm mb-2 ${geoFeedback.ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>

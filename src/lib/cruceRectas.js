@@ -99,11 +99,12 @@ export function ecuacion({ a, b, c }) {
 }
 const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
 const par = ([x, y]) => `(${num(x)}, ${num(y)})`
-// «2·3 + 1·(−1) = 5»
+// «2·3 + 1·(−1) = 5»; al empezar por un 0, sin el menos
 function sustitucion({ a, b }, [x, y]) {
   const f = (k, v) => `${Math.abs(k) === 1 ? '' : `${Math.abs(k)}·`}${v < 0 ? `(${num(v)})` : v}`
-  const ta = a === 0 ? '' : `${a < 0 ? MENOS : ''}${f(a, x)}`
-  const tb = b === 0 ? '' : `${ta ? (b < 0 ? ` ${MENOS} ` : ' + ') : b < 0 ? MENOS : ''}${f(b, y)}`
+  const menos = (k, v) => (k < 0 && !(k === -1 && v === 0) ? MENOS : '')
+  const ta = a === 0 ? '' : `${menos(a, x)}${f(a, x)}`
+  const tb = b === 0 ? '' : `${ta ? (b < 0 ? ` ${MENOS} ` : ' + ') : menos(b, y)}${f(b, y)}`
   return `${ta}${tb} = ${num(a * x + b * y)}`
 }
 

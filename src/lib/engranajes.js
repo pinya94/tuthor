@@ -15,6 +15,7 @@
 //   facil   → 2-3 ruedas; ¿hacia dónde gira?, ¿más rápida o más lenta?
 //   medio   → 3-5 ruedas; también ¿a cuántas rpm?
 //   dificil → 3-5 ruedas con una rueda doble en medio; sentido y rpm
+import { decimal } from './numeros'
 
 export const DIENTES = [8, 10, 12, 15, 16, 20, 24, 30, 36, 40]
 export const RPM_MOTRIZ = [20, 30, 40, 60, 80, 90, 120]
@@ -105,7 +106,7 @@ export const NOMBRE_RESP = {
   lenta: { es: 'Más lenta que la primera', en: 'Slower than the first', ca: 'Més lenta que la primera' },
   igual: { es: 'A la misma velocidad', en: 'At the same speed', ca: 'A la mateixa velocitat' },
 }
-export const textoOpcion = (o, l) => (typeof o === 'number' ? `${o} rpm` : (NOMBRE_RESP[o][l] ?? NOMBRE_RESP[o].es))
+export const textoOpcion = (o, l) => (typeof o === 'number' ? `${decimal(o, l)} rpm` : (NOMBRE_RESP[o][l] ?? NOMBRE_RESP[o].es))
 
 function enunciadoViejo(ronda, l) {
   const { pregunta } = ronda
@@ -136,7 +137,7 @@ function explicacionVieja(ronda, l) {
       `Es conserva velocitat × dents: ${rpm0} × ${z0} = ${u.rpm} × ${u.z}, així que l’última gira a ${u.rpm} rpm.`) + inter
   }
   // Con rueda doble: la cuenta paso a paso.
-  const pasos = tren.map((r, i) => `${i + 1}: ${redondea(r.rpm)} rpm`).join(' · ')
+  const pasos = tren.map((r, i) => `${i + 1}: ${decimal(r.rpm, l)} rpm`).join(' · ')
   return tx(l,
     `En cada engrane, rpm × dientes se conserva; las dos ruedas del mismo eje giran a las mismas rpm. ${pasos}.`,
     `At each mesh, rpm × teeth is conserved; the two gears on the same shaft turn at the same rpm. ${pasos}.`,
@@ -245,11 +246,11 @@ export function explicacion(r, l) {
     case 'flechas': return tx(l, 'Cada vez que dos ruedas engranan, el giro se invierte: las ruedas se alternan ↻ ↺ ↻… Las dos ruedas de un mismo eje giran juntas, en el mismo sentido.', 'Every time two gears mesh, the rotation reverses: the gears alternate ↻ ↺ ↻… Two gears on the same shaft turn together, the same way.', 'Cada vegada que dues rodes engranen, el gir s’inverteix: les rodes s’alternen ↻ ↺ ↻… Les dues rodes d’un mateix eix giren juntes, en el mateix sentit.')
     case 'rapida': {
       const g = r.tren[r.objetivo]
-      return tx(l, `Con rpm × dientes constante, la rueda con ${r.extremo === 'rapida' ? 'menos' : 'más'} dientes gira ${r.extremo === 'rapida' ? 'más rápido' : 'más despacio'}: la de ${g.z} dientes, a ${redondea(g.rpm)} rpm.`, `With rpm × teeth constant, the gear with the ${r.extremo === 'rapida' ? 'fewest' : 'most'} teeth turns ${r.extremo === 'rapida' ? 'fastest' : 'slowest'}: the ${g.z}-tooth one, at ${redondea(g.rpm)} rpm.`, `Amb rpm × dents constant, la roda amb ${r.extremo === 'rapida' ? 'menys' : 'més'} dents gira ${r.extremo === 'rapida' ? 'més de pressa' : 'més a poc a poc'}: la de ${g.z} dents, a ${redondea(g.rpm)} rpm.`)
+      return tx(l, `Con rpm × dientes constante, la rueda con ${r.extremo === 'rapida' ? 'menos' : 'más'} dientes gira ${r.extremo === 'rapida' ? 'más rápido' : 'más despacio'}: la de ${g.z} dientes, a ${decimal(g.rpm, l)} rpm.`, `With rpm × teeth constant, the gear with the ${r.extremo === 'rapida' ? 'fewest' : 'most'} teeth turns ${r.extremo === 'rapida' ? 'fastest' : 'slowest'}: the ${g.z}-tooth one, at ${decimal(g.rpm, l)} rpm.`, `Amb rpm × dents constant, la roda amb ${r.extremo === 'rapida' ? 'menys' : 'més'} dents gira ${r.extremo === 'rapida' ? 'més de pressa' : 'més a poc a poc'}: la de ${g.z} dents, a ${decimal(g.rpm, l)} rpm.`)
     }
     case 'construye': {
       const u = r.tren[r.tren.length - 1], m = r.tren[u.mueve]
-      return tx(l, `La rueda de antes gira a ${redondea(m.rpm)} rpm con ${m.z} dientes: ${redondea(m.rpm)} × ${m.z} = ${r.bueno} × z, así que z = ${u.z} dientes.`, `The gear before turns at ${redondea(m.rpm)} rpm with ${m.z} teeth: ${redondea(m.rpm)} × ${m.z} = ${r.bueno} × z, so z = ${u.z} teeth.`, `La roda d’abans gira a ${redondea(m.rpm)} rpm amb ${m.z} dents: ${redondea(m.rpm)} × ${m.z} = ${r.bueno} × z, així que z = ${u.z} dents.`)
+      return tx(l, `La rueda de antes gira a ${decimal(m.rpm, l)} rpm con ${m.z} dientes: ${decimal(m.rpm, l)} × ${m.z} = ${r.bueno} × z, así que z = ${u.z} dientes.`, `The gear before turns at ${decimal(m.rpm, l)} rpm with ${m.z} teeth: ${decimal(m.rpm, l)} × ${m.z} = ${r.bueno} × z, so z = ${u.z} teeth.`, `La roda d’abans gira a ${decimal(m.rpm, l)} rpm amb ${m.z} dents: ${decimal(m.rpm, l)} × ${m.z} = ${r.bueno} × z, així que z = ${u.z} dents.`)
     }
     default: return explicacionVieja(r, l)
   }

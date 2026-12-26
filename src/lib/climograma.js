@@ -23,6 +23,8 @@
 //   secos       cuántos meses secos hay (barra bajo la línea)
 //   hemisferio  norte o sur, por cuándo hace calor
 
+import { contrae } from './numeros'
+
 export const CLIMAS = ['ecuatorial', 'tropical', 'desertico', 'mediterraneo', 'oceanico', 'continental', 'polar']
 export const NIVELES = {
   facil:   { tipos: ['calido', 'lluvioso', 'clima'] },
@@ -201,7 +203,7 @@ function genVieja(nivel, pregunta, rand, evitar) {
 
 // ── Textos ───────────────────────────────────────────────────────────────
 const T = (es, en, ca) => ({ es, en, ca })
-const tx = (o, l) => o[l] ?? o.es
+const tx = (o, l) => contrae(o[l] ?? o.es, l)
 
 export const MESES = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],

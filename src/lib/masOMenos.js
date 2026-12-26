@@ -182,7 +182,7 @@ export function explicacion(r, l) {
   const tiene = r.cat === 'poblacion' || r.cat === 'superficie'
   const verbo = l === 'en' ? (r.cat === 'poblacion' ? 'has' : 'is') : tiene ? s(l, 'tiene', 'has', 'té') : s(l, 'es', 'is', 'és')
   const que = s(l, 'que', 'than', 'que')
-  const sin = n => n.replace(/ (.*)$/, '') // sin la región entre paréntesis de las montañas
+  const sin = n => n.replace(/ \(.*\)$/, '') // sin la región entre paréntesis de las montañas
   return `${sin(b.nombre[l])} (${valor(r.cat, b.v, l)}) ${verbo} ${comp} ${que} ${sin(a.nombre[l])} (${valor(r.cat, a.v, l)})${veces}.${r.cat === 'poblacion' || r.cat === 'rios' ? nota : ''}`
 }
 
