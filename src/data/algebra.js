@@ -130,14 +130,14 @@ const TODAS = [
     { es: 'Factorizando: (x−2)(x−3) = 0 → x = 2 o x = 3.', en: 'Factorising: (x−2)(x−3) = 0 → x = 2 or x = 3.', ca: 'Factoritzant: (x−2)(x−3) = 0 → x = 2 o x = 3.' }
   ),
   q('al-16', 'eso',
-    { es: '¿Qué es un monomio?', en: 'What is a monomial?', ca: 'Què és un monomio?' },
+    { es: '¿Qué es un monomio?', en: 'What is a monomial?', ca: 'Què és un monomi?' },
     {
       es: ['Una suma de términos', 'Un producto de números y variables', 'Una ecuación', 'Un número negativo'],
       en: ['A sum of terms', 'A product of numbers and variables', 'An equation', 'A negative number'],
       ca: ['Una suma de termes', 'Un producte de nombres i variables', 'Una equació', 'Un nombre negatiu'],
     },
     1, '🔣',
-    { es: 'Un monomio es una expresión algebraica que es un único término: producto de coeficiente y variables.', en: 'A monomial is an algebraic expression that is a single term: product of coefficient and variables.', ca: 'Un monomio és una expressió algebraica que és un únic terme: producte de coeficient i variables.' }
+    { es: 'Un monomio es una expresión algebraica que es un único término: producto de coeficiente y variables.', en: 'A monomial is an algebraic expression that is a single term: product of coefficient and variables.', ca: 'Un monomi és una expressió algebraica que és un únic terme: producte de coeficient i variables.' }
   ),
 
   q('al-30', 'eso',

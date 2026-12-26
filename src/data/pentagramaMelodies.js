@@ -36,9 +36,9 @@ export const FASES = {
     modo: 'B', clave: 'sol', octavaBase: 4, ventanaMs: 250,
     label: { es: 'Fase 3 · A tempo', en: 'Phase 3 · In tempo', ca: 'Fase 3 · A tempo' },
     desc: {
-      es: 'El playhead no espera: toca cada nota en su momento (±250 ms)',
-      en: 'The playhead won\'t wait: hit each note on time (±250 ms)',
-      ca: 'El playhead no espera: toca cada nota al seu moment (±250 ms)',
+      es: 'La línea no espera: toca cada nota en su momento (±250 ms)',
+      en: 'The line won\'t wait: hit each note on time (±250 ms)',
+      ca: 'La línia no espera: toca cada nota al seu moment (±250 ms)',
     },
     emoji: '⏱️',
   },

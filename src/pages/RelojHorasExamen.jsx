@@ -40,7 +40,7 @@ function RelojPregunta({ round, phase, onAnswer, l }) {
       </div>
       {revelado && (
         <p className={`text-center font-black mb-3 ${won ? 'text-green-400' : 'text-red-400'}`}>
-          {won ? (l === 'en' ? '🎉 Correct!' : '🎉 ¡Correcto!') : `❌ ${l === 'en' ? 'It was' : l === 'ca' ? 'Era' : 'Era'} ${formatoDigital(round.hora, round.minuto)}`}
+          {won ? { es: '🎉 ¡Correcto!', en: '🎉 Correct!', ca: '🎉 Correcte!' }[l] : `❌ ${{ es: 'Era', en: 'It was', ca: 'Era' }[l]} ${formatoDigital(round.hora, round.minuto)}`}
         </p>
       )}
       {!revelado && (

@@ -24,8 +24,8 @@ export const FAMILIAS = {
     id: 'apostrofo', emoji: '❜',
     label: { es: 'Apóstrofos', en: 'Apostrophes', ca: 'Apòstrofs' },
     regla: {
-      es: 'El apóstrofo marca lo que falta: don’t es do not. Sin él la palabra deja de existir.',
-      en: 'The apostrophe marks what is missing: don’t is do not. Without it the word does not exist.',
+      es: 'El apóstrofo marca lo que falta: didn’t es did not, it’s es it is. Sin él la palabra no existe o es otra (its = su).',
+      en: 'The apostrophe marks what is missing: didn’t is did not, it’s is it is. Without it the word does not exist or is a different one (its).',
       ca: "L'apòstrof marca el que falta: don’t és do not. Sense ell la paraula deixa d'existir.",
     },
   },
@@ -75,8 +75,9 @@ export const TEXTOS = [
   {
     id: 'school-trip', emoji: '🚌',
     titulo: { es: 'La excursión', en: 'The school trip', ca: "L'excursió" },
-    texto: 'On Friday the whole class went to the science museum. The bus was late because the driver could not find the school, so we were standing outside for twenty minutes. When we finally arrived, our teacher said we had to stay together and write down three things we did not already know. I spent most of the time in the room about weather, watching a machine that made a small tornado. On the way back everybody was too tired to talk.',
+    texto: 'On Friday the whole class went to the science museum. The bus was late because the driver could not find the school, so we were standing outside for twenty minutes. When we finally arrived, our teacher said we had to stay together and write down three things we didn’t already know. I spent most of the time in the room about weather, watching a machine that made a small tornado. On the way back everybody was too tired to talk.',
     trampas: [
+      ['didn’t', 'didnt', 'apostrofo'],
       ['whole', 'hole', 'homofono'],
       ['because', 'becuase', 'terminacion'],
       ['could', 'coud', 'muda'],
@@ -93,8 +94,9 @@ export const TEXTOS = [
   {
     id: 'football', emoji: '⚽',
     titulo: { es: 'El partido', en: 'The match', ca: 'El partit' },
-    texto: 'We played the final against the team from the other side of town. They were winning at half time and their goalkeeper had not touched the ball once. Our coach told us to stop running so much and start passing. In the second half we scored twice, and the referee gave us a free kick right at the end. When it was over the crowd came onto the pitch and carried our captain all the way to the changing rooms.',
+    texto: 'We played the final against the team from the other side of town. They were winning at half time and their goalkeeper hadn’t touched the ball once. Our coach told us to stop running so much and start passing. In the second half we scored twice, and the referee gave us a free kick right at the end. When it was over the crowd came onto the pitch and carried our captain all the way to the changing rooms.',
     trampas: [
+      ['hadn’t', 'hadnt', 'apostrofo'],
       ['were', 'where', 'homofono'],
       ['winning', 'wining', 'dobles'],
       ['their', 'there', 'homofono'],
@@ -126,8 +128,9 @@ export const TEXTOS = [
   {
     id: 'phone', emoji: '📱',
     titulo: { es: 'El móvil nuevo', en: 'The new phone', ca: 'El mòbil nou' },
-    texto: 'My brother bought a new phone with the money he had been saving all year. He spent two weeks reading reviews and in the end he chose the cheapest of the three he liked. For the first day he could not put it down, not even to eat. Mum told him that if he carried on like that she would keep it in a drawer until the summer. He knew she was quite right, although he would never say so. Now he leaves it charging in the kitchen and goes upstairs to study without it.',
+    texto: 'My brother bought a new phone with the money he had been saving all year. He spent two weeks reading reviews and in the end he chose the cheapest of the three he liked. For the first day he could not put it down, not even to eat. Mum told him that if he carried on like that she would keep it in a drawer until the summer. He knew she was quite right, although he’d never say so. Now he leaves it charging in the kitchen and goes upstairs to study without it.',
     trampas: [
+      ['he’d', 'hed', 'apostrofo'],
       ['bought', 'bougth', 'muda'],
       ['saving', 'saveing', 'terminacion'],
       ['could', 'coud', 'muda'],
@@ -157,8 +160,9 @@ export const TEXTOS = [
   {
     id: 'garden', emoji: '🌱',
     titulo: { es: 'El huerto', en: 'The school garden', ca: "L'hort" },
-    texto: 'Behind the playground there is a garden that we look after in turns. Each class has its own bed and a notebook where they write what they have planted and the day they watered it. This year we grew tomatoes, lettuce and beans, and only the tomatoes were lost, because the mould got there before we did. The caretaker showed us how to make a label for every plant, because otherwise we would not know which was which while they are still tiny. It is always the same: the ones we water carefully are the ones that grow.',
+    texto: 'Behind the playground there is a garden that we look after in turns. Each class has its own bed and a notebook where they write what they have planted and the day they watered it. This year we grew tomatoes, lettuce and beans, and only the tomatoes were lost, because the mould got there before we did. The caretaker showed us how to make a label for every plant, because otherwise we would not know which was which while they’re still tiny. It is always the same: the ones we water carefully are the ones that grow.',
     trampas: [
+      ['they’re', 'theyre', 'apostrofo'],
       ['its', 'it’s', 'homofono'],
       ['where', 'were', 'homofono'],
       ['write', 'rite', 'muda'],
@@ -172,8 +176,9 @@ export const TEXTOS = [
   {
     id: 'train', emoji: '🚆',
     titulo: { es: 'Un viaje en tren', en: 'A train journey', ca: 'Un viatge en tren' },
-    texto: 'We left the station at half past seven, when it was still dark outside. The carriage was half empty and we managed to sit next to the window. For the first hour you could see nothing at all, but at sunrise the sea appeared on the right and after that I did not look at my phone once. My sister fell asleep with her head against the glass and I did not wake her until the guard came round for the tickets.',
+    texto: 'We left the station at half past seven, when it was still dark outside. The carriage was half empty and we managed to sit next to the window. For the first hour you could see nothing at all, but at sunrise the sea appeared on the right and after that I did not look at my phone once. My sister fell asleep with her head against the glass and I didn’t wake her until the guard came round for the tickets.',
     trampas: [
+      ['didn’t', 'didnt', 'apostrofo'],
       ['station', 'stashion', 'terminacion'],
       ['past', 'passed', 'homofono'],
       ['when', 'wen', 'muda'],
@@ -248,8 +253,9 @@ export const TEXTOS = [
   {
     id: 'exam', emoji: '✏️',
     titulo: { es: 'El examen', en: 'The maths test', ca: "L'examen" },
-    texto: 'The maths test was on Thursday and I had spent two weeks saying that I already knew it all. The night before I opened my notebook and found there were five topics and not three, so I stayed up studying until two. The next day I passed by a whisker, and not because of what I read that night but because of the exercises I did in class all month. Now I start a week earlier, even if it is only half an hour a day.',
+    texto: 'The maths test was on Thursday and I had spent two weeks saying that I already knew it all. The night before I opened my notebook and found there were five topics and not three, so I stayed up studying until two. The next day I passed by a whisker, and not because of what I read that night but because of the exercises I did in class all month. Now I start a week earlier, even if it’s only half an hour a day.',
     trampas: [
+      ['it’s', 'its', 'apostrofo'],
       ['already', 'allready', 'dobles'],
       ['knew', 'nue', 'muda'],
       ['there', 'their', 'homofono'],
@@ -263,8 +269,9 @@ export const TEXTOS = [
   {
     id: 'museum', emoji: '🏛️',
     titulo: { es: 'El museo', en: 'The museum visit', ca: 'El museu' },
-    texto: 'We went to the museum on a Tuesday morning, when there was hardly anybody about. The guide took us first to the room with the mosaics and explained how they were made, stone by stone, with no drawing to follow. Then we went upstairs, where the armour that appears in every textbook is kept. It is much smaller than it looks in photographs. On the way out we picked up a leaflet and bought a postcard, and walked back to the bus stop.',
+    texto: 'We went to the museum on a Tuesday morning, when there was hardly anybody about. The guide took us first to the room with the mosaics and explained how they were made, stone by stone, with no drawing to follow. Then we went upstairs, where the armour that appears in every textbook is kept. It’s much smaller than it looks in photographs. On the way out we picked up a leaflet and bought a postcard, and walked back to the bus stop.',
     trampas: [
+      ['It’s', 'Its', 'apostrofo'],
       ['when', 'wen', 'muda'],
       ['there', 'their', 'homofono'],
       ['hardly', 'hardley', 'terminacion'],
@@ -311,8 +318,9 @@ export const TEXTOS = [
   {
     id: 'race', emoji: '🏃',
     titulo: { es: 'La carrera', en: 'The fun run', ca: 'La cursa' },
-    texto: 'My father ran the local race and finished fortieth out of three hundred. He had been training for three months, going out at seven in the morning even on rainy days. The night before he slept badly with nerves and in the morning he hardly wanted any breakfast. At the seventh kilometre he was so tired that he nearly stopped, but he saw my sister on the pavement shouting his name and he held on to the end. There were people clapping the whole way, and he still believes that is why he finished. He could hardly walk on Wednesday, although he says he would do it again.',
+    texto: 'My father ran the local race and finished fortieth out of three hundred. He had been training for three months, going out at seven in the morning even on rainy days. The night before he slept badly with nerves and in the morning he hardly wanted any breakfast. At the seventh kilometre he was so tired that he nearly stopped, but he saw my sister on the pavement shouting his name and he held on to the end. There were people clapping the whole way, and he still believes that’s why he finished. He could hardly walk on Wednesday, although he says he would do it again.',
     trampas: [
+      ['that’s', 'thats', 'apostrofo'],
       ['breakfast', 'brekfast', 'terminacion'],
       ['stopped', 'stoped', 'dobles'],
       ['There', 'Their', 'homofono'],

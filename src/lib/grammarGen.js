@@ -81,10 +81,10 @@ export function buildRound(templates, TASKS, levelRank, filter, rand, lang, fixe
   // {p}: los pronombres que comprueban el CD y el CI, en el idioma de la FRASE
   // (con la web en inglés y frases en castellano, son lo, la, le…).
   const explica = t => (t.pron ? Object.fromEntries(Object.entries(t.explica).map(([l, x]) => [l, x.split('{p}').join(t.pron[lang] ?? t.pron.es)])) : t.explica)
-  const mk = (id, tokens, ann, find) => ({
-    id: `${id}:${find}:${tokens.join('_')}`,
-    tokens, find, indices: ann[find], label: TASKS[find].label, explica: explica(TASKS[find]),
-  })
+  const mk = (id, tokens, ann, find) => {
+    const tarea = { ...TASKS[find], ...TASKS[find].enFrase?.[lang] }
+    return { id: `${id}:${find}:${tokens.join('_')}`, tokens, find, indices: ann[find], label: tarea.label, explica: explica(tarea) }
+  }
   let fallback = null
   // Con filtro hacen falta más intentos: p. ej. solo una plantilla lleva adverbio
   for (let attempt = 0; attempt < (filter ? 400 : 60); attempt++) {
@@ -142,7 +142,10 @@ export function makeTemplates(lang) {
   const forma = (n, num) => n[lang][num === 'sg' ? 0 : 1]
   const genero = n => (gendered ? n[lang][2] : undefined)
   const adjForma = (a, gen, num) => (gendered ? a[lang][['ms', 'fs', 'mp', 'fp'].indexOf(gk(gen, num))] : a[lang])
-  const verbo = (v, num) => ({ text: v[lang][num === 'sg' ? 0 : 1], classes: ['verbo'], roles: ['predicado'], lex: v.id })
+  // El verbo también está en singular o en plural. En inglés, no: ahí la tarea
+  // pide solo los nombres y los pronombres (ni «the» ni el verbo tienen número).
+  const numV = num => (gendered ? num : undefined)
+  const verbo = (v, num) => ({ text: v[lang][num === 'sg' ? 0 : 1], classes: ['verbo'], roles: ['predicado'], num: numV(num), lex: v.id })
   const adjsPara = (n, clases) => adjetivos.filter(a => clases.includes(a.clase) && encaja(n, a.para))
   const pool = pred => nombres.filter(pred)
 
@@ -156,14 +159,14 @@ export function makeTemplates(lang) {
       const posibles = adjsPara(n, ['cualidad'])
       if (posibles.length) {
         const a = pick(posibles, rand)
-        aU = { text: adjForma(a, gen, num), classes: ['adjetivo'], roles: role, gen, num, lex: a.id }
+        aU = { text: adjForma(a, gen, num), classes: ['adjetivo'], roles: role, gen, num: numV(num), lex: a.id }
       }
     }
     const units = gendered ? [nU, ...(aU ? [aU] : [])] : [...(aU ? [aU] : []), nU]
     if (det) {
       let t = gendered ? L.det[det][gk(gen, num)] : L.det[det][num]
       if (t === 'a' && VOCAL_EN.test(units[0].text)) t = 'an'
-      if (t) units.unshift({ text: t, classes: ['determinante', 'articulo'], roles: role, gen, num })
+      if (t) units.unshift({ text: t, classes: ['determinante', 'articulo'], roles: role, gen, num: numV(num) })
     }
     return { units, gen, num, n }
   }
@@ -248,8 +251,8 @@ export function makeTemplates(lang) {
         if (!adjs.length) continue
         const s = sujeto(rand, sN, { det: 'def' })
         const a = pick(adjs, rand)
-        const attr = { text: adjForma(a, s.gen, s.num), classes: ['adjetivo'], roles: ['predicado', 'atributo'], gen: s.gen, num: s.num, lex: a.id }
-        return [...s.units, { text: s.num === 'sg' ? sg : pl, classes: ['verbo'], roles: ['predicado'], lex: c.id }, attr]
+        const attr = { text: adjForma(a, s.gen, s.num), classes: ['adjetivo'], roles: ['predicado', 'atributo'], gen: s.gen, num: numV(s.num), lex: a.id }
+        return [...s.units, { text: s.num === 'sg' ? sg : pl, classes: ['verbo'], roles: ['predicado'], num: numV(s.num), lex: c.id }, attr]
       }
     } },
     { id: 'g-ditr', rank: 1, build(rand) {

@@ -500,7 +500,7 @@ export function comprarSegundaVivienda(p, financiado = false) {
     if (p.dinero < precio) return null
   }
   p.dinero -= entrada
-  p.activos.push({ id: 'casa2', tipo: 'casa2', estado: 'vivo', edadCompra: p.edad, invertido: precio, valor: precio, uso: 'vacia', senales: ['iliquido'], nombre: { es: 'Tu segunda vivienda', en: 'Your second home', ca: 'La teva segona vivenda' } })
+  p.activos.push({ id: 'casa2', tipo: 'casa2', estado: 'vivo', edadCompra: p.edad, invertido: precio, valor: precio, uso: 'vacia', senales: ['iliquido'], nombre: { es: 'Tu segunda vivienda', en: 'Your second home', ca: 'La teva segona residència' } })
   return { nota: financiado
     ? { es: `Comprada con ${fmt(entrada)} de entrada y el resto a préstamo (20 años). Ahora toca decidir: ¿la usáis vosotros, la alquiláis, o la dejáis esperando mejor momento (con riesgo de okupas)?`, en: `Bought with ${fmt(entrada)} down and the rest on a loan (20 years). Now decide: use it yourselves, rent it out, or leave it waiting for a better moment (with squatting risk)?`, ca: `Comprada amb ${fmt(entrada)} d'entrada i la resta a préstec (20 anys). Ara toca decidir: la useu vosaltres, la llogueu, o la deixeu esperant un moment millor (amb risc d'okupes)?` }
     : { es: 'Comprada. Ahora toca decidir: ¿la usáis vosotros, la alquiláis, o la dejáis esperando mejor momento (con riesgo de okupas)?', en: 'Bought. Now decide: use it yourselves, rent it out, or leave it waiting for a better moment (with squatting risk)?', ca: 'Comprada. Ara toca decidir: la useu vosaltres, la llogueu, o la deixeu esperant un moment millor (amb risc d\'okupes)?' } }
@@ -512,7 +512,7 @@ export function usarSegundaVivienda(p, uso) {
   const notas = {
     vive: { es: 'La reserváis para vosotros: findes y vacaciones. No da renta, pero tampoco corre riesgo de okupas.', en: 'You keep it for yourselves: weekends and holidays. No income, but no squatting risk either.', ca: 'La reserveu per a vosaltres: caps de setmana i vacances. No dona renda, però tampoc corre risc d\'okupes.' },
     alquiler: { es: 'La ponéis en alquiler. Renta extra cada año — con el riesgo de un mal inquilino o de que algún año no encontréis a nadie.', en: 'You put it up for rent. Extra income every year — with the risk of a bad tenant.', ca: 'La poseu en lloguer. Renda extra cada any — amb el risc d\'un mal inquilí.' },
-    vacia: { es: 'La dejáis vacía. Sin gestión ni renta — pero una vivienda vacía también es un imán para problemas.', en: 'You leave it empty. No management, no income — but an empty home is also a magnet for trouble.', ca: 'La deixeu buida. Sense gestió ni renda — però una vivenda buida també és un imant per a problemes.' },
+    vacia: { es: 'La dejáis vacía. Sin gestión ni renta — pero una vivienda vacía también es un imán para problemas.', en: 'You leave it empty. No management, no income — but an empty home is also a magnet for trouble.', ca: 'La deixeu buida. Sense gestió ni renda — però un habitatge buit també és un imant per a problemes.' },
   }
   return { nota: notas[uso] }
 }
@@ -739,7 +739,7 @@ function hitosDelAño(p, log) {
   // Al superar 50.000 € líquidos (de hoy), aviso único: la segunda vivienda es alcanzable
   if (p.edad >= 25 && !p.flags.includes('aviso-casa2') && p.dinero > escala(p, 50000) && !p.activos.some(a => a.tipo === 'casa2' && a.estado === 'vivo')) {
     p.flags.push('aviso-casa2')
-    log.push({ tipo: 'hito', importante: true, panel: 'vida', texto: { es: `🏡 Tienes ${fmt(p.dinero)} en la cuenta: una segunda vivienda ya está a tu alcance (en «Mi vida»). Alquilarla da renta; también trae inquilinos, okupas y arreglos. Tú decides si el ladrillo es tu juego.`, en: `🏡 You have ${fmt(p.dinero)} in the bank: a second home is within reach (in “My life”). Renting it out brings income; it also brings tenants, squatters and repairs. You decide if bricks are your game.`, ca: `🏡 Tens ${fmt(p.dinero)} al compte: una segona vivenda ja és al teu abast (a «La meva vida»). Llogar-la dona renda; també porta inquilins, okupes i arranjaments. Tu decideixes si el totxo és el teu joc.` } })
+    log.push({ tipo: 'hito', importante: true, panel: 'vida', texto: { es: `🏡 Tienes ${fmt(p.dinero)} en la cuenta: una segunda vivienda ya está a tu alcance (en «Mi vida»). Alquilarla da renta; también trae inquilinos, okupas y arreglos. Tú decides si el ladrillo es tu juego.`, en: `🏡 You have ${fmt(p.dinero)} in the bank: a second home is within reach (in “My life”). Renting it out brings income; it also brings tenants, squatters and repairs. You decide if bricks are your game.`, ca: `🏡 Tens ${fmt(p.dinero)} al compte: una segona residència ja és al teu abast (a «La meva vida»). Llogar-la dona renda; també porta inquilins, okupes i arranjaments. Tu decideixes si el totxo és el teu joc.` } })
   }
   // La experiencia también sube sueldos — sin título, con techo más bajo. Avisa siempre.
   if (!p.estudios && p.ingresos > 0 && !p.flags.includes('jubilado')) {
@@ -1175,20 +1175,20 @@ function resolverActivosAnuales(p, log) {
         if (p.rng() < 0.05) {
           const dano = Math.round(a.valor * (0.05 + p.rng() * 0.1))
           a.valor = Math.max(0, a.valor - dano)
-          log.push({ tipo: 'malo', texto: { es: `🔨 El inquilino de tu segunda vivienda se va dejando destrozos: -${fmt(dano)} en arreglos.`, en: `🔨 Your tenant leaves your second home trashed on the way out: -${fmt(dano)} in repairs.`, ca: `🔨 L'inquilí de la teva segona vivenda marxa deixant destrosses: -${fmt(dano)} en arranjaments.` } })
+          log.push({ tipo: 'malo', texto: { es: `🔨 El inquilino de tu segunda vivienda se va dejando destrozos: -${fmt(dano)} en arreglos.`, en: `🔨 Your tenant leaves your second home trashed on the way out: -${fmt(dano)} in repairs.`, ca: `🔨 L'inquilí de la teva segona residència marxa deixant destrosses: -${fmt(dano)} en arranjaments.` } })
         } else if (p.rng() < 0.02) {
           a.uso = 'ocupada'
-          log.push({ tipo: 'malo', importante: true, texto: { es: '🚪 Te okupan la segunda vivienda: se acabó la renta hasta que consigas el desalojo — y eso lleva tiempo y abogados.', en: '🚪 Your second home gets squatted: no more rent until you get it evicted — and that takes time and lawyers.', ca: '🚪 Et okupen la segona vivenda: s\'ha acabat la renda fins que aconsegueixis el desnonament — i això porta temps i advocats.' } })
+          log.push({ tipo: 'malo', importante: true, texto: { es: '🚪 Te okupan la segunda vivienda: se acabó la renta hasta que consigas el desalojo — y eso lleva tiempo y abogados.', en: '🚪 Your second home gets squatted: no more rent until you get it evicted — and that takes time and lawyers.', ca: '🚪 T\'ocupen la segona residència: s\'ha acabat la renda fins que aconsegueixis el desnonament — i això porta temps i advocats.' } })
         }
       } else if (a.uso === 'vacia' && p.rng() < 0.03) {
         a.uso = 'ocupada'
-        log.push({ tipo: 'malo', importante: true, texto: { es: '🚪 Una vivienda vacía llama la atención: te la okupan. Sin alquiler, sin uso, y con un desalojo por delante.', en: '🚪 An empty home draws attention: it gets squatted. No rent, no use, and an eviction ahead.', ca: '🚪 Una vivenda buida crida l\'atenció: te la okupen. Sense lloguer, sense ús, i amb un desnonament per davant.' } })
+        log.push({ tipo: 'malo', importante: true, texto: { es: '🚪 Una vivienda vacía llama la atención: te la okupan. Sin alquiler, sin uso, y con un desalojo por delante.', en: '🚪 An empty home draws attention: it gets squatted. No rent, no use, and an eviction ahead.', ca: '🚪 Un habitatge buit crida l\'atenció: te l\'ocupen. Sense lloguer, sense ús, i amb un desnonament per davant.' } })
       } else if (a.uso === 'vive') {
         p.bienestar = clampB(p.bienestar + 1)
       }
       if (a.uso === 'ocupada' && p.rng() < 0.3) {
         a.uso = 'vacia'
-        log.push({ tipo: 'bueno', importante: true, texto: { es: '⚖️ Consigues el desalojo tras meses de papeleo: tu segunda vivienda vuelve a estar libre para decidir qué hacer con ella.', en: '⚖️ You get the eviction after months of paperwork: your second home is free again to decide what to do with it.', ca: '⚖️ Aconsegueixes el desnonament després de mesos de paperassa: la teva segona vivenda torna a estar lliure per decidir què fer-ne.' } })
+        log.push({ tipo: 'bueno', importante: true, texto: { es: '⚖️ Consigues el desalojo tras meses de papeleo: tu segunda vivienda vuelve a estar libre para decidir qué hacer con ella.', en: '⚖️ You get the eviction after months of paperwork: your second home is free again to decide what to do with it.', ca: '⚖️ Aconsegueixes el desnonament després de mesos de paperassa: la teva segona residència torna a estar lliure per decidir què fer-ne.' } })
       }
     } else if (a.tipo === 'turbio') {
       if (p.rng() < a.oculto.pQuiebraAnual) {

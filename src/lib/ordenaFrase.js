@@ -41,7 +41,7 @@ const NPS = [
 
 const FRECUENCIA = ['always', 'never', 'usually', 'often', 'sometimes']
 const TIEMPO = ['yesterday', 'today', 'last week', 'every day']
-const LUGAR = ['to school', 'to the park', 'at home', 'in the garden']
+const LUGAR = ['to school', 'to the park', 'home', 'to the cinema'] // detrás de «went»
 const ADJ_BE = ['late', 'tired', 'happy', 'busy', 'ready']
 
 const R = {
@@ -56,9 +56,9 @@ const R = {
     ca: 'L’adjectiu va SEMPRE abans del nom: “a red car”, mai “a car red”.',
   },
   freq: {
-    es: 'Los adverbios de frecuencia (always, never, usually…) van entre el sujeto y el verbo.',
-    en: 'Frequency adverbs (always, never, usually…) go between the subject and the verb.',
-    ca: 'Els adverbis de freqüència (always, never, usually…) van entre el subjecte i el verb.',
+    es: 'Los adverbios de frecuencia (always, never, usually…) van entre el sujeto y el verbo. Sometimes, usually y often también pueden ir al principio o al final.',
+    en: 'Frequency adverbs (always, never, usually…) go between the subject and the verb. Sometimes, usually and often can also go at the start or at the end.',
+    ca: 'Els adverbis de freqüència (always, never, usually…) van entre el subjecte i el verb. Sometimes, usually i often també poden anar al principi o al final.',
   },
   freqBe: {
     es: 'Con el verbo “be” es al revés: el adverbio va DESPUÉS. “He is never late”, no “He never is late”.',
@@ -92,6 +92,15 @@ const R = {
   },
 }
 
+// «Sometimes she plays tennis» y «She plays tennis sometimes» también son
+// inglés correcto; con always y never, no.
+const MOVILES = ['sometimes', 'usually', 'often']
+const conAdverbio = (sol, adv) => {
+  if (!MOVILES.includes(adv)) return [sol]
+  const resto = sol.filter(x => x !== adv)
+  return [sol, [adv, ...resto], [...resto, adv]]
+}
+
 // ── Patrones ──────────────────────────────────────────────────────────────────
 // Cada uno devuelve { chips, answers, rule }. `answers` son arrays de tokens.
 
@@ -121,16 +130,18 @@ const PATRONES = {
     const tercera = rand() < 0.5
     const suj = pick(tercera ? SUJ_S : SUJ_PL, rand)
     const v = pick(VERBOS, rand)
-    const sol = [suj, pick(FRECUENCIA, rand), tercera ? v.s : v.base, pick(v.obj, rand)]
-    return { chips: sol, answers: [sol], rule: R.freq }
+    const adv = pick(FRECUENCIA, rand)
+    const sol = [suj, adv, tercera ? v.s : v.base, pick(v.obj, rand)]
+    return { chips: sol, answers: conAdverbio(sol, adv), rule: R.freq }
   },
 
   // Con "be" el adverbio va después: contrasta a propósito con el anterior.
   freqBe: rand => {
     const tercera = rand() < 0.5
     const suj = pick(tercera ? SUJ_S : SUJ_PL, rand)
-    const sol = [suj, tercera ? 'is' : 'are', pick(FRECUENCIA, rand), pick(ADJ_BE, rand)]
-    return { chips: sol, answers: [sol], rule: R.freqBe }
+    const adv = pick(FRECUENCIA, rand)
+    const sol = [suj, tercera ? 'is' : 'are', adv, pick(ADJ_BE, rand)]
+    return { chips: sol, answers: conAdverbio(sol, adv), rule: R.freqBe }
   },
 
   // Expresión de tiempo al final — o adelantada, que también es correcto.
@@ -167,7 +178,8 @@ const PATRONES = {
     const suj = pick(tercera ? ['she', 'he'] : ['they', 'you'], rand)
     const wh = pick(['Where', 'When', 'Why'], rand)
     const v = pick(VERBOS, rand)
-    const sol = [wh, tercera ? 'does' : 'do', suj, v.base]
+    // Con su objeto: «Where does she watch?» no se dice.
+    const sol = [wh, tercera ? 'does' : 'do', suj, v.base, pick(v.obj, rand)]
     return { chips: sol, answers: [sol], rule: R.wh }
   },
 

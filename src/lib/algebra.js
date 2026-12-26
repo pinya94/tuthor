@@ -86,7 +86,7 @@ export function solvedValue(state) {
 
 function opText(op) {
   const n = Math.abs(op.amount)
-  const t = op.isX ? `${n}x` : `${n}`
+  const t = op.isX ? (n === 1 ? 'x' : `${n}x`) : `${n}`
   if (op.op === 'div') return {
     es: `Dividir entre ${op.amount} los dos lados`,
     en: `Divide both sides by ${op.amount}`,

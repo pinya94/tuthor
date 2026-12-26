@@ -47,7 +47,7 @@ export const FILOSOFOS = [
     ]),
   F('platon', T('Platón', 'Plato', 'Plató'), -427, -347, 'antigua', 'clasica',
     T('El mundo de las Ideas', 'The world of Forms', 'El món de les Idees'), [
-      [T('Hay dos mundos: el sensible, que cambia, y el de las Ideas, eterno y perfecto.', 'There are two worlds: the changing world of the senses and the eternal, perfect world of Forms.', 'Hi ha dos móns: el sensible, que canvia, i el de les Idees, etern i perfecte.'), []],
+      [T('Hay dos mundos: el sensible, que cambia, y el de las Ideas, eterno y perfecto.', 'There are two worlds: the changing world of the senses and the eternal, perfect world of Forms.', 'Hi ha dos mons: el sensible, que canvia, i el de les Idees, etern i perfecte.'), []],
       [T('En el mito de la caverna, los prisioneros toman las sombras por la realidad.', 'In the allegory of the cave, the prisoners take shadows for reality.', 'Al mite de la caverna, els presoners prenen les ombres per la realitat.'), []],
       [T('En la ciudad justa deben gobernar los filósofos.', 'In the just city, philosophers should rule.', 'A la ciutat justa han de governar els filòsofs.'), []],
     ]),

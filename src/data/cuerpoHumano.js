@@ -14,7 +14,7 @@ const PREGUNTAS = [
     { es:['Boca → esófago → estómago → intestino delgado → intestino grueso','Boca → estómago → esófago → intestino grueso → intestino delgado','Boca → intestino delgado → estómago → esófago → intestino grueso','Boca → esófago → intestino delgado → estómago → intestino grueso'], en:['Mouth → oesophagus → stomach → small intestine → large intestine','Mouth → stomach → oesophagus → large intestine → small intestine','Mouth → small intestine → stomach → oesophagus → large intestine','Mouth → oesophagus → small intestine → stomach → large intestine'], ca:['Boca → esòfag → estómac → intestí prim → intestí gros','Boca → estómac → esòfag → intestí gros → intestí prim','Boca → intestí prim → estómac → esòfag → intestí gros','Boca → esòfag → intestí prim → estómac → intestí gros'] },
     { es:'Boca → esófago → estómago → intestino delgado → intestino grueso', en:'Mouth → oesophagus → stomach → small intestine → large intestine', ca:'Boca → esòfag → estómac → intestí prim → intestí gros' },
     '🦷',
-    { es:'El recorrido del alimento: boca (masticación) → faringe → esófago → estómago (digestión química) → intestino delgado (absorción) → intestino grueso (agua y residuos) → recto → ano.', en:'The food\'s journey: mouth (chewing) → pharynx → oesophagus → stomach (chemical digestion) → small intestine (absorption) → large intestine (water and waste) → rectum → anus.', ca:'El recorregut de l\'aliment: boca (mastegació) → faringe → esòfag → estómac (digestió química) → intestí prim (absorció) → intestí gros (aigua i residus) → recte → anus.' },
+    { es:'El recorrido del alimento: boca (masticación) → faringe → esófago → estómago (digestión química) → intestino delgado (absorción) → intestino grueso (agua y residuos) → recto → ano.', en:'The food\'s journey: mouth (chewing) → pharynx → oesophagus → stomach (chemical digestion) → small intestine (absorption) → large intestine (water and waste) → rectum → anus.', ca:'El recorregut de l\'aliment: boca (masticació) → faringe → esòfag → estómac (digestió química) → intestí prim (absorció) → intestí gros (aigua i residus) → recte → anus.' },
   ),
   q('cd-02','primaria',
     { es:'¿Dónde se absorben principalmente los nutrientes de los alimentos?', en:'Where are the nutrients from food mainly absorbed?', ca:'On s\'absorbeixen principalment els nutrients dels aliments?' },
@@ -112,43 +112,55 @@ const PREGUNTAS = [
     { es: ["En el estómago","En la boca","En el intestino","En el hígado"], en: ["In the stomach","In the mouth","In the intestine","In the liver"], ca: ["A l'estómac","A la boca","A l'intestí","Al fetge"] },
     { es: "En la boca", en: "In the mouth", ca: "A la boca" },
     '👄',
-    { es: "Empieza en la boca: los dientes trituran y la saliva ya rompe los almidones. Cuando la comida llega al estómago, la digestión lleva rato en marcha.", en: "It starts in the mouth: teeth grind and saliva already breaks down starches.", ca: "Comença a la boca: les dents trituren i la saliva ja trenca els midons." }),
-
+    { es: "Empieza en la boca: los dientes trituran y la saliva ya rompe los almidones. Cuando la comida llega al estómago, la digestión lleva rato en marcha.", en: "It starts in the mouth: teeth grind and saliva already breaks down starches.", ca: "Comença a la boca: les dents trituren i la saliva ja trenca els midons." }),
+
+
+
   q('cc-04', 'primaria',
     { es: "¿Cuántas cavidades tiene el corazón humano?", en: "How many chambers does the human heart have?", ca: "Quantes cavitats té el cor humà?" },
     { es: ["Dos","Tres","Cuatro","Cinco"], en: ["Two","Three","Four","Five"], ca: ["Dues","Tres","Quatre","Cinc"] },
     { es: "Cuatro", en: "Four", ca: "Quatre" },
     '❤️',
-    { es: "Cuatro: dos aurículas arriba y dos ventrículos abajo. El lado derecho manda sangre a los pulmones y el izquierdo al resto del cuerpo.", en: "Four: two atria and two ventricles. The right side pumps to the lungs, the left to the rest of the body.", ca: "Quatre: dues aurícules i dos ventricles." }),
-
+    { es: "Cuatro: dos aurículas arriba y dos ventrículos abajo. El lado derecho manda sangre a los pulmones y el izquierdo al resto del cuerpo.", en: "Four: two atria and two ventricles. The right side pumps to the lungs, the left to the rest of the body.", ca: "Quatre: dues aurícules i dos ventricles." }),
+
+
+
   q('cr-04', 'primaria',
     { es: "¿Qué gas tomamos del aire al respirar?", en: "Which gas do we take from the air when we breathe?", ca: "Quin gas prenem de l'aire en respirar?" },
     { es: ["Dióxido de carbono","Oxígeno","Nitrógeno","Hidrógeno"], en: ["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"], ca: ["Diòxid de carboni","Oxigen","Nitrogen","Hidrogen"] },
     { es: "Oxígeno", en: "Oxygen", ca: "Oxigen" },
     '💨',
-    { es: "Tomamos oxígeno y soltamos dióxido de carbono. El intercambio ocurre en los alvéolos, unos saquitos diminutos al final de los bronquios.", en: "We take in oxygen and release carbon dioxide, exchanged in the alveoli.", ca: "Prenem oxigen i deixem anar diòxid de carboni, als alvèols." }),
-
+    { es: "Tomamos oxígeno y soltamos dióxido de carbono. El intercambio ocurre en los alvéolos, unos saquitos diminutos al final de los bronquios.", en: "We take in oxygen and release carbon dioxide, exchanged in the alveoli.", ca: "Prenem oxigen i deixem anar diòxid de carboni, als alvèols." }),
+
+
+
   q('cn-05', 'primaria',
     { es: "¿Qué órgano dirige todo el sistema nervioso?", en: "Which organ directs the whole nervous system?", ca: "Quin òrgan dirigeix tot el sistema nerviós?" },
     { es: ["El corazón","El cerebro","El pulmón","El estómago"], en: ["The heart","The brain","The lung","The stomach"], ca: ["El cor","El cervell","El pulmó","L'estómac"] },
     { es: "El cerebro", en: "The brain", ca: "El cervell" },
     '🧠',
-    { es: "El cerebro recibe la información de los sentidos, la interpreta y manda las órdenes. La médula espinal es la autopista que las lleva.", en: "The brain receives information from the senses, interprets it and sends orders.", ca: "El cervell rep la informació dels sentits, la interpreta i envia les ordres." }),
-
+    { es: "El cerebro recibe la información de los sentidos, la interpreta y manda las órdenes. La médula espinal es la autopista que las lleva.", en: "The brain receives information from the senses, interprets it and sends orders.", ca: "El cervell rep la informació dels sentits, la interpreta i envia les ordres." }),
+
+
+
   q('cd-05', 'primaria',
     { es: "¿Para qué sirve el esqueleto?", en: "What is the skeleton for?", ca: "Per a què serveix l'esquelet?" },
     { es: ["Solo para andar","Para sostener el cuerpo y proteger los órganos","Para digerir","Para respirar"], en: ["Only for walking","To support the body and protect the organs","To digest","To breathe"], ca: ["Només per caminar","Per sostenir el cos i protegir els òrgans","Per digerir","Per respirar"] },
     { es: "Para sostener el cuerpo y proteger los órganos", en: "To support the body and protect the organs", ca: "Per sostenir el cos i protegir els òrgans" },
     '🦴',
-    { es: "Sostiene, da forma y protege: el cráneo guarda el cerebro y las costillas el corazón y los pulmones. Además, dentro de los huesos se fabrica la sangre.", en: "It supports, shapes and protects — and blood is made inside the bones.", ca: "Sosté, dona forma i protegeix; a més, dins dels ossos es fabrica la sang." }),
-
+    { es: "Sostiene, da forma y protege: el cráneo guarda el cerebro y las costillas el corazón y los pulmones. Además, dentro de los huesos se fabrica la sangre.", en: "It supports, shapes and protects — and blood is made inside the bones.", ca: "Sosté, dona forma i protegeix; a més, dins dels ossos es fabrica la sang." }),
+
+
+
   q('cc-05', 'eso',
     { es: "¿Qué diferencia hay entre una arteria y una vena?", en: "What is the difference between an artery and a vein?", ca: "Quina diferència hi ha entre una artèria i una vena?" },
     { es: ["Ninguna","La arteria sale del corazón y la vena vuelve a él","La arteria siempre lleva sangre limpia","La vena es más gruesa siempre"], en: ["None","The artery leaves the heart and the vein returns to it","Arteries always carry clean blood","Veins are always thicker"], ca: ["Cap","L'artèria surt del cor i la vena hi torna","L'artèria sempre porta sang neta","La vena sempre és més gruixuda"] },
     { es: "La arteria sale del corazón y la vena vuelve a él", en: "The artery leaves the heart and the vein returns to it", ca: "L'artèria surt del cor i la vena hi torna" },
     '❤️',
-    { es: "La diferencia es la DIRECCIÓN, no el tipo de sangre: la arteria pulmonar sale del corazón con sangre pobre en oxígeno, y la vena pulmonar vuelve con sangre rica.", en: "The difference is direction, not blood type: the pulmonary artery carries oxygen-poor blood away from the heart.", ca: "La diferència és la DIRECCIÓ, no el tipus de sang." }),
-
+    { es: "La diferencia es la DIRECCIÓN, no el tipo de sangre: la arteria pulmonar sale del corazón con sangre pobre en oxígeno, y la vena pulmonar vuelve con sangre rica.", en: "The difference is direction, not blood type: the pulmonary artery carries oxygen-poor blood away from the heart.", ca: "La diferència és la DIRECCIÓ, no el tipus de sang." }),
+
+
+
 
   q('cd-30', 'primaria',
     { es: '¿Qué son los nutrientes?', en: 'What are nutrients?', ca: 'Què són els nutrients?' },
