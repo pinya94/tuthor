@@ -5,7 +5,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
+import { nuevoMazo, posicionCorrecta, escrito } from '../lib/menorAMayor'
 import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida, Vidas } from '../components/RitmoPartida'
 import PantallaPartida from '../components/PantallaPartida'
@@ -211,9 +211,9 @@ export default function MenorAMayor() {
         chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={colocar}
         lang={lang} accent="sky"
         tuLineaLabel={{ es: 'Tu recta, de menor a mayor', en: 'Your line, least to greatest', ca: 'La teva recta, de menor a major' }}
-        getName={it => it.expr}
+        getName={it => escrito(it.expr, lang)}
         getDesc={() => ''}
-        getReveal={it => it.decimal}
+        getReveal={it => escrito(it.decimal, lang)}
         getBadge={it => ({ text: tr(TIPO_LABEL[it.tipo]), cls: 'text-sky-300 bg-sky-500/10 border-sky-500/30' })}
       />
     </PantallaPartida>

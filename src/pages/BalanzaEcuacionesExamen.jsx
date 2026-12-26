@@ -80,7 +80,8 @@ export default function BalanzaEcuacionesExamen() {
           .map((m, i) => `${round.answer[desde + i]} ${m.f}`)
           .join(' + ')
         const sinCoef = miembros => miembros.map(m => m.f).join(' + ')
-        if (!round?.left?.length || !round?.right?.length) return null
+        // Las que solo ocurren al revés llevan un aviso en pantalla; aquí no hay sitio para él.
+        if (!round?.left?.length || !round?.right?.length || round.practiceOnly) return null
         return {
           question: l === 'en'
             ? `Balance the chemical equation: ${sinCoef(round.left)} → ${sinCoef(round.right)}`

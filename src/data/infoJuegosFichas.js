@@ -676,13 +676,13 @@ export const FICHAS_ES = {
     subtitulo: 'Verificación de Titulares Históricos',
     emoji: '📰', gradient: 'from-stone-600 to-neutral-800',
     path: '/juegos/portadas',
-    intro: "Un juego de historia y pensamiento crítico: aparece la portada de un periódico histórico y hay que decidir si el titular es verdadero o si esconde un error. Los falsos no son disparates: cambian una fecha, invierten el orden de dos sucesos o atribuyen algo a la persona equivocada, que es exactamente como funciona la desinformación real. Cada portada viene con su explicación, así que se aprende tanto acertando como fallando.",
+    intro: "Un juego de historia y pensamiento crítico: aparece la portada recreada de un periódico y hay que decidir si el titular es verdadero o si esconde un error. Los falsos no son disparates: cambian una fecha, invierten el orden de dos sucesos o atribuyen algo a la persona equivocada, que es exactamente como funciona la desinformación real. Cada portada viene con su explicación, así que se aprende tanto acertando como fallando.",
     beneficios: [
       { titulo: "Pensamiento crítico aplicado", texto: "Distinguir un hecho de un bulo con un error sutil es la competencia que más falta hace hoy, y aquí se entrena sobre material histórico, donde la respuesta correcta se puede comprobar. Es más útil que discutir sobre bulos actuales, porque no hay opinión de por medio." },
       { titulo: "Atención al detalle", texto: "Los titulares falsos suelen fallar en un solo dato: un año, un nombre, un orden. Obligarse a leer despacio buscando ese detalle entrena la lectura atenta, que es lo que después salva un examen mal leído." },
       { titulo: "Cronología por consecuencias", texto: "Muchos titulares falsos se detectan porque cuentan un hecho antes de su causa. Al cazarlos, el alumno deja de ver la historia como una lista de fechas y empieza a verla como una cadena de causas y efectos." },
     ],
-    ejemplo: "Portada del New York Times de agosto de 1945: \"Primera bomba atómica lanzada sobre Nagasaki\". Quien sepa que la primera cayó sobre Hiroshima y que Nagasaki fue tres días después marca MENTIRA. El error no es inventado: es el orden, que es justo lo que hay que tener claro.",
+    ejemplo: "Portada de Los Angeles Times de agosto de 1945: \"Primera bomba atómica lanzada sobre Nagasaki\". Quien sepa que la primera cayó sobre Hiroshima y que Nagasaki fue tres días después marca MENTIRA. El error no es inventado: es el orden, que es justo lo que hay que tener claro.",
     enPapel: {
       titulo: 'Verdad o mentira en clase',
       pasos: [
@@ -3880,13 +3880,13 @@ export const FICHAS_EN = {
   'portadas': {
     titulo: 'Headlines', subtitulo: 'Historical Headline Verification Game',
     emoji: '📰', gradient: 'from-stone-600 to-neutral-800', path: '/juegos/portadas',
-    intro: "A history and critical-thinking game: the front page of a historical newspaper appears and you must decide whether the headline is true or hides an error. The false ones are not nonsense: they change a date, swap the order of two events or credit the wrong person — exactly how real disinformation works. Every front page comes with its explanation, so you learn from both hits and misses.",
+    intro: "A history and critical-thinking game: a recreated newspaper front page appears and you must decide whether the headline is true or hides an error. The false ones are not nonsense: they change a date, swap the order of two events or credit the wrong person — exactly how real disinformation works. Every front page comes with its explanation, so you learn from both hits and misses.",
     beneficios: [
       { titulo: "Applied critical thinking", texto: "Telling a fact from a subtly wrong claim is the skill most needed today, and here it is trained on historical material where the right answer can be checked. That makes it more useful than arguing about current rumours." },
       { titulo: "Attention to detail", texto: "False headlines usually fail on a single item: a year, a name, an order. Forcing yourself to read slowly hunting for it trains careful reading — the thing that saves a misread exam." },
       { titulo: "Chronology through consequences", texto: "Many false headlines give themselves away by reporting an event before its cause. Catching them turns history from a list of dates into a chain of causes and effects." },
     ],
-    ejemplo: "A New York Times front page from August 1945: \"First atomic bomb dropped on Nagasaki\". Anyone who knows the first fell on Hiroshima, with Nagasaki three days later, marks FALSE. The error is not invented: it is the order, which is exactly what must be clear.",
+    ejemplo: "A Los Angeles Times front page from August 1945: \"First atomic bomb dropped on Nagasaki\". Anyone who knows the first fell on Hiroshima, with Nagasaki three days later, marks FALSE. The error is not invented: it is the order, which is exactly what must be clear.",
     enPapel: { titulo: 'True or false in class', pasos: ['Prepare cards with historical statements: half true, half with a subtle error.', 'Read each statement aloud. Players give thumbs up (true) or down (false).', 'After each round, explain why it is true or false. One point per correct answer.', 'Works great in groups of 4–6 or whole-class.'] },
     alternativas: [
       { nombre: "True or false in class", desc: "Prepare ten historical statements, half with a single wrong item, and have students vote with thumbs. Ten minutes and you see instantly who has the chronology straight." },
@@ -6711,13 +6711,13 @@ export const FICHAS_CA = {
     subtitulo: 'Verificació de Titulars Històrics',
     emoji: '📰', gradient: 'from-stone-600 to-neutral-800',
     path: '/juegos/portadas',
-    intro: "Un joc d'història i pensament crític: apareix la portada d'un diari històric i cal decidir si el titular és veritable o si amaga un error. Els falsos no són disbarats: canvien una data, inverteixen l'ordre de dos fets o atribueixen alguna cosa a la persona equivocada, que és exactament com funciona la desinformació real. Cada portada ve amb la seva explicació.",
+    intro: "Un joc d'història i pensament crític: apareix la portada recreada d'un diari i cal decidir si el titular és veritable o si amaga un error. Els falsos no són disbarats: canvien una data, inverteixen l'ordre de dos fets o atribueixen alguna cosa a la persona equivocada, que és exactament com funciona la desinformació real. Cada portada ve amb la seva explicació.",
     beneficios: [
       { titulo: "Pensament crític aplicat", texto: "Distingir un fet d'una mentida amb un error subtil és la competència que més falta fa avui, i aquí s'entrena sobre material històric, on la resposta correcta es pot comprovar." },
       { titulo: "Atenció al detall", texto: "Els titulars falsos solen fallar en una sola dada: un any, un nom, un ordre. Obligar-se a llegir a poc a poc buscant aquest detall entrena la lectura atenta." },
       { titulo: "Cronologia per conseqüències", texto: "Molts titulars falsos es detecten perquè expliquen un fet abans de la seva causa. En caçar-los, l'alumne deixa de veure la història com una llista de dates." },
     ],
-    ejemplo: "Portada del New York Times d'agost de 1945: \"Primera bomba atòmica llançada sobre Nagasaki\". Qui sàpiga que la primera va caure sobre Hiroshima i que Nagasaki va ser tres dies després marca MENTIDA. L'error no és inventat: és l'ordre.",
+    ejemplo: "Portada de Los Angeles Times d'agost de 1945: \"Primera bomba atòmica llançada sobre Nagasaki\". Qui sàpiga que la primera va caure sobre Hiroshima i que Nagasaki va ser tres dies després marca MENTIDA. L'error no és inventat: és l'ordre.",
     enPapel: {
       titulo: 'Veritat o mentida a classe',
       pasos: [
@@ -6872,22 +6872,22 @@ export const FICHAS_CA = {
     intro: 'Un joc de matemàtiques per dominar una cosa que cada cop es practica menys però encara cau a classe: llegir i posar l\'hora en un rellotge d\'agulles. Es demana una hora —en digital i en paraules— i cal col·locar les dues manetes arrossegant-les: la llarga per als minuts, la curta per a les hores. En fallar, el rellotge ensenya en verd on anaven de veritat, així que cada error és una lliçó.',
     beneficios: [
       { titulo: 'Les dues manetes, no només el número', texto: 'Posar l\'hora obliga a entendre que l\'agulla curta marca l\'hora i la llarga els minuts, i que a i mitja la curta ja no apunta al número just. És el que separa "llegir un rellotge" d\'"endevinar-lo".' },
-      { titulo: 'El vocabulari de l\'hora', texto: 'Cada hora es diu també en paraules: "i quart", "i mitja", "menys quart", "les nou menys deu". Veure el digital i l\'expressió alhora connecta les dues maneres de dir l\'hora cada dia.' },
+      { titulo: 'El vocabulari de l\'hora', texto: 'Cada hora es diu també en paraules, amb els quarts de sempre ("dos quarts de cinc") i amb l\'altra manera ("les quatre i mitja"). Veure el digital i l\'expressió alhora connecta les dues maneres de dir l\'hora cada dia.' },
       { titulo: 'L\'hora com a mesura', texto: 'El rellotge és una recta circular: 60 minuts que fan la volta, la meitat és mitja hora, un quart són 15 minuts. Manipular-lo assenta les fraccions del temps millor que memoritzar-les.' },
     ],
-    ejemplo: 'Demana "les quatre i mitja" (4:30). L\'alumne arrossega la maneta llarga fins al 6 (30 minuts) i la curta entre el 4 i el 5 —aquí hi ha el detall: a i mitja l\'agulla de l\'hora ja ha avançat—. Confirma i encerta; si la deixa al 4 just, el rellotge li mostra en verd la posició correcta.',
+    ejemplo: 'Demana "dos quarts de cinc" (4:30). L\'alumne arrossega la maneta llarga fins al 6 (30 minuts) i la curta entre el 4 i el 5 —aquí hi ha el detall: a i mitja l\'agulla de l\'hora ja ha avançat—. Confirma i encerta; si la deixa al 4 just, el rellotge li mostra en verd la posició correcta.',
     enPapel: {
       titulo: 'El rellotge en paper',
       pasos: [
         'Dibuixa un cercle amb els números de l\'1 al 12 i dues fletxes de cartolina subjectes amb un enquadernador al centre.',
-        'Digues una hora en veu alta (en punt, i mitja, i quart…) i que l\'alumne col·loqui les fletxes.',
+        'Digues una hora en veu alta (en punt, dos quarts, un quart…) i que l\'alumne col·loqui les fletxes.',
         'Canvia de direcció: posa tu les fletxes i que ell digui l\'hora, en digital i en paraules.',
-        'Puja el nivell amb minuts de cinc en cinc i amb les expressions "menys quart" i "menys deu".',
+        'Puja el nivell amb minuts de cinc en cinc i amb expressions com "tres quarts i cinc de vuit" o "les vuit menys deu".',
       ],
     },
     alternativas: [
       { nombre: 'El rellotge de la cuina', desc: 'Qualsevol rellotge d\'agulles de casa serveix: pregunta l\'hora a estones del dia i compara-la amb el mòbil per comprovar.' },
-      { nombre: 'Horaris reals', desc: 'Un horari de trens o de la tele obliga a llegir i comparar hores amb un objectiu de veritat: "quant falta per a les sis i quart?".' },
+      { nombre: 'Horaris reals', desc: 'Un horari de trens o de la tele obliga a llegir i comparar hores amb un objectiu de veritat: "quant falta per a un quart de set?".' },
       { nombre: 'L\'examen del rellotge', desc: 'La mateixa mecànica sense rellotge de partida i amb nota final, per repassar amb calma llegir i posar l\'hora.' },
     ],
     asignatura: 'Matemàtiques', niveles: 'Primària',

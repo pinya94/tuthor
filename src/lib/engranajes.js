@@ -16,6 +16,8 @@
 //   medio   → 3-5 ruedas; también ¿a cuántas rpm?
 //   dificil → 3-5 ruedas con una rueda doble en medio; sentido y rpm
 
+import { decimal } from './numeros'
+
 export const DIENTES = [8, 10, 12, 15, 16, 20, 24, 30, 36, 40]
 export const RPM_MOTRIZ = [20, 30, 40, 60, 80, 90, 120]
 
@@ -105,7 +107,7 @@ export const NOMBRE_RESP = {
   lenta: { es: 'Más lenta que la primera', en: 'Slower than the first', ca: 'Més lenta que la primera' },
   igual: { es: 'A la misma velocidad', en: 'At the same speed', ca: 'A la mateixa velocitat' },
 }
-export const textoOpcion = (o, l) => (typeof o === 'number' ? `${o} rpm` : (NOMBRE_RESP[o][l] ?? NOMBRE_RESP[o].es))
+export const textoOpcion = (o, l) => (typeof o === 'number' ? `${decimal(o, l)} rpm` : (NOMBRE_RESP[o][l] ?? NOMBRE_RESP[o].es))
 
 function enunciadoViejo(ronda, l) {
   const { pregunta } = ronda
@@ -136,7 +138,7 @@ function explicacionVieja(ronda, l) {
       `Es conserva velocitat × dents: ${rpm0} × ${z0} = ${u.rpm} × ${u.z}, així que l’última gira a ${u.rpm} rpm.`) + inter
   }
   // Con rueda doble: la cuenta paso a paso.
-  const pasos = tren.map((r, i) => `${i + 1}: ${redondea(r.rpm)} rpm`).join(' · ')
+  const pasos = tren.map((r, i) => `${i + 1}: ${decimal(redondea(r.rpm), l)} rpm`).join(' · ')
   return tx(l,
     `En cada engrane, rpm × dientes se conserva; las dos ruedas del mismo eje giran a las mismas rpm. ${pasos}.`,
     `At each mesh, rpm × teeth is conserved; the two gears on the same shaft turn at the same rpm. ${pasos}.`,

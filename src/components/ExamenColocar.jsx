@@ -13,7 +13,7 @@ import { Vidas } from './RitmoPartida'
 import TimelineBoard from './TimelineBoard'
 
 //   mazo        () => las cartas en el orden en que salen; la primera, ya puesta
-//   posicion    (carta, línea) => el hueco donde va
+//   posicion    (carta, línea, elegido) => el hueco donde va; el elegido, si también vale
 //   vidas       los fallos con los que se acaba
 //   hasta       con cuántas bien puestas se acaba, si no hay que llegar a la última
 //   actividad   colocadas => lo que se guarda, como lo recibe saveActivity
@@ -48,7 +48,7 @@ export default function ExamenColocar({ id, tema, titulo, emoji, mazo, posicion,
 
   function coloca(elegido) {
     if (jugada) return
-    const bueno = posicion(carta, linea)
+    const bueno = posicion(carta, linea, elegido)
     const bien = elegido === bueno
     setJugada({ elegido, bueno })
     setResultados([...resultados, bien])

@@ -255,15 +255,12 @@ export function estado(pasos, hechas) {
 export const esCorrecta = (r, hechas) => Array.isArray(hechas) && estado(r.orden.pasos, hechas) === 'bien'
 
 // Para los datos estructurados del examen (Google): la orden y qué pieza es.
+// Solo las que nombran la pieza: «el botón de debajo de la pantalla» o «el
+// segundo edificio» no se entienden sin el dibujo.
 export function schemaQuestion(r, l) {
+  if (r.maquina.escena || r.nivel !== 'facil') return null
   const p = r.maquina.piezas.find(x => x.id === r.orden.pasos[0]?.id)
   const q = { es: `Sigue la instrucción: ${r.orden.texto}`, en: `Follow the instruction: ${r.orden.texto}`, ca: `Segueix la instrucció: ${r.orden.texto}` }
-  if (r.maquina.escena) {
-    // En la calle y los libros: «el segundo edificio de abajo», etc.
-    const sitio = x => x.tipo === 'edificio' ? `${x.color} building, ${['first', 'second', 'third', 'fourth'][x.col]} from the left, ${x.fila ? 'this' : 'the other'} side of the street` : `${x.color} book, ${['left', 'middle', 'right'][x.pila]} pile, ${['bottom', 'second', 'third'][x.alt]} from the bottom`
-    const malas = r.maquina.piezas.filter(x => x.id !== p.id).map(sitio)
-    return { question: q[l] ?? q.es, correctAnswer: sitio(p), wrongAnswers: [...new Set(malas)].slice(0, 3) }
-  }
   const nombre = p ? (p.tipo === 'boton' ? `${p.color} ${p.forma} button` : p.tipo === 'palanca' ? 'lever' : 'wheel') : ''
   const malas = r.maquina.piezas.filter(x => x.tipo === 'boton' && x.id !== p?.id).map(x => `${x.color} ${x.forma} button`)
   return { question: q[l] ?? q.es, correctAnswer: nombre, wrongAnswers: [...new Set(malas)].filter(x => x !== nombre).slice(0, 3) }

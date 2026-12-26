@@ -260,7 +260,7 @@ export function schemaPregunta(mapa, piezas, r, l) {
   const malas = grupos.filter(g => g !== p.grupo).slice(0, 3).map(nombreG)
   const n = nombrePieza(mapa, p, l)
   const question = mapa === 'comarques'
-    ? tx(T(`¿En qué veguería está la comarca de ${n}?`, `Which vegueria is the comarque of ${n} in?`, `A quina vegueria és ${ambArticle(p.nombre)}?`), l)
+    ? tx(T(`¿En qué veguería está la comarca «${n}»?`, `Which vegueria is the comarca “${n}” in?`, `A quina vegueria és ${ambArticle(p.nombre)}?`), l)
     : mapa === 'provincias'
       ? tx(T(`¿En qué comunidad autónoma está la provincia de ${n}?`, `Which region of Spain is the province of ${n} in?`, `A quina comunitat autònoma és la província de ${n}?`), l)
       : tx(T(`¿En qué división del Census está ${n}?`, `Which Census division is ${n} in?`, `A quina divisió del Census és ${n}?`), l)

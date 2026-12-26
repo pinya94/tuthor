@@ -77,6 +77,7 @@ export const NIVELES = {
 
 const VOLUMENES = [10, 20, 25, 40, 50, 80, 100, 125, 200, 250, 500]
 const FRACCIONES = [20, 25, 30, 40, 50, 60, 70, 75, 80, 90]
+const RHO_MAX = 22.6 // el osmio, lo más denso que hay: en mercurio salían bloques de 40 g/cm³
 const elige = (rand, xs) => xs[Math.floor(rand() * xs.length)]
 const baraja = (rand, xs) => [...xs].sort(() => rand() - 0.5)
 const r2 = x => Math.round(x * 100) / 100
@@ -96,6 +97,7 @@ export function genVieja(nivel = 'facil', { rand = Math.random } = {}) {
       const hunde = rand() < 0.25
       const V = elige(rand, VOLUMENES)
       const rho = hunde ? rl * elige(rand, [1.2, 1.25, 1.5, 2, 3]) : (rl * elige(rand, FRACCIONES)) / 100
+      if (rho > RHO_MAX) continue
       const masa = r2(rho * V)
       if (!esEntero(masa) || masa > 9000 || masa < 2) continue
       // Densidad con dos decimales como mucho: la cuenta de la explicación
@@ -175,6 +177,7 @@ export const nombreObjeto = (ronda, l) => (ronda.objeto === 'bloque'
   : OBJETOS[ronda.objeto].nombre[l] ?? OBJETOS[ronda.objeto].nombre.es)
 export const nombreLiquido = (ronda, l) => LIQUIDOS[ronda.liquido].nombre[l] ?? LIQUIDOS[ronda.liquido].nombre.es
 const liquidoArt = (ronda, l) => LIQUIDOS[ronda.liquido].conArticulo[l] ?? LIQUIDOS[ronda.liquido].conArticulo.es
+const alCa = t => (t.startsWith('el ') ? `al ${t.slice(3)}` : `a ${t}`) // en catalán, a + el = al
 
 // El dato del objeto tal como se enseña: su densidad o su masa y volumen.
 export const datoObjeto = (ronda, l) => (ronda.masa === null
@@ -225,8 +228,8 @@ function schemaVieja(ronda, l) {
   const obj = `${nombreObjeto(ronda, l)} (${datoObjeto(ronda, l)})`
   const liq = `${liquidoArt(ronda, l)} (ρ = ${num(rl, l)} g/cm³)`
   const q = ronda.pregunta === 'fraccion'
-    ? tx(l, `Se echa un bloque (${datoObjeto(ronda, l)}) en ${liq}. ¿Qué parte queda sumergida?`, `A block (${datoObjeto(ronda, l)}) is dropped into ${liq}. How much of it is under the surface?`, `Es tira un bloc (${datoObjeto(ronda, l)}) a ${liq}. Quina part queda submergida?`)
-    : tx(l, `${obj}, en ${liq}: ¿flota o se hunde?`, `${obj}, in ${liq}: does it float or sink?`, `${obj}, a ${liq}: sura o s’enfonsa?`)
+    ? tx(l, `Se echa un bloque (${datoObjeto(ronda, l)}) en ${liq}. ¿Qué parte queda sumergida?`, `A block (${datoObjeto(ronda, l)}) is dropped into ${liq}. How much of it is under the surface?`, `Es tira un bloc (${datoObjeto(ronda, l)}) ${alCa(liq)}. Quina part queda submergida?`)
+    : tx(l, `${obj}, en ${liq}: ¿flota o se hunde?`, `${obj}, in ${liq}: does it float or sink?`, `${obj}, ${alCa(liq)}: sura o s’enfonsa?`)
   return {
     question: q,
     correctAnswer: textoOpcion(ronda.bueno, l),
@@ -327,7 +330,7 @@ export function esCorrecta(r, o) {
 export const isCorrect = esCorrecta
 
 export function enunciado(r, l) {
-  if (r.mecanica === 'clasifica') return tx(l, `Pon cada objeto en su sitio: ¿flota o se hunde en ${liquidoArt(r, l)}?`, `Put each object in its place: does it float or sink in ${liquidoArt(r, l)}?`, `Posa cada objecte al seu lloc: sura o s’enfonsa a ${liquidoArt(r, l)}?`)
+  if (r.mecanica === 'clasifica') return tx(l, `Pon cada objeto en su sitio: ¿flota o se hunde en ${liquidoArt(r, l)}?`, `Put each object in its place: does it float or sink in ${liquidoArt(r, l)}?`, `Posa cada objecte al seu lloc: sura o s’enfonsa ${alCa(liquidoArt(r, l))}?`)
   if (r.mecanica === 'liquido') return r.quiere === 'flota'
     ? tx(l, 'Elige un líquido en el que este objeto flote', 'Choose a liquid this object floats in', 'Tria un líquid en què aquest objecte suri')
     : tx(l, 'Elige un líquido en el que este objeto se hunda', 'Choose a liquid this object sinks in', 'Tria un líquid en què aquest objecte s’enfonsi')

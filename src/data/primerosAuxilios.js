@@ -53,7 +53,7 @@ const PREGUNTAS = [
       ca: 'Vas a intentar desbloquejar la via aèria amb cops a l\'esquena. Com et col·loques primer?',
     },
     {
-      es: ['A su lado, inclinando su tronco hacia delante', 'Detrás de él, sin inclinarlo, para no asustarlo', 'Delante suya, cara a cara', 'Tumbado en el suelo boca abajo'],
+      es: ['A su lado, inclinando su tronco hacia delante', 'Detrás de él, sin inclinarlo, para no asustarlo', 'Delante de él, cara a cara', 'Tumbado en el suelo boca abajo'],
       en: ['To their side, leaning their torso forward', 'Behind them, without leaning them, so as not to scare them', 'In front of them, face to face', 'Lying on the ground face down'],
       ca: ['Al seu costat, inclinant el tronc cap endavant', 'Darrere seu, sense inclinar-lo, per no espantar-lo', 'Al davant seu, cara a cara', 'Estirat a terra bocaterrosa'],
     },
@@ -212,9 +212,9 @@ const PREGUNTAS = [
     { es: 'No: en menores de 1 año se alternan golpes en la espalda y compresiones en el pecho', en: 'No: in babies under 1 you alternate back blows and chest thrusts', ca: 'No: en menors d\'1 any s\'alternen cops a l\'esquena i compressions al pit' },
     '👶',
     {
-      es: 'En un bebé las compresiones abdominales pueden dañar órganos internos, así que no se usan. El protocolo es distinto: boca abajo sobre el antebrazo con la cabeza más baja, 5 golpes entre los omóplatos, y luego boca arriba, 5 compresiones en el centro del pecho con dos dedos.',
-      en: 'In a baby, abdominal thrusts can injure internal organs, so they are not used. The protocol is different: face down along your forearm with the head lower than the body, 5 blows between the shoulder blades, then face up, 5 chest thrusts in the centre of the chest with two fingers.',
-      ca: 'En un nadó les compressions abdominals poden danyar òrgans interns, així que no s\'usen. El protocol és diferent: de boca terrosa sobre l\'avantbraç amb el cap més baix, 5 cops entre els omòplats, i després de boca amunt, 5 compressions al centre del pit amb dos dits.',
+      es: 'En un bebé las compresiones abdominales pueden dañar órganos internos, así que no se usan. El protocolo es distinto: boca abajo sobre el antebrazo con la cabeza más baja, 5 golpes entre los omóplatos, y luego boca arriba, 5 compresiones en el centro del pecho con el talón de una mano (las guías de 2025 ya no recomiendan hacerlas con dos dedos).',
+      en: 'In a baby, abdominal thrusts can injure internal organs, so they are not used. The protocol is different: face down along your forearm with the head lower than the body, 5 blows between the shoulder blades, then face up, 5 chest thrusts in the centre of the chest with the heel of one hand (the 2025 guidelines no longer recommend using two fingers).',
+      ca: 'En un nadó les compressions abdominals poden danyar òrgans interns, així que no s\'usen. El protocol és diferent: de boca terrosa sobre l\'avantbraç amb el cap més baix, 5 cops entre els omòplats, i després de boca amunt, 5 compressions al centre del pit amb el taló d\'una mà (les guies del 2025 ja no recomanen fer-les amb dos dits).',
     }
   ),
   q('pa-12', 'atragantamiento',

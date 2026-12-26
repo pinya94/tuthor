@@ -83,7 +83,10 @@ describe('La Máquina Loca', () => {
   })
 
   it('pregunta para Google', () => {
-    const q = schemaQuestion(genRonda('facil', { rand: semilla('s') }), 'es')
+    // Solo las que nombran la pieza: «el botón de debajo de la pantalla» o «el segundo edificio» no se entienden sin el dibujo.
+    for (const nivel of ['medio', 'dificil']) expect(schemaQuestion(genRonda(nivel, { rand: semilla('s'), escena: 'maquina' }), 'es')).toBeNull()
+    expect(schemaQuestion(genRonda('facil', { rand: semilla('s'), escena: ESCENAS.find(e => e !== 'maquina') }), 'es')).toBeNull()
+    const q = schemaQuestion(genRonda('facil', { rand: semilla('s'), escena: 'maquina' }), 'es')
     expect(q.question).toMatch(/^Sigue la instrucción: /)
     expect(q.correctAnswer).toBeTruthy()
   })

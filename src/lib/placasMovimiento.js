@@ -193,9 +193,9 @@ const POR_QUE = {
     'A continent stretches and breaks: the central block drops and forms a rift valley, with volcanoes such as Kilimanjaro. If it keeps opening, the sea floods in and a new ocean is born, as is happening in the East African Rift.',
     'Un continent s’estira i es trenca: el bloc del centre s’enfonsa i forma una vall de rift, amb volcans com el Kilimanjaro. Si continua obrint-se, hi entra el mar i neix un oceà nou, com passa al Rift de l’Àfrica oriental.'),
   ocCont: T(
-    'La placa oceánica es más densa y se hunde bajo la continental (subducción): junto a la costa queda una fosa profunda y, al hundirse, la placa se funde y el magma sube formando una cordillera llena de volcanes, como los Andes.',
-    'The oceanic plate is denser and sinks under the continental one (subduction): a deep trench forms along the coast and, as the plate sinks, it melts and the magma rises to build a mountain range full of volcanoes, like the Andes.',
-    'La placa oceànica és més densa i s’enfonsa sota la continental (subducció): al costat de la costa queda una fossa profunda i, en enfonsar-se, la placa es fon i el magma puja formant una serralada plena de volcans, com els Andes.'),
+    'La placa oceánica es más densa y se hunde bajo la continental (subducción): junto a la costa queda una fosa profunda y, al hundirse, la placa suelta agua que funde la roca de encima: ese magma sube y forma una cordillera llena de volcanes, como los Andes.',
+    'The oceanic plate is denser and sinks under the continental one (subduction): a deep trench forms along the coast and, as the plate sinks, it releases water that melts the rock above it: that magma rises and builds a mountain range full of volcanoes, like the Andes.',
+    'La placa oceànica és més densa i s’enfonsa sota la continental (subducció): al costat de la costa queda una fossa profunda i, en enfonsar-se, la placa deixa anar aigua que fon la roca de sobre: aquest magma puja i forma una serralada plena de volcans, com els Andes.'),
   ocOc: T(
     'Una placa oceánica se hunde bajo la otra: se forma una fosa muy profunda (la de las Marianas pasa de 10 km) y el magma sube formando una fila de islas volcánicas en arco, como Japón.',
     'One oceanic plate sinks under the other: a very deep trench forms (the Mariana Trench is over 10 km deep) and magma rises to build a curved line of volcanic islands, like Japan.',

@@ -24,8 +24,10 @@ export const DENOMINACIONES = [
   { v: 2000, tipo: 'billete', label: '20 €', color: '#2563eb' },
 ]
 
-export function formatoEuro(cents) {
-  return (cents / 100).toFixed(2).replace('.', ',') + ' €'
+// 1,50 € en castellano y catalán; €1.50 en inglés
+export function formatoEuro(cents, l = 'es') {
+  const n = (cents / 100).toFixed(2)
+  return l === 'en' ? `€${n}` : `${n.replace('.', ',')} €`
 }
 
 const rndPaso = (a, b, paso, rand) => {

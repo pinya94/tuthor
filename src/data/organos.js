@@ -52,7 +52,7 @@ export const ORGANOS = [
   parte('pulmones', 'respiratorio', '#60a5fa',
     { es: 'Pulmones', en: 'Lungs', ca: 'Pulmons' },
     { es: 'Intercambian oxígeno y dióxido de carbono con la sangre al respirar.', en: 'Exchange oxygen and carbon dioxide with the blood when breathing.', ca: 'Intercanvien oxigen i diòxid de carboni amb la sang en respirar.' },
-    { es: 'Si se estirara toda su superficie interna, cubriría casi una pista de tenis: unos 70 metros cuadrados.', en: 'If their whole inner surface were unfolded, it would cover almost a tennis court: about 70 square metres.', ca: 'Si s\'estirés tota la seva superfície interna, cobriria gairebé una pista de tennis: uns 70 metres quadrats.' }),
+    { es: 'Si se estirara toda su superficie interna, cubriría unos 70 metros cuadrados: el suelo de un piso entero.', en: 'If their whole inner surface were unfolded, it would cover about 70 square metres: the floor of a whole flat.', ca: 'Si s\'estirés tota la seva superfície interna, cobriria uns 70 metres quadrats: el terra d\'un pis sencer.' }),
 
   parte('corazon', 'circulatorio', '#f87171',
     { es: 'Corazón', en: 'Heart', ca: 'Cor' },
@@ -82,7 +82,7 @@ export const ORGANOS = [
   parte("rinones", "excretor", "#be123c",
     {"es":"Riñones","en":"Kidneys","ca":"Ronyons"},
     {"es":"Filtran la sangre y sacan los desechos y el agua sobrante en forma de orina.","en":"Filter the blood and remove waste and excess water as urine.","ca":"Filtren la sang i en treuen els residus i l'aigua sobrant en forma d'orina."},
-    {"es":"Entre los dos filtran unos 180 litros de sangre al día, aunque solo producen 1,5 litros de orina: el resto del agua vuelve a la sangre.","en":"Together they filter about 180 litres of blood a day, yet produce only 1.5 litres of urine: the rest of the water goes back into the blood.","ca":"Entre tots dos filtren uns 180 litres de sang al dia, tot i que només produeixen 1,5 litres d'orina: la resta de l'aigua torna a la sang."}),
+    {"es":"Entre los dos filtran cada día unos 180 litros del agua de la sangre, aunque solo producen 1,5 litros de orina: el resto vuelve a la sangre.","en":"Together they filter about 180 litres of the water in your blood every day, yet produce only 1.5 litres of urine: the rest goes back into the blood.","ca":"Entre tots dos filtren cada dia uns 180 litres de l'aigua de la sang, tot i que només produeixen 1,5 litres d'orina: la resta torna a la sang."}),
 
   parte("vejiga", "excretor", "#facc15",
     {"es":"Vejiga","en":"Bladder","ca":"Bufeta"},
@@ -98,7 +98,7 @@ export const ORGANOS = [
   parte("columna", "oseo", "#cbd5e1",
     {"es":"Columna vertebral","en":"Spine","ca":"Columna vertebral"},
     {"es":"Eje del esqueleto: sostiene el cuerpo y protege la médula espinal.","en":"The axis of the skeleton: it holds the body up and protects the spinal cord.","ca":"Eix de l'esquelet: sosté el cos i protegeix la medul·la espinal."},
-    {"es":"Tiene 33 vértebras separadas por discos que amortiguan los golpes, y sus curvas naturales la hacen más resistente que si fuera recta.","en":"It has 33 vertebrae separated by shock-absorbing discs, and its natural curves make it stronger than if it were straight.","ca":"Té 33 vèrtebres separades per discos que esmorteeixen els cops, i les seves corbes naturals la fan més resistent que si fos recta."}),
+    {"es":"Tiene 33 vértebras: 24 con discos que amortiguan los golpes y las 9 últimas soldadas en el sacro y el coxis. Sus curvas la hacen más resistente que si fuera recta.","en":"It has 33 vertebrae: 24 cushioned by shock-absorbing discs and the last 9 fused into the sacrum and coccyx. Its curves make it stronger than if it were straight.","ca":"Té 33 vèrtebres: 24 amb discos que esmorteeixen els cops i les 9 últimes soldades al sacre i el còccix. Les corbes la fan més resistent que si fos recta."}),
 
   parte("costillas", "oseo", "#e2e8f0",
     {"es":"Costillas","en":"Ribs","ca":"Costelles"},
@@ -225,7 +225,7 @@ export const ORGANOS = [
   parte('trapecio', 'muscular', '#e11d48',
     { es: 'Trapecio', en: 'Trapezius', ca: 'Trapezi' },
     { es: 'Sube y echa hacia atrás los hombros y ayuda a sostener la cabeza.', en: 'Raises and pulls back the shoulders and helps hold up the head.', ca: 'Puja i tira enrere les espatlles i ajuda a sostenir el cap.' },
-    { es: 'Con el de los dos lados juntos forma un rombo, como una figura de trapecio: de ahí su nombre.', en: 'Together with the one on the other side it forms a diamond, like a trapezium shape: hence its name.', ca: 'Amb el dels dos costats junts forma un rombe, com una figura de trapezi: d’aquí el nom.' }),
+    { es: 'El derecho y el izquierdo juntos dibujan en la espalda una figura de cuatro lados que recuerda a un trapecio: de ahí su nombre.', en: 'Together, the right and left ones draw a four-sided shape on the back: its name comes from the trapezium.', ca: 'El dret i l’esquerre junts dibuixen a l’esquena una figura de quatre costats que recorda un trapezi: d’aquí el nom.' }),
 
   parte('dorsal', 'muscular', '#be123c',
     { es: 'Dorsal ancho', en: 'Latissimus dorsi', ca: 'Dorsal ample' },

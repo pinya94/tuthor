@@ -62,7 +62,7 @@ export default function PreguntaEngranajes({ ronda, revelado, elegida, onRespond
     // construye: la última rueda con los dientes elegidos, girando de verdad
     const zVista = revelado ? Number(String(elegida).replace('z:', '')) || z : z
     const tren2 = resolverTren(tren.map((r, i) => (i === ultima ? { ...r, z: zVista } : r)), tren[0].rpm, tren[0].sentido)
-    const rpmVista = Math.round(tren2[ultima].rpm * 100) / 100
+    const rpmVista = decimal(tren2[ultima].rpm, l)
     const idx = DIENTES.indexOf(z)
     dibujo = <TrenEngranajes ronda={{ ...ronda, tren: tren2 }} revelado={revelado} t={t} etiqueta={`${rpmVista} rpm`} />
     controles = revelado

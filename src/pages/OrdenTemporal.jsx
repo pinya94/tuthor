@@ -126,7 +126,7 @@ export default function OrdenTemporal() {
 
   function placeCard(slot) {
     if (phase !== 'placing' || !current) return
-    const correct = getCorrectPos(current, timeline)
+    const correct = getCorrectPos(current, timeline, slot)
     setChosenSlot(slot); setCorrectSlot(correct); setPhase('revealing')
     const ok = slot === correct
     setWasCorrect(ok)

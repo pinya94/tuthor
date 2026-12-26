@@ -248,20 +248,26 @@ export default function MechanicExam({
   // ejemplos distintos para la misma URL. Es asumible —son ejemplos
   // representativos, no un temario cerrado— y a cambio Google ve variedad
   // real del ejercicio en vez de las mismas diez frases siempre.
-  const schemaQuestions = useMemo(() => {
-    if (typeof schemaQuestion !== 'function' || !levels?.length) return undefined
-    const out = []
-    for (const lv of levels) {
-      for (let i = 0; i < SCHEMA_SAMPLES_PER_LEVEL; i++) {
+  //
+  // Una ronda que no se entiende sin su dibujo da null en schemaQuestion, y dos
+  // seguidas pueden preguntar lo mismo: por eso se intenta más veces de las que
+  // hacen falta.
+  const muestras = useMemo(() => {
+    if (typeof schemaQuestion !== 'function' || !levels?.length) return []
+    const vistas = new Set()
+    return levels.map(lv => {
+      const out = []
+      for (let i = 0; i < SCHEMA_SAMPLES_PER_LEVEL * 4 && out.length < SCHEMA_SAMPLES_PER_LEVEL; i++) {
         try {
           const q = schemaQuestion(genRound(lv.difficulty ?? lv.key ?? lv), l)
-          if (q?.question && q?.correctAnswer) out.push(q)
+          if (q?.question && q?.correctAnswer && !vistas.has(q.question)) { vistas.add(q.question); out.push(q) }
         } catch { /* una ronda que no se puede describir no rompe la página */ }
       }
-    }
-    return out.length ? out : undefined
+      return out
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [l, metaPath])
+  const schemaQuestions = muestras.some(m => m.length) ? muestras.flat() : undefined
 
   // Qué se practica con este ejercicio. El id del juego sale de backGamePath
   // ("/juegos/portero" → "portero"), que estas páginas ya declaran: no hace
@@ -280,12 +286,9 @@ export default function MechanicExam({
   const slug = slugDeRuta(backGamePath)
   const arte = slug && ARTE_JUEGOS[slug] ? slug : null
 
-  // Una ronda de ejemplo por nivel (hasta 3), de las que ya se generan para el schema.
-  const ejemplos = (() => {
-    if (!schemaQuestions) return []
-    const por = Math.max(1, Math.floor(schemaQuestions.length / Math.max(1, levels.length)))
-    return levels.map((_, i) => schemaQuestions[i * por]).filter(Boolean).slice(0, 3)
-  })()
+  // Una ronda de ejemplo por nivel (hasta 3), de las que ya se generan para el
+  // schema. Si un nivel no tiene ninguna, otra de los demás.
+  const ejemplos = [...muestras.map(m => m[0]).filter(Boolean), ...muestras.flatMap(m => m.slice(1))].slice(0, 3)
   // Abierto como reto de clase (?reto=CODIGO): deberes o partida en directo,
   // con este mismo generador, corrección y pantalla de pregunta
   const codigoReto = new URLSearchParams(search).get('reto')

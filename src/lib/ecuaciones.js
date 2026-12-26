@@ -120,7 +120,7 @@ const EQUATIONS = {
     { left: ['Li', 'N2'],  right: ['Li3N'], coefs: [6, 1, 2], rev: 'no' },
     { left: ['Ag', 'Cl2'], right: ['AgCl'], coefs: [2, 1, 2], rev: 'no' },
     { left: ['Al', 'S'],   right: ['Al2S3'],coefs: [2, 3, 1], rev: 'no' },
-    { left: ['N2', 'O2'],  right: ['NO2'],  coefs: [1, 2, 2], rev: 'real' },
+    { left: ['N2', 'O2'],  right: ['NO2'],  coefs: [1, 2, 2], rev: 'no' },
   ],
   medium: [
     { left: ['CH4', 'O2'],   right: ['CO2', 'H2O'],  coefs: [1, 2, 1, 2], rev: 'practice' },
@@ -148,8 +148,8 @@ const EQUATIONS = {
     { left: ['Zn', 'HCl'],   right: ['ZnCl2', 'H2'], coefs: [1, 2, 1, 1], rev: 'no' },
     { left: ['Mg', 'HCl'],   right: ['MgCl2', 'H2'], coefs: [1, 2, 1, 1], rev: 'no' },
     { left: ['Ca', 'HCl'],   right: ['CaCl2', 'H2'], coefs: [1, 2, 1, 1], rev: 'no' },
-    { left: ['Fe', 'H2O'],   right: ['Fe3O4', 'H2'], coefs: [3, 4, 1, 4], rev: 'practice' },
-    { left: ['NaHCO3'],      right: ['Na2CO3', 'H2O', 'CO2'], coefs: [2, 1, 1, 1], rev: 'practice' },
+    { left: ['Fe', 'H2O'],   right: ['Fe3O4', 'H2'], coefs: [3, 4, 1, 4], rev: 'real' },   // el hidrógeno reduce la magnetita
+    { left: ['NaHCO3'],      right: ['Na2CO3', 'H2O', 'CO2'], coefs: [2, 1, 1, 1], rev: 'real' },   // así se fabrica el bicarbonato
     { left: ['CaCO3', 'HCl'],right: ['CaCl2', 'H2O', 'CO2'],  coefs: [1, 2, 1, 1, 1], rev: 'no' },
     { left: ['NO2', 'H2O'],  right: ['HNO3', 'NO'],  coefs: [3, 1, 2, 1], rev: 'no' },
     { left: ['N2O5'],        right: ['NO2', 'O2'],   coefs: [2, 4, 1], rev: 'practice' },

@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
-import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
+import { nuevoMazo, posicionCorrecta, escrito } from '../lib/menorAMayor'
 import ExamenColocar from '../components/ExamenColocar'
 import SEOHead from '../components/SEOHead'
 
@@ -100,7 +100,7 @@ export default function MenorAMayorExamen() {
       })}
       tablero={{
         accent: 'sky', tuLineaLabel: { es: 'Tu recta, de menor a mayor', en: 'Your line, least to greatest', ca: 'La teva recta, de menor a major' },
-        getName: it => it.expr, getDesc: () => '', getReveal: it => it.decimal,
+        getName: it => escrito(it.expr, lang), getDesc: () => '', getReveal: it => escrito(it.decimal, lang),
         getBadge: it => ({ text: tr(TIPO_LABEL[it.tipo]), cls: 'text-sky-300 bg-sky-500/10 border-sky-500/30' }),
       }}
       salir={{ onClick: () => setVez(0) }} onRepetir={() => setVez(n => n + 1)} acciones={[

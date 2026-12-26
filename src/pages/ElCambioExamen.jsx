@@ -35,11 +35,11 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
         {round.modo === 'forma' ? (
           <>
             <p className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'Make this amount' : l === 'ca' ? 'Forma aquesta quantitat' : 'Forma esta cantidad'}</p>
-            <p className="text-white font-black text-3xl tabular-nums">{formatoEuro(round.objetivo)}</p>
+            <p className="text-white font-black text-3xl tabular-nums">{formatoEuro(round.objetivo, l)}</p>
           </>
         ) : (
           <p className="text-white text-base leading-snug px-2">
-            {l === 'en' ? 'It costs' : l === 'ca' ? 'Costa' : 'Cuesta'} <span className="font-black">{formatoEuro(round.precio)}</span>, {l === 'en' ? 'you pay with' : l === 'ca' ? 'pagues amb' : 'pagas con'} <span className="font-black">{formatoEuro(round.pago)}</span>. <span className="text-[#EDAE49] font-bold">{l === 'en' ? 'Give the change.' : l === 'ca' ? 'Dona el canvi.' : 'Da el cambio.'}</span>
+            {l === 'en' ? 'It costs' : l === 'ca' ? 'Costa' : 'Cuesta'} <span className="font-black">{formatoEuro(round.precio, l)}</span>, {l === 'en' ? 'you pay with' : l === 'ca' ? 'pagues amb' : 'pagas con'} <span className="font-black">{formatoEuro(round.pago, l)}</span>. <span className="text-[#EDAE49] font-bold">{l === 'en' ? 'Give the change.' : l === 'ca' ? 'Dona el canvi.' : 'Da el cambio.'}</span>
           </p>
         )}
       </div>
@@ -47,7 +47,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
       <div className="rounded-xl border border-white/10 bg-black/20 p-3 mb-3 min-h-[58px]">
         <div className="flex items-center justify-between mb-2">
           <span className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'You have' : l === 'ca' ? 'Portes' : 'Llevas'}</span>
-          <span className={`font-black text-xl tabular-nums ${round.modo === 'forma' && total === round.objetivo ? 'text-green-400' : 'text-white'}`}>{formatoEuro(total)}</span>
+          <span className={`font-black text-xl tabular-nums ${round.modo === 'forma' && total === round.objetivo ? 'text-green-400' : 'text-white'}`}>{formatoEuro(total, l)}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {bandeja.map((v, i) => {
@@ -60,7 +60,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
 
       {revelado && (
         <p className={`text-center font-black mb-3 ${won ? 'text-green-400' : 'text-red-400'}`}>
-          {won ? (l === 'en' ? '🎉 Correct!' : '🎉 ¡Correcto!') : `❌ ${l === 'en' ? 'It was' : 'Era'} ${formatoEuro(round.objetivo)}`}
+          {won ? { es: '🎉 ¡Correcto!', en: '🎉 Correct!', ca: '🎉 Correcte!' }[l] : `❌ ${{ es: 'Era', en: 'It was', ca: 'Era' }[l]} ${formatoEuro(round.objetivo, l)}`}
         </p>
       )}
 

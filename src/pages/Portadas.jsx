@@ -26,7 +26,7 @@ const PUI = {
     reglas: 'Reglas', puntos: 'Puntos', comoFunciona: 'Cómo funciona',
     tiempoInicial: 'Tiempo inicial', alAcertar: 'Al acertar', alFallar: 'Al fallar', portadas: 'Portadas',
     titulares: 'titulares históricos', base: 'Base por acierto', racha2: 'Racha ×2', racha3: 'Racha ×3+',
-    paso1: 'Aparece la portada de un periódico histórico real', paso2: 'Decide si el titular es VERDAD o MENTIRA',
+    paso1: 'Aparece un titular de periódico sobre un hecho histórico', paso2: 'Decide si el titular es VERDAD o MENTIRA',
     paso3: 'Si aciertas ganas tiempo; si fallas lo pierdes', paso4: 'Siempre verás la explicación: así aprendes de verdad',
     verdad: '✓ VERDAD', mentira: '✗ MENTIRA',
     correcto: '¡Correcto!', incorrecto: '¡Incorrecto!', tiempoAgotado: '¡tiempo agotado!',
@@ -41,7 +41,7 @@ const PUI = {
     reglas: 'Rules', puntos: 'Points', comoFunciona: 'How it works',
     tiempoInicial: 'Starting time', alAcertar: 'On correct', alFallar: 'On wrong', portadas: 'Headlines',
     titulares: 'historical headlines', base: 'Base per correct', racha2: 'Streak ×2', racha3: 'Streak ×3+',
-    paso1: 'A real historical newspaper front page appears', paso2: 'Decide if the headline is TRUE or FALSE',
+    paso1: 'A newspaper headline about a historical event appears', paso2: 'Decide if the headline is TRUE or FALSE',
     paso3: 'Correct = gain time; wrong = lose time', paso4: "You'll always see the explanation: that's how you truly learn",
     verdad: '✓ TRUE', mentira: '✗ FALSE',
     correcto: 'Correct!', incorrecto: 'Wrong!', tiempoAgotado: 'time is up!',
@@ -56,7 +56,7 @@ const PUI = {
     reglas: 'Regles', puntos: 'Punts', comoFunciona: 'Com funciona',
     tiempoInicial: 'Temps inicial', alAcertar: 'En encertar', alFallar: 'En fallar', portadas: 'Portades',
     titulares: 'titulars històrics', base: 'Base per encert', racha2: 'Ratxa ×2', racha3: 'Ratxa ×3+',
-    paso1: 'Apareix la portada d\'un diari històric real', paso2: 'Decideix si el titular és VERITAT o MENTIDA',
+    paso1: 'Apareix un titular de diari sobre un fet històric', paso2: 'Decideix si el titular és VERITAT o MENTIDA',
     paso3: 'Si encertes guanyes temps; si falles el perds', paso4: 'Sempre veuràs l\'explicació: així aprens de veritat',
     verdad: '✓ VERITAT', mentira: '✗ MENTIDA',
     correcto: 'Correcte!', incorrecto: 'Incorrecte!', tiempoAgotado: 'temps esgotat!',
@@ -195,7 +195,14 @@ export default function Portadas() {
     const d = DIFS[difId]
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        <SEOHead title={lang==='en'?'Headlines — True or False Historical Headlines':lang==='ca'?'Portades — Titulars Històrics Veritat o Mentida':'Portadas — Titulares Históricos Verdad o Mentira'} description={lang==='en'?'Read real historical newspaper headlines and decide if they are true or false. Critical thinking meets history in this free game.':lang==='ca'?'Llegeix portades de diaris històrics reals i decideix si el titular és veritat o mentida. Pensament crític i història.':'Lee portadas de periódicos históricos reales y decide si el titular es verdad o mentira. Pensamiento crítico e historia.'} path={lang==='en'?'/en/juegos/portadas':lang==='ca'?'/ca/juegos/portadas':'/juegos/portadas'} lang={lang} />
+        <SEOHead
+          title={tr({ es: 'Portadas — Titulares Históricos Verdad o Mentira', en: 'Headlines — True or False Historical Headlines', ca: 'Portades — Titulars Històrics Veritat o Mentida' })}
+          description={tr({
+            es: 'Titulares de periódico sobre hechos históricos: unos cuentan lo que pasó y otros esconden un error. Decide si son verdad o mentira. Juego gratis de Historia.',
+            en: 'Newspaper headlines about historical events: some tell what happened and others hide a mistake. Decide if they are true or false. Free History game.',
+            ca: 'Titulars de diari sobre fets històrics: uns expliquen el que va passar i d’altres amaguen un error. Decideix si són veritat o mentida. Joc gratis d’Història.',
+          })}
+          path="/juegos/portadas" />
         <div className="max-w-xl w-full flex flex-col items-center">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">

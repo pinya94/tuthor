@@ -31,6 +31,28 @@ describe('¿Quién es Quién? · personajes y retratos', () => {
     }
   })
 
+  it('las pistas de lo que NO es nunca niegan algo que sí fue', () => {
+    const de = nombre => P.PERSONAJES_TODOS.find(p => p.nombre === nombre)
+    const negadas = p => {
+      const v = new Set()
+      for (let i = 0; i < 40; i++) {
+        const tablero = [p, ...P.montarTablero(P.PERSONAJES_TODOS.filter(q => q !== p), 11)]
+        for (const l of ['es', 'en', 'ca']) for (const c of P.generarPistas(p, tablero, l)) {
+          expect(c.texto, p.id).toBeTruthy()
+          if (c.negativa) v.add(c.val)
+        }
+      }
+      return v
+    }
+    for (const p of P.PERSONAJES_TODOS) {
+      const n = negadas(p)
+      for (const suyo of [...Object.values(p.atributos), ...(p.tambien ?? [])]) expect(n.has(suyo), `${p.id}: ${suyo}`).toBe(false)
+    }
+    // Washington vivió en el siglo XVIII, que es Edad Moderna; Einstein murió de viejo en el exilio
+    expect(negadas(de('George Washington')).has('edad_moderna')).toBe(false)
+    expect(negadas(de('Albert Einstein')).has('sobrevivió')).toBe(false)
+  })
+
   it('cada personaje tiene su propia cara: ninguna repetida entre dos personas', () => {
     const VALE = {
       forma: ['oval', 'redonda', 'larga', 'cuadrada', 'ancha', 'corazon', 'fina'], nariz: ['recta', 'aguilena', 'ancha', 'larga', 'bulbo', 'afilada', 'pequena'],

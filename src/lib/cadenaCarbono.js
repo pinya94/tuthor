@@ -390,7 +390,7 @@ export function schemaQuestion(r, l) {
   const rand = Math.random
   if (r.tipo === 'construye') {
     const ops = unicas([clave(m), ...baraja(rand, vecinas(m)).map(clave)], 4, condensada, true) ?? [clave(m)]
-    return { question: s(l, `¿Cuál es la fórmula semidesarrollada de ${nombre(m, l)}?`, `What is the condensed structural formula of ${nombre(m, l)}?`, `Quina és la fórmula semidesenvolupada de ${nombre(m, l)}?`), correctAnswer: condensada(m), wrongAnswers: ops.filter(o => o !== clave(m)).map(o => condensada(deClave(o))) }
+    return { question: s(l, `¿Cuál es la fórmula semidesarrollada del ${nombre(m, l)}?`, `What is the condensed structural formula of ${nombre(m, l)}?`, `Quina és la fórmula semidesenvolupada ${/^[aeiouàèéíòóú]/i.test(nombre(m, l)) ? 'de l’' : 'del '}${nombre(m, l)}?`), correctAnswer: condensada(m), wrongAnswers: ops.filter(o => o !== clave(m)).map(o => condensada(deClave(o))) }
   }
   if (r.tipo === 'numera') {
     const ops = unicas([clave(m), clave(alReves(m)), ...baraja(rand, vecinas(m)).map(clave)], 4, null, true) ?? [clave(m), clave(alReves(m))]

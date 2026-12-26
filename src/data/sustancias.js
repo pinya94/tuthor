@@ -36,10 +36,10 @@ export const SUSTANCIAS = [
     { es: 'Se funde a 1064 °C, temperatura que ya se alcanzaba en hornos de la Antigüedad: por eso hay joyas de oro de hace milenios.', en: 'It melts at 1064 °C, a temperature ancient furnaces could already reach — hence gold jewellery thousands of years old.', ca: 'Es fon a 1064 °C, temperatura que ja s\'assolia en forns de l\'Antiguitat.' }),
 
   s('aluminio', { es: 'Aluminio', en: 'Aluminium', ca: 'Alumini' }, 660, 2470,
-    { es: 'Se funde a 660 °C, mucho antes que el hierro. Por eso es tan fácil de reciclar: hace falta mucha menos energía.', en: 'It melts at 660 °C, far below iron. That is why it is so easy to recycle: it needs much less energy.', ca: 'Es fon a 660 °C, molt abans que el ferro. Per això és tan fàcil de reciclar.' }),
+    { es: 'Se funde a 660 °C, mucho antes que el hierro. Reciclarlo sale a cuenta: gasta un 95 % menos de energía que sacarlo del mineral.', en: 'It melts at 660 °C, far below iron. Recycling it pays off: it takes 95% less energy than extracting it from ore.', ca: 'Es fon a 660 °C, molt abans que el ferro. Reciclar-lo surt a compte: gasta un 95 % menys d\'energia que treure\'l del mineral.' }),
 
   s('plomo', { es: 'Plomo', en: 'Lead', ca: 'Plom' }, 327, 1749,
-    { es: 'Con 327 °C se funde en una cocina potente. Es el metal más fácil de fundir de los comunes, y por eso se usó desde la Antigüedad.', en: 'At 327 °C it melts on a strong stove. The easiest common metal to melt, used since antiquity.', ca: 'Amb 327 °C es fon en una cuina potent: el metall comú més fàcil de fondre.' }),
+    { es: 'Con 327 °C se funde en una cocina potente. Es uno de los metales comunes más fáciles de fundir, y por eso se usó desde la Antigüedad.', en: 'At 327 °C it melts on a strong stove. One of the easiest common metals to melt, used since antiquity.', ca: 'Amb 327 °C es fon en una cuina potent: és un dels metalls comuns més fàcils de fondre.' }),
 
   s('sal', { es: 'Sal común', en: 'Table salt', ca: 'Sal comuna' }, 801, 1465,
     { es: 'La sal se funde a 801 °C. En la cocina nunca la vemos líquida porque haría falta un horno industrial.', en: 'Salt melts at 801 °C. We never see it liquid in a kitchen: that needs an industrial furnace.', ca: 'La sal es fon a 801 °C: a la cuina no la veiem mai líquida.' }),
@@ -48,7 +48,7 @@ export const SUSTANCIAS = [
     { es: 'Se funde a 1085 °C. Dominar esa temperatura fue lo que abrió la Edad de los Metales.', en: 'It melts at 1085 °C. Mastering that temperature is what opened the Metal Ages.', ca: 'Es fon a 1085 °C. Dominar aquesta temperatura va obrir l\'Edat dels Metalls.' }),
 
   s('helio', { es: 'Helio', en: 'Helium', ca: 'Heli' }, -272, -269,
-    { es: 'Se licúa a −269 °C, a cuatro grados del cero absoluto. Es la sustancia más difícil de convertir en líquido que existe.', en: 'It liquefies at −269 °C, four degrees from absolute zero: the hardest substance in existence to turn into a liquid.', ca: 'Es liqua a −269 °C, a quatre graus del zero absolut.' }),
+    { es: 'Se licúa a −269 °C, a cuatro grados del cero absoluto. Es la sustancia más difícil de convertir en líquido, y para hacerla sólida hace falta además mucha presión.', en: 'It liquefies at −269 °C, four degrees from absolute zero: the hardest substance to turn into a liquid, and making it solid also takes a lot of pressure.', ca: 'Es liqua a −269 °C, a quatre graus del zero absolut. Per fer-lo sòlid cal, a més, molta pressió.' }),
 
   s('cloro', { es: 'Cloro', en: 'Chlorine', ca: 'Clor' }, -101, -34,
     { es: 'A temperatura ambiente es un gas verdoso y tóxico. El de las piscinas no es cloro puro, sino un compuesto disuelto.', en: 'At room temperature it is a greenish toxic gas. Pool "chlorine" is not pure chlorine but a dissolved compound.', ca: 'A temperatura ambient és un gas verdós i tòxic.' }),
@@ -60,7 +60,7 @@ export const SUSTANCIAS = [
     { es: 'Se funde a 232 °C, tan poco que se derrite en una sartén. Por eso el estaño de soldar se trabaja con un simple soldador eléctrico.', en: 'It melts at 232 °C, low enough to melt in a frying pan — which is why solder works with a simple iron.', ca: 'Es fon a 232 °C, tan poc que es fon en una paella.' }),
 
   s('zinc', { es: 'Zinc', en: 'Zinc', ca: 'Zinc' }, 420, 907,
-    { es: 'Se funde a 420 °C y hierve a 907, un margen líquido estrechísimo para un metal. Por eso se evapora al galvanizar acero.', en: 'It melts at 420 °C and boils at 907, a very narrow liquid range for a metal.', ca: 'Es fon a 420 °C i bull a 907, un marge líquid estretíssim per a un metall.' }),
+    { es: 'Se funde a 420 °C y hierve a 907, un margen líquido muy estrecho para un metal. Por eso, al soldar acero galvanizado, el zinc se evapora y suelta humos.', en: 'It melts at 420 °C and boils at 907, a very narrow liquid range for a metal. That is why welding galvanised steel gives off zinc fumes.', ca: 'Es fon a 420 °C i bull a 907, un marge líquid molt estret per a un metall. Per això, en soldar acer galvanitzat, el zinc s\'evapora i fa fums.' }),
 
   s('plata', { es: 'Plata', en: 'Silver', ca: 'Plata' }, 962, 2162,
     { es: 'Se funde a 962 °C, casi como el oro. Los dos se trabajan en los mismos hornos de joyería desde hace milenios.', en: 'It melts at 962 °C, close to gold: both are worked in the same jewellery furnaces.', ca: 'Es fon a 962 °C, gairebé com l\'or.' }),

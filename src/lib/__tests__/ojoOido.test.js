@@ -43,6 +43,7 @@ describe('Ojo y Oído', () => {
           expect(enunciado(r, l).length, r.id).toBeGreaterThan(8)
           expect(explicacion(r, l).length, r.id).toBeGreaterThan(30)
           const q = schemaQuestion(r, l)
+          if (r.tipo === 'nombre') { expect(q).toBeNull(); continue } // «Toca: la retina» se responde solo
           expect(q.wrongAnswers.length).toBe(3)
           expect(q.wrongAnswers).not.toContain(q.correctAnswer)
         }
