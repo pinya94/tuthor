@@ -10,11 +10,7 @@ import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenColocar from '../components/ExamenColocar'
-import { paraAprobarConVidas } from '../lib/grades'
-
-const MAX_LIVES_PRIMARIA = 5
-const WIN_AT_PRIMARIA    = 10
-const MAX_LIVES_EXAM     = 3
+import { reglasLineaTiempo } from '../lib/grades'
 
 
 // ── INTRO ──────────────────────────────────────────────────────────────────────
@@ -66,14 +62,9 @@ export default function ExamenLineaTemporal() {
     (!nivel || !e.nivel || e.nivel.includes(nivel))
   )
 
-  // Configuración según nivel. El primer evento se coloca solo como ancla
-  // inicial y NUNCA cuenta: el máximo alcanzable es allEvents.length-1. Lo que
-  // se pide para aprobar tiene que poder conseguirse mientras quede una vida.
-  const maxAchievable = Math.max(0, allEvents.length - 1)
-  const isPrimaria = nivel === 'primaria'
-  const maxLives   = isPrimaria ? MAX_LIVES_PRIMARIA : MAX_LIVES_EXAM
-  const target     = paraAprobarConVidas(maxAchievable, maxLives, isPrimaria ? WIN_AT_PRIMARIA : undefined)
-  const winAt      = isPrimaria ? target : null // null = se juega hasta la última carta
+  const { vidas: maxLives, hasta, aprobar } = reglasLineaTiempo(nivel, allEvents.length)
+  // En ESO y Bachillerato no hace falta decir cuántas: basta con llegar al final
+  const winAt = nivel === 'primaria' ? aprobar : null
 
   const CONFIGS = en ? {
     primaria: { label: 'Great Milestones', emoji: '🌍', descripcion: 'The most important moments that changed the world. Perfect for revising key milestones of universal history.', lives: maxLives, winAt },
@@ -113,8 +104,10 @@ export default function ExamenLineaTemporal() {
     'espana-xix': { label: 'España en el siglo XIX', emoji: '🎩', descripcion: 'Del 2 de mayo al Desastre del 98. Ordena constituciones, guerras y reyes.', lives: maxLives, winAt },
   }
 
-  // Los textos en catalán son los del registro de exámenes
-  const enCa = lang === 'ca' && EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria'))
+  // Los textos en catalán son los del registro de exámenes, que no trae la Edad Antigua
+  const enCa = lang === 'ca' && (categoria === 'antigua'
+    ? { nombreCa: 'Edat Antiga', descripcionCa: 'De la invenció de l’escriptura a la caiguda de Roma. Ordena les fites de Mesopotàmia, Egipte i Grècia.' }
+    : EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria')))
   const config = { ...(CONFIGS[categoria] || CONFIGS.primaria), ...(enCa && { label: lt(enCa, 'nombre'), descripcion: lt(enCa, 'descripcion') }) }
 
   const [vez, setVez] = useState(0) // 0, la portada; luego, cada intento
@@ -142,12 +135,12 @@ export default function ExamenLineaTemporal() {
 
   return (
     <ExamenColocar key={vez} id="linea-temporal" tema={categoria} emoji={config.emoji} meta={<>{pageMeta}{quizSchema}</>}
-      titulo={winAt ? `${config.label} · ${tr({ es: `coloca ${winAt} bien`, en: `place ${winAt} right`, ca: `col·loca’n ${winAt} bé` })}` : config.label}
-      mazo={() => [...allEvents].sort(() => Math.random() - 0.5)} posicion={getCorrectPos} vidas={maxLives} hasta={winAt ?? undefined}
+      titulo={winAt ? `${config.label} · ${tr({ es: `se aprueba con ${winAt}`, en: `${winAt} to pass`, ca: `s’aprova amb ${winAt}` })}` : config.label}
+      mazo={() => [...allEvents].sort(() => Math.random() - 0.5)} posicion={getCorrectPos} vidas={maxLives} hasta={hasta}
       actividad={n => ({
         type: 'examen', game: 'linea-temporal', category: categoria,
-        score: n * 10, aciertos: n, total: winAt ?? maxAchievable, paraAprobar: target,
-        coinsEarned: Math.min(n * 10, 200), passed: n >= target,
+        score: n * 10, aciertos: n, total: hasta, paraAprobar: aprobar,
+        coinsEarned: Math.min(n * 10, 200), passed: n >= aprobar,
       })}
       salir={{ to: volver }} onRepetir={() => setVez(n => n + 1)} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
   )

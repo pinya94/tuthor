@@ -13,7 +13,7 @@ import ClasePreparada from '../components/ClasePreparada'
 import { DIAS_SENALADOS } from '../data/diasSenalados'
 import ContenidoTema from '../components/ContenidoTema'
 import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
-import { paraAprobarConVidas } from '../lib/grades'
+import { reglasLineaTiempo } from '../lib/grades'
 import { miles } from '../lib/numeros'
 
 const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
@@ -135,8 +135,7 @@ export default function HistoriaTema() {  const location       = useLocation()
   const nEventos = datos?.eventos[nivel] ?? 0
   const margen   = `${datos?.margenVaria[nivel] ? tr({ es: 'hasta ', en: 'up to ', ca: 'fins a ' }) : ''}±${miles(datos?.margen[nivel] ?? 1, lang)}`
 
-  const vidasLinea = nivel === 'primaria' ? 5 : 3
-  const metaLinea = paraAprobarConVidas(nEventos - 1, vidasLinea, 10)
+  const { vidas: vidasLinea, aprobar: metaLinea } = reglasLineaTiempo(nivel, nEventos)
   const ltConfig = {
     livesLabel: tr({ es: `${vidasLinea} vidas`, en: `${vidasLinea} lives`, ca: `${vidasLinea} vides` }),
     winLabel: nivel === 'primaria'

@@ -89,6 +89,14 @@ export function notaSobre10(aciertos, total, paraAprobar = total / 2) {
 export const paraAprobarConVidas = (cartas, vidas, tope = Infinity) =>
   Math.min(tope, Math.max(Math.ceil(cartas / 2), cartas - (vidas - 1)))
 
+// La línea del tiempo de historia: la primera carta sale puesta y no cuenta. En
+// Primaria hay cinco vidas y se acaba al colocar diez, aunque queden más.
+export function reglasLineaTiempo(nivel, eventos) {
+  const primaria = nivel === 'primaria', vidas = primaria ? 5 : 3
+  const cartas = Math.max(0, eventos - 1), hasta = primaria ? Math.min(10, cartas) : cartas
+  return { vidas, hasta, aprobar: paraAprobarConVidas(cartas, vidas, hasta) }
+}
+
 // ── Traer al cuaderno una tarea de Tuthor ────────────────────────────────────
 // Un profesor manda "Examen de la célula" a 25 alumnos, Tuthor lo corrige y
 // guarda la nota de cada uno… y hasta ahora el profesor tecleaba esas 25 notas
