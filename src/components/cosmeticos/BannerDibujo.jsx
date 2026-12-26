@@ -8,15 +8,26 @@
 // hacia x=545: en el escaparate de la tienda, a la izquierda lo tapa el avatar
 // y arriba a la derecha, la etiqueta de rareza. Tonos apagados: encima va el
 // nombre en blanco, con un velo oscuro a la izquierda.
+import { memo } from 'react'
 
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i))
 const Fondo = ({ c }) => <rect width="640" height="40" fill={c} />
-const Estrellas = ({ n = 40, c = '#fff', alto = 34 }) => rep(n, i => (
-  <circle key={i} className={i % 4 === 0 ? 'cos-parpadea' : undefined} style={i % 4 === 0 ? { animationDelay: `${(i % 7) * 0.3}s` } : undefined}
-    cx={(i * 83) % 640} cy={2 + ((i * 47) % alto)} r={i % 3 ? 0.6 : 1.1} fill={c} />
-))
+// Lo que se repite y no se mueve va en un solo trazo: con un elemento por
+// estrella, copo o pino, la tienda tardaba en abrirse en los móviles modestos.
+// Una de cada cuatro estrellas parpadea, salvo que sean `quietas`.
+const Estrellas = ({ n = 40, c = '#fff', y = 2, alto = 34, quietas = false }) => {
+  const todas = rep(n, i => ({ i, x: (i * 83) % 640, y: y + ((i * 47) % alto), r: i % 3 ? 0.6 : 1.1 }))
+  const viva = p => !quietas && p.i % 4 === 0
+  return (
+    <>
+      {[0.6, 1.1].map(r => <path key={r} d={todas.filter(p => p.r === r && !viva(p)).map(p => `M${p.x} ${p.y}h.01`).join('')} stroke={c} strokeWidth={r * 2} strokeLinecap="round" />)}
+      {todas.filter(viva).map(p => <circle key={p.i} className="cos-parpadea" style={{ animationDelay: `${(p.i % 7) * 0.3}s` }} cx={p.x} cy={p.y} r={p.r} fill={c} />)}
+    </>
+  )
+}
 const Nube = ({ x, y, e = 1, c = '#fff' }) => <g transform={`translate(${x} ${y}) scale(${e})`} fill={c}><circle cx="-9" r="6" /><circle cy="-4" r="8" /><circle cx="10" r="6" /><rect x="-10" width="21" height="6" rx="3" /></g>
-const Pino = ({ x, h, c }) => <path d={`M${x} ${40 - h}l${h * 0.3} ${h * 0.45}h-${h * 0.13}l${h * 0.2} ${h * 0.4}h-${h * 0.74}l${h * 0.2} -${h * 0.4}h-${h * 0.13}z`} fill={c} />
+const pino = (x, h) => `M${x} ${40 - h}l${h * 0.3} ${h * 0.45}h-${h * 0.13}l${h * 0.2} ${h * 0.4}h-${h * 0.74}l${h * 0.2} -${h * 0.4}h-${h * 0.13}z`
+const Pinos = ({ n, x = 0, cada, h, c }) => <path d={rep(n, i => pino(x + i * cada, h(i))).join('')} fill={c} />
 
 const Colina = ({ c, d }) => <path d={`M0 40V${d}V40z`} fill={c} />
 const Molino = ({ x, y, e = 1, g = 20 }) => (
@@ -50,11 +61,11 @@ const Globos = () => (
 const Nevada = () => (
   <>
     <Fondo c="#3d6699" /><path d="M0 40V28l70 -14 60 16 80 -20 70 20 60 -12 70 14 60 -18 60 16 70 -14 40 10v14z" fill="#5a83b4" /><path d="M210 10l-20 5 8 1 6 4 8 -4 14 3zM470 14l-16 5 7 0 7 4 6 -4 11 2z" fill="#eaf3fc" />
-    {rep(17, i => <Pino key={i} x={10 + i * 39} h={20 + ((i * 7) % 6)} c="#2b5570" />)}
+    <Pinos n={17} x={10} cada={39} h={i => 20 + ((i * 7) % 6)} c="#2b5570" />
     <path d="M0 40v-6q90 -7 180 -1t180 0 150 -2 130 0v9z" fill="#e4eef9" />
     <g transform="translate(4 0)"><path d="M493 34V25l12 -8 12 8v9z" fill="#7a4a2e" /><path d="M487 26l18 -14 18 14 -2 2 -16 -11.5 -16 11.5z" fill="#fff" /><rect x="501" y="25" width="8" height="6" fill="#ffd66b" /><path d="M505 25v6M501 28h8" stroke="#7a4a2e" /></g>
     <g transform="translate(-10 0)"><circle cx="557" cy="30" r="7.5" fill="#fff" /><circle cx="557" cy="20" r="5.5" fill="#f4f9ff" /><circle cx="557" cy="11.5" r="4.3" fill="#fff" /><path d="M557 22.5a7.5 7.5 0 0 1 0 15zM557 14.5a5.5 5.5 0 0 1 0 11zM557 7.2a4.3 4.3 0 0 1 0 8.6z" fill="#c9dcf0" /><path d="M551 8.5h12M553.5 8V3.5h7V8z" fill="#26324a" stroke="#26324a" strokeWidth="1.5" /><path d="M556 12l-6 1.2 6 .8z" fill="#f28c38" /><circle cx="555.5" cy="10.5" r=".7" fill="#26324a" /><circle cx="559" cy="10.5" r=".7" fill="#26324a" /><path d="M552 16h10l1 2.5h-12zM560 18l3 7h-3z" fill="#e23b4e" /><path d="M552 20l-8 -5M562 20l9 -4" stroke="#6b4a2f" strokeWidth="1.2" strokeLinecap="round" /></g>
-    {rep(60, i => <circle key={i} cx={(i * 83) % 640} cy={1 + ((i * 47) % 36)} r={i % 3 ? 0.7 : 1.1} fill="#fff" />)}
+    <Estrellas quietas n={60} y={1} alto={36} />
   </>
 )
 const Granja = () => (
@@ -66,15 +77,16 @@ const Granja = () => (
     <path d="M529 35V20l8 -9h16l8 9v15z" fill="#b3372f" /><path d="M545 11h8l8 9v15h-16z" fill="#96291f" /><path d="M526 21l9.5 -11.5h19L564 21l-2.5 1.5 -9 -10h-15l-9 10z" fill="#f3e6d2" /><path d="M538 35V24h14v11z" fill="#f3e6d2" /><path d="M539.5 25.5h11v9.5h-11zM539.5 25.5l11 9.5M550.5 25.5l-11 9.5" fill="none" stroke="#b3372f" strokeWidth="1.3" /><rect x="542.5" y="15" width="5" height="4.5" fill="#4b1a14" />
     <circle cx="508" cy="31" r="5" fill="#dba93e" /><circle cx="508" cy="31" r="2.8" fill="none" stroke="#a87820" /><circle cx="517.5" cy="32.5" r="3.8" fill="#c9962f" /><circle cx="517.5" cy="32.5" r="2" fill="none" stroke="#96691a" />
     </g>
-    <path d="M0 40v-5q160 -4 320 0t320 -1v6z" fill="#8a6a34" />{rep(33, i => <path key={i} d={`M${i * 20} 40l4 -4.5`} stroke="#6f5326" strokeWidth="1.5" />)}
-    {rep(12, i => <path key={i} d={`M${436 - i * 9} 36v-8l1.5 -1.5 1.5 1.5v8z`} fill="#eef2ea" />)}<path d="M334 30h108M334 33.5h108" stroke="#eef2ea" strokeWidth="1.3" />
+    <path d="M0 40v-5q160 -4 320 0t320 -1v6z" fill="#8a6a34" /><path d={rep(33, i => `M${i * 20} 40l4 -4.5`).join('')} stroke="#6f5326" strokeWidth="1.5" />
+    <path d={rep(12, i => `M${436 - i * 9} 36v-8l1.5 -1.5 1.5 1.5v8z`).join('')} fill="#eef2ea" /><path d="M334 30h108M334 33.5h108" stroke="#eef2ea" strokeWidth="1.3" />
   </>
 )
 const Acampada = () => (
   <>
-    <Fondo c="#16264a" />{rep(44, i => <circle key={i} cx={(i * 83) % 640} cy={2 + ((i * 47) % 22)} r={i % 3 ? 0.6 : 1.1} fill="#dbe6ff" />)}<circle cx="488" cy="11" r="7" fill="#f7ecc0" /><circle cx="485" cy="9" r="1.5" fill="#dccf98" /><circle cx="490" cy="13.5" r="1" fill="#dccf98" />
+    <Fondo c="#16264a" /><Estrellas quietas n={44} alto={22} c="#dbe6ff" /><circle cx="488" cy="11" r="7" fill="#f7ecc0" /><circle cx="485" cy="9" r="1.5" fill="#dccf98" /><circle cx="490" cy="13.5" r="1" fill="#dccf98" />
     <path d="M0 40V28l60 -12 70 14 80 -18 70 16 80 -12 80 14 60 -10 60 12 80 -14v22z" fill="#23396b" />
-    {rep(30, i => i === 25 || i === 26 ? null : <Pino key={i} x={6 + i * 21.5} h={21 + ((i * 7) % 8)} c={i % 2 ? '#132645' : '#1a3357'} />)}
+    <Pinos n={15} x={6} cada={43} h={i => i === 13 ? 0 : 21 + ((i * 14) % 8)} c="#1a3357" />
+    <Pinos n={15} x={27.5} cada={43} h={i => i === 12 ? 0 : 21 + ((i * 14 + 7) % 8)} c="#132645" />
     <path d="M0 40v-4q160 -4 320 0t320 -1v5z" fill="#284a3a" />
     <g transform="translate(-3 0)">
     <circle cx="573" cy="33" r="13" fill="#ffb347" fillOpacity=".16" /><path d="M523 37L544 13l21 24z" fill="#e0793a" /><path d="M544 13l21 24h-13z" fill="#b2551f" /><path d="M544 13l8 24h-15z" fill="#ffd98a" /><path d="M544 19l3.5 18h-7z" fill="#8a3f17" /><path d="M541 10.5l3 3 3 -3" stroke="#f3e6d2" strokeWidth="1.2" fill="none" />
@@ -85,7 +97,7 @@ const Acampada = () => (
 const Cuaderno = () => (
   <>
     <Fondo c="#24407a" />
-    <g stroke="#35579b" strokeWidth=".6">{rep(64, i => <path key={i} d={`M${i * 10 + 4} 0v40`} />)}{rep(4, i => <path key={i} d={`M0 ${5 + i * 10}h640`} />)}</g>
+    <path d={rep(64, i => `M${i * 10 + 4} 0v40`).join('') + rep(4, i => `M0 ${5 + i * 10}h640`).join('')} stroke="#35579b" strokeWidth=".6" />
     <path d="M346 27l24 -19v19zM358 23l7 -5.5v5.5z" fill="none" stroke="#dbeafe" strokeWidth="1.4" strokeLinejoin="round" /><path d="M398 17q6 -14 12 0t12 0" fill="none" stroke="#dbeafe" strokeWidth="1.4" strokeLinecap="round" />
     <path d="M0 40V30l80 -9 90 12 100 -14 90 14 100 -18 60 16 60 -10 60 12v7z" fill="#3b62ad" /><path d="M460 15l60 16 -40 9h-30z" fill="#2f5299" />
     <path d="M448 19q18 -14 38 -5" fill="none" stroke="#a9c3ef" strokeWidth="1.3" strokeDasharray="3 3" strokeLinecap="round" /><path d="M486 17l28 -11 -15 18 -3.5 -6z" fill="#f8fafc" /><path d="M514 6l-18.5 12 -1 7 4.5 -1z" fill="#b9c9e6" />
@@ -134,8 +146,8 @@ const Mar = () => (
 const Bosque = () => (
   <>
     <Fondo c="#163a35" /><circle cx="560" cy="13" r="8" fill="#e8efc6" />
-    {rep(34, i => <Pino key={i} x={8 + i * 19.5} h={22 + ((i * 7) % 9)} c="#1f5a44" />)}
-    {rep(22, i => <Pino key={i} x={i * 31} h={i === 18 || i === 19 ? 12 : 26 + ((i * 5) % 11)} c="#0e2b22" />)}
+    <Pinos n={34} x={8} cada={19.5} h={i => 22 + ((i * 7) % 9)} c="#1f5a44" />
+    <Pinos n={22} cada={31} h={i => i === 18 || i === 19 ? 12 : 26 + ((i * 5) % 11)} c="#0e2b22" />
     <path d="M0 40v-3q160 -5 320 0t320 -1v4z" fill="#2f7a4a" />
     <g fill="#c98a4b"><ellipse cx="578" cy="28" rx="8" ry="4.5" /><path d="M572 30v8M576 31v7M582 31v7M585 29v9" stroke="#c98a4b" strokeWidth="2" /><path d="M570 29l-2 -7 5 -2 6 5z" /><ellipse cx="567" cy="20.5" rx="4.5" ry="2.6" transform="rotate(12 567 20.5)" /><path d="M572 18l5 -2 -3 4z" /><path d="M568 18l-3 -7M566 14l-4 -1M570 18l2 -8M571 14l4 -2" stroke="#e8d2a8" strokeWidth="1.2" fill="none" strokeLinecap="round" /><circle cx="566" cy="20" r=".7" fill="#1c1917" /></g>
   </>
@@ -198,7 +210,8 @@ const Ciudad = () => (
     {rep(27, i => {
       const h = 14 + ((i * 11) % 20), x = i * 24, c = ['#22d3ee', '#e879f9', '#a3e635'][i % 3]
       if (i === 22 || i === 23) return null
-      return <g key={i}><path d={`M${x} 41V${40 - h}h20V41`} fill="#0a0720" stroke={c} strokeWidth="1.3" />{rep(Math.floor(h / 7), j => <path key={j} className={(i + j) % 4 === 0 ? 'cos-parpadea' : undefined} d={`M${x + 4} ${44 - h + j * 6}h4M${x + 12} ${44 - h + j * 6}h4`} stroke={c} strokeWidth="2.2" />)}</g>
+      const pisos = rep(Math.floor(h / 7), j => ({ j, d: `M${x + 4} ${44 - h + j * 6}h4M${x + 12} ${44 - h + j * 6}h4` })), viva = p => (i + p.j) % 4 === 0
+      return <g key={i} stroke={c} strokeWidth="2.2"><path d={`M${x} 41V${40 - h}h20V41`} fill="#0a0720" strokeWidth="1.3" /><path d={pisos.filter(p => !viva(p)).map(p => p.d).join('')} />{pisos.filter(viva).map(p => <path key={p.j} className="cos-parpadea" d={p.d} />)}</g>
     })}
     <path d="M0 39.2h640" stroke="#22d3ee" strokeWidth="1.5" />
   </>
@@ -225,7 +238,7 @@ export const BANNER_SVG = {
  * velo: oscurece la izquierda para que se lea el nombre.
  * grande: caja alta (escaparate, perfil): encuadra el dibujo principal.
  */
-export default function BannerDibujo({ id, velo = true, grande = false }) {
+export default memo(function BannerDibujo({ id, velo = true, grande = false }) {
   const Svg = BANNER_SVG[id]
   if (!Svg) return null
   return (
@@ -234,4 +247,4 @@ export default function BannerDibujo({ id, velo = true, grande = false }) {
       {velo && <span className="absolute inset-0 bg-gradient-to-r from-[#0b1020]/85 via-[#0b1020]/45 to-transparent" />}
     </span>
   )
-}
+})

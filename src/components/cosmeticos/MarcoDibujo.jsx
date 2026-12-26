@@ -6,10 +6,15 @@
 // Lienzo de -64 a 64: el avatar es un círculo de radio 47 en el centro y no se
 // tapa; el adorno va de 44 a 64, por fuera. Colores planos. Se ve a 24 px en
 // el ranking y a 120 en la tienda: formas grandes y pocas.
+import { cloneElement, memo } from 'react'
 
-const gira = (n, hijo, desde = 0) => Array.from({ length: n }, (_, i) => (
-  <g key={i} transform={`rotate(${desde + (360 / n) * i})`}>{hijo(i)}</g>
-))
+// n adornos alrededor. El giro va en el propio adorno; si se mueve (lleva
+// clase) o son varias piezas, en un grupo.
+const gira = (n, hijo, desde = 0) => Array.from({ length: n }, (_, i) => {
+  const h = hijo(i), giro = `rotate(${desde + (360 / n) * i})`
+  if (!h) return null
+  return typeof h.type === 'string' && !h.props.className ? cloneElement(h, { key: i, transform: `${giro} ${h.props.transform ?? ''}` }) : <g key={i} transform={giro}>{h}</g>
+})
 const Aro = ({ r = 48, w = 6, c }) => <circle r={r} fill="none" stroke={c} strokeWidth={w} />
 
 const Liso = () => <><Aro c="#7c3aed" /><Aro r={46} w={2} c="#a78bfa" /></>
@@ -182,7 +187,12 @@ export const MARCO_SVG = {
   rainbow: Arcoiris, fire: Llamas, galaxy: Orbita, neon: Neon,
 }
 
-export default function MarcoDibujo({ id, className, style }) {
+// Aparte y con memo: el tamaño (style) llega nuevo cada vez; el dibujo, no
+const Adorno = memo(function Adorno({ id }) {
   const Svg = MARCO_SVG[id] ?? Liso
-  return <svg viewBox="-64 -64 128 128" className={className} style={style} aria-hidden="true"><Svg /></svg>
+  return <Svg />
+})
+
+export default function MarcoDibujo({ id, className, style }) {
+  return <svg viewBox="-64 -64 128 128" className={className} style={style} aria-hidden="true"><Adorno id={id} /></svg>
 }

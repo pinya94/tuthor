@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { ANIMAL_SVG } from './Animales'
 import { LEGENDARIO_SVG } from './Legendarios'
 import { MITICO_SVG } from './Miticos'
@@ -14,8 +15,8 @@ import { MITICO_SVG } from './Miticos'
 export const AVATAR_SVG = { ...ANIMAL_SVG, ...LEGENDARIO_SVG, ...MITICO_SVG }
 
 // El avatar dibujado de un emoji guardado; sin dibujo, el propio emoji.
-export default function AvatarDibujo({ emoji, className = 'w-full h-full', fallbackSize }) {
+export default memo(function AvatarDibujo({ emoji, className = 'w-full h-full', fallbackSize }) {
   const Svg = AVATAR_SVG[emoji]
   if (Svg) return <Svg className={className} />
   return <span style={fallbackSize ? { fontSize: fallbackSize } : undefined}>{emoji}</span>
-}
+})

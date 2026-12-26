@@ -33,14 +33,16 @@ export const CABEZA = 'cabeza' // en `media`: la silueta entera, sin repetir su 
 // El brillo va en el mismo lado en los dos ojos: por eso no salen del espejo.
 // raja: pupila de reptil.
 function Ojos({ x, y, r, iris, raja, c = '#1d1426' }) {
-  return [-1, 1].map(l => (
-    <g key={l} transform={`translate(${64 + l * x} ${y})`}>
-      {iris && <circle r={r} fill={iris} />}
-      {raja ? <ellipse rx={r * 0.32} ry={r * 0.8} fill={c} /> : <circle r={iris ? r * 0.68 : r} fill={c} />}
-      <circle cx={-r * 0.3} cy={-r * 0.36} r={r * 0.3} fill="#fff" />
-      <circle cx={r * 0.32} cy={r * 0.34} r={r * 0.14} fill="#fff" />
-    </g>
-  ))
+  // Un punto en cada ojo, a (dx, dy) de su centro, en un solo trazo
+  const par = (k, color, dx = 0, dy = 0) => <path d={[-x, x].map(l => `M${64 + l + dx * r} ${y + dy * r}h.01`).join('')} stroke={color} strokeWidth={k * r * 2} strokeLinecap="round" />
+  return (
+    <>
+      {iris && par(1, iris)}
+      {raja ? [-x, x].map(l => <ellipse key={l} cx={64 + l} cy={y} rx={r * 0.32} ry={r * 0.8} fill={c} />) : par(iris ? 0.68 : 1, c)}
+      {par(0.3, '#fff', -0.3, -0.36)}
+      {par(0.14, '#fff', 0.32, 0.34)}
+    </>
+  )
 }
 
 // Un avatar entero, de atrás a delante: fondo, detras, media (y su espejo),
