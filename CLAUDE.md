@@ -19,9 +19,15 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - `computeCoins(gameId, result)` es la ÚNICA fórmula: el mismo valor va a `saveActivity({ coinsEarned })` y a la UI. Nunca duplicar la fórmula en una página.
 - `saveActivity` avisa en dev si el gameId no está registrado.
 
+## Pantalla de la partida
+
+- Todo juego llena el proyector y se juega sin bajar en portátil y móvil: lo hace `<HudPartida>` (o `<PantallaPartida>`, sin ese marcador) con `zoom`, desde `src/lib/useAjustePantalla.js`. Dentro, nada de altos en `vh` (usar `var(--hueco)`) y la posición del dedo con `getBoundingClientRect`. Reglas en `docs/nuevo-contenido.md` §1.
+- Los exámenes, igual: `<HudExamen>` y `<SiguienteExamen>` al preguntar y `<ResultadoExamen>` al acabar. `ExamenMC` y `MechanicExam` ya los llevan; si tiene pantalla propia, §2.
+
 ## Pantalla final de juego
 
 - Todos los juegos terminan en `<GameEndScreen>` (src/components/GameEndScreen.jsx): puntos, monedas, mensaje, stats propias, ranking, compartir, jugar de nuevo. No montar pantallas finales a mano.
+- Su reparto (y el de `<ResultadoExamen>`) es `<PantallaFinal>`: lo que lleva `data-a-la-vista` se ve entero sin bajar, y en el proyector crece.
 - Quien juega sin cuenta ve ahí una invitación a registrarse, una de tres (`src/lib/pruebaRegistro.js`; resultados en /admin). `?invita=caja|monedas|ranking` en la dirección de un juego enseña la que se pida sin contarla.
 
 ## Tienda y caja sorpresa

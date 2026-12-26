@@ -71,7 +71,7 @@ function Presenta({ r, revelado, elegida, onResponder, tr, l }) {
           </div>
         ))}
       </div>
-      <MapaMeteo>
+      <MapaMeteo className="max-w-[380px] sm:max-w-none">
         {CIUDADES.map(c => {
           const p = parte.find(x => x.id === c.id)
           if (!p) return <Ciudad key={c.id} id={c.id} rotulo={false} />

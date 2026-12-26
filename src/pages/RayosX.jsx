@@ -203,8 +203,9 @@ export default function RayosX() {
     <div className="relative z-10 flex flex-col items-center lg:flex-row lg:items-start lg:justify-center lg:gap-10 min-h-[calc(100dvh-4rem)] px-3 sm:px-4 pt-4 pb-6">
       <SEOHead title={seo.title} description={seo.desc} path="/juegos/rayos-x" />
 
-      <div className="contents lg:flex lg:flex-col lg:order-2 lg:w-[380px] lg:shrink-0 lg:pt-6">
-      <HudPartida niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={empezar} puntos={aciertos * 10} racha={racha}
+      {/* En un proyector, la columna más grande (la lámina ya crece sola) */}
+      <div className="contents lg:flex lg:flex-col lg:order-2 lg:w-[380px] lg:shrink-0 lg:pt-6 [@media(min-width:1500px)_and_(min-height:800px)]:[zoom:1.6]">
+      <HudPartida ajuste={false} niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={empezar} puntos={aciertos * 10} racha={racha}
         restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* La pregunta y, al corregir, la respuesta ocupan el MISMO hueco encima

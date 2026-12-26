@@ -5,13 +5,12 @@ import { FOTOS, EPOCAS } from '../data/epocasHistoricas'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
-import { Corazon } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const VIDAS_INICIALES = 2 // margen pequeño: un fallo no acaba la partida, dos sí
@@ -318,137 +317,86 @@ export default function EpocasHistoricas() {
     )
   }
 
-  // ── JUGANDO ───────────────────────────────────────────────────────────────
-  if (fase === 'jugando' && foto) {
+  // ── JUGANDO Y CORRIGIENDO ── en la misma pantalla: la foto no se mueve de
+  // sitio y al lado (debajo, en el móvil) va la respuesta o la corrección
+  const corregido = fase === 'feedback' ? feedback : null
+  if ((fase === 'jugando' || corregido) && foto) {
     return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-3xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-4">
-          <TerminarPartida onTerminar={() => setFase('fin')} />
-          <div className="flex items-center gap-3 text-sm text-white/50">
-            <span className={`font-black tabular-nums ${tiempo <= 10 ? 'text-red-400' : 'text-white'}`}>⏱️ {tiempo}s</span>
-            {racha >= 2 && <span className="text-amber-400 font-bold">🔥 ×{racha}</span>}
-            <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-            <span className="flex gap-0.5">
-              {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-                <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
-              ))}
-            </span>
-            <span className="text-white/30 hidden sm:inline">{t.ronda} {rondas + 1}</span>
-          </div>
-        </div>
+      <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-4 max-w-4xl mx-auto w-full">
+        <HudPartida puntos={puntos} racha={racha} extra={<Vidas quedan={vidas} de={VIDAS_INICIALES} />} restante={tiempo} total={TIEMPO}
+          fase={corregido ? 'fallo' : 'jugando'} onTerminar={() => setFase('fin')} />
 
-        <div className="mb-3 rounded-2xl overflow-hidden border border-white/10 bg-black/30">
-          <img
-            src={foto.src}
-            alt=""
-            className="w-full max-h-[50vh] object-contain bg-black"
-          />
-        </div>
-        <p className="text-amber-200/90 text-xs text-center mb-3">{t.avisoCorto}</p>
-
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <div className="text-center mb-4">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-1">{t.tuRespuesta}</p>
-            <p className="text-white font-black text-2xl">{EPOCAS[preview.eraId][lang] ?? EPOCAS[preview.eraId].es}</p>
-            <p className="text-amber-300 font-semibold text-sm mt-0.5">{formatYear(preview.eraId, preview.year, t)}</p>
-            {preview.eraId === 'prehistoria' && <p className="text-white/50 text-xs mt-0.5">{TRAMOS_PREHISTORIA[preview.tramo].nombre[lang] ?? TRAMOS_PREHISTORIA[preview.tramo].nombre.es}</p>}
+        <div className="md:grid md:grid-cols-[1fr_340px] md:gap-6 md:items-center">
+          <div className="mb-3 md:mb-0">
+            <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
+              <img src={foto.src} alt="" className="w-full h-[210px] md:h-[380px] object-contain" />
+            </div>
+            <p className="text-amber-200/90 text-xs text-center mt-2">{corregido ? <span className="text-white/35">📷 {foto.credito}</span> : t.avisoCorto}</p>
           </div>
 
-          {/* Tramos iguales por época (no proporcionales a años reales) */}
-          <div className="flex gap-0.5 h-2.5 rounded-full overflow-hidden mb-2">
-            {epocasOrden.map(id => (id === 'prehistoria'
-              // La Prehistoria en sus tres trozos
-              ? <div key={id} className="flex-1 flex gap-px">
-                  {TRAMOS_PREHISTORIA.map((_, k) => (
-                    <div key={k} className={`flex-1 rounded-full transition-colors ${preview.eraId === id ? (preview.tramo === k ? 'bg-[#EDAE49]' : 'bg-[#EDAE49]/40') : 'bg-white/10'}`} />
+          {corregido ? (
+            <div className={`bg-[#141b2e] border rounded-2xl p-4 ${corregido.correcto ? 'border-green-500/40' : 'border-red-500/40'}`}>
+              <p className="flex items-baseline justify-between gap-2 mb-3">
+                <span className={`text-xl font-black ${corregido.correcto ? 'text-green-400' : 'text-red-400'}`}>{corregido.correcto ? t.correcto : t.incorrecto}</span>
+                {corregido.correcto
+                  ? <span className="text-amber-300 font-bold">+{corregido.pts} pts{corregido.rachaAntes >= 1 && ` · 🔥 ×${(1 + corregido.rachaAntes * 0.25).toFixed(2)}`}</span>
+                  : <span className="text-red-300 font-bold text-sm">{corregido.vidasRestantes <= 0 ? t.finAqui : t.vidaPerdida}</span>}
+              </p>
+              <p className="text-white/40 text-xs uppercase tracking-widest">{t.eraTexto}</p>
+              <p className="text-white font-black text-lg leading-snug">{EPOCAS[foto.epoca][lang] ?? EPOCAS[foto.epoca].es} — {foto.tema[lang] ?? foto.tema.es}</p>
+              <p className="text-white/70 text-sm font-semibold mb-2">{t.fechaTexto}: {foto.fecha[lang] ?? foto.fecha.es}</p>
+              <p className="text-white/65 text-sm leading-relaxed">{foto.explicacion[lang] ?? foto.explicacion.es}</p>
+              <button onClick={siguiente}
+                className="w-full mt-3 py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]">
+                {corregido.vidasRestantes <= 0 ? t.verResultado : t.siguiente}
+              </button>
+            </div>
+          ) : (
+            <div>
+              <div className="bg-[#141b2e] border border-white/10 rounded-2xl p-4">
+                <div className="text-center mb-4">
+                  <p className="text-white/30 text-xs uppercase tracking-widest mb-1">{t.tuRespuesta}</p>
+                  <p className="text-white font-black text-2xl">{EPOCAS[preview.eraId][lang] ?? EPOCAS[preview.eraId].es}</p>
+                  <p className="text-amber-300 font-semibold text-sm mt-0.5">{formatYear(preview.eraId, preview.year, t)}</p>
+                  {preview.eraId === 'prehistoria' && <p className="text-white/50 text-xs mt-0.5">{TRAMOS_PREHISTORIA[preview.tramo].nombre[lang] ?? TRAMOS_PREHISTORIA[preview.tramo].nombre.es}</p>}
+                </div>
+
+                {/* Tramos iguales por época (no proporcionales a años reales) */}
+                <div className="flex gap-0.5 h-2.5 rounded-full overflow-hidden mb-2">
+                  {epocasOrden.map(id => (id === 'prehistoria'
+                    // La Prehistoria en sus tres trozos
+                    ? <div key={id} className="flex-1 flex gap-px">
+                        {TRAMOS_PREHISTORIA.map((_, k) => (
+                          <div key={k} className={`flex-1 rounded-full transition-colors ${preview.eraId === id ? (preview.tramo === k ? 'bg-[#EDAE49]' : 'bg-[#EDAE49]/40') : 'bg-white/10'}`} />
+                        ))}
+                      </div>
+                    : <div key={id} className={`flex-1 rounded-full transition-colors ${id === preview.eraId ? 'bg-[#EDAE49]' : 'bg-white/10'}`} />
                   ))}
                 </div>
-              : <div key={id} className={`flex-1 rounded-full transition-colors ${id === preview.eraId ? 'bg-[#EDAE49]' : 'bg-white/10'}`} />
-            ))}
-          </div>
 
-          <input
-            type="range"
-            min={0}
-            max={SLIDER_MAX}
-            value={sliderVal}
-            onChange={e => setSliderVal(Number(e.target.value))}
-            className="w-full accent-[#EDAE49]"
-          />
+                <input
+                  type="range"
+                  min={0}
+                  max={SLIDER_MAX}
+                  value={sliderVal}
+                  onChange={e => setSliderVal(Number(e.target.value))}
+                  className="w-full accent-[#EDAE49]"
+                />
 
-          <div className="flex text-[10px] text-white/30 mt-1 px-0.5">
-            {epocasOrden.map(id => (
-              <span key={id} className={`flex-1 text-center truncate px-0.5 ${id === preview.eraId ? 'text-amber-300 font-semibold' : ''}`}>
-                {EPOCAS[id][lang] ?? EPOCAS[id].es}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <button
-          onClick={confirmar}
-          className="w-full mt-4 py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-95"
-        >
-          {t.confirmar}
-        </button>
-      </div>
-    )
-  }
-
-  // ── FEEDBACK ──────────────────────────────────────────────────────────────
-  if (fase === 'feedback' && feedback && foto) {
-    const { correcto, pts, rachaAntes, vidasRestantes } = feedback
-    return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-6">
-        <div className="max-w-lg w-full space-y-4">
-          <div className={`rounded-2xl p-6 border text-center ${
-            correcto ? 'bg-green-900/30 border-green-500/40' : 'bg-red-900/30 border-red-500/40'
-          }`}>
-            <div className="text-5xl mb-2">{correcto ? '✅' : '❌'}</div>
-            <h2 className={`text-3xl font-black ${correcto ? 'text-green-400' : 'text-red-400'}`}>
-              {correcto ? t.correcto : t.incorrecto}
-            </h2>
-            {correcto && pts > 0 && (
-              <span className="text-amber-300 font-bold text-lg block mt-1">+{pts} pts</span>
-            )}
-            {!correcto && (
-              <span className="text-red-300 font-bold text-lg block mt-1">
-                {vidasRestantes <= 0 ? t.finAqui : t.vidaPerdida}
-              </span>
-            )}
-            {correcto && rachaAntes >= 1 && (
-              <p className="text-amber-400 text-sm font-bold mt-1">
-                🔥 ×{(1 + rachaAntes * 0.25).toFixed(2)}
-              </p>
-            )}
-            <div className="flex gap-1 justify-center mt-3">
-              {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-                <span key={i} className={`text-lg ${i < vidasRestantes ? '' : 'opacity-20'}`}>❤️</span>
-              ))}
+                <div className="flex text-[9px] sm:text-[10px] tracking-tight text-white/45 mt-1 px-0.5">
+                  {epocasOrden.map(id => (
+                    <span key={id} className={`flex-1 text-center truncate ${id === preview.eraId ? 'text-amber-300 font-semibold' : ''}`}>
+                      {(EPOCAS[id][lang] ?? EPOCAS[id].es).replace(/^(Edad|Edat|The) | (Period|Ages?)$/g, '')}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <button onClick={confirmar}
+                className="w-full mt-3 py-3.5 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02] active:scale-95">
+                {t.confirmar}
+              </button>
             </div>
-          </div>
-
-          <div className="rounded-2xl overflow-hidden border border-white/10 bg-black/30">
-            <img src={foto.src} alt="" className="w-full max-h-[35vh] object-contain bg-black" />
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-1">{t.eraTexto}</p>
-            <p className="text-white font-black text-lg mb-3">
-              {EPOCAS[foto.epoca][lang] ?? EPOCAS[foto.epoca].es} — {foto.tema[lang] ?? foto.tema.es}
-            </p>
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-1">{t.fechaTexto}</p>
-            <p className="text-white/70 font-semibold mb-3">{foto.fecha[lang] ?? foto.fecha.es}</p>
-            <p className="text-white/60 leading-relaxed">{foto.explicacion[lang] ?? foto.explicacion.es}</p>
-            <p className="text-white/25 text-xs mt-3">📷 {foto.credito}</p>
-          </div>
-
-          <button
-            onClick={siguiente}
-            className="w-full py-4 bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg rounded-2xl transition-all hover:scale-[1.02]"
-          >
-            {vidasRestantes <= 0 ? t.verResultado : t.siguiente}
-          </button>
+          )}
         </div>
       </div>
     )

@@ -20,7 +20,7 @@ export default function RolTroficoSelector({ organismo, roles, guess, onPick, re
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-4 text-center">
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 text-center">
         <span className="text-5xl block mb-2">{organismo.emoji}</span>
         <p className="text-white font-black text-xl mb-1">{organismo[NOMBRE_KEY[l]]}</p>
         <p className="text-white/50 text-sm leading-relaxed">{organismo[DATO_KEY[l]]}</p>
@@ -47,13 +47,14 @@ export default function RolTroficoSelector({ organismo, roles, guess, onPick, re
             >
               <span className="text-2xl shrink-0">{rol.emoji}</span>
               <span className="font-semibold text-sm">{rol.label[l] ?? rol.label.es}</span>
+              {(isCorrecto || isFalloElegido) && <span className="ml-auto font-black">{isCorrecto ? '✓' : '✗'}</span>}
             </button>
           )
         })}
       </div>
 
       {revelado && (
-        <p className="text-white/50 text-xs text-center mt-3 leading-relaxed">
+        <p className="text-white/70 text-sm text-center mt-3 leading-snug">
           {ROLES[organismo.rol].explicacion[l] ?? ROLES[organismo.rol].explicacion.es}
         </p>
       )}

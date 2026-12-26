@@ -136,12 +136,19 @@ export function Sospechosos({ sospechosos, tachados = [], onElige, grande = fals
   )
 }
 
+// El botón: arriba, junto al nombre de la sala, en pantallas anchas; debajo de
+// la sala en el móvil
+export function PedirPista({ pistas, usadas, onUsa, textos = {} }) {
+  if (usadas >= pistas.length) return null
+  return <button type="button" onClick={onUsa} className={BOTON_SEC}>💡 {textos.pedir ?? 'Pedir pista'} ({usadas}/{pistas.length})</button>
+}
+
 // Pistas de una sala: se destapan de una en una; la última es la solución
 // textos: { pista, solucion, pedir } en el idioma de la partida
 export function Pistas({ pistas, usadas, onUsa, textos = {} }) {
-  const t = { pista: 'Pista', solucion: 'solución', pedir: 'Pedir pista', ...textos }
+  const t = { pista: 'Pista', solucion: 'solución', ...textos }
   return (
-    <div className="mt-4">
+    <div className={usadas > 0 ? 'mt-4' : 'mt-4 lg:mt-0'}>
       {usadas > 0 && (
         <ol className="space-y-2 mb-3">
           {pistas.slice(0, usadas).map((p, i) => (
@@ -151,9 +158,7 @@ export function Pistas({ pistas, usadas, onUsa, textos = {} }) {
           ))}
         </ol>
       )}
-      {usadas < pistas.length && (
-        <button type="button" onClick={onUsa} className={BOTON_SEC}>💡 {t.pedir} ({usadas}/{pistas.length})</button>
-      )}
+      <div className="lg:hidden"><PedirPista pistas={pistas} usadas={usadas} onUsa={onUsa} textos={textos} /></div>
     </div>
   )
 }

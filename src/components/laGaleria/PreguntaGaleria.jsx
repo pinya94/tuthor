@@ -35,9 +35,9 @@ function Elige({ r, revelado, elegida, onResponder, l }) {
       <div className="mb-3">
         {r.tipo === 'rasgo'
           ? <p className="text-white font-bold text-lg leading-snug text-center rounded-xl bg-white/5 border border-white/10 px-3 py-4">{tx(ESTILOS[r.bueno].rasgo, l)}</p>
-          : o ? <Obra o={o} l={l} alto="max-h-[300px]" />
-          : <img src={`/la-galeria/${r.estilo}-${(r.semilla % 4) + 1}.webp`} alt="" draggable={false} className="block w-full max-w-[300px] h-auto mx-auto rounded-md" />}
-        {revelado && o && <p className="mt-1.5 text-white/60 text-xs text-center">«{tx(o.titulo, l)}» · {o.pintor}, {o.anyo}</p>}
+          : o ? <Obra o={o} l={l} alto="max-h-[13rem] sm:max-h-[300px]" />
+          : <img src={`/la-galeria/${r.estilo}-${(r.semilla % 4) + 1}.webp`} alt="" draggable={false} className="block w-full max-w-[220px] sm:max-w-[300px] h-auto mx-auto rounded-md" />}
+        {revelado && o && <p className="hidden sm:block mt-1.5 text-white/60 text-xs text-center">«{tx(o.titulo, l)}» · {o.pintor}, {o.anyo}</p>}
       </div>
       <div className="grid gap-2">
         {r.opciones.map(op => {

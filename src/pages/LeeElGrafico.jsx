@@ -12,8 +12,7 @@ import TablaDatos from '../components/TablaDatos'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -256,17 +255,9 @@ export default function LeeElGrafico() {
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-6">
       <SEOHead title={seoTitle} description={seoDesc} path="/juegos/lee-el-grafico" lang={lang} />
+      <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={score} racha={racha} restante={timeLeft} total={dif.time}
+        onTerminar={() => { olvida(); if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') } }} />
       <div className="w-full max-w-md">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <TerminarPartida onTerminar={() => { olvida(); if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') } }} />
-          <span className={`text-[13px] font-black tabular-nums ${timeLeft <= 10 ? 'text-red-400' : 'text-white/60'}`}>
-            ⏱ {timeLeft}s
-          </span>
-          <span className="text-teal-300 text-[13px] font-black tabular-nums">{score}</span>
-        </div>
-
-        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
-
         {ronda && (
           <>
             <div className="rounded-2xl border border-white/10 p-3 mb-3" style={{ background: 'rgba(17,20,29,0.86)' }}>

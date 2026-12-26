@@ -27,7 +27,7 @@ function Trozo({ sg, estado, onTocar, l, bloque }) {
         {tx(sg.t, l)}
       </button>
       {etiqueta && (
-        <span className={`${bloque ? 'block mt-0.5 mb-1 ml-1' : 'inline-block mx-1'} align-middle text-[11px] font-bold px-1.5 py-0.5 rounded ${
+        <span className={`${bloque ? 'block mt-0.5 mb-1 ml-1' : 'inline-block mx-1'} align-middle text-[11px] leading-tight font-bold px-1.5 py-0.5 rounded ${
           estado === 'trampa' ? 'bg-red-600 text-white' : estado === 'escapada' ? 'bg-amber-500 text-black' : 'bg-slate-300 text-slate-600'}`}>
           {etiqueta}
         </span>
@@ -55,7 +55,7 @@ function Pantalla({ r, estado, tocar, l }) {
         <div className="px-3 py-2 border-b border-slate-200 text-[13px]">
           <span className="text-slate-500">{tx({ es: 'De:', en: 'From:', ca: 'De:' }, l)} </span>{T(cab)}
         </div>
-        <div className="px-3 py-3">{cuerpo.map(T)}</div>
+        <div className="px-3 py-2 sm:py-3">{cuerpo.map(T)}</div>
       </div>
     </div>
   )
@@ -135,14 +135,14 @@ export default function PreguntaMensaje({ ronda, revelado, elegida, onResponder,
       <div className="grid grid-cols-3 gap-2 mt-3">
         {ORDEN_VEREDICTOS.map(v => (
           <button key={v} disabled={revelado} onClick={() => onResponder(respuesta(v, r.trampas - halladas, fallos))}
-            className={`py-2.5 px-1 rounded-xl border text-white text-[13px] font-bold leading-tight transition-all ${clase(v)}`}>
-            <span className="block text-xl mb-0.5">{VEREDICTOS[v].emoji}</span>
+            className={`py-1.5 sm:py-2.5 px-1 rounded-xl border text-white text-[13px] font-bold leading-tight transition-all ${clase(v)}`}>
+            <span className="block text-lg sm:text-xl sm:mb-0.5">{VEREDICTOS[v].emoji}</span>
             {tx(VEREDICTOS[v].nombre, l)}
           </button>
         ))}
       </div>
       {revelado && (
-        <div className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10 space-y-1">
+        <div className="mt-2 sm:mt-3 text-white/75 text-[13px] sm:text-sm leading-snug rounded-xl px-3 py-2 bg-white/5 border border-white/10 space-y-1">
           {motivo && <p className="text-amber-300 font-bold">{motivo}</p>}
           <p>💡 {explicacion(r, l)}</p>
         </div>

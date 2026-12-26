@@ -8,10 +8,10 @@ import { computeCoins } from '../lib/games'
 import { nuevoMazo, distanciaKm, evaluarDistancia } from '../lib/coordenadas'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
 import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenadas'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
-import { Corazon } from '../components/Iconos'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 // Roguelike corto: 10 rondas como máximo (el pool tiene 40 países, no hace
@@ -227,101 +227,62 @@ export default function Coordenadas() {
     )
   }
 
-  // ── JUGANDO ────────────────────────────────────────────────────────────────
-  if (fase === 'jugando' && pais) {
+  // ── JUGANDO Y CORRIGIENDO ── en la misma pantalla, con el mapa siempre en su sitio
+  const corregido = fase === 'resultado' ? feedback : null
+  if ((fase === 'jugando' && pais) || corregido) {
+    const p = corregido?.pais ?? pais
+    const color = !corregido ? 'text-white/40' : corregido.resultado === 'perfecto' ? 'text-green-400' : corregido.resultado === 'cerca' ? 'text-yellow-400' : 'text-red-400'
     return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100dvh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
+      <div className="relative z-10 flex flex-col min-h-[calc(100dvh-4rem)] px-4 md:px-8 py-4 max-w-2xl mx-auto w-full">
         <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={l} />
-        <div className="flex items-center justify-between mb-4">
-          <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-            {t.salir}
-          </button>
-          <div className="flex items-center gap-3 text-sm text-white/50">
-            {racha >= 2 && <span className="text-amber-400 font-bold">🔥 ×{racha}</span>}
-            <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-            <span className="flex gap-0.5">
-              {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-                <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
+        <HudPartida puntos={puntos} racha={racha} icono="🌐" reloj={`${corregido ? rondas : rondas + 1}/${MAX_RONDAS}`}
+          extra={<Vidas quedan={vidas} de={VIDAS_INICIALES} />} onTerminar={() => setFase('fin')} />
+
+        <p className={`text-center h-6 ${color} ${corregido ? 'text-base font-black' : 'text-xs uppercase tracking-widest leading-6'}`}>
+          {corregido ? <>{t[corregido.resultado]}{corregido.pts > 0 && ` · +${corregido.pts}`}</> : t.objetivo}
+        </p>
+        <p className="text-center text-2xl font-black text-white mb-3">
+          <FlagImg bandera={p.bandera} /> {l === 'en' && p.nombreEn ? p.nombreEn : p.nombre}
+        </p>
+
+        {corregido
+          ? <MapaCoordenadas guessLat={corregido.guessLat} guessLon={corregido.guessLon} real={{ ...p, resultado: corregido.resultado }} revelado={true} />
+          : <MapaCoordenadas guessLat={latVal} guessLon={lonVal} real={null} revelado={false}
+              onPick={(lat, lon) => { setLatVal(Math.round(lat)); setLonVal(Math.round(lon)) }} />}
+
+        {corregido ? (
+          <>
+            <p className="text-center text-white/60 text-sm mt-2">
+              {t.distanciaLbl}: <b className="text-white tabular-nums">{corregido.km.toLocaleString()} km</b>
+            </p>
+            <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-2 text-sm text-white/60 leading-relaxed">
+              <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {p.capital}
+              {p.famoso && <span> · {p.famoso}</span>}
+            </div>
+            <button onClick={siguiente}
+              className="w-full mt-4 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">
+              {corregido.vidasRestantes <= 0 || rondas >= MAX_RONDAS || cola.length === 0 ? t.verResultado : t.siguiente}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-center text-white/60 text-sm mt-2">{t.tocaMapa}</p>
+            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 mt-2">
+              {[[t.latitud, latVal, setLatVal, 90, t.norte, t.sur], [t.longitud, lonVal, setLonVal, 180, t.este, t.oeste]].map(([nombre, v, pon, tope, mas, menos]) => (
+                <label key={nombre} className="block">
+                  <span className="flex justify-between text-xs text-white/50 mb-1">
+                    {nombre}<span className="font-mono text-white">{fmtCoord(v, mas, menos)}</span>
+                  </span>
+                  <input type="range" min={-tope} max={tope} value={v} onChange={e => pon(Number(e.target.value))} className="w-full accent-[#EDAE49]" />
+                </label>
               ))}
-            </span>
-          </div>
-        </div>
-
-        <p className="text-white/40 text-xs uppercase tracking-widest text-center mb-1">{t.objetivo}</p>
-        <p className="text-center text-2xl font-black text-white mb-4">
-          <FlagImg bandera={pais.bandera} /> {l === 'en' && pais.nombreEn ? pais.nombreEn : pais.nombre}
-        </p>
-
-        <MapaCoordenadas guessLat={latVal} guessLon={lonVal} real={null} revelado={false}
-          onPick={(lat, lon) => { setLatVal(Math.round(lat)); setLonVal(Math.round(lon)) }} />
-
-        <p className="text-center text-white/40 text-xs mt-2">{t.tocaMapa}</p>
-
-        <p className="text-white/30 text-[11px] uppercase tracking-widest mt-3 mb-1">{t.ajuste}</p>
-        <div>
-          <div className="flex justify-between text-xs text-white/50 mb-1">
-            <span>{t.latitud}</span>
-            <span className="font-mono text-white">{fmtCoord(latVal, t.norte, t.sur)}</span>
-          </div>
-          <input type="range" min={-90} max={90} value={latVal}
-            onChange={e => setLatVal(Number(e.target.value))}
-            className="w-full accent-[#EDAE49]" />
-        </div>
-
-        <div className="mt-3">
-          <div className="flex justify-between text-xs text-white/50 mb-1">
-            <span>{t.longitud}</span>
-            <span className="font-mono text-white">{fmtCoord(lonVal, t.este, t.oeste)}</span>
-          </div>
-          <input type="range" min={-180} max={180} value={lonVal}
-            onChange={e => setLonVal(Number(e.target.value))}
-            className="w-full accent-[#EDAE49]" />
-        </div>
-
-        <button onClick={confirmar}
-          className="w-full mt-5 py-5 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-xl transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20">
-          {t.confirmar}
-        </button>
-      </div>
-    )
-  }
-
-  // ── RESULTADO ──────────────────────────────────────────────────────────────
-  if (fase === 'resultado' && feedback) {
-    const { resultado, pts, vidasRestantes, pais: p, km, guessLat, guessLon } = feedback
-    const color = resultado === 'perfecto' ? 'text-green-400' : resultado === 'cerca' ? 'text-yellow-400' : 'text-red-400'
-    return (
-      <div className="relative z-10 flex flex-col min-h-[calc(100dvh-4rem)] px-4 md:px-8 py-5 max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-4 text-sm text-white/50">
-          <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-          <span className="flex gap-0.5">
-            {Array.from({ length: VIDAS_INICIALES }).map((_, i) => (
-              <Corazon key={i} className={`w-5 h-5 ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
-            ))}
-          </span>
-        </div>
-
-        <p className={`text-center text-2xl font-black mb-1 ${color}`}>
-          {t[resultado]} {resultado !== 'fallo' && pts > 0 && `· +${pts}`}
-        </p>
-        <p className="text-center text-white/40 text-sm mb-1">
-          {t.objetivo} <FlagImg bandera={p.bandera} size={20} /> {l === 'en' && p.nombreEn ? p.nombreEn : p.nombre}
-        </p>
-        <p className="text-center text-white/30 text-xs mb-4">
-          {t.distanciaLbl}: {km.toLocaleString()} km
-        </p>
-
-        <MapaCoordenadas guessLat={guessLat} guessLon={guessLon} real={{ ...p, resultado }} revelado={true} />
-
-
-        <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-3 text-sm text-white/60 leading-relaxed">
-        <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {p.capital}
-        {p.famoso && <span> · {p.famoso}</span>}
-        </div>
-        <button onClick={siguiente}
-          className="w-full mt-5 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">
-          {vidasRestantes <= 0 || rondas >= MAX_RONDAS || cola.length === 0 ? t.verResultado : t.siguiente}
-        </button>
+            </div>
+            <button onClick={confirmar}
+              className="w-full mt-4 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.97] shadow-lg shadow-amber-500/20">
+              {t.confirmar}
+            </button>
+          </>
+        )}
       </div>
     )
   }

@@ -10,8 +10,7 @@ import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJueg
 import { getQuestionsForPool } from '../data/palabrasIntrusas'
 import SelectorIdioma from '../components/SelectorIdioma'
 import SEOHead from '../components/SEOHead'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 
@@ -320,21 +319,24 @@ export default function ElIntruso() {
   /* ── PLAYING ──────────────────────────────────────────────── */
   if (screen === 'playing' && q) {
     return (
-      <div className="relative z-10 flex justify-center min-h-[calc(100vh-4rem)] px-4 pt-5 pb-6 sm:items-center">
+      <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 pt-4 pb-6">
+        {!dailyNivel && (
+          <HudPartida niveles={NIVELES_HUD} nivel={nivel} onCambiarNivel={startGame} puntos={score} racha={wrongCount ? 0 : correctCount}
+            restante={Math.ceil(timeLeft)} total={cfg.tiempo} fase={paused ? 'acierto' : 'jugando'}
+            onTerminar={() => finishGame(scoreRef.current, correctRef.current, wrongRef.current, questionsRef.current)} />
+        )}
         <div className="max-w-sm w-full">
 
-          {/* Header */}
+          {dailyNivel && <>
           <div className="flex items-center justify-between mb-3">
-            {dailyNivel ? <button onClick={() => { clearTimer(); setSaved(false); setScreen('select') }} className="text-white/30 hover:text-white/60 text-sm transition-colors">
+            <button onClick={() => { clearTimer(); setSaved(false); setScreen('select') }} className="text-white/30 hover:text-white/60 text-sm transition-colors">
               {u.salir}
-            </button> : <TerminarPartida onTerminar={() => finishGame(scoreRef.current, correctRef.current, wrongRef.current, questionsRef.current)} />}
+            </button>
             <div className="flex items-center gap-3">
               <span className="text-white/40 text-sm">{current + 1}/{questions.length}</span>
               <span className="text-white/60 font-bold text-sm tabular-nums">⭐ {score} pts</span>
             </div>
           </div>
-
-          {!dailyNivel && <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={nivel} onCambiar={startGame} racha={wrongCount ? 0 : correctCount} />}
 
           {/* Timer bar */}
           <div className="w-full bg-white/10 rounded-full h-2.5 mb-1 overflow-hidden">
@@ -355,10 +357,11 @@ export default function ElIntruso() {
               {Math.ceil(timeLeft)}s
             </span>
           </div>
+          </>}
 
           {/* Prompt */}
           <p className="text-center text-white/40 text-xs uppercase tracking-widest mb-4">
-            {u.cualNoEncaja}
+            {u.cualNoEncaja}{!dailyNivel && ` · ${current + 1}/${questions.length}`}
           </p>
 
           {/* Word buttons */}

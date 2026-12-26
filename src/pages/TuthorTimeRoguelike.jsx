@@ -4,15 +4,17 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { EVENTOS_ROGUELIKE } from '../data/tuthorTimeEventos'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { SelectorAnio, LineaEras, Agente } from '../components/tuthorTime/TuthorTimeUI'
-import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
+import { textoAno } from '../lib/numeros'
 
 const VIDA_BIXO = 120
 
@@ -163,10 +165,6 @@ function pista(año) {
   return { desde: año - margen, hasta: año + margen }
 }
 
-function formatAño(a) {
-  return a < 0 ? `${Math.abs(a)} a.C.` : String(a)
-}
-
 // ── Contador animado de años ───────────────────────────────────────────────
 function YearCounter({ añoEnviado, añoEvento, vidaAntesViaje, resultado, esTiempo, lang }) {
   const en = lang === 'en'
@@ -215,7 +213,7 @@ function YearCounter({ añoEnviado, añoEvento, vidaAntesViaje, resultado, esTie
     <div className="text-center py-4">
       <p className="text-white/30 text-[10px] uppercase tracking-widest mb-2">{label}</p>
       <div className={`text-7xl font-black tabular-nums leading-none transition-colors duration-150 ${color}`}>
-        {formatAño(current)}
+        {textoAno(current, lang)}
       </div>
       {done && (
         <p className={`text-xs mt-2 font-semibold ${color}`}>
@@ -562,35 +560,20 @@ export default function TuthorTimeRoguelike() {
   // Pensado para el móvil: arriba lo justo (agentes, tiempo), la misión en una
   // tarjeta y debajo el selector de año con su teclado, que no tapa nada.
   if (fase === 'jugando' && evento) {
-    const timerPct = (timeLeft / tiempoNivel) * 100
-    const timerColor = timerPct > 50 ? 'bg-green-400' : timerPct > 25 ? 'bg-yellow-400' : 'bg-red-500'
     const pistaInfo = pistasRestantes > 0 ? pista(evento.año) : null
     const añoEscrito = digitos ? (ac ? -1 : 1) * parseInt(digitos, 10) : null
 
     return (
-      <div className="relative z-10 flex flex-col items-center px-4 pt-4 pb-6">
-        <div className="w-full max-w-md flex flex-col gap-3">
-
-          {/* Cabecera: nivel, misión y puntos */}
-          <div className="flex items-center justify-between gap-2">
-            <SelectorNivel puntos={scoreTotal} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciarPartida} />
-            <p className="text-right leading-tight">
-              <span className="block text-white font-black tabular-nums">{scoreTotal.toLocaleString()} <span className="text-white/40 text-xs font-bold">pts</span></span>
-              <span className="block text-white/60 text-xs font-bold">{tr({ es: `Misión ${nivel}`, en: `Mission ${nivel}`, ca: `Missió ${nivel}` })}</span>
-            </p>
-          </div>
-
-          {/* Agentes y tiempo */}
-          <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] p-3 space-y-2">
+      <div className="relative z-10 flex flex-col items-center px-4 pt-4 pb-4">
+        <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={iniciarPartida} puntos={scoreTotal} restante={timeLeft} total={tiempoNivel}
+          onTerminar={() => { clearInterval(timerRef.current); setFase('resultado') }}
+          extra={<span className="text-white/50 text-xs font-bold whitespace-nowrap">{tr({ es: `Misión ${nivel}`, en: `Mission ${nivel}`, ca: `Missió ${nivel}` })}</span>} />
+        <div className="w-full max-w-md lg:max-w-[840px] flex flex-col gap-3 lg:grid lg:grid-cols-[1fr_360px] lg:gap-5 lg:items-center">
+          <div className="flex flex-col gap-3">
+          <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-3 py-2.5 space-y-1.5">
             {agentes.map((ag, i) => (
               <AgentBar key={i} agente={ag} activo={i === agenteActivo && !ag.muerto} lang={lang} />
             ))}
-            <div className="flex items-center gap-2 pt-1">
-              <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
-                <div className={`h-full rounded-full transition-all duration-1000 ${timerColor}`} style={{ width: `${timerPct}%` }} />
-              </div>
-              <span className="text-white/60 text-xs font-bold tabular-nums w-8 text-right">{timeLeft}s</span>
-            </div>
           </div>
 
           {(multRestantes > 0 || pistasRestantes > 0) && (
@@ -606,7 +589,7 @@ export default function TuthorTimeRoguelike() {
             <p className="text-white/55 text-sm leading-relaxed">{lt(evento, 'descripcion')}</p>
             {pistaInfo && (
               <p className="mt-3 text-sky-200 text-xs bg-sky-500/10 rounded-lg px-3 py-2">
-                {tr({ es: 'Entre', en: 'Between', ca: 'Entre' })} <strong>{formatAño(pistaInfo.desde)}</strong> {tr({ es: 'y', en: 'and', ca: 'i' })} <strong>{formatAño(pistaInfo.hasta)}</strong>
+                {tr({ es: 'Entre', en: 'Between', ca: 'Entre' })} <strong>{textoAno(pistaInfo.desde, lang)}</strong> {tr({ es: 'y', en: 'and', ca: 'i' })} <strong>{textoAno(pistaInfo.hasta, lang)}</strong>
               </p>
             )}
             {nivel === 1 && (
@@ -615,11 +598,12 @@ export default function TuthorTimeRoguelike() {
               </p>
             )}
             {/* Dónde cae el año que estás escribiendo */}
-            <LineaEras año={añoEscrito} etiquetaAño={añoEscrito != null ? formatAño(añoEscrito) : ''} tr={tr} />
+            <LineaEras año={añoEscrito} etiquetaAño={añoEscrito != null ? textoAno(añoEscrito, lang) : ''} tr={tr} />
+          </div>
+
           </div>
 
           <SelectorAnio digitos={digitos} ac={ac} onDigitos={setDigitos} onAc={setAc} onEnviar={handleGuess} tr={tr} />
-          <Link to={localPath('/juegos')} className="inline-block text-center text-white/40 hover:text-white text-sm mt-1">{tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}</Link>
         </div>
       </div>
     )
@@ -640,7 +624,7 @@ export default function TuthorTimeRoguelike() {
     const badge = badgeMap[resultado] || badgeMap['ÉXITO']
 
     return (
-      <div className="relative z-10 flex flex-col items-center px-4 pt-6 pb-8">
+      <PantallaPartida className="relative z-10 flex flex-col items-center px-4 pt-6 pb-8">
         <div className="w-full max-w-md">
           <div className="bg-[#141b2e] rounded-2xl p-5 sm:p-6 border border-white/[0.08] text-center">
 
@@ -658,12 +642,12 @@ export default function TuthorTimeRoguelike() {
 
             {/* Tu año y el real, sobre las eras: se ve de un vistazo cuánto te has ido */}
             <LineaEras año={esTiempo ? null : añoEnviado} real={ev.año}
-              etiquetaAño={tr({ es: 'Tú', en: 'You', ca: 'Tu' })} etiquetaReal={formatAño(ev.año)} tr={tr} />
+              etiquetaAño={tr({ es: 'Tú', en: 'You', ca: 'Tu' })} etiquetaReal={textoAno(ev.año, lang)} tr={tr} />
 
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="bg-white/5 rounded-xl p-3">
                 <div className="text-white/40 text-xs mb-1">{lang === 'ca' ? 'Enviat a' : lang === 'en' ? 'Sent to' : 'Enviado a'}</div>
-                <div className="text-white font-bold">{esTiempo ? '—' : formatAño(añoEnviado)}</div>
+                <div className="text-white font-bold">{esTiempo ? '—' : textoAno(añoEnviado, lang)}</div>
               </div>
               <div className="bg-white/5 rounded-xl p-3">
                 <div className="text-white/40 text-xs mb-1">{lang === 'ca' ? 'Espera' : lang === 'en' ? 'Wait' : 'Espera'}</div>
@@ -706,14 +690,14 @@ export default function TuthorTimeRoguelike() {
             )}
           </div>
         </div>
-      </div>
+      </PantallaPartida>
     )
   }
 
   // ── MEJORA ─────────────────────────────────────────────────────────────────
   if (fase === 'mejora') {
     return (
-      <div className="relative z-10 flex flex-col items-center px-4 pt-6 pb-8">
+      <PantallaPartida className="relative z-10 flex flex-col items-center px-4 pt-6 pb-8">
         <div className="w-full max-w-md">
           <div className="bg-[#141b2e] rounded-2xl p-5 sm:p-6 border border-white/[0.08]">
             <div className="text-center mb-6">
@@ -743,7 +727,7 @@ export default function TuthorTimeRoguelike() {
             </div>
           </div>
         </div>
-      </div>
+      </PantallaPartida>
     )
   }
 
@@ -754,7 +738,7 @@ export default function TuthorTimeRoguelike() {
       <GameEndScreen
         game="tuthor-time-roguelike"
         emoji="💀"
-        title={`${tu.fin} · ${lang === 'ca' ? 'Tots els agents han caigut en el temps' : lang === 'en' ? 'All agents have fallen through time' : 'Todos los agentes han caído en el tiempo'}`}
+        title={agentes.every(a => a.muerto) ? `${tu.fin} · ${tr({ es: 'Todos los agentes han caído en el tiempo', en: 'All agents have fallen through time', ca: 'Tots els agents han caigut en el temps' })}` : tu.fin}
         score={scoreTotal}
         stats={[{ label: lang === 'ca' ? 'Missions' : lang === 'en' ? 'Missions' : 'Misiones', value: nivel, emoji: '🕰️' }]}
         shareText={shareText}

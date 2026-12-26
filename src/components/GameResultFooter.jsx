@@ -2,14 +2,13 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import MiniLeaderboard from './MiniLeaderboard'
-import InvitaRegistro from './InvitaRegistro'
 import TarjetaCaja from './caja/TarjetaCaja'
 import AuthModal from './AuthModal'
 import { getStatsAndCosmetics } from '../lib/activity'
 
-// conInvitacion: con monedas, la invitación a registrarse ya sale arriba
-// (InvitaRegistro, en PuestoRanking) y aquí no se repite.
-export default function GameResultFooter({ game, score, coins = 0, user, conInvitacion = true }) {
+// El ranking del juego y, a quien tiene cuenta, su caja sorpresa sin abrir.
+// (La invitación a registrarse, en GameEndScreen.)
+export default function GameResultFooter({ game, score, coins = 0, user }) {
   const { tr } = useLang()
   const { invitadoUid } = useAuth()
   const [showAuth, setShowAuth] = useState(false)
@@ -34,9 +33,8 @@ export default function GameResultFooter({ game, score, coins = 0, user, conInvi
 
   return (
     <>
-      {user === null && conInvitacion && <InvitaRegistro actividad={actividad} />}
       {lleva && !lleva.cajaBienvenida && (
-        <TarjetaCaja className="mt-5" titulo={tr({ es: 'Tienes una caja sorpresa sin abrir', en: 'You have an unopened surprise box', ca: 'Tens una caixa sorpresa sense obrir' })}
+        <TarjetaCaja titulo={tr({ es: 'Tienes una caja sorpresa sin abrir', en: 'You have an unopened surprise box', ca: 'Tens una caixa sorpresa sense obrir' })}
           texto={tr({ es: 'Lleva un avatar, un marco o un banner para tu cuenta.', en: 'There’s an avatar, a frame or a banner inside for your account.', ca: 'Porta un avatar, un marc o un banner per al teu compte.' })} />
       )}
       <MiniLeaderboard game={game} score={Number(score) || 0} yo={yo} onRegistro={() => setShowAuth(true)} />

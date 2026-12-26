@@ -14,8 +14,9 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import PieJuego from '../components/PieJuego'
-import { Dialogo, Barra, Cuaderno, Sospechosos, Pistas, Aviso, PERGAMINO, BOTON, BOTON_SEC, mmss, caraUrl } from '../components/escape/Comun'
+import { Dialogo, Barra, Cuaderno, Sospechosos, PedirPista, Pistas, Aviso, PERGAMINO, BOTON, BOTON_SEC, mmss, caraUrl } from '../components/escape/Comun'
 import { SALA_COMPONENTE } from '../components/escape/SalasCodice'
 import {
   imgSospechoso, GUIA, MINUTOS, PENALIZACION, PENALIZACION_ACUSAR, CARAS, SOSPECHOSOS, CULPABLE, PISTAS_ORDEN,
@@ -162,9 +163,14 @@ export default function EscapeCodice() {
     </div>
   )
 
+  const ayuda = sala && {
+    pistas: sala.pistas, usadas: e.pistas[sala.id] ?? 0,
+    onUsa: () => setE(p => ({ ...p, pistas: { ...p.pistas, [sala.id]: (p.pistas[sala.id] ?? 0) + 1 } })),
+  }
+
   // ── Partida ──
   return (
-    <div className="relative z-10 min-h-[calc(100vh-4rem)] bg-[#14100c] pb-16">
+    <PantallaPartida conMenu ancho={1152} activo={e.fase !== 'resumen'} pantalla={`${e.fase} ${e.sala}`} className="relative z-10 min-h-[calc(100vh-4rem)] bg-[#14100c] pb-16 lg:pb-5">
       {meta}
       <Barra restante={restante} sinReloj={e.sinReloj} epocas={SALAS} recuperadas={e.fase === 'resumen' || e.fase === 'final' ? SALAS.map(s => s.id) : e.resueltas}
         onCuaderno={() => setCuaderno(true)} aviso={aviso?.seg && ahora - aviso.t < 2500 ? `−${aviso.seg} s` : null} />
@@ -197,10 +203,11 @@ export default function EscapeCodice() {
               <button type="button" className={BOTON_SEC} onClick={() => setE(p => ({ ...p, fase: 'plano', sala: null }))}>← Plano</button>
               <h2 className="text-amber-200 font-black text-2xl sm:text-4xl font-serif">{sala.emoji} {sala.nombre}</h2>
               <span className="hidden sm:inline text-white/50 text-lg">· {sala.epoca}</span>
+              <span className="hidden lg:block ml-auto"><PedirPista {...ayuda} /></span>
             </div>
             <SalaActual key={sala.id} onResuelta={resuelta} onFallo={fallo} />
             <Aviso texto={aviso?.texto} />
-            <Pistas pistas={sala.pistas} usadas={e.pistas[sala.id] ?? 0} onUsa={() => setE(p => ({ ...p, pistas: { ...p.pistas, [sala.id]: (p.pistas[sala.id] ?? 0) + 1 } }))} />
+            <Pistas {...ayuda} />
           </>
         )}
 
@@ -221,10 +228,10 @@ export default function EscapeCodice() {
         )}
 
         {e.fase === 'acusar' && (
-          <div className={`${PERGAMINO} rounded-3xl p-4 sm:p-8 mt-2`}>
+          <div className={`${PERGAMINO} rounded-3xl p-4 sm:p-8 lg:py-5 mt-2 lg:mt-0`}>
             <h2 className="text-2xl sm:text-4xl font-black font-serif mb-1">¿Quién es el ladrón?</h2>
             <p className="text-base sm:text-lg mb-4 opacity-80">Repasad las pistas y tocad al culpable. Acusar a un inocente cuesta {PENALIZACION_ACUSAR / 60} minutos.</p>
-            <ul className="mb-4 space-y-1 text-base sm:text-lg">{pistasLadron.map((p, i) => <li key={i}>• {p}</li>)}</ul>
+            <ul className="mb-4 space-y-1 text-base sm:text-lg lg:columns-2 lg:gap-8 lg:leading-snug">{pistasLadron.map((p, i) => <li key={i}>• {p}</li>)}</ul>
             <Sospechosos sospechosos={SOSPECHOSOS} tachados={e.tachados} onElige={acusa} grande />
           </div>
         )}
@@ -264,7 +271,7 @@ export default function EscapeCodice() {
         <Cuaderno sospechosos={SOSPECHOSOS} tachados={e.tachados} onTacha={tacha} pistas={pistasLadron} paginas={paginas} onCerrar={() => setCuaderno(false)} />
       )}
       {e.cola && <Dialogo key={e.cola.lineas[0][1]} lineas={e.cola.lineas} nombre={GUIA} onFin={finCola} />}
-    </div>
+    </PantallaPartida>
   )
 }
 

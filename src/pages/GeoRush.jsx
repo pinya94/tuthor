@@ -9,8 +9,7 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -583,8 +582,6 @@ export default function GeoRush() {
   // ── JUGANDO ───────────────────────────────────────────────────────────────
   if (!paisActual) return null
 
-  const timerPct   = Math.min(100, (timeLeft / dif.tiempoInicio) * 100)
-  const timerColor = timeLeft > 20 ? 'bg-green-400' : timeLeft > 10 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'
 
   const recompensaOpciones = difId === 'dificil'
     ? [
@@ -603,37 +600,16 @@ export default function GeoRush() {
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100dvh-4rem)] px-4 md:px-8 py-5 max-w-3xl mx-auto w-full">
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <TerminarPartida onTerminar={() => { olvida(); setFase('fin') }} />
-        <div className="flex items-center gap-4 text-sm text-white/50">
-          {saltarGratis > 0 && <span className="text-emerald-400 font-bold">⏭️ {saltarGratis}</span>}
-          {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}
-          <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-          <span className="text-white/30">🌍 {paisesAcertados}</span>
-        </div>
-      </div>
-
-      <SelectorNivel puntos={puntos} niveles={NIVELES_HUD} nivel={difId} onCambiar={iniciar} racha={combo} />
-
-      {/* Timer */}
-      <div className="mb-5">
-        <div className="flex justify-between text-xs text-white/40 mb-1.5">
-          <span>{u.tiempo}</span>
-          <span className={`font-bold tabular-nums text-sm ${timeLeft <= 10 ? 'text-red-400' : ''}`}>{timeLeft}s</span>
-        </div>
-        <div className="h-2.5 bg-white/10 rounded-full overflow-hidden">
-          <div className={`h-full rounded-full transition-all duration-1000 ${timerColor}`}
-            style={{ width: `${timerPct}%` }} />
-        </div>
-      </div>
+      <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={iniciar} puntos={puntos} racha={combo}
+        extra={saltarGratis > 0 && <span className="text-emerald-400 text-sm font-bold">⏭️ {saltarGratis}</span>}
+        restante={timeLeft} total={dif.tiempoInicio} onTerminar={() => { olvida(); setFase('fin') }} />
 
       <div className="flex-1 flex flex-col md:grid md:grid-cols-[1fr_320px] md:gap-8 md:items-start">
 
-        {/* Panel de pistas */}
-        <div className="mb-5 md:mb-0">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5 md:p-7">
-            <div className="flex items-center justify-between mb-4">
+        {/* Panel de pistas (en el móvil, al acertar deja su hueco al premio) */}
+        <div className={`mb-3 md:mb-0 ${faseRonda === 'recompensa' ? 'hidden md:block' : ''}`}>
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 md:p-6">
+            <div className="flex items-center justify-between mb-3">
               <h2 className="text-white/30 text-xs font-semibold uppercase tracking-widest">{u.paisMisterioso}</h2>
               <span className="text-white/20 text-xs">{pistaIdx + 1} / {pistas.length}</span>
             </div>
@@ -646,14 +622,14 @@ export default function GeoRush() {
                 const icono = p.tipo === 'regalo' ? '🎁' : '🔒'
 
                 if (bloqueada) return (
-                  <div key={i} className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm bg-white/3 border border-white/5 text-white/15">
+                  <div key={i} className="flex items-center gap-3 px-4 py-1.5 md:py-3 rounded-xl text-sm bg-white/3 border border-white/5 text-white/25">
                     <span className="text-base opacity-40">{icono}</span>
                     <span>{u.pistaOculta}</span>
                   </div>
                 )
 
                 return (
-                  <div key={i} className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all ${
+                  <div key={i} className={`flex items-center gap-3 px-4 py-2.5 md:py-3 rounded-xl text-sm transition-all ${
                     activa
                       ? 'bg-[#EDAE49]/15 border border-[#EDAE49]/40 text-white'
                       : 'bg-white/5 border border-white/10 text-white/50'
@@ -672,7 +648,7 @@ export default function GeoRush() {
 
           {faseRonda === 'pista' && pistaActual && (
             <>
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-base">{pistaActual.tipo === 'regalo' ? '🎁' : '🔒'}</span>
                   <p className="text-white/30 text-xs uppercase tracking-widest">

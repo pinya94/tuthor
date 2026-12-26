@@ -19,7 +19,7 @@ function Teclado({ setV, l }) {
   const sep = l === 'en' ? '.' : ','
   const escribe = t => setV(x => (t === '⌫' ? x.slice(0, -1) : t === sep ? (x.includes(sep) || !x ? x : x + t) : x.length < 6 ? x + t : x))
   return (
-    <div className="grid grid-cols-4 gap-1.5 mb-3">
+    <div className="grid grid-cols-6 gap-1.5 mb-2">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', sep, '⌫'].map(t => <button key={t} className={tecla} onClick={() => escribe(t)}>{t}</button>)}
     </div>
   )
@@ -118,7 +118,7 @@ export default function PreguntaMercado({ ronda, revelado, elegida, onResponder 
         </div>
       )}
       <p className="text-white/85 text-sm text-center mb-2 leading-snug">{enunciado(r, l)}</p>
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2 mb-3">
+      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] p-2 mb-2">
         <GraficoMercado ronda={r} revelado={revelado} mueve={r.mecanica === 'mueve' ? mueve : null} t={{
           aria: tr({ es: 'Gráfico de oferta y demanda', en: 'Supply and demand graph', ca: 'Gràfic d’oferta i demanda' }),
           precio: 'P', cantidad: 'Q', oferta: O,

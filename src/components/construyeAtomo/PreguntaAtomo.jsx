@@ -18,7 +18,7 @@ const T = (tr, es, en, ca) => tr({ es, en, ca })
 
 function Veredicto({ ok, children }) {
   return (
-    <div className={`rounded-xl px-3 py-2.5 mb-3 text-sm font-black border ${ok ? 'bg-green-500/15 border-green-500/40 text-green-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}`}>
+    <div className={`rounded-xl px-3 py-2 mb-2 text-sm font-black border ${ok ? 'bg-green-500/15 border-green-500/40 text-green-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}`}>
       {children}
     </div>
   )
@@ -66,7 +66,7 @@ function Dibujo({ p, n, e }) {
   const r0 = Math.max(36, rNucleo + 16)
   const paso = Math.min(30, (H / 2 - 8 - r0) / Math.max(1, capas.length - 1))
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[12.5rem] sm:max-h-[17rem] block" role="img">
       {capas.map((k, i) => {
         const R = r0 + i * paso
         return (
@@ -133,7 +133,7 @@ function Construir({ r, revelado, elegida, onResponder, tr, l }) {
           <p className={q === 0 ? 'text-white/50' : 'text-sky-300'}>{T(tr, 'carga', 'charge', 'càrrega')} {cargaTexto(q)}</p>
         </div>
       </div>
-      <div className="space-y-2 mb-3">
+      <div className="space-y-1.5 mb-2">
         <Contador etiqueta={T(tr, 'Protones', 'Protons', 'Protons')} color={ROJO} v={p} set={setP} max={Z_MAX} revelado={revelado} bueno={bueno.p} />
         <Contador etiqueta={T(tr, 'Neutrones', 'Neutrons', 'Neutrons')} color={GRIS} v={n} set={setN} max={50} revelado={revelado} bueno={bueno.n} />
         <Contador etiqueta={T(tr, 'Electrones', 'Electrons', 'Electrons')} color={AZUL} v={e} set={setE} max={Z_MAX + 4} revelado={revelado} bueno={bueno.e} />

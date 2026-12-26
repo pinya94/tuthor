@@ -7,10 +7,10 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import { Corazon } from '../components/Iconos'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import SelectorNivel from '../components/SelectorNivel'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -500,7 +500,7 @@ export default function AcercateRoguelike() {
   // ═══════════════════════════════════════════════════════════════════════
   // MEJORA
   if (fase === 'mejora') return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full text-center">
         <div className="text-5xl mb-3">🎁</div>
         <h2 className="text-2xl font-black text-white mb-1">{au.nivel} {(rd?.nivel || 1) - 1} {au.nivelSuperado}!</h2>
@@ -521,13 +521,13 @@ export default function AcercateRoguelike() {
           ))}
         </div>
       </div>
-    </div>
+    </PantallaPartida>
   )
 
   // ═══════════════════════════════════════════════════════════════════════
   // FALLO
   if (fase === 'fallo') return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-md w-full text-center">
         <div className="text-7xl mb-5 animate-bounce">
           {falloMsg.startsWith('🛡️') ? '🛡️' : '💥'}
@@ -542,7 +542,7 @@ export default function AcercateRoguelike() {
         )}
         <p className="text-white/30 text-sm mt-4">{au.continuando}</p>
       </div>
-    </div>
+    </PantallaPartida>
   )
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -584,19 +584,21 @@ export default function AcercateRoguelike() {
 
   // ═══════════════════════════════════════════════════════════════════════
   // JUGANDO
-  const tiempoRatio = tiempo / tiempoTotal
-  const tiempoColor = tiempoRatio > 0.5 ? 'text-green-400' : tiempoRatio > 0.2 ? 'text-amber-400' : 'text-red-400 animate-pulse'
   const nivelEnBloque = rd ? ((rd.nivel - 1) % 3) + 1 : 1
   const progreso = nivelEnBloque / 3
   const esMejora = nivelEnBloque === 3
   const dif = DIFS[rd?.difId || difId]
-  const mostrarVidasOEscudo = dif.vidasIni > 0 || rd?.escudo
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 sm:px-6 py-4 max-w-lg mx-auto w-full select-none">
       {victoria && <Confetti />}
 
-      <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={rd?.difId || difId} onCambiar={startRun} racha={(rd?.nivel || 1) - 1} />
+      <HudPartida niveles={NIVELES_HUD} nivel={rd?.difId || difId} onCambiarNivel={startRun} puntos={score} racha={(rd?.nivel || 1) - 1} restante={tiempo} total={tiempoTotal}
+        onTerminar={() => { olvida(); setFase('resultado') }}
+        extra={<>
+          {rd?.escudo ? <span>🛡️</span> : dif.vidasIni > 0 && <Vidas quedan={rd?.vidas || 0} de={dif.vidasIni} />}
+          {rd?.multiplicador > 1 && <span className="text-violet-300 text-sm font-black">×{rd.multiplicador.toFixed(1)}</span>}
+        </>} />
 
       {/* Barra de progreso */}
       <div className="mb-3">
@@ -614,47 +616,12 @@ export default function AcercateRoguelike() {
         </div>
       </div>
 
-      {/* HUD */}
-      <div className={`grid gap-2 mb-3 ${mostrarVidasOEscudo ? 'grid-cols-4' : 'grid-cols-3'}`}>
-        <div className="flex flex-col items-center bg-white/5 border border-white/10 rounded-xl py-2 px-1">
-          <span className="text-white/30 text-[9px] uppercase tracking-wider font-semibold">{au.nivel}</span>
-          <span className="text-white font-bold text-sm mt-0.5">{rd?.nivel}</span>
-        </div>
-        <div className="flex flex-col items-center bg-amber-500/15 border-2 border-amber-500/50 rounded-2xl py-2 px-1">
-          <span className="text-amber-400/70 text-[9px] uppercase tracking-widest font-semibold">{au.objetivo}</span>
-          <span className="text-amber-300 font-black text-3xl leading-none">{objetivo}</span>
-        </div>
-        <div className="flex flex-col items-center bg-white/5 border border-white/10 rounded-xl py-2 px-1">
-          <span className="text-white/30 text-[9px] uppercase tracking-wider font-semibold">{au.tiempo}</span>
-          <span className={`font-black text-xl leading-none mt-0.5 ${tiempoColor}`}>{tiempo}s</span>
-        </div>
-        {mostrarVidasOEscudo && (
-          <div className="flex flex-col items-center bg-white/5 border border-white/10 rounded-xl py-2 px-1">
-            <span className="text-white/30 text-[9px] uppercase tracking-wider font-semibold">
-              {rd?.escudo ? au.escudo : au.vidas}
-            </span>
-            <div className="flex gap-0.5 mt-0.5 flex-wrap justify-center">
-              {rd?.escudo
-                ? <span className="text-lg">🛡️</span>
-                : Array.from({ length: dif.vidasIni }).map((_, i) => (
-                    <Corazon key={i} className={`w-4 h-4 ${i < (rd?.vidas || 0) ? '' : 'opacity-20 grayscale'}`} />
-                  ))
-              }
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Puntos */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        <span className="text-white/55 text-xs font-semibold">
-          {score.toLocaleString()} pts
-          {rd?.multiplicador > 1 && (
-            <span className="text-violet-400 ml-1.5">×{rd.multiplicador.toFixed(1)}</span>
-          )}
-        </span>
+      {/* A qué número hay que llegar */}
+      <div className="relative flex items-center justify-center gap-3 mb-3 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 py-2">
+        <span className="text-amber-300/80 text-xs uppercase tracking-widest font-semibold">{au.objetivo}</span>
+        <span className="text-amber-300 font-black text-4xl leading-none tabular-nums">{objetivo}</span>
         {levelScore !== null && (
-          <span className="text-amber-400 text-xs font-black animate-pulse">+{levelScore} {au.esteNivel}</span>
+          <span className="absolute right-3 text-amber-300 text-xs font-black animate-pulse">+{levelScore} {au.esteNivel}</span>
         )}
       </div>
 

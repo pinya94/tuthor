@@ -23,7 +23,7 @@ function Grafico({ r, revelado, l, tr, linea = null }) {
   const ticks = [Qe / 2, Qe, (3 * Qe) / 2, 2 * Qe]
   const cruce = [x(Qe), y(P * Qe)]
   return (
-    <svg viewBox="0 0 320 236" className="w-full max-w-[380px] mx-auto block" aria-hidden="true">
+    <svg viewBox="0 0 320 236" className={`w-full ${r.tipo === 'leer' || r.tipo === 'zona' ? 'max-w-[380px]' : 'max-w-[340px]'} max-h-[12rem] sm:max-h-none mx-auto block`} aria-hidden="true">
       {revelado && (
         <>
           <rect x={X0} y={Y1} width={cruce[0] - X0} height={Y0 - Y1} fill="#EF4444" opacity="0.12" />

@@ -6,11 +6,10 @@ import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
 import { ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
-import { Corazon } from '../components/Iconos'
 import Retrato from '../components/quienEsQuien/Retrato'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
@@ -450,7 +449,7 @@ export default function QuienEsQuien() {
   const hayMasPistas = pistaIdx < pistas.length - 1
 
   return (
-    <div className={`relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-2 sm:px-6 py-3 transition-all ${animFallo ? 'brightness-50' : ''}`}>
+    <div className={`relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-6 py-3 transition-[filter] ${animFallo ? 'brightness-50' : ''}`}>
 
       {/* Popup confirmación último restante */}
       {popupConfirm && (
@@ -508,43 +507,18 @@ export default function QuienEsQuien() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        <TerminarPartida onTerminar={() => setFase('fin')} />
-        <div className="flex items-center gap-3 text-sm text-white/50">
-          {combo >= 2 && <span className="text-amber-400 font-bold">🔥 ×{combo}</span>}
-          <span className="text-white font-bold tabular-nums">{puntos.toLocaleString()} pts</span>
-          <span className="text-white/30">🕵️ {rondas}</span>
-        </div>
-      </div>
+      <HudPartida puntos={puntos} racha={combo} extra={<Vidas quedan={MAX_FALLOS - fallos} de={MAX_FALLOS} />}
+        restante={timeLeft} total={TIME_START} onTerminar={() => setFase('fin')} />
 
-      {/* Timer */}
-      <div className="mb-2 px-1">
-        <div className="flex justify-between text-xs text-white/40 mb-1">
-          <span>{lang === 'ca' ? 'Temps' : en ? 'Time' : 'Tiempo'}</span>
-          <span className={`font-bold tabular-nums ${timeLeft <= 10 ? 'text-red-400' : ''}`}>{timeLeft}s</span>
-        </div>
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className={`h-full rounded-full transition-all duration-1000 ${timeLeft > 20 ? 'bg-green-400' : timeLeft > 10 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'}`}
-            style={{ width: `${Math.min(100, (timeLeft / TIME_START) * 100)}%` }} />
-        </div>
-      </div>
-
-      {/* Lives + count */}
-      <div className="flex items-center justify-between mb-2 px-1">
+      {/* La regla, hasta que se tacha al primero; luego, cuántos quedan */}
+      <p className="w-full max-w-[900px] text-center text-xs mb-2">
         {rondas === 0 && tachados.size === 0
-          // La regla, hasta que se tacha al primero
-          ? <span className="text-white/70 text-xs font-semibold">{tr({ es: 'Lee la pista y tacha a quien no encaje', en: 'Read the clue and cross out who doesn’t fit', ca: 'Llegeix la pista i ratlla qui no hi encaixi' })}</span>
-          : <span className="text-white/40 text-xs">{activosCount} {lang === 'ca' ? 'sense ratllar' : en ? 'remaining' : 'sin tachar'}</span>}
-        <div className="flex gap-1">
-          {Array.from({ length: MAX_FALLOS }).map((_, i) => (
-            <Corazon key={i} className={`w-5 h-5 transition-opacity ${i < fallos ? 'opacity-20 grayscale' : ''}`} />
-          ))}
-        </div>
-      </div>
+          ? <span className="text-white/70 font-semibold">{tr({ es: 'Lee la pista y tacha a quien no encaje', en: 'Read the clue and cross out who doesn’t fit', ca: 'Llegeix la pista i ratlla qui no hi encaixi' })}</span>
+          : <span className="text-white/50">{activosCount} {tr({ es: 'sin tachar', en: 'remaining', ca: 'sense ratllar' })}</span>}
+      </p>
 
-      {/* Tablero — ocupa todo el ancho disponible */}
-      <div className={`border rounded-2xl p-3 sm:p-4 transition-all flex-1 flex flex-col gap-3 ${modoAdivinar ? 'border-amber-500/50 bg-amber-900/10' : 'border-white/10 bg-white/5'}`}>
+      {/* Tablero */}
+      <div className={`w-full max-w-[900px] border rounded-2xl p-3 sm:p-4 transition-all flex-1 flex flex-col gap-3 ${modoAdivinar ? 'border-amber-500/50 bg-amber-900/10' : 'border-white/10 bg-white/5'}`}>
 
         {modoAdivinar && (
           <p className="text-amber-300 text-xs text-center font-semibold">

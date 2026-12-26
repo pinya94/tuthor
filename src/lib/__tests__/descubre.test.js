@@ -41,6 +41,20 @@ describe('relacionados y buscador', () => {
     for (const i of rel.items) expect(valida(i.ruta) || /^\/estudiar/.test(i.ruta), i.ruta).toBe(true)
   })
 
+  it('un examen que sale en varios temas propone lo de aquel por el que se ha entrado', async () => {
+    const { TOPIC_CATALOG } = await import('../topicCatalog')
+    const { historia, geografia } = TOPIC_CATALOG
+    let vistos = 0
+    for (const [examen, temas] of [['linea-temporal', historia.temas], ['geografia-examen', geografia.temas]]) {
+      for (const tema of Object.keys(temas)) {
+        const rel = relacionados(examen, 'es', tema)
+        if (rel?.tema !== relacionados(examen, 'es')?.tema) vistos++
+        expect(relacionados(examen, 'es', 'no-existe')).toEqual(relacionados(examen, 'es'))
+      }
+    }
+    expect(vistos).toBeGreaterThan(5)
+  })
+
   it('el buscador ignora tildes', () => {
     expect(buscarEnTuthor('celula', 'es').length).toBeGreaterThan(0)
   })

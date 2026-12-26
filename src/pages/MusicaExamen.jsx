@@ -15,6 +15,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
+import PantallaPartida from '../components/PantallaPartida'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { useAuth } from '../context/AuthContext'
@@ -406,7 +407,7 @@ export default function MusicaExamen() {
   const beatActual = fase.modo === 'B' && playBeat != null ? Math.floor(playBeat + COUNT_IN_BEATS) : -1
 
   return (
-    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-2xl mx-auto w-full">
+    <PantallaPartida lleno className="relative z-10 flex flex-col min-h-[var(--hueco,calc(100dvh-4rem))] px-3 py-3 max-w-2xl mx-auto w-full">
       <div className="flex items-center justify-between mb-3">
         <button onClick={salir} className="text-white/40 hover:text-white/70 text-sm transition-colors">
           {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
@@ -485,6 +486,6 @@ export default function MusicaExamen() {
           {conNegras && ' · W E T Y U'}
         </p>
       </div>
-    </div>
+    </PantallaPartida>
   )
 }

@@ -15,6 +15,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { PERFILES } from '../lib/ritmoPartida'
 
@@ -200,7 +201,12 @@ export default function MaquinaLoca() {
   }
 
   if (screen === 'parejaJuego') {
-    return marco(<PartidaPareja key={pareja.codigo + pareja.rol} codigo={pareja.codigo} rol={pareja.rol} onFin={finPareja} onSalir={salirPareja} />)
+    return (
+      <PantallaPartida reserva={130} className="relative z-10 flex flex-col items-center px-3 sm:px-4 py-4">
+        {head}
+        <PartidaPareja key={pareja.codigo + pareja.rol} codigo={pareja.codigo} rol={pareja.rol} onFin={finPareja} onSalir={salirPareja} />
+      </PantallaPartida>
+    )
   }
 
   if (screen === 'parejaFin' && pareja.res) {
@@ -246,10 +252,10 @@ export default function MaquinaLoca() {
         <div className="mb-2"><SelectorAprender aprender={aprender} onCambia={cambiaAprender} /></div>
         <PreguntaMaquina key={ronda.uid} ronda={ronda} revelado={isResult} onResponder={responder} guia={guia} />
         <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />
-        <div className="grid grid-cols-2 gap-2 mt-4">
+        {!isResult && <div className="grid grid-cols-2 gap-2 mt-3">
           <button onClick={() => setScreen('pareja')} className="py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/80 text-sm font-bold">👥 {tr({ es: 'Con un compañero', en: 'With a partner', ca: 'Amb un company' })}</button>
           <button onClick={() => setScreen('clase')} className="py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/80 text-sm font-bold">📺 {tr({ es: 'Con la clase', en: 'With the class', ca: 'Amb la classe' })}</button>
-        </div>
+        </div>}
       </div>
     </>
   )

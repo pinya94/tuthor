@@ -40,7 +40,7 @@ const CURVA = { 'metamorfica>sedimentos': 18, 'sedimentaria>sedimentos': 16, 'se
 // tocar ahora (se dibujan un poco más claras). activa: la marcada elegida.
 export default function CicloSVG({ marcadas = [], revelado, etiquetas, nombres, onFlecha, colores, verEtiquetas, posibles = [], activa = -1 }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[270px]" role="img" aria-label={nombres.aria}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-h-[14rem] sm:max-h-[270px]" role="img" aria-label={nombres.aria}>
       <defs>
         {['gris', 'ambar', 'verde'].map(c => (
           <marker key={c} id={`flecha-${c}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">

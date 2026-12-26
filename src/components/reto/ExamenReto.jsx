@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext'
 import { FormUnirse } from '../RankingClaseFin'
 import Pizarra from './Pizarra'
 import Movil from './Movil'
+import { HudExamen, SiguienteExamen } from '../HudExamen'
 import { escuchaReto, miembroDe, enviarNota, nivelDelReto, unirse } from '../../lib/rankingClase'
 import { codigoValido, normalizaCodigo } from '../../lib/apodo'
 
@@ -83,7 +84,7 @@ export default function ExamenReto({ codigo: crudo, gameId, title, levels, genRo
   }
 
   if (reto.modo === 'directo') return <>{pageMeta}<Movil {...comun} yo={yo} /></>
-  return marco(<Deberes {...comun} yo={yo} dueno={dueno} />)
+  return <Deberes {...comun} yo={yo} dueno={dueno} marco={marco} pageMeta={pageMeta} />
 }
 
 // Con la sesión iniciada no hay nada que rellenar: entra solo con su nombre
@@ -123,23 +124,26 @@ function useLangL() {
 }
 
 // ── Deberes: el examen, con la nota del profe, y la nota sube al reto ──────
-function Deberes({ codigo, reto, gameId, title, lv, difficulty, genRound, isCorrect, renderQuestion, l, yo, dueno }) {
+function Deberes({ codigo, reto, gameId, title, lv, difficulty, genRound, isCorrect, renderQuestion, l, yo, dueno, marco, pageMeta }) {
   const { tr, localPath } = useLang()
   const n = reto.nPreguntas ?? 10
   const [rondas, setRondas] = useState(null)
   const [i, setI] = useState(0)
   const [fase, setFase] = useState('choose')
-  const [aciertos, setAciertos] = useState(0)
+  const [respuesta, setRespuesta] = useState(null) // la de esta pregunta: algunas correcciones la enseñan
+  const [resultados, setResultados] = useState([]) // [true, false…], las contestadas
+  const aciertos = resultados.filter(Boolean).length
   const [fin, setFin] = useState(null) // respuesta del servidor al acabar
 
-  const empieza = () => { setRondas(Array.from({ length: n }, () => genRound(difficulty))); setI(0); setFase('choose'); setAciertos(0); setFin(null) }
+  const empieza = () => { setRondas(Array.from({ length: n }, () => genRound(difficulty))); setI(0); setFase('choose'); setRespuesta(null); setResultados([]); setFin(null) }
   const responde = a => {
     if (fase !== 'choose') return
-    if (isCorrect(rondas[i], a)) setAciertos(x => x + 1)
+    setRespuesta(a)
+    setResultados(r => [...r, !!isCorrect(rondas[i], a)])
     setFase('result')
   }
   const siguiente = async () => {
-    if (i + 1 < n) { setI(i + 1); setFase('choose'); return }
+    if (i + 1 < n) { setI(i + 1); setFase('choose'); setRespuesta(null); return }
     const nota = Math.round((aciertos / n) * 100)
     setRondas(null)
     setFin({ nota, ...(await enviarNota(codigo, gameId, nota)) })
@@ -147,7 +151,7 @@ function Deberes({ codigo, reto, gameId, title, lv, difficulty, genRound, isCorr
 
   if (fin) {
     const sobre10 = (fin.nota / 10).toLocaleString(undefined, { maximumFractionDigits: 1 })
-    return (
+    return marco(
       <div className={`${caja} text-center space-y-3`}>
         <p className="text-white/45 text-sm">{reto.nombre}</p>
         <p className="text-6xl font-black text-white tabular-nums">{sobre10}<span className="text-2xl text-white/40">/10</span></p>
@@ -160,7 +164,7 @@ function Deberes({ codigo, reto, gameId, title, lv, difficulty, genRound, isCorr
   }
 
   if (!rondas) {
-    return (
+    return marco(
       <div className={`${caja} space-y-4`}>
         <div>
           <p className="text-white/45 text-[11px] font-bold uppercase tracking-widest">🏠 {tr({ es: 'Deberes', en: 'Homework', ca: 'Deures' })} · {tr({ es: 'como', en: 'as', ca: 'com' })} <span className="text-amber-200">{yo.apodo}</span></p>
@@ -177,16 +181,15 @@ function Deberes({ codigo, reto, gameId, title, lv, difficulty, genRound, isCorr
   }
 
   return (
-    <div>
-      <div className="flex items-baseline justify-between mb-2 px-1">
-        <p className="text-white/40 text-xs uppercase tracking-widest truncate">{reto.nombre}</p>
-        <p className="text-white font-bold text-sm tabular-nums">{i + 1}/{n} · {aciertos}</p>
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
+      {pageMeta}
+      <HudExamen titulo={reto.nombre} i={i} total={n} resultados={resultados} corrigiendo={fase === 'result'} salir={{ onClick: () => setRondas(null) }} />
+      <div className="w-full max-w-[480px]">
+        {renderQuestion({ round: rondas[i], phase: fase, answer: respuesta, onAnswer: responde, l, qIndex: i })}
       </div>
-      {renderQuestion({ round: rondas[i], phase: fase, onAnswer: responde, l, qIndex: i })}
       {fase === 'result' && (
-        <button type="button" onClick={siguiente} className="w-full mt-3 py-3 rounded-xl bg-[#EDAE49] text-black font-black">
-          {i + 1 < n ? tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }) : tr({ es: 'Ver mi nota →', en: 'See my mark →', ca: 'Veure la meva nota →' })}
-        </button>
+        <SiguienteExamen ok={resultados[i]} ultima={i + 1 >= n} onClick={siguiente}
+          texto={i + 1 >= n ? tr({ es: 'Ver mi nota →', en: 'See my mark →', ca: 'Veure la meva nota →' }) : undefined} />
       )}
     </div>
   )

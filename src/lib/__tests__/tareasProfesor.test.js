@@ -100,16 +100,19 @@ describe('todos los exámenes mandan aciertos y total al guardar', () => {
       if (t[j] === '}' && --nivel === 0) return t.slice(ini, j + 1)
     }
   }
-  const guardados = ['pages', 'components'].flatMap(carpeta => {
+  // En lib solo está useExamen, el de los exámenes con pantalla propia
+  const guardados = ['pages', 'components', 'lib'].flatMap(carpeta => {
     const dir = new URL(`../../${carpeta}/`, import.meta.url)
-    return readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.jsx')).flatMap(f => {
+    return readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.jsx') || f === 'useExamen.js').flatMap(f => {
       const t = readFileSync(new URL(f, dir), 'utf8')
       return [...t.matchAll(/type: 'examen',\s*game: ('([^']+)'|\w+)/g)].map(m => ({ fichero: `${carpeta}/${f}`, id: m[2] ?? m[1], objeto: objetoDe(t, m.index) }))
     })
   })
 
   it('se encuentran los que hay (si cambia la forma de guardar, hay que mirar este test)', () => {
-    expect(guardados.length).toBeGreaterThanOrEqual(20)
+    expect(guardados.length).toBeGreaterThanOrEqual(14)
+    // Los de mapas, pistas, portadas y tabla periódica guardan a través de useExamen
+    expect(guardados.map(g => g.fichero)).toContain('lib/useExamen.js')
     // Los que se hacen dentro de la página de un juego: NumPath no guardaba nada
     for (const id of ['numpath', 'matematicas', 'linea-temporal', 'juego-fechas']) expect(guardados.map(g => g.id)).toContain(id)
   })

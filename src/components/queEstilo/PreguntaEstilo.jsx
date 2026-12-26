@@ -17,7 +17,7 @@ function Dibujo({ r, it, t }) {
 function Elige({ r, revelado, elegida, onResponder, l, t }) {
   return (
     <>
-      <div className="mx-auto mb-3 w-full max-w-[300px] rounded-xl overflow-hidden border border-white/10 bg-[#0b1226]">
+      <div className="mx-auto mb-3 w-full max-w-[230px] sm:max-w-[300px] rounded-xl overflow-hidden border border-white/10 bg-[#0b1226]">
         <Dibujo r={r} it={r.foto} t={t} />
       </div>
       <div className="grid gap-2">
@@ -46,15 +46,18 @@ function Construye({ r, revelado, elegida, onResponder, l, tr, t }) {
     setSel(s => (s.includes(k) ? s.filter(x => x !== k) : s.length >= N_BUENAS ? s : [...s, k]))
   }
   const lista = sel.length === N_BUENAS
+  // Al corregir quedan las buenas y las que se marcaron: el resto ya no dice nada
+  const piezas = revelado ? r.piezas.filter(k => r.buenas.includes(k) || marcadas.includes(k)) : r.piezas
+  const alto = revelado ? 'h-16 sm:h-20' : r.piezas.length > 6 ? 'h-20 sm:h-28' : 'h-24 sm:h-28'
   return (
     <>
       {revelado && (
-        <div className="mx-auto mb-3 w-full max-w-[260px] rounded-xl overflow-hidden border-2 border-amber-300/60 bg-[#0b1226]">
+        <div className="mx-auto mb-3 w-full max-w-[200px] rounded-xl overflow-hidden border-2 border-amber-300/60 bg-[#0b1226]">
           <img src={`/que-estilo/${fotoEdificio(r)}.webp`} alt={t.aria} className="block w-full h-auto" draggable={false} />
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        {r.piezas.map(k => {
+      <div className={`grid gap-2 ${revelado ? 'grid-cols-3' : r.piezas.length > 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
+        {piezas.map(k => {
           const p = PIEZAS[k]
           const on = marcadas.includes(k)
           const buena = r.buenas.includes(k)
@@ -67,8 +70,8 @@ function Construye({ r, revelado, elegida, onResponder, l, tr, t }) {
               className={`relative rounded-xl border-2 p-1.5 flex flex-col gap-1.5 text-left transition-all active:scale-[0.98] ${tono}`}>
               {/* Foto realista grande (30-nov): a 48 px no se distinguía el rasgo */}
               {p.foto
-                ? <img src={`/que-estilo/${p.foto}.webp`} alt="" className="w-full h-24 sm:h-28 rounded-md object-cover bg-[#0b1226]" draggable={false} />
-                : <span className="w-full h-24 sm:h-28 rounded-md bg-[#0b1226] flex items-center justify-center"><IconoPieza id={k} className="h-20 w-20" /></span>}
+                ? <img src={`/que-estilo/${p.foto}.webp`} alt="" className={`w-full ${alto} rounded-md object-cover bg-[#0b1226]`} draggable={false} />
+                : <span className={`w-full ${alto} rounded-md bg-[#0b1226] flex items-center justify-center`}><IconoPieza id={k} className="h-full max-h-20 w-20" /></span>}
               <span className="min-w-0 px-0.5 text-white text-[13px] font-bold leading-tight">
                 {nombrePieza(k, l)}
                 {revelado && !buena && on && <span className="block text-[11px] font-semibold text-red-300">✗ {estiloDePieza(k, l)}</span>}
@@ -111,7 +114,7 @@ function Empareja({ r, revelado, onResponder, l, t }) {
           <button key={it} disabled={revelado} onClick={() => setSel(s => (s === it ? null : it))}
             className={`rounded-xl border-2 bg-[#0b1226] p-1.5 flex ${edificios ? 'flex-row items-center gap-2' : 'flex-col items-center'} ${tono(it)}`}>
             {/* Las ilustraciones son cuadradas: a 42 % caben los tres edificios y los nombres en la pantalla de un móvil */}
-            <span className={edificios ? 'w-[42%] max-w-[180px] shrink-0' : 'w-full'}><Dibujo r={r} it={it} t={t} /></span>
+            <span className={edificios ? 'w-[42%] max-w-[165px] shrink-0' : 'w-full'}><Dibujo r={r} it={it} t={t} /></span>
             <span className="flex-1 text-white text-[12px] font-bold leading-tight text-center min-h-[2.2em]">
               {pares[it] ? nombreDe(r, pares[it], l) : edificios ? '?' : ''}
               {revelado && !bien(it) && <span className="block text-green-300">{nombreDe(r, it, l)}</span>}

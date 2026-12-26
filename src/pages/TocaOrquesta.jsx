@@ -14,6 +14,7 @@ import { INSTRUMENTOS, NIVELES, ORDEN_NIVELES, SUPERADO, estrellas, nivelAbierto
 import Partitura from '../components/tocaOrquesta/Partitura'
 import PianoPantalla from '../components/tocaOrquesta/PianoPantalla'
 import GameEndScreen from '../components/GameEndScreen'
+import PantallaPartida from '../components/PantallaPartida'
 import OpinionBeta from '../components/OpinionBeta'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -375,7 +376,7 @@ export default function TocaOrquesta() {
 
   const ocupado = estado !== 'listo'
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
+    <PantallaPartida reserva={260} className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
       <div className="w-full max-w-3xl">
         <div className="flex items-center justify-between gap-2 mb-2">
@@ -430,6 +431,6 @@ export default function TocaOrquesta() {
           </div>
         )}
       </div>
-    </div>
+    </PantallaPartida>
   )
 }

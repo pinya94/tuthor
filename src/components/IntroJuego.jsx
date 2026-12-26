@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { ArteJuego } from './arte'
 import { BarrasNivel, IconoDeEmoji, Bombilla } from './Iconos'
 import { nivelDeClave } from '../lib/niveles'
+import { sinEmoji } from '../lib/sinEmoji'
 import { useLang } from '../context/LangContext'
 import PieJuego from './PieJuego'
 
@@ -33,8 +34,6 @@ export function ComoSeJuega({ children }) {
     </div>
   )
 }
-
-const sinEmoji = s => String(s ?? '').replace(/^(?:\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|\u{20E3}|\s)+/u, '')
 
 export function CabeceraJuego({ slug, badge, titulo, sub, className = 'mb-6' }) {
   return (

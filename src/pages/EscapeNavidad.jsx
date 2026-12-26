@@ -15,7 +15,8 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import { Dialogo, Pistas, Aviso, mmss } from '../components/escape/Comun'
+import PantallaPartida from '../components/PantallaPartida'
+import { Dialogo, PedirPista, Pistas, Aviso, mmss } from '../components/escape/Comun'
 import { SALA_COMPONENTE, NOCHE, BOTON_N } from '../components/escape/SalasNavidad'
 import {
   GUIA, PENALIZACION, CARAS, caraElfo, NIVELES, DURACIONES, SALAS, APRENDIDO, pistasSala,
@@ -188,9 +189,14 @@ export default function EscapeNavidad() {
   const SalaActual = sala ? SALA_COMPONENTE[sala.id] : null
   const pistas = sala ? pistasSala(sala.id, e.nivel, e.datos[sala.id]).map(tr) : []
 
+  const ayuda = sala && {
+    pistas, usadas: e.pistas[sala.id] ?? 0, textos: textosPistas,
+    onUsa: () => setE(p => ({ ...p, pistas: { ...p.pistas, [sala.id]: (p.pistas[sala.id] ?? 0) + 1 } })),
+  }
+
   // ── Partida ──
   return (
-    <div className="relative z-10 min-h-[calc(100vh-4rem)] bg-gradient-to-b from-[#0b1530] to-[#13254d] pb-16">
+    <PantallaPartida conMenu ancho={1152} activo={e.fase !== 'resumen'} pantalla={`${e.fase} ${e.sala}`} className="relative z-10 min-h-[calc(100vh-4rem)] bg-gradient-to-b from-[#0b1530] to-[#13254d] pb-16 lg:pb-5">
       {meta}
       <div className="sticky top-0 z-30 bg-[#081026]/95 border-b border-sky-300/20 px-3 py-2">
         <div className="max-w-6xl mx-auto flex items-center gap-3 sm:gap-5">
@@ -237,11 +243,11 @@ export default function EscapeNavidad() {
             <div className="flex items-center gap-3 mb-3">
               <button type="button" className="inline-flex items-center rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5" onClick={() => setE(p => ({ ...p, fase: 'plano', sala: null }))}>← {tr(T2('Plano', 'Plànol'))}</button>
               <h2 className="text-white font-black text-2xl sm:text-4xl">{sala.emoji} {tr(sala.nombre)}</h2>
+              <span className="hidden lg:block ml-auto"><PedirPista {...ayuda} /></span>
             </div>
             <SalaActual key={sala.id} nivel={e.nivel} d={e.datos[sala.id]} lang={l} tr={tr} pistasUsadas={e.pistas[sala.id] ?? 0} onResuelta={resuelta} onFallo={fallo} />
             <Aviso texto={aviso?.texto} />
-            <Pistas pistas={pistas} usadas={e.pistas[sala.id] ?? 0} textos={textosPistas}
-              onUsa={() => setE(p => ({ ...p, pistas: { ...p.pistas, [sala.id]: (p.pistas[sala.id] ?? 0) + 1 } }))} />
+            <Pistas {...ayuda} />
           </>
         )}
 
@@ -285,7 +291,7 @@ export default function EscapeNavidad() {
         <Dialogo key={tr(e.cola.lineas[0][1])} lineas={e.cola.lineas.map(([c, t]) => [c, tr(t)])} nombre={tr(GUIA)} onFin={finCola}
           retrato={cara => <Elfo cara={cara} />} textos={textosDialogo} />
       )}
-    </div>
+    </PantallaPartida>
   )
 }
 

@@ -217,7 +217,7 @@ export default function EscaleraUnidades() {
 
       {/* Teclado */}
       {!isResult && (
-        <div className="flex flex-col items-center gap-2 w-full">
+        <div className="flex flex-col items-center gap-2 w-full max-w-[420px]">
           <Teclado onDigit={anadir} onDot={coma} onBack={borrar} dotLabel={dot} />
           <div className="w-full max-w-[420px]">
             <button onClick={confirmar} disabled={!entrada}

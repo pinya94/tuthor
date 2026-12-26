@@ -7,6 +7,8 @@ const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
 export const REGION_VIEW = {
   europa:  { center: [15, 50],  zoom: 3.5 },
+  africa:  { center: [18, 1],   zoom: 2 },
+  america: { center: [-78, 4],  zoom: 1.55 },
   asia:    { center: [85, 30],  zoom: 2.2 },
 }
 

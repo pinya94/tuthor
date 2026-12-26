@@ -18,3 +18,6 @@ export function redondeaNota(n) {
   const r = Math.round(nota * 100) / 100
   return nota < 5 && r >= 5 ? 4.99 : r
 }
+
+// Un año como se lee: 476, «753 a. C.», «40.000 a. C.»
+export const textoAno = (año, lang) => (año < 0 ? `${año <= -10000 ? miles(-año, lang) : -año} ${{ en: 'BC', ca: 'aC' }[lang] ?? 'a. C.'}` : String(año))

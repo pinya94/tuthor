@@ -80,7 +80,7 @@ export default function RankingClaseFin({ game, score }) {
 
   if (!mio) {
     return (
-      <div className="mt-5 rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-3 text-left">
+      <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-3 text-left">
         {abierto ? (
           <>
             <p className="text-white font-black text-sm mb-2">🏆 {tr({ es: 'Ranking de tu clase', en: 'Your class ranking', ca: 'Rànquing de la teva classe' })}</p>
@@ -99,7 +99,7 @@ export default function RankingClaseFin({ game, score }) {
   const yo = filas?.findIndex(f => f.pid === mio.pid) ?? -1
   const top = filas?.slice(0, 5) ?? []
   return (
-    <div className="mt-5 rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] p-3 text-left">
+    <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] p-3 text-left">
       <div className="flex items-baseline justify-between gap-2 mb-2">
         <p className="text-white font-black text-sm truncate">🏆 {mio.nombre}</p>
         <p className="text-white/40 text-[11px] shrink-0">{tr({ es: 'como', en: 'as', ca: 'com' })} <b className="text-amber-200">{mio.apodo}</b></p>

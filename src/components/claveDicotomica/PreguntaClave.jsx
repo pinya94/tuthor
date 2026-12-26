@@ -37,28 +37,28 @@ export default function PreguntaClave({ ronda, revelado, onResponder }) {
       {/* La ficha del ser vivo: la imagen grande manda (30-nov); los rasgos
           escritos siguen ahí porque la clave pregunta cosas que no se ven en
           una foto (si mama leche, si pone huevos). La leyenda no dice el grupo. */}
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] overflow-hidden mb-3">
-        <div className="relative w-full h-52 sm:h-60 bg-black/30 overflow-hidden">
+      <div className={`rounded-2xl bg-[#0b1226] border border-white/[0.08] overflow-hidden mb-3 ${terminado ? 'flex items-stretch' : ''}`}>
+        <div className={`relative bg-black/30 overflow-hidden ${terminado ? 'w-36 sm:w-44 min-h-24 sm:min-h-28 shrink-0' : 'w-full h-44 sm:h-60'}`}>
           {sinImagen
             ? <span className="absolute inset-0 grid place-items-center text-7xl">{ser.emoji ?? '🔍'}</span>
             : <><img src={imagenSer(ronda.ser)} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60" draggable={false} />
-              <img src={imagenSer(ronda.ser)} alt={nombreSer(ronda, l)} className="relative w-full h-full object-contain" draggable={false}
+              <img src={imagenSer(ronda.ser)} alt={nombreSer(ronda, l)} className={`${terminado ? 'absolute inset-0' : 'relative'} w-full h-full object-contain`} draggable={false}
                 onError={() => setSinImagen(true)} /></>}
           <span className="absolute bottom-1.5 right-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[9.5px] text-white/85">{tr({ es: 'Imagen hecha con IA', en: 'AI-made image', ca: 'Imatge feta amb IA' })}</span>
         </div>
-        <div className="p-3">
+        <div className={terminado ? 'px-3 py-2 self-center' : 'p-3'}>
           <p className="text-white font-black text-lg leading-tight">{nombreSer(ronda, l)}</p>
           <p className="text-white/70 text-[13.5px] leading-snug mt-0.5">{rasgosSer(ronda, l)}</p>
         </div>
       </div>
 
-      <ol className="space-y-1.5 mb-3">
+      <ol className={terminado ? 'space-y-1 mb-2' : 'space-y-1.5 mb-3'}>
         {filas.map((p, i) => {
           const dada = hechos[i]
           const mal = dada !== undefined && dada !== p.resp
           const pendiente = dada === undefined || (fallo >= 0 && i > fallo)
           return (
-            <li key={p.nodo} className={`rounded-xl border px-3 py-2 text-[13px] flex items-start justify-between gap-3 ${mal ? 'border-red-400/50 bg-red-500/10' : pendiente ? 'border-white/10 bg-white/[0.02] opacity-70' : 'border-green-500/30 bg-green-500/[0.07]'}`}>
+            <li key={p.nodo} className={`rounded-xl border px-3 ${terminado ? 'py-1 sm:py-1.5' : 'py-1.5 sm:py-2'} text-[13px] flex items-start justify-between gap-3 ${mal ? 'border-red-400/50 bg-red-500/10' : pendiente ? 'border-white/10 bg-white/[0.02] opacity-70' : 'border-green-500/30 bg-green-500/[0.07]'}`}>
               <span className="text-white/80 leading-snug">{pregunta(p.nodo, l)}</span>
               <span className="shrink-0 font-black text-[12.5px]">
                 {mal && <span className="text-red-300 line-through mr-1.5">{dada === 'si' ? SI : NO}</span>}
@@ -81,7 +81,7 @@ export default function PreguntaClave({ ronda, revelado, onResponder }) {
           </div>
         </div>
       ) : (
-        <div className={`rounded-2xl border p-3 text-center ${acierto ? 'border-green-400/60 bg-green-500/15' : 'border-white/15 bg-white/[0.04]'}`}>
+        <div className={`rounded-2xl border px-3 py-2 sm:py-3 text-center flex sm:block items-baseline justify-center gap-2 ${acierto ? 'border-green-400/60 bg-green-500/15' : 'border-white/15 bg-white/[0.04]'}`}>
           <p className="text-white/45 text-[11px] font-bold uppercase tracking-wide">{acierto ? tr({ es: '¡Clasificado!', en: 'Classified!', ca: 'Classificat!' }) : tr({ es: 'Su grupo era', en: 'Its group was', ca: 'El seu grup era' })}</p>
           <p className="text-white font-black text-xl">{nombreGrupo(ronda.grupo, l)}</p>
         </div>

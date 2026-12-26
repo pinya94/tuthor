@@ -24,6 +24,8 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import PieJuego from '../components/PieJuego'
 import SEOHead from '../components/SEOHead'
 import PentagramaSVG from '../components/PentagramaSVG'
@@ -503,7 +505,7 @@ export default function PentagramaPath() {
 
     if (pausado) {
       return (
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+        <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
           <div className="max-w-md w-full text-center">
             <span className="text-6xl block mb-3">⏸️</span>
             <h2 className="text-2xl font-black text-white mb-1">
@@ -556,13 +558,13 @@ export default function PentagramaPath() {
               {tr({ es: '🚪 Abandonar partida', en: '🚪 Abandon run', ca: '🚪 Abandonar partida' })}
             </button>
           </div>
-        </div>
+        </PantallaPartida>
       )
     }
 
     if (bonusOpen) {
       return (
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+        <PantallaPartida centrado className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
           <div className="max-w-md w-full text-center">
             <span className="text-6xl block mb-3">🎁</span>
             <h2 className="text-2xl font-black text-white mb-1">
@@ -586,38 +588,15 @@ export default function PentagramaPath() {
               ))}
             </div>
           </div>
-        </div>
+        </PantallaPartida>
       )
     }
 
     return (
       <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-3">
-          <button onClick={salir} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-            {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-          </button>
-          <div className="text-sm text-white/50 flex items-center gap-3">
-            <span className="text-white font-bold">🔥 {tr({ es: 'Survivor', en: 'Survivor', ca: 'Survivor' })}</span>
-            <span className="tabular-nums text-white/40">
-              {tr({ es: 'Nv.', en: 'Lv.', ca: 'Nv.' })}{stage.nivel} · ♩={stage.tempoBPM}
-            </span>
-            <button onClick={pausar} className="text-white/50 hover:text-white/80 text-lg leading-none transition-colors" aria-label="Pausa">
-              ⏸️
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex gap-0.5">
-            {Array.from({ length: FAILS_LIMIT }).map((_, i) => (
-              <span key={i} className={`text-sm ${i < vidas ? 'text-red-400' : 'text-white/10'}`}>❤</span>
-            ))}
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            {survStreak >= 3 && <span className="text-amber-400 font-bold">🔥 x{survStreak}</span>}
-            <span className="text-white font-black tabular-nums">{survScore}</span>
-          </div>
-        </div>
+        <HudPartida titulo={`${tr({ es: 'Nivel', en: 'Level', ca: 'Nivell' })} ${stage.nivel} · ♩=${stage.tempoBPM}`} puntos={survScore} racha={survStreak}
+          extra={<Vidas quedan={vidas} de={FAILS_LIMIT} />} onTerminar={finishSurvivor}
+          reloj={<button type="button" onClick={pausar} className="text-white/60 hover:text-white transition-colors" aria-label={tr({ es: 'Pausa', en: 'Pause', ca: 'Pausa' })}>⏸️</button>} icono="" />
 
         <div className="flex justify-center gap-2 mb-2 h-3">
           {[0, 1, 2, 3].map(i => (

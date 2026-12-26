@@ -28,6 +28,8 @@ export function conBarraLateral(pathname) {
   if (m) return CURSOS.includes(m[1]) // /juegos/eso, /juegos/eso/lengua… sí; un juego, no
   // El aula de una clase sí; el editor de exámenes y el reto proyectado, no
   if (/^\/profesor\/clase\//.test(p)) return true
+  // El examen de cálculo y su práctica cuelgan de /estudiar
+  if (/^\/estudiar\/matematicas\/[^/]+\/(examen|jugar)$/.test(p)) return false
   return /^\/(estudiar|recursos|info)(\/|$)/.test(p)
 }
 export function useConBarraLateral() {

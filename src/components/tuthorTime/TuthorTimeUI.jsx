@@ -19,7 +19,7 @@ function Marcador({ pos, color, etiqueta, abajo = false }) {
 // La línea del tiempo con uno o dos marcadores (lo enviado y lo real).
 export function LineaEras({ año, real, etiquetaAño, etiquetaReal, tr }) {
   return (
-    <div className="pt-6 pb-6">
+    <div className={real === undefined ? 'pt-6' : 'py-6'}>
       {/* Los nombres de las eras van dentro de la barra: así las etiquetas de
           los marcadores (arriba y abajo) nunca los pisan. */}
       <div className="relative h-8">
@@ -53,11 +53,11 @@ export function SelectorAnio({ digitos, ac, onDigitos, onAc, onEnviar, tr, desha
     return () => window.removeEventListener('keydown', onKey)
   }, [digitos, ac, deshabilitado, onDigitos, onAc, onEnviar])
 
-  const tecla = 'h-12 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:bg-white/20 text-white text-xl font-black transition-colors select-none'
+  const tecla = 'h-11 sm:h-12 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:bg-white/20 text-white text-xl font-black transition-colors select-none'
   return (
     <div>
-      <div className="flex items-center justify-center gap-2 mb-3">
-        <span className={`text-5xl font-black tabular-nums tracking-tight ${digitos ? 'text-white' : 'text-white/20'}`}>{digitos || '0000'}</span>
+      <div className="flex items-center justify-center gap-2 mb-2 sm:mb-3">
+        <span className={`text-4xl sm:text-5xl font-black tabular-nums tracking-tight ${digitos ? 'text-white' : 'text-white/20'}`}>{digitos || '0000'}</span>
         <button type="button" onClick={() => onAc(!ac)}
           className={`px-2.5 py-1.5 rounded-lg text-sm font-black border transition-colors ${ac ? 'bg-amber-500/20 border-amber-400/60 text-amber-300' : 'bg-white/[0.05] border-white/15 text-white/70'}`}>
           {ac ? tr({ es: 'a.C.', en: 'BC', ca: 'aC' }) : tr({ es: 'd.C.', en: 'AD', ca: 'dC' })}

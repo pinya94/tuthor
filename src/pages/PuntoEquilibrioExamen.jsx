@@ -1,12 +1,17 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
+import ArteExamen from '../components/ArteExamen'
+import CampoRespuesta from '../components/CampoRespuesta'
+import { HudExamen, SiguienteExamen } from '../components/HudExamen'
+import PreguntaOpciones from '../components/PreguntaOpciones'
+import RespuestaExamen from '../components/RespuestaExamen'
+import ResultadoExamen from '../components/ResultadoExamen'
+import { useExamen } from '../lib/useExamen'
 import SEOHead from '../components/SEOHead'
 
 // ── Examen: Punto de Equilibrio ──────────────────────────────────────────────
@@ -141,78 +146,26 @@ function generarPregunta(rangos) {
   return generarConceptual()
 }
 
-function calificacion(aciertos, lang) {
-  const en = lang === 'en', ca = lang === 'ca'
-  if (aciertos >= 9)  return { label: en ? 'Outstanding' : ca ? 'Excel·lent'  : 'Sobresaliente', color: 'text-green-400'  }
-  if (aciertos >= 7)  return { label: en ? 'Good'        : ca ? 'Notable'     : 'Notable',       color: 'text-blue-400'   }
-  if (aciertos === 6) return { label: en ? 'Fair'        : ca ? 'Bé'          : 'Bien',          color: 'text-yellow-300' }
-  if (aciertos === 5) return { label: en ? 'Pass'        : ca ? 'Suficient'   : 'Suficiente',    color: 'text-orange-400' }
-  return                     { label: en ? 'Fail'        : ca ? 'Insuficient' : 'Insuficiente',  color: 'text-red-400'    }
-}
-
 export default function PuntoEquilibrioExamen() {
   const location = useLocation()
   const { lang, tr, localPath } = useLang()
-  const { user } = useAuth()
-
   const backPath = location.state?.backPath
 
+  const ex = useExamen({ id: 'punto-equilibrio', total: EXAM_TOTAL })
   const [nivelSel, setNivelSel] = useState(null)
-  const [idx, setIdx] = useState(0)
   const [pregunta, setPregunta] = useState(null)
-  const [inputVal, setInputVal] = useState('')
-  const [seleccion, setSeleccion] = useState(null)
-  const [resuelto, setResuelto] = useState(false)
-  const [acierto, setAcierto] = useState(false)
-  const [aciertos, setAciertos] = useState(0)
-  const [historial, setHistorial] = useState([])
-  const [fase, setFase] = useState('nivel') // nivel | jugando | resultado
-  const savedRef = useRef(false)
+  const [mala, setMala] = useState(null) // la opción que ha elegido, si no era
 
   function empezar(nivel) {
-    setNivelSel(nivel)
-    setIdx(0); setAciertos(0); setHistorial([])
-    setPregunta(generarPregunta(RANGOS[nivel]))
-    setInputVal(''); setSeleccion(null); setResuelto(false); setAcierto(false)
-    setFase('jugando')
-    savedRef.current = false
-  }
-
-  function responderCalculaQ() {
-    if (resuelto || inputVal === '') return
-    const ok = Number(inputVal) === pregunta.respuesta
-    resolver(ok)
-  }
-
-  function resolver(ok) {
-    if (resuelto) return
-    setAcierto(ok)
-    setResuelto(true)
-    if (ok) setAciertos(a => a + 1)
-    setHistorial(h => [...h, { passed: ok }])
+    ex.reinicia()
+    setNivelSel(nivel); setMala(null)
+    setPregunta(nivel && generarPregunta(RANGOS[nivel]))
   }
 
   function siguiente() {
-    if (idx + 1 >= EXAM_TOTAL) {
-      guardarResultado()
-      setFase('resultado')
-    } else {
-      setIdx(i => i + 1)
-      setPregunta(generarPregunta(RANGOS[nivelSel]))
-      setInputVal(''); setSeleccion(null); setResuelto(false); setAcierto(false)
-    }
-  }
-
-  function guardarResultado() {
-    if (!user || savedRef.current) return
-    savedRef.current = true
-    const score = aciertos * 100
-    const passed = aciertos >= 5
-    saveActivity(user.uid, {
-      type: 'examen', game: 'punto-equilibrio', category: 'punto-equilibrio',
-      score, aciertos, total: EXAM_TOTAL, passed, timeSpent: 0, coinsEarned: Math.min(aciertos * 20, 200),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
+    ex.sigue()
+    setMala(null)
+    if (!ex.ultima) setPregunta(generarPregunta(RANGOS[nivelSel]))
   }
 
   const seoTitle = tr({ es: 'Examen: Punto de Equilibrio', en: 'Break-Even Point Exam', ca: 'Examen: Punt d\'Equilibri' })
@@ -224,7 +177,7 @@ export default function PuntoEquilibrioExamen() {
   const backTo = backPath ? localPath(backPath) : localPath('/estudiar/economia')
 
   // ── SELECTOR DE NIVEL ─────────────────────────────────────────────────────
-  if (fase === 'nivel') {
+  if (!pregunta) {
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
         <SEOHead title={seoTitle} description={seoDesc} path="/examen/punto-equilibrio" lang={lang} />
@@ -254,186 +207,63 @@ export default function PuntoEquilibrioExamen() {
     )
   }
 
-  // ── RESULTADO ─────────────────────────────────────────────────────────────
-  if (fase === 'resultado') {
-    const aprobado = aciertos >= 5
-    const cal = calificacion(aciertos, lang)
+  const titulo = `${tr({ es: 'Punto de Equilibrio', en: 'Break-Even Point', ca: 'Punt d’Equilibri' })} · ${tr(NIVEL_LABEL[nivelSel])}`
+  const meta = <SEOHead title={seoTitle} description={seoDesc} path="/examen/punto-equilibrio" lang={lang} />
+
+  // ── RESULTADO ──────────────────────────────────────────────────────────────
+  if (ex.acabado) {
     return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
-            <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : tr({ es: 'Suspenso', en: 'Failed', ca: 'Suspès' })}
-            </div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{EXAM_TOTAL}</p>
-            <p className="text-white/40 text-sm mb-3">{tr({ es: 'Punto de Equilibrio', en: 'Break-Even Point', ca: 'Punt d\'Equilibri' })} · {tr(NIVEL_LABEL[nivelSel])}</p>
-            <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
-              <span className="text-amber-400 text-sm">💰</span>
-              <span className="text-amber-400 font-black text-sm">+{Math.min(aciertos * 20, 200)}</span>
-              <span className="text-amber-400/60 text-xs">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</span>
-            </div>
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-3 font-semibold">{tr({ es: 'Detalle', en: 'Detail', ca: 'Detall' })}</p>
-            <div className="flex gap-2 flex-wrap">
-              {historial.map((h, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold ${
-                  h.passed ? 'bg-green-400/20 border-green-400 text-green-400' : 'bg-red-400/20 border-red-400 text-red-400'
-                }`}>{i + 1}</div>
-              ))}
-            </div>
-          </div>
-
-          <button onClick={() => empezar(nivelSel)}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
-          </button>
-          <button onClick={() => setFase('nivel')} className="w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {tr({ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' })}
-          </button>
-          <Link to={backTo} className="block text-center w-full py-2 text-white/30 hover:text-white/60 text-sm transition-colors">
-            <DondeVuelve to={backTo} />
-          </Link>
-        </div>
-      </div>
+      <>
+        {meta}
+        <ResultadoExamen id="punto-equilibrio" titulo={titulo} resultados={ex.resultados} actividad={ex.acabado}
+          dibujo={<ArteExamen id="punto-equilibrio" emoji="🏭" />} onRepetir={() => empezar(nivelSel)} acciones={[
+            { label: tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' }), onClick: () => empezar(null) },
+            { label: <DondeVuelve to={backTo} />, to: backTo },
+          ]} />
+      </>
     )
   }
 
-  // ── JUGANDO ───────────────────────────────────────────────────────────────
-  if (!pregunta) return null
+  // ── JUGANDO ────────────────────────────────────────────────────────────────
+  const { tipo, cf, p, cvu, vendidas } = pregunta
+  const bien = ex.resultados[ex.i]
+  const caso = tipo === 'calcula-q' ? tr({
+    es: `Una empresa tiene unos costes fijos de ${cf} €. Cada unidad se vende a ${p} € y cuesta ${cvu} € producirla.`,
+    en: `A company has fixed costs of €${cf}. Each unit sells for €${p} and costs €${cvu} to produce.`,
+    ca: `Una empresa té uns costos fixos de ${cf} €. Cada unitat es ven a ${p} € i costa ${cvu} € produir-la.`,
+  }) : tipo === 'beneficio' ? tr({
+    es: `Costes fijos: ${cf} €. Precio: ${p} €/ud. Coste variable: ${cvu} €/ud. Este mes ha vendido ${vendidas} unidades.`,
+    en: `Fixed costs: €${cf}. Price: €${p}/unit. Variable cost: €${cvu}/unit. This month it sold ${vendidas} units.`,
+    ca: `Costos fixos: ${cf} €. Preu: ${p} €/ut. Cost variable: ${cvu} €/ut. Aquest mes ha venut ${vendidas} unitats.`,
+  }) : null
+  const cuestion = tipo === 'calcula-q' ? tr({ es: '¿Cuántas unidades debe vender para cubrir costes?', en: 'How many units must it sell to break even?', ca: 'Quantes unitats ha de vendre per cobrir costos?' })
+    : tipo === 'beneficio' ? tr({ es: '¿Gana, pierde o ni gana ni pierde?', en: 'Profit, loss, or break-even?', ca: 'Guanya, perd o ni guanya ni perd?' })
+    : tr(pregunta.pregunta)
+  const enunciado = <>{caso && <p className="text-white/70 font-normal text-[15px] leading-relaxed mb-2">{caso}</p>}{cuestion}</>
+  const RESULTADOS = [['gana', { es: 'Gana', en: 'Profit', ca: 'Guanya' }], ['pierde', { es: 'Pierde', en: 'Loss', ca: 'Perd' }], ['ninguno', { es: 'Ni gana ni pierde', en: 'Break-even', ca: 'Ni guanya ni perd' }]]
+  const buena = tipo === 'beneficio' ? RESULTADOS.findIndex(([r]) => r === pregunta.respuesta) : pregunta.correcta
+  const elige = k => { if (k !== buena) setMala(k); ex.contesta(k === buena) }
+  const explicacion = pregunta.explicacion && tr(pregunta.explicacion)
 
   return (
-    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-lg mx-auto w-full">
-      <div className="flex items-center justify-between mb-3">
-        <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-        </Link>
-        <span className="text-white/40 text-sm font-bold">🏭 {idx + 1}/{EXAM_TOTAL}</span>
-      </div>
-
-      <div className="mb-4">
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-300" style={{ width: `${(idx / EXAM_TOTAL) * 100}%` }} />
-        </div>
-        <div className="flex gap-1.5 mt-2">
-          {historial.map((h, i) => (
-            <div key={i} className={`h-1.5 flex-1 rounded-full ${h.passed ? 'bg-green-400' : 'bg-red-400'}`} />
-          ))}
-          <div className="h-1.5 flex-1 rounded-full bg-white/30" />
-          {Array.from({ length: EXAM_TOTAL - historial.length - 1 }).map((_, i) => (
-            <div key={`p-${i}`} className="h-1.5 flex-1 rounded-full bg-white/10" />
-          ))}
-        </div>
-      </div>
-
-      <div className={`flex-1 flex flex-col justify-center rounded-2xl border-2 p-5 transition-all duration-200 ${
-        resuelto ? (acierto ? 'border-green-400 bg-green-500/10' : 'border-red-400 bg-red-500/10') : 'border-white/10 bg-white/5'
-      }`}>
-        {pregunta.tipo === 'calcula-q' && (
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
+      {meta}
+      <HudExamen titulo={titulo} i={ex.i} total={ex.total} resultados={ex.resultados} corrigiendo={ex.resuelta} salir={{ to: backTo }} />
+      <div className="w-full max-w-[480px]">
+        {tipo === 'calcula-q' ? (
           <>
-            <p className="text-emerald-400 text-xs font-black uppercase tracking-widest text-center mb-3">{tr({ es: 'Calcula Q', en: 'Calculate Q', ca: 'Calcula Q' })}</p>
-            <p className="text-white/70 text-center text-sm leading-relaxed mb-5">
-              {tr({
-                es: `Una empresa tiene unos costes fijos de ${pregunta.cf} €. Cada unidad se vende a ${pregunta.p} € y cuesta ${pregunta.cvu} € producirla.`,
-                en: `A company has fixed costs of €${pregunta.cf}. Each unit sells for €${pregunta.p} and costs €${pregunta.cvu} to produce.`,
-                ca: `Una empresa té uns costos fixos de ${pregunta.cf} €. Cada unitat es ven a ${pregunta.p} € i costa ${pregunta.cvu} € produir-la.`,
-              })}
-            </p>
-            <p className="text-white font-bold text-center mb-4">{tr({ es: '¿Cuántas unidades debe vender para cubrir costes?', en: 'How many units must it sell to break even?', ca: 'Quantes unitats ha de vendre per cobrir costos?' })}</p>
-            <div className="flex gap-2 max-w-xs mx-auto w-full">
-              <input
-                type="number"
-                inputMode="numeric"
-                autoFocus
-                value={inputVal}
-                disabled={resuelto}
-                onChange={e => setInputVal(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && responderCalculaQ()}
-                placeholder={tr({ es: 'Unidades', en: 'Units', ca: 'Unitats' })}
-                className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-center font-black text-xl tabular-nums focus:outline-none focus:border-emerald-400"
-              />
-              {!resuelto && (
-                <button onClick={responderCalculaQ} disabled={inputVal === ''}
-                  className="px-5 py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
-                  ✓
-                </button>
-              )}
-            </div>
+            <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 py-3.5 sm:px-5 sm:py-4 mb-3 text-white font-bold text-lg leading-snug">{enunciado}</div>
+            {ex.resuelta
+              ? <RespuestaExamen bien={bien} respuesta={tr({ es: `${pregunta.respuesta} unidades`, en: `${pregunta.respuesta} units`, ca: `${pregunta.respuesta} unitats` })} />
+              : <CampoRespuesta key={ex.i} numero onEnviar={v => ex.contesta(Number(v) === pregunta.respuesta)} placeholder={tr({ es: 'Unidades', en: 'Units', ca: 'Unitats' })} />}
+            {ex.resuelta && explicacion && <p className="mt-3 rounded-xl px-3.5 py-2.5 bg-white/5 border border-white/10 text-white/80 text-sm leading-relaxed">💡 {explicacion}</p>}
           </>
-        )}
-
-        {pregunta.tipo === 'beneficio' && (
-          <>
-            <p className="text-emerald-400 text-xs font-black uppercase tracking-widest text-center mb-3">{tr({ es: 'Beneficio o pérdida', en: 'Profit or loss', ca: 'Benefici o pèrdua' })}</p>
-            <p className="text-white/70 text-center text-sm leading-relaxed mb-5">
-              {tr({
-                es: `Costes fijos: ${pregunta.cf} €. Precio: ${pregunta.p} €/ud. Coste variable: ${pregunta.cvu} €/ud. Este mes ha vendido ${pregunta.vendidas} unidades.`,
-                en: `Fixed costs: €${pregunta.cf}. Price: €${pregunta.p}/unit. Variable cost: €${pregunta.cvu}/unit. This month it sold ${pregunta.vendidas} units.`,
-                ca: `Costos fixos: ${pregunta.cf} €. Preu: ${pregunta.p} €/ut. Cost variable: ${pregunta.cvu} €/ut. Aquest mes ha venut ${pregunta.vendidas} unitats.`,
-              })}
-            </p>
-            <p className="text-white font-bold text-center mb-4">{tr({ es: '¿Gana, pierde o ni gana ni pierde?', en: 'Profit, loss, or break-even?', ca: 'Guanya, perd o ni guanya ni perd?' })}</p>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: 'gana', label: tr({ es: 'Gana', en: 'Profit', ca: 'Guanya' }) },
-                { id: 'pierde', label: tr({ es: 'Pierde', en: 'Loss', ca: 'Perd' }) },
-                { id: 'ninguno', label: tr({ es: 'Ni gana ni pierde', en: 'Break-even', ca: 'Ni guanya ni perd' }) },
-              ].map(op => (
-                <button key={op.id} disabled={resuelto} onClick={() => { setSeleccion(op.id); resolver(op.id === pregunta.respuesta) }}
-                  className={`py-3 px-2 border text-sm font-bold rounded-xl transition-all ${
-                    resuelto
-                      ? op.id === pregunta.respuesta ? 'bg-green-500/20 border-green-400 text-green-400'
-                      : op.id === seleccion ? 'bg-red-500/20 border-red-400 text-red-400'
-                      : 'bg-white/5 border-white/10 text-white/30'
-                      : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
-                  }`}>
-                  {op.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {pregunta.tipo === 'conceptual' && (
-          <>
-            <p className="text-emerald-400 text-xs font-black uppercase tracking-widest text-center mb-3">{tr({ es: 'Sensibilidad', en: 'Sensitivity', ca: 'Sensibilitat' })}</p>
-            <p className="text-white font-bold text-center mb-5">{tr(pregunta.pregunta)}</p>
-            <div className="flex flex-col gap-2">
-              {tr(pregunta.opciones).map((op, i) => (
-                <button key={i} disabled={resuelto} onClick={() => { setSeleccion(i); resolver(i === pregunta.correcta) }}
-                  className={`py-3 px-4 border text-sm font-bold rounded-xl transition-all text-left ${
-                    resuelto
-                      ? i === pregunta.correcta ? 'bg-green-500/20 border-green-400 text-green-400'
-                      : i === seleccion ? 'bg-red-500/20 border-red-400 text-red-400'
-                      : 'bg-white/5 border-white/10 text-white/30'
-                      : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
-                  }`}>
-                  {op}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {resuelto && pregunta.explicacion && (
-          <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 mt-4">
-            <p className="text-white/50 text-xs uppercase tracking-widest font-semibold mb-1">{tr({ es: 'Explicación', en: 'Explanation', ca: 'Explicació' })}</p>
-            <p className="text-white/70 text-sm leading-relaxed">{tr(pregunta.explicacion)}</p>
-          </div>
+        ) : (
+          <PreguntaOpciones pregunta={enunciado} opciones={tipo === 'beneficio' ? RESULTADOS.map(([, t]) => tr(t)) : tr(pregunta.opciones)} columnas={tipo === 'beneficio' ? 'grid-cols-3' : 'grid-cols-1'}
+            buena={ex.resuelta ? buena : null} malas={mala === null ? [] : [mala]} onElegir={elige} explicacion={explicacion} />
         )}
       </div>
-
-      {resuelto && (
-        <button onClick={siguiente}
-          className="w-full mt-4 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black rounded-2xl transition-all">
-          {idx + 1 >= EXAM_TOTAL
-            ? tr({ es: 'Terminar y ver monedas →', en: 'Finish & see coins →', ca: 'Acabar i veure monedes →' })
-            : tr({ es: 'Siguiente pregunta →', en: 'Next question →', ca: 'Següent pregunta →' })}
-        </button>
-      )}
+      {ex.resuelta && <SiguienteExamen ok={bien} ultima={ex.ultima} onClick={siguiente} />}
     </div>
   )
 }

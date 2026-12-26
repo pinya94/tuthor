@@ -7,12 +7,11 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { nuevoMazo, posicionCorrecta } from '../lib/menorAMayor'
 import GameEndScreen from '../components/GameEndScreen'
+import { HudPartida, Vidas } from '../components/RitmoPartida'
+import PantallaPartida from '../components/PantallaPartida'
 import SEOHead from '../components/SEOHead'
 import TimelineBoard from '../components/TimelineBoard'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { Corazon } from '../components/Iconos'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -196,34 +195,15 @@ export default function MenorAMayor() {
 
   // ── JUGANDO ───────────────────────────────────────────────────────────────
   const restantes = pending.length + 1
-  const progreso = Math.round((colocadas / CARTAS) * 100)
 
   return (
-    <div className="relative z-10 flex flex-col" style={{ height: 'calc(100dvh - 4rem)' }}>
+    <PantallaPartida lleno className="relative z-10 flex flex-col h-[var(--hueco,calc(100dvh-4rem))]">
       {seo && <SEOHead title={seo.title} description={seo.desc} path={seo.path} lang={lang} />}
 
-      {/* HEADER */}
-      <div className="flex items-center justify-between px-4 sm:px-8 py-2 shrink-0 border-b border-white/10 bg-black/20">
-        <div className="flex items-center gap-1.5">
-          {Array.from({ length: MAX_VIDAS }).map((_, i) => (
-            <Corazon key={i} className={`w-6 h-6 transition-all ${i < vidas ? '' : 'opacity-20 grayscale'}`} />
-          ))}
-        </div>
-        <div className="text-center">
-          <p className="text-white font-black text-lg sm:text-xl leading-none">{score} pts</p>
-          <p className="text-white/30 text-xs">{colocadas} {tr({ es: 'ordenadas', en: 'ordered', ca: 'ordenades' })}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-white/50 text-sm font-semibold">{restantes} {tr({ es: 'restantes', en: 'remaining', ca: 'restants' })}</p>
-          <div className="w-16 h-1.5 bg-white/10 rounded-full mt-1 ml-auto overflow-hidden">
-            <div className="h-full bg-sky-500 rounded-full transition-all duration-500" style={{ width: `${progreso}%` }} />
-          </div>
-        </div>
-      </div>
-
-      <div className="px-4 sm:px-8 pt-2 shrink-0 flex items-start justify-between gap-2">
-        <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={empezar} racha={vidas === MAX_VIDAS ? colocadas : 0} />
-        <TerminarPartida onTerminar={() => terminar(score, colocadas)} className="mt-2" />
+      <div className="shrink-0 flex justify-center px-3 pt-2 border-b border-white/10 bg-black/20">
+        <HudPartida ajuste={false} niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={empezar} puntos={score} racha={vidas === MAX_VIDAS ? colocadas : 0}
+          extra={<Vidas quedan={vidas} de={MAX_VIDAS} />} icono="" reloj={tr({ es: `Quedan ${restantes}`, en: `${restantes} left`, ca: `En queden ${restantes}` })}
+          onTerminar={() => terminar(score, colocadas)} />
       </div>
 
       <TimelineBoard
@@ -236,6 +216,6 @@ export default function MenorAMayor() {
         getReveal={it => it.decimal}
         getBadge={it => ({ text: tr(TIPO_LABEL[it.tipo]), cls: 'text-sky-300 bg-sky-500/10 border-sky-500/30' })}
       />
-    </div>
+    </PantallaPartida>
   )
 }

@@ -291,7 +291,7 @@ export default function Microscopio() {
         </>
       ) : (
         <div className="w-full rounded-2xl border border-white/[0.08] bg-[#141b2e] p-1.5 mb-3"
-          style={{ maxWidth: `min(600px, calc((100dvh - 22rem) * ${aspectoCelula(round.tipo).toFixed(3)}))` }}>
+          style={{ maxWidth: `min(440px, calc((100dvh - 22rem) * ${aspectoCelula(round.tipo).toFixed(3)}))` }}>
           {/* El ancho sale también del alto libre (y de la proporción de cada
               ilustración: la animal es apaisada, la vegetal casi cuadrada):
               así la explicación de debajo cabe en el móvil sin bajar. */}
@@ -325,10 +325,10 @@ export default function Microscopio() {
       )}
 
       {/* Ya no se pasa por la pantalla de inicio: lo que se mira se cambia aquí */}
-      <button type="button" onClick={() => startGame(esPrep ? 'celula' : 'prep', nivel)}
+      {!isResult && <button type="button" onClick={() => startGame(esPrep ? 'celula' : 'prep', nivel)}
         className="mt-6 px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors">
         {T(esPrep ? 'fCelula' : 'fPrep', l)} →
-      </button>
+      </button>}
     </div>
   )
 }

@@ -17,17 +17,17 @@ function Monta({ r, revelado, elegida, onResponder, l }) {
   const ok = revelado && elegida === r.bueno
   return (
     <>
-      <div className="rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 py-3 mb-3">
-        <p className="text-white/50 text-xs text-center">{enunciado(r, l)}</p>
+      <div className={`rounded-2xl bg-[#0b1226] border border-white/[0.08] px-3 ${revelado ? 'py-2 mb-2' : 'py-3 mb-3'}`}>
+        {!revelado && <p className="text-white/50 text-xs text-center">{enunciado(r, l)}</p>}
         <p className="text-white font-black text-lg leading-snug text-center mb-2">{tx(sn.sig, l)}</p>
         <div className="flex justify-center items-center gap-4">
           <div className="text-center">
-            <SenalPieza marco={marco} simbolo={simbolo} className="w-32 h-32 block" />
+            <SenalPieza marco={marco} simbolo={simbolo} className={`${revelado ? 'w-24 h-24' : 'w-32 h-32'} block mx-auto`} />
             {revelado && !ok && <p className="text-red-300 text-xs font-bold mt-1">{tx({ es: 'Tu señal ✗', en: 'Your sign ✗', ca: 'El teu senyal ✗' }, l)}</p>}
           </div>
           {revelado && !ok && (
             <div className="text-center">
-              <Senal id={sn.id} className="w-32 h-32 block" />
+              <Senal id={sn.id} className="w-24 h-24 block mx-auto" />
               <p className="text-green-300 text-xs font-bold mt-1">{tx({ es: 'Así es', en: 'This is it', ca: 'Així és' }, l)}</p>
             </div>
           )}
@@ -60,7 +60,13 @@ function Monta({ r, revelado, elegida, onResponder, l }) {
   )
 }
 
-function Clasifica({ r, revelado, onResponder, l }) {
+function Porque({ r, elegida, l, className = 'mt-3' }) {
+  return <p className={`${className} text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10`}>💡 {explicacion(r, l, elegida)}</p>
+}
+
+// Al corregir, el porqué sale donde estaban las señales por colocar: así las
+// casillas no se mueven y nada se va por debajo de la pantalla
+function Clasifica({ r, revelado, elegida, onResponder, l }) {
   const [puestas, setPuestas] = useState({}) // id de señal → tipo elegido
   const [activa, setActiva] = useState(r.senales[0])
   const colocar = tipo => {
@@ -74,13 +80,13 @@ function Clasifica({ r, revelado, onResponder, l }) {
   return (
     <>
       <p className="text-white font-bold text-center mb-2 leading-snug">{enunciado(r, l)}</p>
-      <div className="flex justify-center gap-2 mb-3 min-h-[4.5rem]">
+      {revelado ? <Porque r={r} elegida={elegida} l={l} className="mb-3 min-h-[4.5rem]" /> : <div className="flex justify-center gap-2 mb-3 min-h-[4.5rem]">
         {r.senales.filter(i => !puestas[i]).map(i => (
           <button key={i} onClick={() => setActiva(i)} className={`rounded-xl p-1 transition-all ${activa === i ? 'bg-white/20 ring-2 ring-amber-300 scale-110' : 'bg-white/5'}`}>
             <Senal id={i} className="w-14 h-14 block" />
           </button>
         ))}
-      </div>
+      </div>}
       <div className={`grid gap-2 ${r.clases.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {r.clases.map(t => {
           const dentro = r.senales.filter(i => puestas[i] === t)
@@ -109,9 +115,9 @@ export default function PreguntaSenal({ ronda, revelado, elegida, onResponder })
   return (
     <div className="w-full">
       {ronda.tipo === 'clasifica'
-        ? <Clasifica r={ronda} revelado={revelado} onResponder={onResponder} l={l} />
+        ? <Clasifica r={ronda} revelado={revelado} elegida={elegida} onResponder={onResponder} l={l} />
         : <Monta r={ronda} revelado={revelado} elegida={elegida} onResponder={onResponder} l={l} />}
-      {revelado && <p className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {explicacion(ronda, l, elegida)}</p>}
+      {revelado && ronda.tipo !== 'clasifica' && <Porque r={ronda} elegida={elegida} l={l} />}
     </div>
   )
 }

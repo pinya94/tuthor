@@ -36,10 +36,10 @@ function Trazo({ e, color, ancho, opacidad = 1, onToca }) {
   )
 }
 
-function Mapa({ r, children }) {
+function Mapa({ r, children, bajo = false }) {
   const { center, scale, atlas, tierras } = regionDe(r).mapa
   return (
-    <div className="w-full aspect-[5/4] rounded-xl overflow-hidden bg-[#0e2a47]">
+    <div className={`w-full aspect-[5/4] rounded-xl overflow-hidden bg-[#0e2a47] ${bajo ? 'lg:aspect-[3/2]' : 'lg:aspect-[4/3]'}`}>
       <ComposableMap projection="geoMercator" projectionConfig={{ center, scale }} width={800} height={640} style={{ width: '100%', height: '100%' }}>
         <Base atlas={atlas} tierras={tierras} />
         {children}
@@ -128,7 +128,7 @@ function Vertiente({ r, revelado, elegida, onResponder, tr, l }) {
   const valor = revelado ? (elegida ?? {}) : donde
   return (
     <>
-      <Mapa r={r}>
+      <Mapa r={r} bajo>
         {visibles.map(e => <Trazo key={e.id} e={e} color={AZUL} opacidad={r.rios.includes(e.id) ? 1 : 0.2} />)}
         {/* Si un nombre cae cerca de otro ya puesto (Ródano y Po), baja una línea */}
         {r.rios.map((id, i) => {
@@ -150,7 +150,7 @@ function Vertiente({ r, revelado, elegida, onResponder, tr, l }) {
       <div className={`grid gap-2 mt-3 ${r.vertientes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {r.vertientes.map(v => (
           <button key={v} type="button" disabled={revelado} onClick={() => { if (rio) { setDonde(d => ({ ...d, [rio]: v })); setRio(null) } }}
-            className={`min-h-[84px] rounded-xl border-2 border-dashed p-2 text-left ${CAJAS[Object.keys(regionDe(r).vertientes).indexOf(v) % CAJAS.length]}`}>
+            className={`min-h-[66px] sm:min-h-[84px] rounded-xl border-2 border-dashed p-2 text-left ${CAJAS[Object.keys(regionDe(r).vertientes).indexOf(v) % CAJAS.length]}`}>
             <span className="block text-white/70 text-[11px] font-black uppercase tracking-wide mb-1">{tx(regionDe(r).vertientes[v], l)}</span>
             {r.rios.filter(id => valor[id] === v).map(id => {
               const ok = elemento(id).vertiente === v

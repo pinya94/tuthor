@@ -19,7 +19,7 @@ const FORZADA = VARIANTES.find(v => v === new URLSearchParams(window.location.se
 const INSERTADO = estaInsertado()
 
 // Reserva el sitio: si no, «Jugar de nuevo» saltaría justo al ir a pulsarlo
-const HUECO = 'mt-3 sm:mt-4 min-h-[10.5rem] sm:min-h-[9.5rem]'
+const HUECO = 'min-h-[10.5rem] sm:min-h-[9.5rem]'
 
 // actividad: lo que se guardará, igual que lo recibe saveActivity
 export default function InvitaRegistro({ actividad }) {

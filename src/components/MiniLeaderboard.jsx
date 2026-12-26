@@ -96,7 +96,7 @@ export default function MiniLeaderboard({ game, score, yo, onRegistro }) {
 
   return (
     <>
-      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 mt-5 text-left">
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-left">
         <p className="flex items-center gap-1.5 text-white/50 text-xs uppercase tracking-widest font-semibold mb-3">
           <Trofeo className="w-4 h-4" />{label}
         </p>
@@ -135,7 +135,7 @@ export default function MiniLeaderboard({ game, score, yo, onRegistro }) {
 
       {showAll && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setShowAll(false)}>
-          <div className="bg-gray-900 border border-white/10 rounded-2xl p-6 w-full max-w-sm max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 border border-white/10 rounded-2xl p-6 w-full max-w-sm max-h-[calc(80vh/var(--zoom,1))] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-white font-black text-lg"><Trofeo className="w-5 h-5" />{label}</p>
               <button type="button" onClick={() => setShowAll(false)} className="text-white/60 hover:text-white transition-colors text-sm p-2 -m-2">{tr({ es: 'Cerrar', en: 'Close', ca: 'Tancar' })}</button>

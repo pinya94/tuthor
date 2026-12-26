@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { responder, escuchaColeccion, posiciones, ERRORES } from '../../lib/rankingClase'
 import { NotaProfe } from './ExamenReto'
+import PantallaPartida from '../PantallaPartida'
 
 const caja = 'rounded-2xl bg-[#141b2e] border border-white/[0.08] p-5 text-center'
 
@@ -38,7 +39,8 @@ export default function Movil({ codigo, reto, isCorrect, renderQuestion, l, yo }
       <p className="text-white text-sm font-black shrink-0">{yo.apodo} · <span className="text-amber-300 tabular-nums">{total.toLocaleString()}</span></p>
     </div>
   )
-  const marco = hijo => <div className="relative z-10 max-w-xl mx-auto px-3 py-4">{cabecera}{hijo}</div>
+  // Con el reloj en marcha, la pregunta entera a la vista
+  const marco = (hijo, pregunta = false) => <PantallaPartida conMenu activo={pregunta} pantalla={dir.i} className="relative z-10 max-w-xl mx-auto px-3 py-4">{cabecera}{hijo}</PantallaPartida>
 
   if (dir.estado === 'sala' || dir.i < 0) {
     return marco(
@@ -76,7 +78,7 @@ export default function Movil({ codigo, reto, isCorrect, renderQuestion, l, yo }
   }
 
   // Pregunta (una por clave: su reloj empieza al llegar a este móvil)
-  return marco(<PreguntaMovil key={dir.i} {...{ ronda, mia, T, dir, reto, contesta, renderQuestion, l, tr }} />)
+  return marco(<PreguntaMovil key={dir.i} {...{ ronda, mia, T, dir, reto, contesta, renderQuestion, l, tr }} />, !mia)
 }
 
 // El reloj del móvil puede ir desfasado del servidor: la cuenta atrás

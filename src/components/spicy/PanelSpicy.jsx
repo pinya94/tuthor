@@ -76,7 +76,7 @@ export default function PanelSpicy({ panel, partida: p, historia, nota, onAccion
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60" onClick={onCerrar}>
       <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={TITULO[panel]} onClick={e => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-x border-white/15 bg-[#0f1629] px-4 pb-6 outline-none">
+        className="w-full max-w-lg max-h-[calc(82dvh/var(--zoom,1))] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-x border-white/15 bg-[#0f1629] px-4 pb-6 outline-none">
         <div className="sticky top-0 bg-[#0f1629] flex items-center justify-between py-3 z-10">
           <p className="text-white font-black text-lg">{TITULO[panel]}</p>
           <button type="button" onClick={onCerrar} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-bold">{tr({ es: 'Volver', en: 'Back', ca: 'Tornar' })}</button>

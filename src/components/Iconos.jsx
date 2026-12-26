@@ -256,7 +256,7 @@ export function BarrasNivel({ n, total = 3, className = '' }) {
 }
 
 // Anillo de nota: cuánto de `total` se ha acertado, con el número en medio.
-export function AnilloNota({ valor, total = 10, className = '' }) {
+export function AnilloNota({ valor, total = 10, texto = valor, className = '' }) {
   const r = 42
   const c = 2 * Math.PI * r
   const pct = Math.max(0, Math.min(1, valor / total))
@@ -264,9 +264,9 @@ export function AnilloNota({ valor, total = 10, className = '' }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
       <circle cx="50" cy="50" r={r} stroke="#FFFFFF" strokeOpacity=".08" strokeWidth="8" fill="none" />
-      <circle cx="50" cy="50" r={r} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
-        strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 50 50)" />
-      <text x="50" y="57" fontSize="26" fontWeight="900" fill="#FFFFFF" textAnchor="middle" fontFamily="inherit">{valor}</text>
+      {pct > 0 && <circle cx="50" cy="50" r={r} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
+        strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 50 50)" />}
+      <text x="50" y="57" fontSize="26" fontWeight="900" fill="#FFFFFF" textAnchor="middle" fontFamily="inherit">{texto}</text>
       <text x="50" y="72" fontSize="10" fontWeight="700" fill="#FFFFFF" fillOpacity=".45" textAnchor="middle" fontFamily="inherit">/ {total}</text>
     </svg>
   )
@@ -277,6 +277,7 @@ export function AnilloNota({ valor, total = 10, className = '' }) {
 // pinta — la etiqueta de texto ya dice qué es.
 const DE_EMOJI = {
   '✅': Acierto, '✔️': Acierto, '✔': Acierto,
+  '❌': Fallo,
   '⏱️': Reloj, '⏱': Reloj, '⏰': Reloj, '🕐': Reloj, '⌛': Reloj, '⏳': Reloj,
   '🔥': Racha,
   '🎯': Diana,

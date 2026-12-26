@@ -13,17 +13,15 @@
  *               se puede hacer tipo test o montando la frase con piezas.
  */
 import DondeVuelve from './DondeVuelve'
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { examRoute } from '../lib/exams'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
-import CoinsAnimation from './CoinsAnimation'
 import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
-import InvitaRegistro from './InvitaRegistro'
 import { ordenOpciones } from '../lib/ordenOpciones'
 import { tituloExamenMC, descExamenMC } from '../lib/seoTitulos'
 import EjemplosExamen from './EjemplosExamen'
@@ -35,12 +33,15 @@ import EnviarClase from './EnviarClase'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
 import { PreguntaTest } from './reto/PreguntaTest'
+import PreguntaOpciones from './PreguntaOpciones'
+import { HudExamen, SiguienteExamen } from './HudExamen'
+import ResultadoExamen from './ResultadoExamen'
 import ConAmigos from './reto/ConAmigos'
-import { generadorTest, esCorrectaTest, nivelesDeTest } from '../lib/retoTest'
+import { generadorTest, esCorrectaTest, indiceCorrecto, nivelesDeTest } from '../lib/retoTest'
 
 const TOTAL      = 10
 const PARA_APROBAR = 5
-const MAX_ERRORS = 2
+const INTENTOS = 2 // en cada pregunta
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function shuffle(arr) {
@@ -62,47 +63,6 @@ function correctText(q, lang) {
   return typeof q.correcta === 'number' ? get(q.opciones, lang)[q.correcta] : get(q.correcta, lang)
 }
 
-function calificacion(aciertos, tr) {
-  if (aciertos >= 9) return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), color: 'text-green-400' }
-  if (aciertos >= 7) return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }), color: 'text-blue-400' }
-  if (aciertos === 6) return { label: tr({ es: 'Bien', en: 'Fair', ca: 'Bé' }), color: 'text-yellow-300' }
-  if (aciertos === 5) return { label: tr({ es: 'Suficiente', en: 'Pass', ca: 'Suficient' }), color: 'text-orange-400' }
-  return { label: tr({ es: 'Insuficiente', en: 'Fail', ca: 'Insuficient' }), color: 'text-red-400' }
-}
-
-// ── Sub-componentes ───────────────────────────────────────────────────────────
-function QuestionCard({ pregunta, emoji }) {
-  return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-col items-center gap-4 text-center">
-      <span className="text-6xl leading-none">{emoji}</span>
-      <p className="text-white font-bold text-lg leading-snug">{pregunta}</p>
-    </div>
-  )
-}
-
-function ChoiceButtons({ opciones, onSelect, disabled, correcta, revealed }) {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {opciones.map(op => {
-        const isCorrect = op === correcta
-        const base = 'py-3 px-3 rounded-xl font-bold text-sm transition-all border-2 text-center'
-        const style = revealed
-          ? isCorrect
-            ? `${base} bg-green-500/20 border-green-400 text-green-400`
-            : `${base} bg-white/5 border-white/10 text-white/30`
-          : disabled
-            ? `${base} bg-white/5 border-white/10 text-white/30`
-            : `${base} bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/40 cursor-pointer`
-        return (
-          <button key={op} onClick={() => !disabled && onSelect(op)} className={style} disabled={disabled}>
-            {op}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameId, otroExamen }) {
   const { lang, tr, localPath } = useLang()
@@ -121,28 +81,26 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
 
   // ── Estado ────────────────────────────────────────────────────────────────
   const [nivelSel, setNivelSel]   = useState(nivelInicial || null)
+  const [vez, setVez]             = useState(0)    // cada repetición son otras preguntas
   const [idx, setIdx]             = useState(0)
-  const [aciertos, setAciertos]   = useState(0)
-  const [historial, setHistorial] = useState([])
-  const [fase, setFase]           = useState('jugando')   // 'jugando' | 'coins' | 'resultado'
+  const [resultados, setResultados] = useState([])  // [true, false…], las contestadas
+  const [fase, setFase]           = useState('jugando')   // 'jugando' | 'resultado'
   const [acabado, setAcabado]     = useState(null) // lo que se guarda, también si se registra al acabar
-  const [errores, setErrores]     = useState(0)
-  const [feedback, setFeedback]   = useState(null)
-  const [resuelto, setResuelto]   = useState(false)
-  const [revealed, setRevealed]   = useState(false)
-  const [showExplicacion, setShowExplicacion] = useState(false)
+  const [malas, setMalas]         = useState([])   // las que ha probado en esta pregunta y no eran
+  const aciertos = resultados.filter(Boolean).length
+  const resuelta = resultados.length > idx
   const startRef                  = useRef(null)
   // Generador de preguntas para los retos: uno por examen, sin repetir
   const retoGen = useMemo(() => generadorTest(nivelInfo), [nivelInfo])
 
   const pool = useMemo(() => {
     if (!nivelSel) return []
-    startRef.current = Date.now()
     // Cada pregunta lleva además el orden en que se enseñan sus opciones (ver
     // lib/ordenOpciones.js: los bancos suelen escribir la correcta la primera).
     return shuffle(nivelInfo[nivelSel].pool()).slice(0, TOTAL)
       .map(q => ({ ...q, orden: ordenOpciones(get(q.opciones, 'es').length) }))
-  }, [nivelSel])
+  }, [nivelSel, vez])
+  useEffect(() => { if (nivelSel) startRef.current = Date.now() }, [nivelSel, vez])
 
   // Las preguntas del JSON-LD salen del temario COMPLETO, no de `pool`.
   //
@@ -202,62 +160,35 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
     questions={schemaQuestions}
     teaches={teaches} />
 
-  function resetQ() {
-    setErrores(0); setFeedback(null)
-    setResuelto(false); setRevealed(false); setShowExplicacion(false)
-  }
-
-  function resetAll() {
-    setIdx(0); setAciertos(0); setHistorial([])
-    setFase('jugando'); setNivelSel(null); resetQ()
+  function repetir(nivel) {
+    setIdx(0); setResultados([]); setMalas([]); setFase('jugando'); setNivelSel(nivel); setVez(v => v + 1)
   }
 
   // ── Handlers ──────────────────────────────────────────────────────────────
-  function handleChoice(op) {
-    if (resuelto) return
-    const q       = pool[idx]
-    const correcta = correctText(q, lang)
-    if (op === correcta) {
-      const newAciertos = aciertos + 1
-      setAciertos(newAciertos)
-      setHistorial(h => [...h, { passed: true }])
-      setFeedback({ ok: true, msg: `✅ ${correcta}` })
-      setResuelto(true)
-      setShowExplicacion(true)
-    } else {
-      const newErr = errores + 1
-      setErrores(newErr)
-      if (newErr >= MAX_ERRORS) {
-        setHistorial(h => [...h, { passed: false }])
-        setFeedback({ ok: false, msg: tr({ es: `La respuesta era: ${correcta}`, en: `The answer was: ${correcta}`, ca: `La resposta era: ${correcta}` }) })
-        setResuelto(true); setRevealed(true); setShowExplicacion(true)
-      } else {
-        setFeedback({ ok: false, msg: tr({ es: 'Incorrecto — inténtalo de nuevo', en: 'Incorrect — try again', ca: 'Incorrecte — torna-ho a intentar' }) })
-        setTimeout(() => setFeedback(null), 1400)
-      }
-    }
+  function elegir(k) {
+    if (resuelta) return
+    const q = pool[idx]
+    if (q.orden[k] === indiceCorrecto(q)) return setResultados(r => [...r, true])
+    setMalas(m => [...m, k])
+    if (malas.length + 1 >= INTENTOS) setResultados(r => [...r, false])
   }
 
-  function siguiente(currentAciertos) {
-    if (idx + 1 >= pool.length) {
-      // Guardar resultado en Firebase si hay usuario autenticado
-      const timeSpent = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
-      // El score es el PORCENTAJE de aciertos, como en MechanicExam. No va a
-      // rankings ni récords (en activity.js son solo para type === 'juego'), y
-      // la nota del profesor sale de aciertos, total y paraAprobar.
-      const score  = Math.round((currentAciertos / pool.length) * 100)
-      const passed = currentAciertos >= PARA_APROBAR
-      const actividad = {
-        type: 'examen', game: gameId, category: gameId, score, passed, timeSpent, coinsEarned: aciertos * 20,
-        aciertos: currentAciertos, total: pool.length, paraAprobar: PARA_APROBAR,
-      }
-      setAcabado(actividad)
-      trackFin('examen', gameId, { score, level: nivelSel ?? '' })
-      if (user) saveActivity(user.uid, { ...actividad, userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
-      setFase('coins')
-    } else {
-      setIdx(i => i + 1); resetQ()
+  function siguiente() {
+    if (idx + 1 < pool.length) { setIdx(i => i + 1); setMalas([]); return }
+    // Guardar resultado en Firebase si hay usuario autenticado
+    const timeSpent = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0
+    // El score es el PORCENTAJE de aciertos, como en MechanicExam. No va a
+    // rankings ni récords (en activity.js son solo para type === 'juego'), y
+    // la nota del profesor sale de aciertos, total y paraAprobar.
+    const score = Math.round((aciertos / pool.length) * 100)
+    const actividad = {
+      type: 'examen', game: gameId, category: gameId, score, passed: aciertos >= PARA_APROBAR, timeSpent, coinsEarned: aciertos * 20,
+      aciertos, total: pool.length, paraAprobar: PARA_APROBAR,
     }
+    setAcabado(actividad)
+    trackFin('examen', gameId, { score, level: nivelSel ?? '' })
+    if (user) saveActivity(user.uid, { ...actividad, userName: user.displayName, userPhoto: user.photoURL }).catch(() => {})
+    setFase('resultado')
   }
 
   // ── RETO DE CLASE (?reto=CODIGO): deberes o partida en directo ──────────
@@ -320,141 +251,38 @@ export default function ExamenMC({ titulo, emoji, nivelInfo, backFallback, gameI
     )
   }
 
-  // ── PANTALLA: COINS ANIMATION ─────────────────────────────────────────────
-  if (fase === 'coins') {
-    return <CoinsAnimation coins={Math.min(aciertos * 20, 200)} onDone={() => setFase('resultado')} />
-  }
-
   // ── PANTALLA: RESULTADO ───────────────────────────────────────────────────
   if (fase === 'resultado') {
-    const aprobado = aciertos >= PARA_APROBAR
-    const cal      = calificacion(aciertos, tr)
-    const coins    = Math.min(aciertos * 20, 200) // = coinsEarned guardado y animado
     return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+      <>
         {pageMeta}{quizSchema}
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
-            <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? tr({ es: 'Aprobado', en: 'Passed', ca: 'Aprovat' }) : tr({ es: 'Suspenso', en: 'Failed', ca: 'Suspès' })}
-            </div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{pool.length}</p>
-            <p className="text-white/40 text-sm mb-3">{tituloStr} · {get(nivelInfo[nivelSel].label, lang)}</p>
-            <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
-              <span className="text-amber-400 text-sm">💰</span>
-              <span className="text-amber-400 font-black text-sm">+{coins}</span>
-              <span className="text-amber-400/60 text-xs">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</span>
-            </div>
-          </div>
-
-          {user === null && acabado && <InvitaRegistro actividad={acabado} />}
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5 mt-4">
-            <p className="text-white/50 text-xs uppercase tracking-widest mb-3 font-semibold">
-              {tr({ es: 'Detalle', en: 'Detail', ca: 'Detall' })}
-            </p>
-            <div className="flex gap-2 flex-wrap">
-              {historial.map((h, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold
-                  ${h.passed ? 'bg-green-400/20 border-green-400 text-green-400' : 'bg-red-400/20 border-red-400 text-red-400'}`}>
-                  {i + 1}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <button onClick={resetAll}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
-          </button>
-          <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            <DondeVuelve to={backTo} />
-          </Link>
-          <DescubreTuthor id={gameId} className="mt-4" />
-        </div>
-      </div>
+        <ResultadoExamen id={gameId} titulo={`${tituloStr} · ${get(nivelInfo[nivelSel].label, lang)}`} resultados={resultados} actividad={acabado}
+          dibujo={<ArteExamen id={gameId} emoji={emoji} />}
+          onRepetir={() => repetir(nivelSel)} acciones={[
+            Object.keys(nivelInfo).length > 1 && { label: tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' }), onClick: () => repetir(null) },
+            { label: <DondeVuelve to={backTo} />, to: backTo },
+          ].filter(Boolean)} />
+      </>
     )
   }
 
   // ── PANTALLA: JUGANDO ─────────────────────────────────────────────────────
-  const q          = pool[idx]
+  const q = pool[idx]
   if (!q) return null
-  const pregunta   = get(q.pregunta, lang)
-  const opciones   = q.orden.map(i => get(q.opciones, lang)[i])
-  const correcta   = correctText(q, lang)
-  const explicacion = get(q.explicacion, lang)
+  const opciones = q.orden.map(i => get(q.opciones, lang)[i])
 
   return (
-    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-lg mx-auto w-full">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-3 sm:px-4 py-4">
       {pageMeta}
-      {/* Cabecera */}
-      <div className="flex items-center justify-between mb-3">
-        <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-        </Link>
-        <span className="text-white/40 text-sm font-bold">{emoji} {tituloStr} · {idx + 1}/{pool.length}</span>
+      <HudExamen titulo={`${tr({ es: 'Examen', en: 'Exam', ca: 'Examen' })} · ${tituloStr}`} i={idx} total={pool.length} resultados={resultados} corrigiendo={resuelta} salir={{ to: backTo }} />
+      <div className="w-full max-w-[480px]">
+        <PreguntaOpciones key={idx} emoji={q.emoji} pregunta={get(q.pregunta, lang)} opciones={opciones} onElegir={elegir}
+          malas={malas} buena={resuelta ? q.orden.indexOf(indiceCorrecto(q)) : null} explicacion={get(q.explicacion, lang)}
+          aviso={malas.length
+            ? tr({ es: '✗ Esa no es. Te queda otro intento.', en: '✗ Not that one. You have one more try.', ca: '✗ Aquesta no és. Et queda un altre intent.' })
+            : tr({ es: 'Dos intentos por pregunta', en: 'Two tries per question', ca: 'Dos intents per pregunta' })} />
       </div>
-
-      {/* Barra de progreso */}
-      <div className="mb-4">
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-300"
-            style={{ width: `${(idx / pool.length) * 100}%` }} />
-        </div>
-        <div className="flex gap-1.5 mt-2">
-          {historial.map((h, i) => (
-            <div key={i} className={`h-1.5 flex-1 rounded-full ${h.passed ? 'bg-green-400' : 'bg-red-400'}`} />
-          ))}
-          <div className="h-1.5 flex-1 rounded-full bg-white/30" />
-          {Array.from({ length: pool.length - historial.length - 1 }).map((_, i) => (
-            <div key={`p-${i}`} className="h-1.5 flex-1 rounded-full bg-white/10" />
-          ))}
-        </div>
-      </div>
-
-      {/* Contenido */}
-      <div className="flex-1 flex flex-col gap-4">
-        <QuestionCard pregunta={pregunta} emoji={q.emoji} />
-
-        {feedback && (
-          <div className={`text-center py-2 px-4 rounded-xl text-sm font-bold
-            ${feedback.ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-            {feedback.msg}
-          </div>
-        )}
-
-        <ChoiceButtons
-          opciones={opciones}
-          onSelect={handleChoice}
-          disabled={!!feedback || resuelto}
-          correcta={correcta}
-          revealed={revealed || resuelto}
-        />
-
-        {showExplicacion && (
-          <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3">
-            <p className="text-white/50 text-xs uppercase tracking-widest font-semibold mb-1">
-              {tr({ es: 'Explicación', en: 'Explanation', ca: 'Explicació' })}
-            </p>
-            <p className="text-white/70 text-sm leading-relaxed">{explicacion}</p>
-          </div>
-        )}
-
-        {resuelto && (
-          <button onClick={() => siguiente(aciertos)}
-            className="w-full py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black rounded-2xl transition-all">
-            {idx + 1 >= pool.length
-              ? tr({ es: 'Terminar y ver monedas →', en: 'Finish & see coins →', ca: 'Acabar i veure monedes →' })
-              : tr({ es: 'Siguiente pregunta →', en: 'Next question →', ca: 'Següent pregunta →' })}
-          </button>
-        )}
-
-        <p className="text-white/20 text-xs text-center">
-          {errores}/{MAX_ERRORS} {tr({ es: 'errores', en: 'errors', ca: 'errors' })}
-        </p>
-      </div>
+      {resuelta && <SiguienteExamen ok={resultados[idx]} ultima={idx + 1 >= pool.length} onClick={siguiente} />}
     </div>
   )
 }

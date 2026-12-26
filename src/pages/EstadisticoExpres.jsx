@@ -11,8 +11,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import BarChart from '../components/BarChart'
-import SelectorNivel from '../components/SelectorNivel'
-import TerminarPartida from '../components/TerminarPartida'
+import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
@@ -274,31 +273,12 @@ export default function EstadisticoExpres() {
 
   if (!ronda) return <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)]"><p className="text-white/30">...</p></div>
 
-  const timerPct = Math.min(100, (timeLeft / dif.time) * 100)
-  const timerColor = timeLeft > dif.time * 0.35 ? 'bg-green-400' : timeLeft > dif.time * 0.15 ? 'bg-yellow-400' : 'bg-red-500 animate-pulse'
   const cardBorder = feedback === 'correct' ? 'border-green-400 bg-green-500/10' : feedback === 'wrong' ? 'border-red-400 bg-red-500/10' : 'border-white/10 bg-white/5'
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
-      <div className="flex items-center justify-between mb-2">
-        <TerminarPartida onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
-        <div className="flex items-center gap-3 text-sm text-white/50">
-          <span className="text-white font-bold tabular-nums">📊 {score}</span>
-          {racha >= 2 && <span className="text-amber-400 font-bold">🔥 {racha}</span>}
-        </div>
-      </div>
-
-      <SelectorNivel puntos={score} niveles={NIVELES_HUD} nivel={difId} onCambiar={startGame} racha={racha} />
-
-      <div className="mb-3">
-        <div className="flex justify-between text-xs text-white/40 mb-1">
-          <span>{tr({ es: 'Tiempo', en: 'Time', ca: 'Temps' })}</span>
-          <span className={`font-bold tabular-nums ${timeLeft <= dif.time * 0.15 ? 'text-red-400' : ''}`}>{timeLeft}s</span>
-        </div>
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className={`h-full rounded-full transition-all duration-1000 ${timerColor}`} style={{ width: `${timerPct}%` }} />
-        </div>
-      </div>
+      <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={score} racha={racha}
+        restante={timeLeft} total={dif.time} onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
 
       <div className={`flex-1 flex flex-col justify-center rounded-2xl border-2 p-5 transition-all duration-200 ${cardBorder}`}>
         <p className="text-sky-400 text-xs font-black uppercase tracking-widest text-center mb-1">
