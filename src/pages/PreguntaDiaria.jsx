@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getDailyStatus, saveDailyChallenge } from '../lib/activity'
 import { getDesafioDeHoy } from '../data/preguntasDiarias'
-import { PAISES, NOMBRES_PAISES, NOMBRES_PAISES_EN } from '../data/paises'
+import { PAISES } from '../data/paises'
+import { buscaPais, nombrePais, sugierePaises } from '../lib/nombresPaises'
 import AuthModal from '../components/AuthModal'
 import JuegoDelDia from '../components/JuegoDelDia'
 import CombinaNumeros from '../components/CombinaNumeros'
@@ -28,17 +29,9 @@ function GeoInput({ value, onChange, onSubmit, disabled, useEnglish }) {
   const [focused, setFocused] = useState(false)
   const [hlIdx, setHlIdx]     = useState(-1)
   const ref = useRef(null)
-  const lista = useEnglish ? NOMBRES_PAISES_EN : NOMBRES_PAISES
+  const { lang } = useLang()
 
-  function normalize(s) {
-    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-  }
-
-  const filtered = useMemo(() => {
-    if (!value || value.length < 1) return []
-    const norm = normalize(value)
-    return lista.filter(n => normalize(n).includes(norm)).slice(0, 5)
-  }, [value, lista])
+  const filtered = useMemo(() => sugierePaises(value, lang, 5), [value, lang])
 
   function select(name) {
     onChange(name); setFocused(false); setHlIdx(-1)
@@ -293,15 +286,15 @@ export default function PreguntaDiaria({ embedded = false }) {
   async function handleGeoSubmit(val) {
     const nombreInput = val || geoInput
     if (answered) return
-    const paisResp = PAISES.find(p => p.nombre === nombreInput)
+    const paisResp = buscaPais(nombreInput)
     if (!paisResp) {
       setGeoFeedback({ ok: false, msg: ca ? 'País no reconegut' : en ? 'Country not recognised' : 'País no reconocido' })
       setTimeout(() => setGeoFeedback(null), 1200)
       return
     }
-    if (nombreInput === paisHoy.nombre) {
+    if (paisResp.nombre === paisHoy.nombre) {
       setAnswered(true)
-      setGeoFeedback({ ok: true, msg: `🎉 ${ca ? '' : '¡'}${paisHoy.nombre}!` })
+      setGeoFeedback({ ok: true, msg: `🎉 ${ca ? '' : '¡'}${nombrePais(paisHoy, lang)}!` })
       if (user) {
         const saved = await saveDailyChallenge(user.uid, true)
         if (saved) { setStreak(s => s + 1); triggerCoins() }
@@ -317,7 +310,7 @@ export default function PreguntaDiaria({ embedded = false }) {
         setGeoPistaIdx(i => i + 1)
       } else {
         setAnswered(true)
-        setGeoFeedback({ ok: false, msg: ca ? `Era ${paisHoy.nombre}` : en ? `It was ${paisHoy.nombre}` : `Era ${paisHoy.nombre}` })
+        setGeoFeedback({ ok: false, msg: `${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${nombrePais(paisHoy, lang)}` })
         if (user) saveDailyChallenge(user.uid, false)
       }
     }, 1000)
