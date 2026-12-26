@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { IconoIntro } from '../components/IntroJuego'
 import { useLocation } from 'react-router-dom'
 import { getEventosPorCategoria, calcularMargen, margenDeFecha, EXAMENES_HISTORIA } from '../data/historiaEvents'
@@ -17,6 +17,7 @@ import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
 import { Vidas } from '../components/RitmoPartida'
 import { useGuardaExamen } from '../lib/useExamen'
 import { miles, textoAno } from '../lib/numeros'
+import { temaPedido } from '../lib/topicCatalog'
 
 // ── PANTALLA INTRO ─────────────────────────────────────────────────────────
 function Intro({ examen, eventos, margen, onStart }) {
@@ -26,7 +27,7 @@ function Intro({ examen, eventos, margen, onStart }) {
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-lg w-full">
         {/* Header */}
-        <PortadaExamen id="linea-temporal" path="/examen/historia" arte="tuthor-time" soloMateria titulo={examen.titulo || lt(examen, 'nombre')} sub={lt(examen, 'descripcion')}
+        <PortadaExamen id="linea-temporal" path="/examen/historia" arte="tuthor-time" soloMateria titulo={lt(examen, 'nombre')} sub={lt(examen, 'descripcion')}
           datos={[{ es: `${eventos.length} fechas`, en: `${eventos.length} dates`, ca: `${eventos.length} dates` }]} />
 
         {/* Reglas */}
@@ -74,18 +75,22 @@ const DIF = {
 }
 
 // ── COMPONENTE PRINCIPAL ───────────────────────────────────────────────────
+// El tema y el nivel van en la dirección; sin ellos, los Grandes hitos. Otro tema
+// u otro nivel es otro examen: la key lo empieza de cero.
 export default function ExamenJuego() {
+  const { search, state } = useLocation()
+  const { tema, nivel } = temaPedido(search, 'historia', 'juego-fechas')
+  const examen = EXAMENES_HISTORIA.find(e => e.id === tema) ?? EXAMENES_HISTORIA[0]
+  return <Examen key={`${tema}-${nivel}`} examen={examen} nivel={nivel ?? examen.niveles[0]}
+    volverA={state?.backPath || (tema ? `/estudiar/historia/${tema}` : '/estudiar/historia')} />
+}
+
+function Examen({ examen, nivel, volverA }) {
   const { lang, tr, localPath, lt } = useLang()
-  const location = useLocation()
-  // Acceso directo a la URL (enlace compartido, buscador): sin state del
-  // picker, se usa un examen por defecto en vez de dejar la página en
-  // blanco (antes hacía navigate(-1), que no lleva a ningún sitio real).
-  const examen = location.state?.examen || EXAMENES_HISTORIA[0]
-  const nivel = location.state?.nivel || examen.niveles[0]
-  const volver = localPath(location.state?.backPath || '/estudiar/historia')
+  const volver = localPath(volverA)
 
   const [jugando, setJugando] = useState(false)
-  const [eventos, setEventos] = useState([])
+  const [eventos] = useState(() => getEventosPorCategoria(examen.id, nivel))
   const [i, setI] = useState(0)
   const [respuestas, setRespuestas] = useState([]) // { año, diff, dentro, puntos }, una por fecha
   const [ac, setAc] = useState(false) // el año que se escribe es a. C.
@@ -94,8 +99,6 @@ export default function ExamenJuego() {
   const margenExamen = calcularMargen(examen.id, nivel)
   const margen = eventos[i] ? margenDeFecha(eventos[i].año, margenExamen) : margenExamen // el de esta fecha
   useGuardaExamen(acabado)
-
-  useEffect(() => { setEventos(getEventosPorCategoria(examen.id, nivel)) }, [examen, nivel])
 
   function empieza() {
     setI(0); setRespuestas([]); setAcabado(null); setAc(todoAC)
@@ -132,8 +135,8 @@ export default function ExamenJuego() {
     })
   }
 
-  const titulo = examen.titulo || lt(examen, 'nombre')
-  const nombre = tr({ es: `Examen Historia — ${examen.titulo || 'Historia'}`, en: `History Exam — ${examen.titulo || 'History'}`, ca: `Examen Història — ${examen.titulo || 'Història'}` })
+  const titulo = lt(examen, 'nombre')
+  const nombre = tr({ es: `Examen Historia — ${titulo}`, en: `History Exam — ${titulo}`, ca: `Examen Història — ${titulo}` })
   const meta = <>
     <PageMeta title={nombre} path="/examen/historia" lang={lang}
       description={tr({ es: 'Adivina el año de los eventos históricos. Feedback y puntuación inmediata.', en: 'Guess the year of historical events. Instant feedback and scoring.', ca: 'Endevina l’any dels esdeveniments històrics. Correcció i puntuació immediates.' })} />

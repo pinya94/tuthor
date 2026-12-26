@@ -1,37 +1,36 @@
-// A qué página lleva cada combinación materia → tema → formato (→ nivel) y con
-// qué location.state, que es como cada página de destino recibe su tema.
+// A qué página lleva cada combinación materia → tema → formato (→ nivel). Los
+// exámenes que sirven para varios temas llevan el suyo en la dirección
+// (temaEnDireccion.js); los juegos lo reciben en location.state.
 //
 // La usa ExamenTema.jsx, la página puente de las tareas de clase y del temario.
 // Está aparte para que un test recorra TODAS las combinaciones: hasta diciembre
 // de 2026, la tarea «¿Por Qué Pasó?» abría la Línea del Tiempo y la de «Examen de
 // práctica», el índice de Matemáticas. El alumno no podía completarlas.
-import { EXAMENES_HISTORIA } from '../data/historiaEvents'
-import { MODOS } from './mathEngine'
 import { examRoute } from './exams'
 import { GAMES } from './games'
-import { SUBJECTS } from './statsAggregation'
-import { defaultLevel, formatLevels, topicTask, resolveFormat } from './topicCatalog'
+import { nivelPedido, topicTask, resolveFormat } from './topicCatalog'
+import { conTema } from './temaEnDireccion'
 
-// null si la combinación no lleva a ningún sitio.
-export function destinoDeTema(materia, tema, formato, { nivel: pedido, lang = 'es' } = {}) {
-  // El nivel pedido solo vale si el formato lo admite para ese tema.
-  const nivel = formatLevels(materia, tema, formato).includes(pedido) ? pedido : defaultLevel(materia, tema, formato)
+// { ruta, state }, o null si la combinación no lleva a ningún sitio. Sin `state`,
+// la dirección lo dice todo: se puede copiar y abrir en otro sitio.
+export function destinoDeTema(materia, tema, formato, { nivel: pedido } = {}) {
+  const nivel = nivelPedido(materia, tema, formato, pedido)
 
-  // 1. Las páginas que esperan el tema con otro nombre. Van PRIMERO: varias
+  // 1. Las páginas que esperan el tema a su manera. Van PRIMERO: varias
   //    tienen además una ruta en los registros, y las reglas de abajo las
   //    llevarían allí sin decirles qué tema es.
   const propio = {
     matematicas: {
-      'examen-practica': () => [`/estudiar/matematicas/${tema}/examen`, { nivel }],
-      numpath: () => ['/juegos/numpath', { modoExamen: true, ops: MODOS[tema]?.ops, nivel }],
-      // MatematicasPractica en modo examen (guarda `${tema}-${nivel}`)
-      acercate: () => [`/estudiar/matematicas/${tema}/jugar`, { nivel, modoExamen: true }],
+      'examen-practica': () => [conTema(`/estudiar/matematicas/${tema}/examen`, null, nivel)],
+      numpath: () => [conTema('/juegos/numpath', tema, nivel)],
+      // MatematicasPractica: con el nivel, es el examen (guarda `${tema}-${nivel}`)
+      acercate: () => [conTema(`/estudiar/matematicas/${tema}/jugar`, null, nivel)],
     },
     historia: {
       'quien-es-quien': () => ['/juegos/quien-es-quien', { pool: tema }],
-      portadas: () => ['/examen/portadas', { categoria: tema }],
-      'juego-fechas': () => ['/examen/historia', { examen: EXAMENES_HISTORIA.find(ex => ex.id === tema) || EXAMENES_HISTORIA[0], nivel }],
-      'linea-temporal': () => ['/examen/linea-temporal', { categoria: tema, nivel }],
+      portadas: () => [conTema('/examen/portadas', tema)],
+      'juego-fechas': () => [conTema('/examen/historia', tema, nivel)],
+      'linea-temporal': () => [conTema('/examen/linea-temporal', tema, nivel)],
     },
   }[materia]?.[formato]
   if (propio) { const [ruta, state] = propio(); return { ruta, state } }
@@ -40,12 +39,9 @@ export function destinoDeTema(materia, tema, formato, { nivel: pedido, lang = 'e
   const gameId = fmt && topicTask(materia, tema, formato)?.gameId
 
   // 2. Materias basadas en exámenes: la combinación ES un examen del registro,
-  //    con su propia ruta. Los compartidos entre temas reciben cuál les toca.
+  //    con su propia ruta. Los compartidos entre temas llevan cuál les toca.
   const examen = gameId && examRoute(gameId)
-  if (examen) {
-    const nombre = SUBJECTS.find(s => s.id === materia)?.examLabels[tema]
-    return { ruta: examen, state: fmt.stateKey ? { [fmt.stateKey]: tema, titulo: nombre?.[lang] || nombre?.es || tema } : {} }
-  }
+  if (examen) return { ruta: fmt.compartido ? conTema(examen, tema) : examen }
 
   // 3. Formatos que son un juego: a su página, con el tema. Un juego nuevo que
   //    declare su formato en el catálogo y lea location.state.tema no necesita

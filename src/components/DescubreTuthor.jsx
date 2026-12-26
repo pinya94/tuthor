@@ -17,12 +17,14 @@ import { estaInsertado } from '../lib/insertado'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examenDeReto } from '../data/retosExamenes'
 
+// `tema`: si no se dice, el que lleve la dirección (exámenes que sirven para varios)
 export default function DescubreTuthor({ id, tema, className = 'mt-8', conClase = !estaInsertado() }) {
   const { tr, lang, localPath } = useLang()
   const { user } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const pagina = id ?? idDeRuta(pathname)
-  const rel = useMemo(() => relacionados(pagina, lang, tema), [pagina, lang, tema])
+  const deEste = tema ?? new URLSearchParams(search).get('tema')
+  const rel = useMemo(() => relacionados(pagina, lang, deEste), [pagina, lang, deEste])
   const cifras = useMemo(() => cifrasTuthor(), [])
   const visitante = user === null
   const hayRel = !!rel && rel.items.length > 0

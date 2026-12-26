@@ -8,6 +8,7 @@ import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import ContenidoTema from '../components/ContenidoTema'
 import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
+import { conTema } from '../lib/temaEnDireccion'
 
 const PaginaPerdida = lazy(() => import('./PaginaPerdida'))
 
@@ -101,7 +102,7 @@ export default function GeografiaTema() {
           : 'Adivina el país a partir de pistas geográficas, demográficas e históricas. 10 países por examen.',
         emoji: '🌍',
         detalles: [`${paises.georush} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `5 ${ca ? 'pistes mixtes' : en ? 'mixed clues' : 'pistas mixtas'} (3🔒 + 2🎁)`],
-        to: localPath('/examen/geografia'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
+        to: localPath(conTema('/examen/geografia', region)), state: { backPath: `/estudiar/geografia/${region}` },
       },
       paises?.geomapa >= 10 && {
         id: 'geomapa',
@@ -113,7 +114,7 @@ export default function GeografiaTema() {
           : 'Identifica el país iluminado en el mapa mundial. Si fallas, recibes pistas: bandera y capital.',
         emoji: '🗺️',
         detalles: [`${paises.geomapa} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, `3 ${ca ? 'intents per país' : en ? 'attempts per country' : 'intentos por país'}`],
-        to: localPath('/examen/geomapa'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
+        to: localPath(conTema('/examen/geomapa', region)), state: { backPath: `/estudiar/geografia/${region}` },
       },
       // Con 3 basta: este examen puede repetir país
       paises?.coordenadas >= 3 && {
@@ -126,7 +127,7 @@ export default function GeografiaTema() {
           : 'Mueve la latitud y la longitud hasta marcar cada país en el mapa. Sin reloj — el reto es saber, no ser rápido.',
         emoji: '🌐',
         detalles: [`${paises.coordenadas} ${ca ? 'països' : en ? 'countries' : 'países'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Sense temps' : en ? 'No timer' : 'Sin tiempo'],
-        to: localPath('/examen/coordenadas-test'), state: { region, titulo: meta.titulo, backPath: `/estudiar/geografia/${region}` },
+        to: localPath(conTema('/examen/coordenadas-test', region)), state: { backPath: `/estudiar/geografia/${region}` },
       },
     ].filter(Boolean)
   }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { soloTema } from '../lib/temaEnDireccion'
 import es from '../i18n/es'
 import en from '../i18n/en'
 import ca from '../i18n/ca'
@@ -32,10 +33,11 @@ export function LangProvider({ children }) {
   function switchLang(newLang) {
     const currentPath = location.pathname
     const stripped = currentPath.replace(/^\/(en|ca)/, '') || '/'
+    const tema = soloTema(location.search) // el mismo examen, en otro idioma
     if (newLang === 'es') {
-      navigate(stripped)
+      navigate(stripped + tema)
     } else {
-      navigate(`/${newLang}${stripped === '/' ? '' : stripped}`)
+      navigate(`/${newLang}${stripped === '/' ? '' : stripped}${tema}`)
     }
   }
 

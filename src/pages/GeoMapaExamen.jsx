@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
+import { conTema } from '../lib/temaEnDireccion'
+import { temaPedido } from '../lib/topicCatalog'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe, { TarjetaMapa } from '../components/ExamenEscribe'
 import WorldMap from '../components/WorldMap'
@@ -56,8 +58,8 @@ export default function GeoMapaExamen() {
   const navigate = useNavigate()
   const { tr } = useLang()
   const [intento, setIntento] = useState(1)
-  const region = location.state?.region
-  if (paisesDe(region).length >= TOTAL) return <GeoMapaPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
+  const { tema: region } = temaPedido(location.search, 'geografia', 'mapa')
+  if (region) return <GeoMapaPartida key={`${region}-${intento}`} region={region} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de mapa: países del mundo', en: 'Map exam: countries of the world', ca: 'Examen de mapa: països del món' })}
@@ -67,7 +69,7 @@ export default function GeoMapaExamen() {
         titulo={{ es: 'Examen de mapa: ¿qué país es?', en: 'Map exam: which country is it?', ca: 'Examen de mapa: quin país és?' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
         opciones={REGIONES.filter(r => paisesDe(r.id).length >= TOTAL)}
-        onElegir={r => navigate(location.pathname, { state: { ...location.state, region: r.id, titulo: tr(r.label) } })}
+        onElegir={r => navigate(conTema(location.pathname, r.id), { state: location.state })}
         parrafos={[
           { es: 'En el mapa del continente se marca un país y hay que escribir su nombre. Tienes tres intentos; si fallas, puedes ver su capital como pista. Solo entran países de un tamaño que se distinga bien en el mapa, para que el examen pruebe si sabes situarlos y no tu vista.',
             en: 'A country is highlighted on the continent map and you type its name. You get three tries; if you miss, you can see its capital as a hint. Only countries big enough to see clearly on the map are included, so the exam tests whether you can place them, not your eyesight.',
@@ -80,15 +82,16 @@ export default function GeoMapaExamen() {
   )
 }
 
-function GeoMapaPartida({ onRepetir }) {
+function GeoMapaPartida({ region, onRepetir }) {
   const { lang, tr, localPath, lt } = useLang()
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
-  const { region, titulo, backPath } = state
+  const backPath = state?.backPath
   const [preguntas] = useState(() => shuffle(paisesDe(region)).slice(0, TOTAL))
   const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
-  const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
-  const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
+  const otroContinente = () => navigate(pathname, { state })
+  const volver = localPath(backPath ?? `/estudiar/geografia/${region}`)
+  const lugar = tr(REGIONES.find(r => r.id === region).label)
 
   return (
     <ExamenEscribe id="geomapa-examen" tema={region} emoji="🗺️" ancho={600}
@@ -115,7 +118,7 @@ function GeoMapaPartida({ onRepetir }) {
       onRepetir={onRepetir}
       acciones={[
         { label: tr({ es: 'Cambiar de continente', en: 'Change continent', ca: 'Canviar de continent' }), onClick: otroContinente },
-        { label: <DondeVuelve to={localPath(backPath ?? '/estudiar/geografia')} />, to: localPath(backPath ?? '/estudiar/geografia') },
+        { label: <DondeVuelve to={volver} />, to: volver },
       ]} />
   )
 }
