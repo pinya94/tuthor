@@ -18,6 +18,7 @@
 // llama a `onPlace(slot)`.
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { eraDe } from '../lib/eras'
+import { textoAno } from '../lib/numeros'
 
 // Usamos la línea vertical (huecos a todo el ancho, scroll con el dedo) en
 // cualquier dispositivo TÁCTIL —móvil y también tablet (iPad, etc.)— y en
@@ -43,10 +44,6 @@ function useIsNarrow() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
   return narrow
-}
-
-function formatYear(y) {
-  return y < 0 ? `${Math.abs(y)} a.C.` : `${y}`
 }
 
 const DIF_CLS = {
@@ -102,7 +99,7 @@ export default function TimelineBoard({
   // y el año); el ciclo pasa sus propios accessors (usa `tr` y "Paso N de M").
   const name   = getName   ?? (it => lt(it, 'nombre'))
   const desc   = getDesc   ?? (it => lt(it, 'descripcion'))
-  const reveal = getReveal ?? (it => formatYear(it.año))
+  const reveal = getReveal ?? (it => textoAno(it.año, lang))
   const badge  = getBadge  ?? (it => ({ text: (DIF_LABEL[lang] ?? DIF_LABEL.es)[it.dificultad] ?? it.dificultad, cls: DIF_CLS[it.dificultad] }))
   const marker = getMarker ?? (() => null)
   const color  = getColor ?? (it => (typeof it.año === 'number' ? eraDe(it.año)?.color : null) ?? HEX[accent] ?? HEX.amber)

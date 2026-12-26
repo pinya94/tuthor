@@ -1,15 +1,13 @@
 // Línea bajo las monedas de GameEndScreen: «🏆 Hoy vas el 12.º» con enlace al
 // ranking (/top). Con cuenta, saveActivity ya suma los puntos (evento
 // tuthor:ranking-actualizado). Sin cuenta, se suman aquí como invitado, con
-// apodo (sesión anónima, lib/ranking.js → sumarComoInvitado), y debajo va la
-// invitación a registrarse, que no espera a que el ranking conteste.
+// apodo (sesión anónima, lib/ranking.js → sumarComoInvitado).
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import InvitaRegistro from './InvitaRegistro'
 import { periodos, getMiPuesto, sumarComoInvitado, apodoTexto, apodoDe } from '../lib/ranking'
 
-export default function PuestoRanking({ user, coins, game, score }) {
+export default function PuestoRanking({ user, coins }) {
   const [mio, setMio] = useState(null)
   const [invitado, setInvitado] = useState(null) // uid anónimo con el que ha sumado
   const suma = useRef(null) // una por partida, aunque el efecto se repita
@@ -34,13 +32,8 @@ export default function PuestoRanking({ user, coins, game, score }) {
   }, [user, coins])
 
   if (!coins) return null
-  return (
-    <>
-      {/* Sin cuenta, sitio fijo de dos líneas en el móvil: llega más tarde y movería la invitación */}
-      <div className={user === null ? 'mt-1.5 min-h-11 sm:min-h-7 grid place-items-center' : ''}><LineaPuesto user={user} mio={mio} invitado={user ? null : invitado} /></div>
-      {user === null && <InvitaRegistro actividad={{ type: 'juego', game, score, coinsEarned: coins }} />}
-    </>
-  )
+  // Sin cuenta, sitio fijo de dos líneas en el móvil: llega más tarde y movería lo de debajo
+  return <div className={user === null ? 'min-h-11 sm:min-h-7 grid place-items-center' : ''}><LineaPuesto user={user} mio={mio} invitado={user ? null : invitado} /></div>
 }
 
 function LineaPuesto({ user, mio, invitado }) {
@@ -55,7 +48,7 @@ function LineaPuesto({ user, mio, invitado }) {
   }
   const apodo = invitado ? apodoTexto(apodoDe(invitado), lang) : null
   return (
-    <Link to={localPath('/top')} className={`text-sm font-bold text-amber-300 hover:text-amber-200 leading-snug ${user ? 'inline-block mt-2' : ''}`}>
+    <Link to={localPath('/top')} className={`text-sm font-bold text-amber-300 hover:text-amber-200 leading-snug ${user ? 'inline-block' : ''}`}>
       <span className="inline-block">🏆 {tr({ es: `Hoy vas el ${mio.puesto}.º de ${mio.total}`, en: `Today you’re #${mio.puesto} of ${mio.total}`, ca: `Avui vas el ${mio.puesto}è de ${mio.total}` })}</span>{' '}
       {apodo && <span className="inline-block text-white/60 font-semibold">{tr({ es: 'como', en: 'as', ca: 'com' })} {apodo.emoji} {apodo.texto}</span>}
       {' · '}<span className="inline-block">{tr({ es: 'ver ranking', en: 'see leaderboard', ca: 'veure rànquing' })} →</span>

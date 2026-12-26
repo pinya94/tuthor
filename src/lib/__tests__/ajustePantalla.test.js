@@ -1,13 +1,20 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import fs from 'node:fs'
+import path from 'node:path'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from '../../context/LangContext'
+import { EXAMS } from '../exams'
 import { GAMES } from '../games'
-import { agranda, encaja, ZOOM_MAX, ZOOM_MIN } from '../ajustePantalla'
+import { agranda, encaja, tamanoFinal, ZOOM_MAX, ZOOM_MIN } from '../ajustePantalla'
 import { HudPartida, PanelRespuesta } from '../../components/RitmoPartida'
 import PantallaPartida from '../../components/PantallaPartida'
+import { HudExamen, SiguienteExamen } from '../../components/HudExamen'
+import PreguntaOpciones from '../../components/PreguntaOpciones'
+import ResultadoExamen, { RepasoExamen } from '../../components/ResultadoExamen'
+
+vi.mock('../../components/InvitaRegistro', () => ({ default: () => null })) // necesita un navegador
 
 const proyector = { pantallaAncho: 1920, hueco: 900 }
 const portatil = { pantallaAncho: 1366, hueco: 585 }
@@ -43,6 +50,20 @@ describe('cuánto se agranda un juego', () => {
   })
 })
 
+describe('las pantallas de resultado', () => {
+  const caja = { ancho: 1024, alto: 420, altoTodo: 500 }
+  it('crecen en el proyector y en el portátil se quedan como están', () => {
+    expect(tamanoFinal({ ...proyector, ...caja })).toBe(1.6)
+    expect(tamanoFinal({ ...portatil, ...caja })).toBeCloseTo(1.07, 1)
+  })
+  it('si no caben, se encogen lo justo para que «Jugar de nuevo» se vea sin bajar', () => {
+    const z = tamanoFinal({ ...movil, ancho: 343, alto: 660 })
+    expect(z).toBeLessThan(1)
+    expect(z * 660).toBeLessThan(620)
+    expect(tamanoFinal({ ...movil, ancho: 343, alto: 3000 })).toBe(ZOOM_MIN)
+  })
+})
+
 describe('las piezas se pintan', () => {
   const pinta = e => renderToStaticMarkup(h(MemoryRouter, null, h(LangProvider, null, e)))
   it('el marcador, con y sin niveles, y la respuesta', () => {
@@ -53,6 +74,34 @@ describe('las piezas se pintan', () => {
     expect(pinta(h(HudPartida, { titulo: 'Tema', puntos: 0, reloj: '3/10' }))).toContain('3/10')
     expect(pinta(h(PanelRespuesta, { fase: 'fallo', delta: -5, onSeguir() {} }))).toContain('-5')
     expect(pinta(h(PantallaPartida, { className: 'x', centrado: true }, 'hola'))).toContain('hola')
+  })
+  it('la cabecera de un examen: por dónde va, cuáles lleva bien y la salida', () => {
+    const hud = extra => pinta(h(HudExamen, { titulo: 'Los ríos', i: 2, total: 10, resultados: [true, false], salir: { to: '/estudiar/geografia' }, ...extra }))
+    expect(hud()).toContain('3/10')
+    expect(hud()).toContain('1 bien de 2')
+    expect(hud()).toContain('href="/estudiar/geografia"')
+    expect(hud()).not.toContain('<h1')
+    expect(hud({ comoH1: true, salir: { onClick() {} } })).toMatch(/<h1[^>]*>Los ríos<\/h1>/)
+    expect(pinta(h(SiguienteExamen, { ok: true, onClick() {} }))).toContain('Siguiente')
+    expect(pinta(h(SiguienteExamen, { ultima: true, onClick() {} }))).toContain('Ver resultados')
+  })
+  it('una pregunta tipo test: la buena y la mala no se distinguen solo por el color', () => {
+    const test = extra => pinta(h(PreguntaOpciones, { pregunta: '¿2 + 2?', opciones: ['3', '4'], onElegir() {}, ...extra }))
+    expect(test()).not.toContain('✓')
+    expect(test({ buena: 1, malas: [0], explicacion: 'Son cuatro' })).toMatch(/✗ 3.*✓ 4.*Son cuatro/s)
+  })
+  it('el resultado: la nota que verá el profe, los fallos y los botones', () => {
+    const fin = (aciertos, extra = {}) => pinta(h(ResultadoExamen, {
+      titulo: 'Los ríos', id: 'rios-montanas-test', resultados: Array.from({ length: 10 }, (_, i) => i < aciertos), onRepetir() {},
+      actividad: { type: 'examen', game: 'rios-montanas-test', aciertos, total: 10, coinsEarned: aciertos * 20 }, acciones: [{ label: 'Otro nivel', to: '/examen' }], ...extra,
+    }, h(RepasoExamen, { filas: [{ bien: false, texto: 'Ebro', detalle: 'Era el Tajo' }] })))
+    expect(fin(9)).toContain('Sobresaliente')
+    expect(fin(9)).toContain('Repetir examen')
+    expect(fin(9)).toContain('Era el Tajo')
+    expect(fin(4)).toContain('Suspenso')
+    // Los de vidas piden más de la mitad: si se suspende, lo dice
+    const exigente = { actividad: { type: 'examen', game: 'linea-temporal', aciertos: 7, total: 10, paraAprobar: 9, coinsEarned: 0 } }
+    expect(fin(7, exigente)).toContain('Para aprobar hacen falta 9 de 10')
   })
 })
 
@@ -72,5 +121,36 @@ describe('todos los juegos se ajustan a la pantalla', () => {
       return !hud && !/<PantallaPartida\b/.test(t)
     }).map(r => r.slice('/juegos/'.length))
     expect(faltan).toEqual(A_SU_MANERA)
+  })
+})
+
+// Y los exámenes: su cabecera (HudExamen) va en la propia página o en la pieza
+// común que use (ExamenMC, MechanicExam, ExamenEscribe, ExamenColocar…).
+describe('todos los exámenes se ajustan a la pantalla', () => {
+  const lee = f => fs.readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
+  const ajustado = (fichero, vistos = new Set()) => {
+    if (vistos.has(fichero) || vistos.size > 40) return false
+    vistos.add(fichero)
+    const t = lee(fichero)
+    if (/<(HudExamen|PantallaPartida)\b/.test(t)) return true
+    return [...t.matchAll(/from '(\.[^']*(?:Exam|exam)[^']*)'/g)].some(([, ruta]) => {
+      const f = path.join(path.dirname(fichero), ruta).replace(/(\.jsx)?$/, '.jsx')
+      return fs.existsSync(f) && ajustado(f, vistos)
+    })
+  }
+  // Los que tienen su ruta en App.jsx y no en el registro
+  const PROPIOS = ['ExamenMatematicas', 'ExamenJuego', 'ExamenLineaTemporal', 'CicloOrdenExamen', 'Diagnostico', 'PortadasExamen', 'GeoRushExamen', 'GeoMapaExamen',
+    'GeoMapaEspanaExamen', 'GeoMapaEEUUExamen', 'PorteroExamen', 'TrayectoriaExamen', 'NumPath', 'MatematicasPractica']
+  const paginas = [...new Set([...Object.values(EXAMS).map(e => String(e.page ?? '').match(/pages\/(\w+)/)?.[1]).filter(Boolean), ...PROPIOS])]
+  it('con <HudExamen> o <PantallaPartida>', () => {
+    expect(paginas.length).toBeGreaterThan(200)
+    expect(paginas.filter(p => !ajustado(`src/pages/${p}.jsx`))).toEqual([])
+  })
+  it('y su resultado es <ResultadoExamen> o <GameEndScreen>, nunca una pantalla hecha a mano', () => {
+    const pinta = f => /<(ResultadoExamen|GameEndScreen|PantallaFinal)\b/.test(lee(f))
+    const piezas = ['ExamenMC', 'MechanicExam', 'ExamenEscribe', 'ExamenColocar'].map(c => `src/components/${c}.jsx`)
+    expect(piezas.filter(f => !pinta(f))).toEqual([])
+    const conPieza = /<(ExamenMC|MechanicExam|ExamenEscribe|ExamenColocar)\b/
+    expect(PROPIOS.map(p => `src/pages/${p}.jsx`).filter(f => !pinta(f) && !conPieza.test(lee(f)))).toEqual([])
   })
 })

@@ -114,7 +114,7 @@ function Empareja({ r, revelado, onResponder, l, t }) {
           <button key={it} disabled={revelado} onClick={() => setSel(s => (s === it ? null : it))}
             className={`rounded-xl border-2 bg-[#0b1226] p-1.5 flex ${edificios ? 'flex-row items-center gap-2' : 'flex-col items-center'} ${tono(it)}`}>
             {/* Las ilustraciones son cuadradas: a 42 % caben los tres edificios y los nombres en la pantalla de un móvil */}
-            <span className={edificios ? 'w-[42%] max-w-[180px] shrink-0' : 'w-full'}><Dibujo r={r} it={it} t={t} /></span>
+            <span className={edificios ? 'w-[42%] max-w-[165px] shrink-0' : 'w-full'}><Dibujo r={r} it={it} t={t} /></span>
             <span className="flex-1 text-white text-[12px] font-bold leading-tight text-center min-h-[2.2em]">
               {pares[it] ? nombreDe(r, pares[it], l) : edificios ? '?' : ''}
               {revelado && !bien(it) && <span className="block text-green-300">{nombreDe(r, it, l)}</span>}

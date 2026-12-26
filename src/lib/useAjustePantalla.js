@@ -29,7 +29,7 @@ const escribiendo = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagN
 const altoCookies = () => parseFloat(document.body.style.getPropertyValue('--alto-cookies')) || 0 // el aviso, si aún está abajo
 const conMargen = e => e.offsetHeight + (parseFloat(getComputedStyle(e).marginBottom) || 0)
 
-export function useAjustePantalla({ propia = false, activo = true, puedeLado = false, corrigiendo = false, centrado = false, lleno = false, conMenu = false, ancho, reserva = RESERVA, nivel } = {}) {
+export function useAjustePantalla({ propia = false, activo = true, puedeLado = false, corrigiendo = false, centrado = false, lleno = false, conMenu = false, ancho, reserva = RESERVA, reservaLado = RESERVA_LADO, nivel } = {}) {
   const ref = useRef(null)
   const [lado, setLado] = useState(false)
   const m = useRef({ zoom: 1, base: 1, hueco: 0, lado: false, marcador: 0, juego: 0, corrigiendo: false, paso: () => {} })
@@ -93,11 +93,13 @@ export function useAjustePantalla({ propia = false, activo = true, puedeLado = f
       s.cima = cima()
       s.hueco = window.innerHeight - s.cookies - s.cima
       if (lleno) return pon(agranda(document.documentElement.clientWidth, s.hueco))
-      if (!propia && !s.lado) s.marcador = conMargen(ref.current)
-      s.juego = caja.offsetHeight - (s.lado ? 0 : s.marcador)
+      // Dónde está de verdad ahora, no dónde se ha decidido ponerlo
+      const alLado = !propia && getComputedStyle(ref.current).position === 'absolute'
+      if (!propia && !alLado) s.marcador = conMargen(ref.current)
+      s.juego = caja.offsetHeight - (alLado ? 0 : s.marcador)
       const juegoAncho = ancho ?? Math.max(Math.min(propia ? 360 : 480, caja.clientWidth - 24), ...[...caja.children].filter(e => e !== ref.current).map(e => e.offsetWidth))
       const cabeLado = puedeLado && window.innerWidth >= LADO_MIN
-      const crece = crecido[clave] ?? (cabeLado ? RESERVA_LADO : reserva)
+      const crece = crecido[clave] ?? (cabeLado ? reservaLado : reserva)
       const r = encaja({
         pantallaAncho: document.documentElement.clientWidth, hueco: s.hueco, juegoAncho, marcadorAlto: s.marcador,
         juegoAlto: Math.max(s.juego, cabeLado ? LADO_ALTO : 0),
@@ -142,7 +144,7 @@ export function useAjustePantalla({ propia = false, activo = true, puedeLado = f
       s.paso = () => {}
       for (const p of ['zoom', 'min-height', 'margin-bottom', '--juego', '--zoom', '--hueco']) caja.style.removeProperty(p)
     }
-  }, [propia, activo, puedeLado, centrado, lleno, ancho, reserva, nivel])
+  }, [propia, activo, puedeLado, centrado, lleno, ancho, reserva, reservaLado, nivel])
 
   // Antes de que se pinte. (Recién decidido el sitio del marcador, aún no se ha
   // movido: se espera a la vuelta siguiente.)

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
@@ -8,9 +8,10 @@ import { IconoIntro } from '../components/IntroJuego'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
-import CoinsAnimation from '../components/CoinsAnimation'
+import { useGuardaExamen } from '../lib/useExamen'
+import { ArteJuego } from '../components/arte'
+import { HudExamen, SiguienteExamen } from '../components/HudExamen'
+import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
 import { EASY, MEDIUM, HARD } from '../data/trayectoriaLevels'
 import {
   VIEW, W, H, ANIM_DURATION,
@@ -79,71 +80,19 @@ function Intro({ onStart, l }) {
 
 // ── End screen ───────────────────────────────────────────────────────────────
 
-function ExamEnd({ score, results, onRetry, l }) {
-  const { localPath } = useLang()
-  const pct = score / TOTAL
-  const grade = pct === 1 ? '🏆' : pct >= 0.8 ? '⭐' : pct >= 0.6 ? '✅' : pct >= 0.4 ? '📚' : '💪'
-  const copy = {
-    done:   { es: 'Examen completado', en: 'Exam complete', ca: 'Examen completat' },
-    goals:  { es: 'goles de 10', en: 'goals out of 10', ca: 'gols de 10' },
-    msg10:  { es: '¡Perfecto! Eres un crack de las funciones.', en: 'Perfect! You\'re a function genius.', ca: 'Perfecte! Ets un crack de les funcions.' },
-    msg8:   { es: 'Muy bien. Repasa los que fallaste y lo clavas.', en: 'Very good. Review your misses and you\'ll nail it.', ca: 'Molt bé. Repassa els que has fallat i ho clararàs.' },
-    msg6:   { es: 'Bien encaminado. Sigue practicando las funciones.', en: 'On the right track. Keep practising functions.', ca: 'Bon camí. Continua practicant les funcions.' },
-    msg4:   { es: 'Hay margen de mejora. ¡Repasa la teoría!', en: 'Room to improve. Review the theory!', ca: 'Hi ha marge de millora. Repassa la teoria!' },
-    msg0:   { es: 'Empieza por las funciones lineales. ¡Tú puedes!', en: 'Start with linear functions. You\'ve got this!', ca: 'Comença per les funcions lineals. Tu pots!' },
-    retry:  { es: '▶ Repetir examen', en: '▶ Retry exam', ca: '▶ Repetir examen' },
-    play:   { es: 'Modo partido (90 s)', en: 'Match mode (90 s)', ca: 'Mode partit (90 s)' },
-    corr:   { es: 'Correcta', en: 'Correct', ca: 'Correcta' },
-    wrong:  { es: 'Fallada', en: 'Missed', ca: 'Fallada' },
-    summary:{ es: 'Resumen', en: 'Summary', ca: 'Resum' },
-  }
-  const t = k => copy[k][l] ?? copy[k].es
-  const msg = score === TOTAL ? t('msg10') : pct >= 0.8 ? t('msg8') : pct >= 0.6 ? t('msg6') : pct >= 0.4 ? t('msg4') : t('msg0')
-  return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-      <div className="max-w-md w-full">
-        <p className="text-6xl text-center mb-3">{grade}</p>
-        <p className="text-white/40 text-sm text-center mb-1">{t('done')}</p>
-        <p className="text-5xl font-black text-white text-center mb-1">{score}</p>
-        <p className="text-white/60 text-lg text-center mb-2">{t('goals')}</p>
-        <p className="text-[#EDAE49] font-bold text-center mb-8">{msg}</p>
-
-        {/* Summary table */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
-          <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-3">{t('summary')}</p>
-          <div className="space-y-2">
-            {results.map((r, i) => (
-              <div key={i} className="flex items-center gap-3 text-sm">
-                <span className="text-base">{r.outcome === 'goal' ? '✅' : r.outcome === 'collision' ? '🧑' : '❌'}</span>
-                <span className="font-mono text-white/70 flex-1 truncate">{r.chosenLabel}</span>
-                <span className={`text-xs font-bold ${r.outcome === 'goal' ? 'text-green-400' : 'text-red-400'}`}>
-                  {r.outcome === 'goal' ? t('corr') : t('wrong')}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <button onClick={onRetry}
-            className="px-6 py-3 rounded-full bg-[#EDAE49] text-black font-bold hover:bg-[#f5c16c] transition-colors">
-            {t('retry')}
-          </button>
-          <Link to={localPath('/juegos/trayectoria')}
-            className="px-6 py-3 rounded-full bg-white/10 text-white font-bold hover:bg-white/20 transition-colors text-center">
-            {t('play')}
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
-}
+// Lo que se dice al acabar, según los aciertos
+const MENSAJES = [
+  [1,   { es: '¡Perfecto! Eres un crack de las funciones.', en: 'Perfect! You\'re a function genius.', ca: 'Perfecte! Ets un crack de les funcions.' }],
+  [0.8, { es: 'Muy bien. Repasa los que fallaste y lo clavas.', en: 'Very good. Review your misses and you\'ll nail it.', ca: 'Molt bé. Repassa els que has fallat i ho clavaràs.' }],
+  [0.6, { es: 'Bien encaminado. Sigue practicando las funciones.', en: 'On the right track. Keep practising functions.', ca: 'Bon camí. Continua practicant les funcions.' }],
+  [0.4, { es: 'Hay margen de mejora. ¡Repasa la teoría!', en: 'Room to improve. Review the theory!', ca: 'Hi ha marge de millora. Repassa la teoria!' }],
+  [0,   { es: 'Empieza por las funciones lineales. ¡Tú puedes!', en: 'Start with linear functions. You\'ve got this!', ca: 'Comença per les funcions lineals. Tu pots!' }],
+]
 
 // ── Main exam ────────────────────────────────────────────────────────────────
 
 export default function TrayectoriaExamen() {
-  const { lang } = useLang()
-  const { user } = useAuth()
+  const { lang, tr, localPath } = useLang()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
 
   const [screen, setScreen] = useState('intro')   // intro | playing | end
@@ -162,29 +111,9 @@ export default function TrayectoriaExamen() {
 
   const animRef = useRef(null)
   const startTimeRef = useRef(null)
-  const scoreRef = useRef(0)
 
-  useEffect(() => { scoreRef.current = score }, [score])
-
-  useEffect(() => {
-    if (screen !== 'end') return
-    const timeSpent = startTimeRef.current ? Math.round((Date.now() - startTimeRef.current) / 1000) : 0
-    const pts = Math.round((scoreRef.current / TOTAL) * 100)
-    const coinsEarned = Math.round((scoreRef.current / TOTAL) * 200)
-    if (user?.uid) {
-      saveActivity(user.uid, {
-        type: 'examen',
-        game: 'trayectoria-examen',
-        category: 'trayectoria-examen',
-        score: pts,
-        aciertos: scoreRef.current,
-        total: TOTAL,
-        coinsEarned,
-        passed: scoreRef.current >= 5,
-        timeSpent,
-      }).catch(() => {})
-    }
-  }, [screen, user])
+  const [acabado, setAcabado] = useState(null) // lo que se guarda
+  useGuardaExamen(acabado)
 
   function startExam() {
     const qs = buildExam()
@@ -208,12 +137,13 @@ export default function TrayectoriaExamen() {
   }
 
   function nextQuestion() {
-    if (qIdx + 1 >= questions.length) {
-      setScreen('end')
-    } else {
-      setQIdx(i => i + 1)
-      resetQuestion()
-    }
+    if (qIdx + 1 < questions.length) { setQIdx(i => i + 1); resetQuestion(); return }
+    setAcabado({
+      type: 'examen', game: 'trayectoria-examen', category: 'trayectoria-examen',
+      score: Math.round((score / TOTAL) * 100), aciertos: score, total: TOTAL, passed: score >= 5,
+      coinsEarned: Math.round((score / TOTAL) * 200), timeSpent: Math.round((Date.now() - startTimeRef.current) / 1000),
+    })
+    setScreen('end')
   }
 
   const question = questions[qIdx] ?? null
@@ -293,10 +223,7 @@ export default function TrayectoriaExamen() {
 
   const copy = {
     badge:    { es: 'Examen · Funciones', en: 'Exam · Functions', ca: 'Examen · Funcions' },
-    qof:      { es: `Pregunta ${qIdx + 1} de ${TOTAL}`, en: `Question ${qIdx + 1} of ${TOTAL}`, ca: `Pregunta ${qIdx + 1} de ${TOTAL}` },
     which:    { es: '¿Cuál función mete el balón en la portería?', en: 'Which function scores the goal?', ca: 'Quina funció marca el gol?' },
-    next:     { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-    finish:   { es: 'Ver resultados →', en: 'See results →', ca: 'Veure resultats →' },
     collision:{ es: '¡Chocaste!', en: 'Collision!', ca: 'Col·lisió!' },
     miss:     { es: '¡Fuera!', en: 'Miss!', ca: 'Fora!' },
     goal_txt: { es: '¡GOL!', en: 'GOAL!', ca: 'GOL!' },
@@ -320,8 +247,11 @@ export default function TrayectoriaExamen() {
   if (screen === 'end') return (
     <>
       {pageMeta}{quizSchema}
-      <ExamEnd score={score} results={results} onRetry={startExam} l={l} />
-      {score > 0 && <CoinsAnimation coins={Math.round((score / TOTAL) * 200)} />}
+      <ResultadoExamen titulo={tr({ es: 'Examen Trayectoria', en: 'Trajectory Exam', ca: 'Examen Trajectòria' })} resultados={results.map(r => r.outcome === 'goal')} actividad={acabado}
+        mensaje={tr(MENSAJES.find(([desde]) => score / TOTAL >= desde)[1])} dibujo={<ArteJuego slug="trayectoria" className="w-full aspect-video block" />}
+        onRepetir={startExam} acciones={[{ label: tr({ es: 'Modo partido (90 s)', en: 'Match mode (90 s)', ca: 'Mode partit (90 s)' }), to: localPath('/juegos/trayectoria') }]}>
+        <RepasoExamen filas={results.map(r => ({ bien: r.outcome === 'goal', texto: <span className="font-mono">{r.chosenLabel}</span>, detalle: t(r.outcome === 'goal' ? 'goal_txt' : r.outcome) }))} />
+      </ResultadoExamen>
     </>
   )
   if (!question) return null
@@ -329,25 +259,10 @@ export default function TrayectoriaExamen() {
   const isLast = qIdx + 1 >= TOTAL
 
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-6">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {pageMeta}{quizSchema}
-      {/* Header */}
-      <div className="w-full max-w-[440px] flex items-center justify-between mb-3">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">⚽ {t('badge')}</p>
-          <p className="text-white font-bold text-lg">{score} ⚽ · {t('qof')}</p>
-        </div>
-        {/* Progress bar */}
-        <div className="flex gap-1">
-          {Array.from({ length: TOTAL }).map((_, i) => {
-            const res = results[i]
-            const bg = res
-              ? res.outcome === 'goal' ? 'bg-green-500' : 'bg-red-500'
-              : i === qIdx ? 'bg-white/60' : 'bg-white/15'
-            return <div key={i} className={`w-3 h-3 rounded-full ${bg} transition-colors`} />
-          })}
-        </div>
-      </div>
+      <HudExamen titulo={t('badge')} i={qIdx} total={TOTAL} resultados={results.map(r => r.outcome === 'goal')} corrigiendo={phase === 'result'}
+        salir={{ onClick: () => { resetQuestion(); setScreen('intro') } }} />
 
       {/* SVG Field */}
       <div className="relative w-full max-w-[440px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
@@ -364,31 +279,12 @@ export default function TrayectoriaExamen() {
           {phase === 'choose' && <StartingBalls question={question} optColors={optColors} />}
           {ballPos && <Ball x={ballPos[0]} y={ballPos[1]} trail={trail} />}
         </svg>
-
-        {/* Result overlay */}
-        {phase === 'result' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-sm">
-            <p className="text-4xl mb-2">
-              {outcome === 'goal' ? '⚽' : outcome === 'collision' ? '🧑' : '❌'}
-            </p>
-            <p className={`font-black text-xl mb-2 ${outcome === 'goal' ? 'text-green-400' : 'text-red-400'}`}>
-              {outcome === 'goal' ? t('goal_txt') : outcome === 'collision' ? t('collision') : t('miss')}
-            </p>
-            <p className="text-white/70 text-sm text-center max-w-xs px-4 mb-4">
-              {question.explanation[outcome]?.[l] ?? question.explanation[outcome]?.es ?? ''}
-            </p>
-            <button onClick={nextQuestion}
-              className="px-5 py-2 rounded-full bg-[#EDAE49] text-black font-bold text-sm hover:bg-[#f5c16c] transition-colors">
-              {isLast ? t('finish') : t('next')}
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Options */}
       <div className="w-full max-w-[440px]">
         <p className="text-white/50 text-xs text-center mb-2">{t('which')}</p>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {question.options.map((opt, i) => {
             const correctIndices = question.correctIndices ?? [question.correctIndex]
             const isCorrect = correctIndices.includes(i)
@@ -404,7 +300,7 @@ export default function TrayectoriaExamen() {
             return (
               <button key={i} onClick={() => shoot(i)}
                 disabled={phase !== 'choose'}
-                className={`w-full text-left px-4 py-3 rounded-xl border font-mono text-sm text-white transition-all flex items-center gap-3 ${bg}`}>
+                className={`w-full text-left px-3 py-2.5 rounded-xl border font-mono text-[13px] sm:text-sm text-white leading-snug transition-all flex items-center gap-2.5 ${bg}`}>
                 <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-black flex-shrink-0"
                   style={{ background: optColors[i] }}>
                   {String.fromCharCode(65 + i)}
@@ -414,7 +310,14 @@ export default function TrayectoriaExamen() {
             )
           })}
         </div>
+        {phase === 'result' && (
+          <p className="mt-3 text-white/80 text-sm rounded-xl px-3.5 py-2.5 bg-white/5 border border-white/10">
+            <b className={outcome === 'goal' ? 'text-green-400' : 'text-red-400'}>{t(outcome === 'goal' ? 'goal_txt' : outcome)}</b>{' '}
+            {question.explanation[outcome]?.[l] ?? question.explanation[outcome]?.es ?? ''}
+          </p>
+        )}
       </div>
+      {phase === 'result' && <SiguienteExamen ok={outcome === 'goal'} ultima={isLast} onClick={nextQuestion} />}
     </div>
   )
 }

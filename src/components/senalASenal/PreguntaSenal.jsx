@@ -60,7 +60,13 @@ function Monta({ r, revelado, elegida, onResponder, l }) {
   )
 }
 
-function Clasifica({ r, revelado, onResponder, l }) {
+function Porque({ r, elegida, l, className = 'mt-3' }) {
+  return <p className={`${className} text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10`}>💡 {explicacion(r, l, elegida)}</p>
+}
+
+// Al corregir, el porqué sale donde estaban las señales por colocar: así las
+// casillas no se mueven y nada se va por debajo de la pantalla
+function Clasifica({ r, revelado, elegida, onResponder, l }) {
   const [puestas, setPuestas] = useState({}) // id de señal → tipo elegido
   const [activa, setActiva] = useState(r.senales[0])
   const colocar = tipo => {
@@ -74,13 +80,13 @@ function Clasifica({ r, revelado, onResponder, l }) {
   return (
     <>
       <p className="text-white font-bold text-center mb-2 leading-snug">{enunciado(r, l)}</p>
-      <div className="flex justify-center gap-2 mb-3 min-h-[4.5rem]">
+      {revelado ? <Porque r={r} elegida={elegida} l={l} className="mb-3 min-h-[4.5rem]" /> : <div className="flex justify-center gap-2 mb-3 min-h-[4.5rem]">
         {r.senales.filter(i => !puestas[i]).map(i => (
           <button key={i} onClick={() => setActiva(i)} className={`rounded-xl p-1 transition-all ${activa === i ? 'bg-white/20 ring-2 ring-amber-300 scale-110' : 'bg-white/5'}`}>
             <Senal id={i} className="w-14 h-14 block" />
           </button>
         ))}
-      </div>
+      </div>}
       <div className={`grid gap-2 ${r.clases.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {r.clases.map(t => {
           const dentro = r.senales.filter(i => puestas[i] === t)
@@ -109,9 +115,9 @@ export default function PreguntaSenal({ ronda, revelado, elegida, onResponder })
   return (
     <div className="w-full">
       {ronda.tipo === 'clasifica'
-        ? <Clasifica r={ronda} revelado={revelado} onResponder={onResponder} l={l} />
+        ? <Clasifica r={ronda} revelado={revelado} elegida={elegida} onResponder={onResponder} l={l} />
         : <Monta r={ronda} revelado={revelado} elegida={elegida} onResponder={onResponder} l={l} />}
-      {revelado && <p className="mt-3 text-white/75 text-sm rounded-xl px-3 py-2.5 bg-white/5 border border-white/10">💡 {explicacion(ronda, l, elegida)}</p>}
+      {revelado && ronda.tipo !== 'clasifica' && <Porque r={ronda} elegida={elegida} l={l} />}
     </div>
   )
 }

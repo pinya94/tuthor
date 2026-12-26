@@ -14,15 +14,22 @@
 // — no necesita entrada en games.js. Las monedas son un premio modesto
 // local, no la fórmula de computeCoins.
 import { useState, useRef, useMemo } from 'react'
-import { useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useParams, useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { ArteTema } from '../components/arte/temas'
 import { IconoIntro } from '../components/IntroJuego'
 import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
+import { useGuardaExamen } from '../lib/useExamen'
+import { useEsperas } from '../lib/esperas'
 import CoinsAnimation, { CoinsEarnedBadge } from '../components/CoinsAnimation'
+import DatosPartida from '../components/DatosPartida'
+import DescubreTuthor from '../components/DescubreTuthor'
+import DondeVuelve from '../components/DondeVuelve'
+import { HudExamen } from '../components/HudExamen'
+import InvitaRegistro from '../components/InvitaRegistro'
+import PantallaFinal from '../components/PantallaFinal'
 import SEOHead from '../components/SEOHead'
 import QuizSchema from '../components/QuizSchema'
 import { TEMAS_DIAGNOSTICO, getTemaDiagnostico } from '../data/diagnostico'
@@ -54,46 +61,17 @@ function puntosPorPistas(pistasReveladas, penalizaciones) {
 // momento de descartar (popup, color, icono) delataría cuál es la buena.
 // La penalización por haberla descartado se revela solo al final.
 function Tarjeta({ c, nombre, tachado, modoConfirmar, resultado, onClick }) {
-  let opacidad = 'opacity-100'
-  let escala = 'scale-100'
-  let anillo = ''
-  let overlay = null
-
-  if (resultado === 'correcto') { anillo = 'ring-2 ring-green-400'; escala = 'scale-110' }
-  else if (resultado === 'incorrecto') { opacidad = 'opacity-40' }
-  else if (resultado === 'revelado') { anillo = 'ring-2 ring-amber-400'; escala = 'scale-105' }
-  else if (tachado) {
-    opacidad = 'opacity-25'
-    overlay = (
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <svg className="w-8 h-8 text-white/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-          <line x1="4" y1="4" x2="20" y2="20" /><line x1="20" y1="4" x2="4" y2="20" />
-        </svg>
-      </div>
-    )
-  } else if (modoConfirmar) {
-    anillo = 'ring-2 ring-violet-400/60 hover:ring-violet-400'; escala = 'hover:scale-105'
-  } else {
-    escala = 'hover:scale-105'; opacidad = 'hover:opacity-90'
-  }
-
+  const estado = resultado === 'correcto' ? 'ring-4 ring-green-400'
+    : resultado === 'revelado' ? 'ring-4 ring-amber-400'
+    : resultado === 'incorrecto' ? 'opacity-40'
+    : tachado ? 'opacity-30 line-through decoration-2'
+    : modoConfirmar ? 'ring-2 ring-violet-400/70 hover:ring-violet-300'
+    : 'hover:brightness-125'
   return (
-    <div
-      className={`relative rounded-xl shadow transition-all duration-200 select-none cursor-pointer ${opacidad} ${escala} ${anillo}`}
-      style={{ backgroundColor: c.color, width: '100%', paddingBottom: '100%' }}
-      onClick={onClick}
-    >
-      <div style={{ position: 'absolute', inset: 0 }} className="flex flex-col items-center justify-center p-2 sm:p-3 overflow-hidden">
-        {resultado === 'correcto' && <span className="text-2xl">✓</span>}
-        {resultado === 'revelado' && <span className="text-2xl">★</span>}
-        {resultado !== 'correcto' && resultado !== 'revelado' && (
-          <p className="text-white font-bold text-center leading-tight" style={{ fontSize: 'clamp(7px, 1.1vw, 13px)', wordBreak: 'break-word' }}>
-            {nombre}
-          </p>
-        )}
-      </div>
-      {overlay}
-    </div>
+    <button type="button" onClick={onClick} aria-pressed={tachado} style={{ backgroundColor: c.color }}
+      className={`min-h-12 sm:min-h-[5.5rem] rounded-xl px-2 py-1.5 text-white font-bold text-sm sm:text-base leading-tight transition ${estado}`}>
+      {resultado === 'correcto' ? '✓ ' : resultado === 'revelado' ? '★ ' : resultado === 'incorrecto' ? '✗ ' : ''}{nombre}
+    </button>
   )
 }
 
@@ -143,77 +121,54 @@ function TemaSelect({ onElegir, tr }) {
 }
 
 // ── RESULTADO DE LA RONDA ────────────────────────────────────────────────────
-function Resultado({ tema, ronda, acierto, penalizaciones, pistasUsadas, coins, onOtraRonda, onCambiarTema, onSalir, salirLabel, tr, lang }) {
-  const respuesta = tema.candidatos.find(c => c.id === ronda.respuesta)
+function Resultado({ tema, ronda, actividad, descarto, pistas, onOtraRonda, acciones }) {
+  const { tr, lang } = useLang()
+  const { user } = useAuth()
+  const { nombre } = tema.candidatos.find(c => c.id === ronda.respuesta)
+  const { passed: acierto, coinsEarned: coins } = actividad
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-      <div className="max-w-md w-full">
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center mb-5">
-          <div className="text-6xl mb-3">{acierto ? '💉' : '🔍'}</div>
-          <h1 className="text-2xl font-black text-white mb-1">
-            {acierto
-              ? tr({ es: '¡Diagnóstico correcto!', en: 'Correct diagnosis!', ca: 'Diagnòstic correcte!' })
-              : tr({ es: 'No era esta vez', en: 'Not this time', ca: 'Aquesta vegada no' })}
-          </h1>
-          <p className="text-white/50 text-sm">
-            {tr({ es: `Era: ${tr(respuesta.nombre)}.`, en: `It was: ${tr(respuesta.nombre)}.`, ca: `Era: ${tr(respuesta.nombre)}.` })}
-          </p>
-          {acierto && <CoinsEarnedBadge coins={coins} lang={lang} />}
-
-          <div className="grid grid-cols-2 gap-3 mt-5">
-            <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-              <p className="text-white/30 text-[10px] uppercase tracking-widest font-semibold mb-0.5">
-                {tr({ es: 'Pistas usadas', en: 'Clues used', ca: 'Pistes usades' })}
-              </p>
-              <p className="text-white font-black text-2xl">{pistasUsadas}</p>
-            </div>
-            <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-              <p className="text-white/30 text-[10px] uppercase tracking-widest font-semibold mb-0.5">
-                {tr({ es: 'Descartes erróneos', en: 'Wrong discards', ca: 'Descartaments erronis' })}
-              </p>
-              <p className="text-white font-black text-2xl">{penalizaciones}</p>
+    <>
+      <PantallaFinal
+        ficha={<>
+          <div className="flex items-center justify-center gap-5 sm:gap-8">
+            <ArteTema id={ARTE_DE[tema.id]} className="shrink-0 w-[38%] max-w-[230px] aspect-video block rounded-xl" />
+            <div className="min-w-0 max-w-[20rem]">
+              <p className="text-white/50 text-sm leading-snug mb-1">{tr(tema.titulo)}</p>
+              <h2 className={`text-xl sm:text-3xl font-black leading-tight ${acierto ? 'text-white' : 'text-red-300'}`}>
+                {acierto ? tr({ es: '¡Diagnóstico correcto!', en: 'Correct diagnosis!', ca: 'Diagnòstic correcte!' }) : tr({ es: 'No era esta vez', en: 'Not this time', ca: 'Aquesta vegada no' })}
+              </h2>
+              <p className="text-white/70 font-bold mt-1">{tr({ es: 'Era', en: 'It was', ca: 'Era' })}: {tr(nombre)}</p>
+              <CoinsEarnedBadge corto coins={coins} lang={lang} className="mt-2" />
             </div>
           </div>
-
-          {penalizaciones > 0 && (
-            <p className="text-amber-400/80 text-xs mt-3">
-              {tr({ es: '💡 En algún momento descartaste la opción correcta — repásala.', en: '💡 At some point you discarded the correct option — go over it again.', ca: '💡 En algun moment vas descartar l\'opció correcta — repassa-la.' })}
+          <p className="text-white/80 text-sm leading-relaxed mt-3.5 sm:mt-5">💡 {tr(ronda.dato_extra)}</p>
+          <DatosPartida stats={[
+            { label: tr({ es: 'Pistas usadas', en: 'Clues used', ca: 'Pistes usades' }), value: pistas, emoji: '💡' },
+            { label: tr({ es: 'Descartes erróneos', en: 'Wrong discards', ca: 'Descartaments erronis' }), value: descarto ? 1 : 0, emoji: '❌' },
+          ]} />
+          {descarto && (
+            <p className="text-amber-300 text-sm mt-3">
+              {tr({ es: 'En algún momento descartaste la opción correcta: repásala.', en: 'At some point you discarded the correct option: go over it again.', ca: 'En algun moment has descartat l’opció correcta: repassa-la.' })}
             </p>
           )}
-
-          <div className="mt-4 pt-4 border-t border-white/10 text-left">
-            <p className="text-white/30 text-[10px] uppercase tracking-widest font-semibold mb-2">
-              {tr({ es: 'Dato curioso', en: 'Fun fact', ca: 'Dada curiosa' })}
-            </p>
-            <p className="text-white/70 text-sm leading-relaxed">{tr(ronda.dato_extra)}</p>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <button onClick={onOtraRonda} className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-lg rounded-xl transition">
+        </>}
+        acciones={<>
+          {user === null && <InvitaRegistro actividad={actividad} />}
+          <button type="button" data-a-la-vista onClick={onOtraRonda} className="w-full py-4 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
             {tr({ es: '▶ Otra ronda', en: '▶ Another round', ca: '▶ Una altra ronda' })}
           </button>
-          {onCambiarTema && (
-            <button onClick={onCambiarTema} className="w-full text-white/40 hover:text-white/70 text-sm py-2 transition">
-              {tr({ es: 'Cambiar de tema', en: 'Change topic', ca: 'Canviar de tema' })}
-            </button>
-          )}
-          <button onClick={onSalir} className="w-full text-white/40 hover:text-white/70 text-sm py-2 transition">
-            {salirLabel}
-          </button>
-        </div>
-      </div>
-      {acierto && coins > 0 && <CoinsAnimation coins={coins} />}
-    </div>
+          {acciones}
+        </>}
+        pie={<DescubreTuthor id="diagnostico" tema={tema.home} className="" />} />
+      {coins > 0 && <CoinsAnimation coins={coins} />}
+    </>
   )
 }
 
 // ── HERRAMIENTA ───────────────────────────────────────────────────────────────
 export default function Diagnostico() {
-  const navigate = useNavigate()
   const location = useLocation()
   const { lang, tr, localPath } = useLang()
-  const { user } = useAuth()
   // Con :diagId en la ruta (/examen/diagnostico/:diagId) se juega ese
   // diagnóstico directamente, sin selector — es el acceso desde su tema de
   // Ciencias. Sin parámetro (/examen/diagnostico) se muestra el selector.
@@ -237,18 +192,14 @@ export default function Diagnostico() {
   const [ronda, setRonda] = useState(directo ? seedRef.current.ronda : null)
   const [pistaIdx, setPistaIdx] = useState(0)
   const [descartados, setDescartados] = useState(new Set())
-  const [penalizaciones, setPenalizaciones] = useState(0)
+  const [descarto, setDescarto] = useState(false) // descartó la buena en algún momento
   const [modoConfirmar, setModoConfirmar] = useState(false)
   const [resultados, setResultados] = useState({}) // id -> 'correcto' | 'incorrecto' | 'revelado'
-  const [popupConfirm, setPopupConfirm] = useState(null) // candidato único restante a confirmar
-  const [finalizado, setFinalizado] = useState(null) // { acierto, puntos }
+  const [acabado, setAcabado] = useState(null) // lo que se guarda
+  const { espera, olvida } = useEsperas()
+  useGuardaExamen(acabado)
 
-  const savedRef = useRef(false)
   const mazoRef = useRef(directo ? { [diagId]: seedRef.current.orden } : {}) // temaId -> [índices de ronda pendientes]
-  // Si en algún momento se descarta la respuesta correcta (aunque luego se
-  // deshaga), queda marcado aquí para penalizar al confirmar — sin avisar
-  // durante la partida, porque avisar delataría cuál es la correcta.
-  const descartoCorrectaRef = useRef(false)
 
   const tema = temaId ? getTemaDiagnostico(temaId) : null
 
@@ -258,66 +209,38 @@ export default function Diagnostico() {
       mazoRef.current[id] = barajar(t.rondas.map((_, i) => i))
     }
     const idx = mazoRef.current[id].shift()
-    savedRef.current = false
-    descartoCorrectaRef.current = false
+    olvida()
     setTemaId(id)
     setRonda(t.rondas[idx])
     setPistaIdx(0)
     setDescartados(new Set())
-    setPenalizaciones(0)
+    setDescarto(false)
     setModoConfirmar(false)
     setResultados({})
-    setPopupConfirm(null)
-    setFinalizado(null)
+    setAcabado(null)
     setFase('jugando')
   }
 
   function toggleDescarte(c) {
-    if (modoConfirmar || finalizado) return
     if (descartados.has(c.id)) {
       setDescartados(prev => { const n = new Set(prev); n.delete(c.id); return n })
       return
     }
-    if (c.id === ronda.respuesta) descartoCorrectaRef.current = true
+    // Aunque luego lo deshaga, resta. No se avisa: delataría cuál es la buena
+    if (c.id === ronda.respuesta) setDescarto(true)
     setDescartados(prev => new Set(prev).add(c.id))
   }
 
-  function resolverRonda(candidato) {
-    const acierto = candidato.id === ronda.respuesta
-    const penal = descartoCorrectaRef.current ? 1 : 0
-    const pts = puntosPorPistas(pistaIdx + 1, penal)
-    setPenalizaciones(penal)
+  // Sin candidato, se rinde
+  function resolver(candidato) {
+    const acierto = candidato?.id === ronda.respuesta
     setModoConfirmar(false)
-    setPopupConfirm(null)
-    if (acierto) {
-      setResultados({ [candidato.id]: 'correcto' })
-    } else {
-      setResultados({ [candidato.id]: 'incorrecto', [ronda.respuesta]: 'revelado' })
-    }
-    guardarYFinalizar(acierto, acierto ? pts : 0)
-  }
-
-  function rendirse() {
-    setPenalizaciones(descartoCorrectaRef.current ? 1 : 0)
-    setModoConfirmar(false)
-    setResultados({ [ronda.respuesta]: 'revelado' })
-    guardarYFinalizar(false, 0)
-  }
-
-  function guardarYFinalizar(acierto, pts) {
-    setTimeout(() => {
-      setFinalizado({ acierto, puntos: pts })
-      if (user && !savedRef.current) {
-        savedRef.current = true
-        saveActivity(user.uid, {
-          type: 'examen', game: 'diagnostico', category: temaId,
-          score: pts, passed: acierto, timeSpent: 0,
-          coinsEarned: pts,
-          userName: user.displayName, userPhoto: user.photoURL,
-        }).catch(() => {})
-      }
-      setTimeout(() => setFase('fin'), 1400)
-    }, 700)
+    setResultados(acierto ? { [candidato.id]: 'correcto' } : { ...(candidato && { [candidato.id]: 'incorrecto' }), [ronda.respuesta]: 'revelado' })
+    const puntos = acierto ? puntosPorPistas(pistaIdx + 1, descarto ? 1 : 0) : 0
+    espera(() => {
+      setAcabado({ type: 'examen', game: 'diagnostico', category: temaId, score: puntos, passed: acierto, timeSpent: 0, coinsEarned: puntos })
+      setFase('fin')
+    }, 1800)
   }
 
   // Preguntas para el JSON-LD a partir de las rondas del tema. Cada ronda ya
@@ -384,156 +307,72 @@ export default function Diagnostico() {
     )
   }
 
-  // ── Pantalla final ────────────────────────────────────────────────────────
+  // ── Pantalla final ──────────────────────────────────────────────────────────
+  const volver = localPath(backPath)
   if (fase === 'fin') {
+    const clase = 'block w-full py-3 px-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/80 font-bold hover:bg-white/[0.12] hover:text-white transition-colors text-center'
     return (
       <>
-      {directoMeta}
-      <Resultado
-        tema={tema} ronda={ronda}
-        acierto={finalizado.acierto} puntos={finalizado.puntos}
-        penalizaciones={penalizaciones} pistasUsadas={pistaIdx + 1}
-        coins={finalizado.puntos}
-        onOtraRonda={() => siguienteRonda(temaId)}
-        onCambiarTema={directo ? null : () => setFase('temaSelect')}
-        onSalir={() => navigate(localPath(backPath))}
-        salirLabel={directo
-          ? tr({ es: `← Volver a ${tr(tema.titulo)}`, en: `← Back to ${tr(tema.titulo)}`, ca: `← Tornar a ${tr(tema.titulo)}` })
-          : tr({ es: '← Volver a Ciencias', en: '← Back to Science', ca: '← Tornar a Ciències' })}
-        tr={tr} lang={lang}
-      />
+        {directoMeta}
+        <Resultado tema={tema} ronda={ronda} actividad={acabado} descarto={descarto} pistas={pistaIdx + 1} onOtraRonda={() => siguienteRonda(temaId)} acciones={<>
+          {!directo && <button type="button" onClick={() => setFase('temaSelect')} className={clase}>{tr({ es: 'Cambiar de tema', en: 'Change topic', ca: 'Canviar de tema' })}</button>}
+          <Link to={volver} className={clase}><DondeVuelve to={volver} /></Link>
+        </>} />
       </>
     )
   }
 
-  // ── Tablero de juego ──────────────────────────────────────────────────────
-  const activos = tema.candidatos.filter(c => !descartados.has(c.id) && !resultados[c.id])
+  // ── Tablero de juego ────────────────────────────────────────────────────────
+  const resuelta = Object.keys(resultados).length > 0
+  const activos = tema.candidatos.filter(c => !descartados.has(c.id))
+  const unico = activos.length === 1 ? activos[0] : null
   const hayMasPistas = pistaIdx < ronda.pistas.length - 1
-  const bloqueado = Boolean(finalizado)
+  const principal = 'flex-1 py-3 rounded-xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black transition-colors'
+  const otro = 'px-5 py-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/70 hover:text-white font-bold transition-colors'
 
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-6 py-3">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {directoMeta}
-      <div className="max-w-3xl w-full flex flex-col flex-1">
-
-      {/* Popup: confirmar único restante */}
-      {popupConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
-          <div className="bg-[#0d0d1a] border border-white/10 rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl">
-            <span className="text-5xl block mb-3">🤔</span>
-            <h3 className="text-white font-black text-xl mb-1">{tr({ es: 'Parece que tu diagnóstico es…', en: 'Looks like your diagnosis is…', ca: 'Sembla que el teu diagnòstic és…' })}</h3>
-            <div className="w-16 h-16 rounded-xl flex items-center justify-center text-white font-black text-lg mx-auto my-3 shadow-lg" style={{ backgroundColor: popupConfirm.color }}>
-              {popupConfirm.iniciales}
-            </div>
-            <p className="text-white font-bold text-lg mb-5">{tr(popupConfirm.nombre)}</p>
-            <div className="flex gap-3">
-              <button onClick={() => setPopupConfirm(null)} className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 font-bold py-3 rounded-xl transition-all">
-                {tr({ es: 'Cancelar', en: 'Cancel', ca: 'Cancel·lar' })}
-              </button>
-              <button onClick={() => resolverRonda(popupConfirm)} className="flex-1 font-black py-3 rounded-xl text-black" style={{ backgroundColor: '#EDAE49' }}>
-                {tr({ es: 'Confirmar', en: 'Confirm', ca: 'Confirmar' })}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        <button onClick={() => directo ? navigate(localPath(backPath)) : setFase('temaSelect')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
-          {tr({ es: '← Salir', en: '← Exit', ca: '← Sortir' })}
-        </button>
-        <div className="flex items-center gap-2 text-sm text-white/50">
-          <span>{tema.emoji}</span>
-          <h1 className="text-white font-bold">{tr(tema.titulo)}</h1>
-        </div>
-      </div>
-
-      {/* Tablero */}
-      <div className={`border rounded-2xl p-3 sm:p-4 transition-all flex-1 flex flex-col gap-3 ${modoConfirmar ? 'border-violet-500/50 bg-violet-900/10' : 'border-white/10 bg-white/5'}`}>
-
-        {modoConfirmar && (
-          <p className="text-violet-300 text-xs text-center font-semibold">
-            {tr({ es: '👆 Toca el candidato que crees correcto', en: '👆 Tap the candidate you think is correct', ca: '👆 Toca el candidat que creus correcte' })}
-          </p>
-        )}
-
-        <div className="px-1">
-          <span className="text-white/40 text-xs">
-            {tr({ es: `${activos.length} sin descartar`, en: `${activos.length} not ruled out`, ca: `${activos.length} sense descartar` })}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 justify-items-center">
+      <HudExamen comoH1 titulo={tr(tema.titulo)} i={pistaIdx} total={ronda.pistas.length} resultados={[]} ancho={720} corrigiendo={resuelta}
+        extra={<span className="text-violet-300 text-xs font-bold">{tr({ es: 'pistas', en: 'clues', ca: 'pistes' })}</span>}
+        salir={directo ? { to: volver } : { onClick: () => { olvida(); setFase('temaSelect') } }} reserva={140} />
+      <div className="w-full max-w-[720px] flex flex-col gap-2.5 sm:gap-3">
+        <p role="status" className={`text-center text-sm ${modoConfirmar ? 'text-violet-300 font-bold' : 'text-white/60'}`}>
+          {modoConfirmar ? tr({ es: '👆 Toca el candidato que crees correcto', en: '👆 Tap the candidate you think is correct', ca: '👆 Toca el candidat que creus correcte' })
+            : tr({ es: `Toca los que descartes · quedan ${activos.length}`, en: `Tap the ones you rule out · ${activos.length} left`, ca: `Toca els que descartis · en queden ${activos.length}` })}
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
           {tema.candidatos.map(c => (
-            <Tarjeta
-              key={c.id}
-              c={c}
-              nombre={tr(c.nombre)}
-              tachado={descartados.has(c.id)}
-              modoConfirmar={modoConfirmar && !descartados.has(c.id) && !resultados[c.id]}
-              resultado={resultados[c.id] ?? null}
+            <Tarjeta key={c.id} c={c} nombre={tr(c.nombre)} tachado={descartados.has(c.id)} modoConfirmar={modoConfirmar && !descartados.has(c.id)} resultado={resultados[c.id] ?? null}
               onClick={() => {
-                if (bloqueado) return
-                if (modoConfirmar) {
-                  if (descartados.has(c.id) || resultados[c.id]) return
-                  resolverRonda(c)
-                } else {
-                  toggleDescarte(c)
-                }
-              }}
-            />
+                if (resuelta) return
+                if (!modoConfirmar) toggleDescarte(c)
+                else if (!descartados.has(c.id)) resolver(c)
+              }} />
           ))}
         </div>
-
-        {/* Pistas acumuladas */}
-        <div className="space-y-2">
+        <ol className="space-y-2">
           {ronda.pistas.slice(0, pistaIdx + 1).map((p, i) => (
-            <div key={i} className={`flex items-start gap-3 rounded-xl px-4 py-3 border text-white text-sm sm:text-base ${i === pistaIdx ? 'border-violet-500/40 bg-violet-600/20' : 'border-white/10 bg-white/5 opacity-60'}`}>
-              <span className="font-black shrink-0 text-xs mt-0.5 text-violet-400">#{i + 1}</span>
-              <span className="leading-relaxed">{tr(p)}</span>
-            </div>
+            <li key={i} className={`flex items-baseline gap-2.5 rounded-xl px-3.5 py-2 border text-white text-sm sm:text-[15px] leading-snug ${i === pistaIdx ? 'border-violet-500/40 bg-violet-600/20' : 'border-white/10 bg-white/5'}`}>
+              <span className="font-black text-xs text-violet-300">{i + 1}</span>{tr(p)}
+            </li>
           ))}
-        </div>
-
-        {/* Acciones */}
-        {!bloqueado && (
+        </ol>
+        {!resuelta && (
           <div className="flex gap-2">
-            {(() => {
-              if (modoConfirmar) return (
-                <button onClick={() => setModoConfirmar(false)} className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 font-medium py-3 rounded-xl transition-all text-sm">
-                  {tr({ es: 'Cancelar', en: 'Cancel', ca: 'Cancel·lar' })}
-                </button>
-              )
-
-              if (activos.length === 1) return (
-                <button onClick={() => setPopupConfirm(activos[0])} className="flex-1 font-black py-3 sm:py-4 rounded-xl transition-all text-black text-base" style={{ backgroundColor: '#EDAE49' }}>
-                  {tr({ es: `¿Es ${tr(activos[0].nombre)}?`, en: `Is it ${tr(activos[0].nombre)}?`, ca: `És ${tr(activos[0].nombre)}?` })}
-                </button>
-              )
-
-              return (
-                <>
-                  {hayMasPistas && (
-                    <button onClick={() => setPistaIdx(i => i + 1)} className="flex-1 font-black py-3 sm:py-4 rounded-xl transition-all text-black text-base" style={{ backgroundColor: '#EDAE49' }}>
-                      💡 {tr({ es: 'Siguiente pista', en: 'Next clue', ca: 'Pista següent' })}
-                    </button>
-                  )}
-                  <button onClick={() => setModoConfirmar(true)} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white font-medium px-5 py-3 rounded-xl transition-all whitespace-nowrap">
-                    🎯 {tr({ es: 'Confirmar', en: 'Confirm', ca: 'Confirmar' })}
-                  </button>
-                </>
-              )
-            })()}
+            {modoConfirmar ? <button type="button" onClick={() => setModoConfirmar(false)} className={`${otro} flex-1`}>{tr({ es: 'Cancelar', en: 'Cancel', ca: 'Cancel·lar' })}</button>
+              : unico ? <button type="button" onClick={() => resolver(unico)} className={principal}>{tr({ es: `Es ${tr(unico.nombre)} ✓`, en: `It is ${tr(unico.nombre)} ✓`, ca: `És ${tr(unico.nombre)} ✓` })}</button>
+              : <>
+                {hayMasPistas && <button type="button" onClick={() => setPistaIdx(i => i + 1)} className={principal}>💡 {tr({ es: 'Siguiente pista', en: 'Next clue', ca: 'Pista següent' })}</button>}
+                <button type="button" onClick={() => setModoConfirmar(true)} className={hayMasPistas ? otro : principal}>🎯 {tr({ es: 'Ya lo sé', en: 'I know it', ca: 'Ja ho sé' })}</button>
+              </>}
           </div>
         )}
-
-        {!bloqueado && !modoConfirmar && activos.length > 1 && (
-          <button onClick={rendirse} className="text-white/25 hover:text-white/50 text-xs text-center transition-colors">
+        {!resuelta && !modoConfirmar && !hayMasPistas && !unico && (
+          <button type="button" onClick={() => resolver(null)} className="text-white/45 hover:text-white text-xs underline underline-offset-2 transition-colors">
             {tr({ es: 'Rendirse y ver la respuesta', en: 'Give up and see the answer', ca: 'Rendir-se i veure la resposta' })}
           </button>
         )}
-      </div>
       </div>
     </div>
   )

@@ -25,20 +25,21 @@ import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
-import CoinsAnimation from './CoinsAnimation'
 import PageMeta from './PageMeta'
 import QuizSchema from './QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 import { ArteJuego, ARTE_JUEGOS, slugDeRuta } from './arte'
-import { BarrasNivel, AnilloNota } from './Iconos'
+import { BarrasNivel } from './Iconos'
 import { nivelDeClave, esClaveDeNivel } from '../lib/niveles'
 import { FICHAS_JUEGO_SLUGS } from '../data/fichasJuegoSlugs'
 import DescubreTuthor from './DescubreTuthor'
 import EnviarClase from './EnviarClase'
-import InvitaRegistro from './InvitaRegistro'
 import { trackFin } from '../lib/analytics'
 import ExamenReto from './reto/ExamenReto'
 import ConAmigos from './reto/ConAmigos'
+import { HudExamen, SiguienteExamen } from './HudExamen'
+import ResultadoExamen from './ResultadoExamen'
+import { sinEmoji } from '../lib/sinEmoji'
 
 const TOTAL = 10
 // Rondas de ejemplo por nivel que se publican en el JSON-LD. Con 3 niveles
@@ -48,25 +49,12 @@ const SCHEMA_SAMPLES_PER_LEVEL = 6
 function tr(obj, l) { return obj?.[l] ?? obj?.es ?? '' }
 // Los títulos de los exámenes llegan con emoji delante ('📍 Examen: …'); en
 // su lugar se pinta el arte del juego.
-const sinEmoji = s => String(s || '').replace(/^(?:\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|\u{20E3}|\s)+/u, '')
 
 const L = {
-  q:      { es: 'Pregunta', en: 'Question', ca: 'Pregunta' },
-  of:     { es: 'de', en: 'of', ca: 'de' },
   r1t:    { es: '10 preguntas', en: '10 questions', ca: '10 preguntes' },
-  r1d:    { es: 'Con la mecánica del juego. Sin límite de tiempo.', en: 'Using the game mechanic. No time limit.', ca: 'Amb la mecànica del joc. Sense límit de temps.' },
-  r2t:    { es: 'Explicación tras cada respuesta', en: 'Explanation after each answer', ca: 'Explicació després de cada resposta' },
-  r2d:    { es: 'Verás por qué es correcto, con el cálculo.', en: 'You’ll see why it’s correct, with the calculation.', ca: 'Veuràs per què és correcte, amb el càlcul.' },
-  r3t:    { es: 'Puntuación final', en: 'Final score', ca: 'Puntuació final' },
-  r3d:    { es: 'Cuántas has acertado sobre 10.', en: 'How many you got right out of 10.', ca: 'Quantes n’has encertat sobre 10.' },
   start:  { es: 'Empezar examen →', en: 'Start exam →', ca: 'Començar examen →' },
   chooseLevel: { es: 'Elige tu nivel', en: 'Choose your level', ca: 'Tria el teu nivell' },
-  back:   { es: '← Volver al juego', en: '← Back to game', ca: '← Tornar al joc' },
-  next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  finish: { es: 'Ver resultados →', en: 'See results →', ca: 'Veure resultats →' },
   done:   { es: 'Examen completado', en: 'Exam complete', ca: 'Examen completat' },
-  hits:   { es: 'aciertos de 10', en: 'correct out of 10', ca: 'encerts de 10' },
-  retry:  { es: '▶ Repetir examen', en: '▶ Retry exam', ca: '▶ Repetir examen' },
 }
 
 // «Cómo es este examen», debajo de los niveles. Antes, lo único que veía el
@@ -176,53 +164,6 @@ function Intro({ badge, title, sub, levels, onSelect, backGamePath, backGameStat
       <PruebaPregunta gameId={gameId} niveles={levels} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} l={l} onEmpezar={lv => onSelect(lv.difficulty)} />
       <ComoEsExamen desc={desc} levels={levels} ejemplos={ejemplos} slug={slug} titulo={sinEmoji(tr(title, l)).replace(/^(Examen|Exam)\s*(de |d’|:)?\s*/i, '')} l={l} />
       <DescubreTuthor className="mt-10 max-w-md w-full" conClase={false} />
-    </div>
-  )
-}
-
-function ExamEnd({ score, results, onRetry, backGamePath, backGameState, playLabel, title, arte, l, invitacion }) {
-  const pct = score / TOTAL
-  const msg = {
-    es: score === TOTAL ? '¡Perfecto! Dominas el tema.' : pct >= 0.8 ? 'Muy bien. Repasa los fallos y lo clavas.' : pct >= 0.6 ? 'Bien encaminado. Sigue practicando.' : pct >= 0.4 ? 'Hay margen de mejora. ¡Repasa!' : 'Practica un poco más. ¡Tú puedes!',
-    en: score === TOTAL ? 'Perfect! You’ve mastered it.' : pct >= 0.8 ? 'Very good. Review your misses and nail it.' : pct >= 0.6 ? 'On the right track. Keep practising.' : pct >= 0.4 ? 'Room to improve. Revise!' : 'Practise a bit more. You’ve got this!',
-    ca: score === TOTAL ? 'Perfecte! Domines el tema.' : pct >= 0.8 ? 'Molt bé. Repassa els errors i ho clavaràs.' : pct >= 0.6 ? 'Bon camí. Continua practicant.' : pct >= 0.4 ? 'Hi ha marge de millora. Repassa!' : 'Practica una mica més. Tu pots!',
-  }[l]
-  return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-      <div className="max-w-md w-full">
-        <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden mb-5">
-          {arte && (
-            <div className="border-b border-white/[0.06] px-6 pt-4 pb-2">
-              <ArteJuego slug={arte} className="w-full max-w-[220px] mx-auto aspect-video block" />
-            </div>
-          )}
-          <div className="px-6 py-6 text-center">
-            <p className="text-white/40 text-sm mb-3">{sinEmoji(tr(title, l)) || tr(L.done, l)}</p>
-            <AnilloNota valor={score} total={TOTAL} className="w-32 h-32 mx-auto" />
-            <p className="text-white/50 text-sm mt-2">{tr(L.hits, l)}</p>
-            <p className="text-[#EDAE49] font-bold mt-3">{msg}</p>
-
-            <div className="flex gap-1.5 flex-wrap justify-center mt-5">
-              {results.map((ok, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-lg text-xs font-bold tabular-nums ${ok ? 'bg-green-400/15 text-green-300 ring-1 ring-green-400/40' : 'bg-red-400/15 text-red-300 ring-1 ring-red-400/40'}`}>
-                  {i + 1}
-                </div>
-              ))}
-            </div>
-            {invitacion}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <button onClick={onRetry} className="w-full py-4 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
-            {tr(L.retry, l)}
-          </button>
-          <Link to={backGamePath} state={backGameState} className="w-full py-3 rounded-xl bg-white/[0.06] border border-white/[0.12] text-white/80 font-bold hover:bg-white/[0.12] hover:text-white transition-colors text-center">
-            {tr(playLabel, l)}
-          </Link>
-        </div>
-        <DescubreTuthor className="mt-5" />
-      </div>
     </div>
   )
 }
@@ -353,8 +294,12 @@ export default function MechanicExam({
   if (screen === 'intro') return <>{pageMeta}{quizSchema}<Intro badge={badge} title={title} sub={sub} levels={levels} onSelect={startExam} backGamePath={backGamePath} backGameState={backGameState} arte={arte} l={l} desc={tr(metaDesc, l)} ejemplos={ejemplos} slug={slugDeRuta(backGamePath)} gameId={gameId} playLabel={playLabel} genRound={genRound} isCorrect={isCorrect} renderQuestion={renderQuestion} /></>
   if (screen === 'end') return (
     <>{pageMeta}{quizSchema}
-      <ExamEnd score={score} results={results} onRetry={() => startExam(diffRef.current)} backGamePath={backGamePath} backGameState={backGameState} playLabel={playLabel} title={title} arte={arte} l={l} invitacion={user === null && acabado && <InvitaRegistro actividad={acabado} />} />
-      {score > 0 && <CoinsAnimation coins={Math.round((score / TOTAL) * 200)} />}
+      <ResultadoExamen titulo={sinEmoji(tr(title, l)) || tr(L.done, l)} resultados={results} actividad={acabado}
+        dibujo={arte && <ArteJuego slug={arte} className="w-full aspect-video block" />}
+        onRepetir={() => startExam(diffRef.current)} acciones={[
+          levels.length > 1 && { label: tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' }, l), onClick: () => setScreen('intro') },
+          { label: tr(playLabel, l), to: backGamePath, state: backGameState },
+        ].filter(Boolean)} />
     </>
   )
 
@@ -363,37 +308,16 @@ export default function MechanicExam({
   const isLast = idx + 1 >= TOTAL
 
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-5">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {pageMeta}{quizSchema}
-      {/* Header */}
-      {/* Progreso como barra segmentada a todo el ancho: los puntos a la
-          derecha del título saltaban de línea en un móvil. */}
-      <div className="w-full max-w-[520px] mb-3 px-1">
-        <div className="flex items-baseline justify-between gap-3 mb-2">
-          <p className="text-white/40 text-xs uppercase tracking-widest truncate">{tr(badge, l)}</p>
-          <p className="text-white font-bold text-sm tabular-nums shrink-0">{idx + 1}/{TOTAL} · {score}</p>
-        </div>
-        <div className="flex gap-1">
-          {Array.from({ length: TOTAL }).map((_, i) => {
-            const bg = results[i] === undefined ? (i === idx ? 'bg-white/60' : 'bg-white/15') : results[i] ? 'bg-green-500' : 'bg-red-500'
-            return <div key={i} className={`flex-1 h-1.5 rounded-full ${bg} transition-colors`} />
-          })}
-        </div>
-      </div>
+      <HudExamen titulo={tr(badge, l)} i={idx} total={TOTAL} resultados={results} corrigiendo={phase === 'result'} salir={{ onClick: () => setScreen('intro') }} />
 
       {/* Mecánica del juego (diagrama + input + feedback) */}
-      <div className="w-full max-w-[520px]">
+      <div className="w-full max-w-[480px]">
         {renderQuestion({ round, phase, answer, onAnswer, l, qIndex: idx })}
       </div>
 
-      {phase === 'result' && (
-        <div className="w-full max-w-[520px] px-1 mt-3">
-          <button onClick={next}
-            className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-            {isLast ? tr(L.finish, l) : tr(L.next, l)}
-          </button>
-        </div>
-      )}
+      {phase === 'result' && <SiguienteExamen ok={results[idx]} ultima={isLast} onClick={next} />}
     </div>
   )
 }

@@ -42,11 +42,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 // Un pintado: el primero lanza todos los efectos; los demás, solo los de siempre
-function Pinta(opciones = {}) {
+function Pinta(opciones = {}, en = caja) {
   const primero = !r.efectos.length
   r.i = 0; r.efectos = []
   const { ref } = useAjustePantalla({ propia: true, reserva: 0, ...opciones })
-  ref.current = caja
+  ref.current = en
   for (const e of r.efectos) if (primero || e.siempre) { const fin = e.f(); if (fin) limpiar.push(fin) }
 }
 const zoom = () => Number(caja.style.zoom)
@@ -76,6 +76,17 @@ describe('useAjustePantalla', () => {
     expect(cabe()).toBe(true)
     caja.alto = 500; Pinta()
     expect(zoom()).toBe(antes)
+  })
+  it('con el marcador al lado se guarda sitio para la corrección: el que diga cada examen', () => {
+    const marcador = { offsetHeight: 60, offsetTop: 0, parentElement: caja }
+    const tamano = reservaLado => {
+      Object.assign(r, { celdas: [], i: 0, efectos: [] })
+      window.location.pathname = '/examen/x' + Math.random()
+      Pinta({ propia: false, puedeLado: true, reservaLado }, marcador)
+      return zoom()
+    }
+    ventana(1366, 650)
+    expect(tamano(0)).toBeGreaterThan(tamano(200))
   })
   it('se vuelve a medir si cambia la ventana o si sale un aviso encima', () => {
     ventana(1366, 650); Pinta()

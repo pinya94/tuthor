@@ -11,6 +11,7 @@ import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { HudPartida } from '../components/RitmoPartida'
+import PortadaCard from '../components/PortadaCard'
 
 const DIFS = {
   facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',     emoji: '💚', tiempoInicio: 60, suma: 10, resta: 10, basePts: 100 },
@@ -66,15 +67,6 @@ const PUI = {
   },
 }
 
-const CAT_STYLE = {
-  política:   'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  ciencia:    'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  guerra:     'bg-red-500/20 text-red-300 border-red-500/30',
-  cultura:    'bg-purple-500/20 text-purple-300 border-purple-500/30',
-  deportes:   'bg-orange-500/20 text-orange-300 border-orange-500/30',
-  catástrofe: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-  espacio:    'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-}
 
 // Los mismos niveles, con la forma que pide SelectorNivel
 const NIVELES_HUD = Object.fromEntries(Object.entries(DIFS).map(([id, d]) => [id, { emoji: d.emoji, label: { es: d.label, en: d.labelEn, ca: d.labelCa } }]))
@@ -88,50 +80,6 @@ function shuffle(arr) {
   return a
 }
 
-function PortadaCard({ p, lang, lt }) {
-  const catStyle = CAT_STYLE[p.categoria] || 'bg-white/10 text-white/50 border-white/10'
-  const titular = lt(p, 'titular')
-  const subtitular = lt(p, 'subtitular')
-  return (
-    <div
-      className="bg-[#f5f0e3] rounded-2xl overflow-hidden shadow-2xl border border-[#c8b89a]"
-      style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-    >
-      <div className="h-3 md:h-4 bg-gray-900" />
-
-      <div className="px-5 md:px-10 pt-4 md:pt-6 pb-3 md:pb-5 border-b-2 border-gray-800 text-center">
-        <p className="text-[10px] md:text-xs uppercase tracking-widest text-gray-500 mb-1">
-          {p.lugar} · {p.mes}
-        </p>
-        <h1 className="text-2xl md:text-4xl font-black uppercase tracking-wide text-gray-900 leading-tight">
-          {p.periodico}
-        </h1>
-        <div className="flex items-center justify-between mt-2 md:mt-3">
-          <span className="text-[9px] md:text-xs text-gray-400">{lang === 'ca' ? 'Edició especial' : lang === 'en' ? 'Special edition' : 'Edición especial'}</span>
-          <span className={`text-[9px] md:text-xs font-bold uppercase px-2 py-0.5 rounded border ${catStyle}`}>
-            {p.categoria}
-          </span>
-          <span className="text-[9px] md:text-xs text-gray-400">{lang === 'ca' ? 'Preu: 10 cts.' : lang === 'en' ? 'Price: 10 cts.' : 'Precio: 10 ctos.'}</span>
-        </div>
-      </div>
-
-      <div className="mx-5 md:mx-10 border-t-2 border-b border-gray-700" style={{ marginTop: '3px', paddingTop: '1px' }} />
-
-      <div className="px-5 md:px-10 py-4 md:py-5">
-        <h2 className="text-lg md:text-2xl font-black leading-snug text-gray-900 mb-3 md:mb-4">
-          {titular}
-        </h2>
-        <div className="border-t border-b border-gray-300 py-2.5 md:py-4">
-          <p className="text-xs md:text-base leading-relaxed text-gray-600">
-            {subtitular}
-          </p>
-        </div>
-      </div>
-
-      <div className="h-1.5 md:h-2 bg-gray-900 mx-5 md:mx-10 mb-4 md:mb-6 rounded-sm" />
-    </div>
-  )
-}
 
 export default function Portadas() {
   const { lang, localPath, lt, tr } = useLang()
@@ -336,7 +284,7 @@ export default function Portadas() {
 
         <div className="md:grid md:grid-cols-[1fr_300px] md:gap-6 md:items-center">
           <div className={`mb-4 md:mb-0 ${corregido ? 'hidden md:block' : ''}`}>
-            <PortadaCard p={portada} lang={lang} lt={lt} />
+            <PortadaCard p={portada} />
           </div>
 
           {corregido ? (

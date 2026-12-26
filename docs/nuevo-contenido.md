@@ -50,6 +50,8 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
    - Teclado de números con algo encima: dos filas de seis, no tres de cuatro.
    Lo vigila `ajustePantalla.test.js`; mirarlo a 1920×970, 1366×650 y 375×620 y
    en los tres niveles: las rondas más altas suelen ser de Medio y Difícil.
+   El final también se ajusta solo (`<PantallaFinal>`, dentro de
+   `<GameEndScreen>`): lo que lleve `data-a-la-vista` se ve siempre sin bajar.
 2. **Registro** `src/lib/games.js`: entrada con `label {es,en,ca}`, `emoji`
    (Win10-safe: nada de U+1FA70–1FAFF ni 🟰 — hay test), `subject` (id
    existente de SUBJECT_DEFS), `route: '/juegos/mi-juego'`, `coins(result)`.
@@ -85,6 +87,19 @@ ningún juego tiene que hacer nada).
    `MechanicExam` ya lo mandan; una página propia tiene que hacerlo
    (`tareasProfesor.test.js` avisa si falta).
    Si acompaña a un juego: prop `backGamePath="/juegos/mi-juego"`.
+   **Pantalla**: como los juegos, llena el proyector y se hace sin bajar.
+   `ExamenMC` y `MechanicExam` ya lo llevan. Uno con pantalla propia:
+   - Escribir un nombre (un mapa, unas pistas): `<ExamenEscribe>`. Colocar en
+     orden: `<ExamenColocar>`. La página solo pone los datos.
+   - Otra cosa: `<HudExamen>`, hija directa de la caja de la pregunta, y
+     `<SiguienteExamen>` al corregir; `<CampoRespuesta>` y
+     `<RespuestaExamen>` si se escribe, `<PreguntaOpciones>` si se elige.
+   - Por qué pregunta va, guardar y contarlo en /admin: `useExamen`, o
+     `useGuardaExamen(acabado)` si lleva sus propias cuentas
+     (`src/lib/useExamen.js`). Nunca `saveActivity` a mano.
+   - Al acabar, `<ResultadoExamen actividad={acabado}>`: nota, monedas, fallos,
+     invitación a registrarse y repetir.
+   Lo vigila `ajustePantalla.test.js`.
 2. **Registro** `src/lib/exams.js`: entrada con `label/emoji/subject` +
    `path: 'examen/mi-examen'` (relativo, sin `/` inicial) + `page: () => import(...)`.
    La `<Route>` se genera sola en App.jsx (`routableExams()`) y la meta del

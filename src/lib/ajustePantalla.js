@@ -37,6 +37,17 @@ export function encaja({ pantallaAncho, hueco, juegoAlto, juegoAncho, marcadorAl
 // tiempo, Spicy): iguales en el portátil y en el móvil, más grandes en un proyector.
 export const agranda = (pantallaAncho, hueco) => entre(Math.min(pantallaAncho / 1200, hueco / 620), 1, ZOOM_MAX)
 
+// Las pantallas de resultado. `alto` es lo que tiene que verse sin bajar (la
+// nota y «Jugar de nuevo») y `altoTodo`, eso y los demás botones. Grandes en el
+// proyector, pero con algo de lo de debajo asomando.
+const ASOMA = 48
+const RESPIRO = 8 // entre el último botón y el borde
+export function tamanoFinal({ pantallaAncho, hueco, ancho, alto, altoTodo = alto }) {
+  const porAncho = (pantallaAncho * 0.9) / ancho
+  if (hueco - RESPIRO <= alto) return Math.max(ZOOM_MIN, (hueco - RESPIRO) / alto)
+  return entre(Math.min((hueco - ASOMA) / Math.max(alto, altoTodo), porAncho), 1, 1.6)
+}
+
 // Desde Chrome 128, Firefox 126 y Safari 26.4 las medidas de un elemento con
 // zoom salen ya ampliadas. En un navegador anterior no cuadrarían con el dedo
 // (juegos de arrastrar o de tocar un mapa): ahí el juego se queda como estaba.

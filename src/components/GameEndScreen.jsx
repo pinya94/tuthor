@@ -8,10 +8,13 @@ import { consumeCompletedAssignments } from '../lib/activity'
 import { trackFin } from '../lib/analytics'
 import ReferralCard from './ReferralCard'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
-import { Acierto, IconoDeEmoji } from './Iconos'
+import { Acierto } from './Iconos'
+import DatosPartida from './DatosPartida'
 import PieJuego from './PieJuego'
 import SiguienteJuego from './SiguienteJuego'
 import PuestoRanking from './PuestoRanking'
+import InvitaRegistro from './InvitaRegistro'
+import PantallaFinal from './PantallaFinal'
 
 // Slug del arte del juego: por su ruta en el registro, o el propio id.
 function slugDeArte(game) {
@@ -28,9 +31,10 @@ const L = {
 }
 
 /**
- * Pantalla final estándar de juego. Misma estructura en todos:
- * emoji → título → puntos grandes → monedas ganadas → mensaje →
- * [extras del juego via children] → ranking → compartir → jugar de nuevo → secundarias.
+ * Pantalla final estándar de juego. Misma estructura en todos: la ficha (dibujo,
+ * puntos, monedas, puesto, mensaje, datos), los botones (invitación a quien no
+ * tiene cuenta, jugar de nuevo, compartir, otro juego), los extras del juego via
+ * children, los rankings y el pie. El reparto por la pantalla, en PantallaFinal.
  *
  * Props:
  *  - game        id del registro (src/lib/games.js) — calcula monedas y alimenta el ranking
@@ -46,7 +50,7 @@ const L = {
  *  - playAgainLabel  etiqueta del botón principal (por defecto "Jugar de nuevo")
  *  - secondaryActions [{ label, onClick }] botones secundarios (menú, cambiar dificultad…)
  *  - user, lang  contexto
- *  - children    contenido específico del juego (detalles, mejoras…), entre monedas y ranking
+ *  - children    contenido específico del juego (detalles, mejoras…), encima del ranking
  */
 export default function GameEndScreen({
   game, result, emoji, title, score, scoreLabel, message, stats,
@@ -79,58 +83,40 @@ export default function GameEndScreen({
   }, [])
 
   const arte = slugDeArte(game)
+  const puntos = Number(score) || 0
 
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-3 sm:py-6">
-      <div className="max-w-lg w-full">
-
-        <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] overflow-hidden mb-5">
-          {arte && (
-            // En el móvil, más pequeño: la invitación de debajo tiene que verse sin bajar
-            <div className="border-b border-white/[0.06] px-6 pt-3 pb-1.5 sm:pt-4 sm:pb-2">
-              <ArteJuego slug={arte} className="w-full max-w-[190px] sm:max-w-[250px] mx-auto aspect-video block" />
+    <>
+      <PantallaFinal
+        ficha={<>
+          <div className="flex items-center justify-center gap-4 sm:gap-7">
+            {arte ? <ArteJuego slug={arte} className="shrink-0 w-[42%] max-w-[250px] aspect-video block" />
+              : emoji && <div className="shrink-0 text-6xl">{emoji}</div>}
+            <div className={arte || emoji ? 'flex-1 min-w-0 max-w-[20rem]' : ''}>
+              {title && <p className="text-white/50 text-sm leading-tight mb-1">{title}</p>}
+              <p className="text-5xl sm:text-6xl font-black text-white tabular-nums tracking-tight leading-none">{(score ?? 0).toLocaleString()}</p>
+              <p className="text-white/50 text-base leading-tight mt-1.5">{sLabel}</p>
+            </div>
+          </div>
+          {coins > 0 && (
+            <div className="mt-3 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+              <CoinsEarnedBadge coins={coins} lang={lang} className="" />
+              <PuestoRanking user={user} coins={coins} />
             </div>
           )}
-
-          <div className="px-4 sm:px-8 py-4 sm:py-6 text-center">
-            {!arte && emoji && <div className="text-6xl mb-3">{emoji}</div>}
-            {title && <p className="text-white/40 text-sm mb-1">{title}</p>}
-            <p className="text-6xl font-black text-white tabular-nums tracking-tight leading-none">{(score ?? 0).toLocaleString()}</p>
-            <p className="text-white/50 text-base mt-1.5">{sLabel}</p>
-            <CoinsEarnedBadge coins={coins} lang={lang} />
-            <PuestoRanking user={user} coins={coins} game={game} score={Number(score) || 0} />
-            {completedTasks?.map((t, i) => (
-              <p key={i} className="flex items-center justify-center gap-1.5 text-green-400 font-bold text-sm mt-3">
-                <Acierto className="w-4 h-4" />
-                {L.taskDone[lang] ?? L.taskDone.es} {t.className} {L.taskDoneEnd[lang] ?? L.taskDoneEnd.es}
-              </p>
-            ))}
-            {message && <p className="text-[#EDAE49] font-bold mt-3">{message}</p>}
-
-            {stats?.length > 0 && (
-              <div className={`grid gap-2.5 mt-5 ${stats.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                {stats.map(s => (
-                  <div key={s.label} className="bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2.5 flex items-center gap-3 text-left">
-                    <IconoDeEmoji emoji={s.emoji} className="w-8 h-8 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-white/40 text-[10px] uppercase tracking-widest font-semibold truncate">{s.label}</p>
-                      <p className="text-white font-black text-xl tabular-nums leading-tight">{s.value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {children}
-
-            <RankingClaseFin game={game} score={Number(score) || 0} />
-            <GameResultFooter game={game} score={score} coins={coins} user={user} conInvitacion={!coins} />
-          </div>
-        </div>
-
-        <div className="space-y-3">
+          {completedTasks?.map((t, i) => (
+            <p key={i} className="flex items-center justify-center gap-1.5 text-green-400 font-bold text-sm mt-3">
+              <Acierto className="w-4 h-4" />
+              {L.taskDone[lang] ?? L.taskDone.es} {t.className} {L.taskDoneEnd[lang] ?? L.taskDoneEnd.es}
+            </p>
+          ))}
+          {message && <p className="text-[#EDAE49] font-bold leading-snug mt-3">{message}</p>}
+          {stats?.length > 0 && <DatosPartida stats={stats} />}
+        </>}
+        acciones={<>
+          {user === null && (puntos > 0 || coins > 0) && <InvitaRegistro actividad={{ type: 'juego', game, score: puntos, coinsEarned: coins }} />}
           {onPlayAgain && (
-            <button onClick={onPlayAgain}
+            <button data-a-la-vista onClick={onPlayAgain}
               className="w-full bg-[#EDAE49] hover:bg-amber-300 text-black font-black py-4 text-lg rounded-xl transition">
               {playAgainLabel ?? L.playAgain[lang] ?? L.playAgain.es}
             </button>
@@ -138,22 +124,24 @@ export default function GameEndScreen({
           {shareText && <ShareButton text={shareText} lang={lang} />}
           {secondaryActions.map(a => (
             <button key={a.label} onClick={a.onClick}
-              className="w-full text-white/40 hover:text-white/70 text-sm py-2 transition">
+              className="w-full text-white/50 hover:text-white/80 text-sm py-2 transition">
               {a.label}
             </button>
           ))}
-        </div>
-
-        {/* La siguiente partida concreta y «mañana toca…» (ver SiguienteJuego) */}
-        <SiguienteJuego />
-
-        {/* Qué más hay del mismo tema (y qué es Tuthor, para quien entra por primera vez). */}
-        <PieJuego className="mt-10" />
-        <ReferralCard variant="compact" className="mt-5" />
-
-      </div>
+          {/* La siguiente partida concreta y «mañana toca…» (ver SiguienteJuego) */}
+          <SiguienteJuego className="" />
+        </>}
+        pie={<>
+          {/* Qué más hay del mismo tema (y qué es Tuthor, para quien entra por primera vez). */}
+          <PieJuego className="" />
+          <ReferralCard variant="compact" className="mt-5" />
+        </>}>
+        {children && <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 sm:px-7 py-4 [&>*:first-child]:mt-0">{children}</div>}
+        <RankingClaseFin game={game} score={puntos} />
+        <GameResultFooter game={game} score={score} coins={coins} user={user} />
+      </PantallaFinal>
 
       {score > 0 && coins > 0 && <CoinsAnimation coins={coins} />}
-    </div>
+    </>
   )
 }

@@ -14,6 +14,7 @@ import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../componen
 import { SelectorAnio, LineaEras, Agente } from '../components/tuthorTime/TuthorTimeUI'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
+import { textoAno } from '../lib/numeros'
 
 const VIDA_BIXO = 120
 
@@ -164,10 +165,6 @@ function pista(año) {
   return { desde: año - margen, hasta: año + margen }
 }
 
-function formatAño(a) {
-  return a < 0 ? `${Math.abs(a)} a.C.` : String(a)
-}
-
 // ── Contador animado de años ───────────────────────────────────────────────
 function YearCounter({ añoEnviado, añoEvento, vidaAntesViaje, resultado, esTiempo, lang }) {
   const en = lang === 'en'
@@ -216,7 +213,7 @@ function YearCounter({ añoEnviado, añoEvento, vidaAntesViaje, resultado, esTie
     <div className="text-center py-4">
       <p className="text-white/30 text-[10px] uppercase tracking-widest mb-2">{label}</p>
       <div className={`text-7xl font-black tabular-nums leading-none transition-colors duration-150 ${color}`}>
-        {formatAño(current)}
+        {textoAno(current, lang)}
       </div>
       {done && (
         <p className={`text-xs mt-2 font-semibold ${color}`}>
@@ -592,7 +589,7 @@ export default function TuthorTimeRoguelike() {
             <p className="text-white/55 text-sm leading-relaxed">{lt(evento, 'descripcion')}</p>
             {pistaInfo && (
               <p className="mt-3 text-sky-200 text-xs bg-sky-500/10 rounded-lg px-3 py-2">
-                {tr({ es: 'Entre', en: 'Between', ca: 'Entre' })} <strong>{formatAño(pistaInfo.desde)}</strong> {tr({ es: 'y', en: 'and', ca: 'i' })} <strong>{formatAño(pistaInfo.hasta)}</strong>
+                {tr({ es: 'Entre', en: 'Between', ca: 'Entre' })} <strong>{textoAno(pistaInfo.desde, lang)}</strong> {tr({ es: 'y', en: 'and', ca: 'i' })} <strong>{textoAno(pistaInfo.hasta, lang)}</strong>
               </p>
             )}
             {nivel === 1 && (
@@ -601,7 +598,7 @@ export default function TuthorTimeRoguelike() {
               </p>
             )}
             {/* Dónde cae el año que estás escribiendo */}
-            <LineaEras año={añoEscrito} etiquetaAño={añoEscrito != null ? formatAño(añoEscrito) : ''} tr={tr} />
+            <LineaEras año={añoEscrito} etiquetaAño={añoEscrito != null ? textoAno(añoEscrito, lang) : ''} tr={tr} />
           </div>
 
           </div>
@@ -645,12 +642,12 @@ export default function TuthorTimeRoguelike() {
 
             {/* Tu año y el real, sobre las eras: se ve de un vistazo cuánto te has ido */}
             <LineaEras año={esTiempo ? null : añoEnviado} real={ev.año}
-              etiquetaAño={tr({ es: 'Tú', en: 'You', ca: 'Tu' })} etiquetaReal={formatAño(ev.año)} tr={tr} />
+              etiquetaAño={tr({ es: 'Tú', en: 'You', ca: 'Tu' })} etiquetaReal={textoAno(ev.año, lang)} tr={tr} />
 
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="bg-white/5 rounded-xl p-3">
                 <div className="text-white/40 text-xs mb-1">{lang === 'ca' ? 'Enviat a' : lang === 'en' ? 'Sent to' : 'Enviado a'}</div>
-                <div className="text-white font-bold">{esTiempo ? '—' : formatAño(añoEnviado)}</div>
+                <div className="text-white font-bold">{esTiempo ? '—' : textoAno(añoEnviado, lang)}</div>
               </div>
               <div className="bg-white/5 rounded-xl p-3">
                 <div className="text-white/40 text-xs mb-1">{lang === 'ca' ? 'Espera' : lang === 'en' ? 'Wait' : 'Espera'}</div>

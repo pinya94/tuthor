@@ -10,7 +10,7 @@ describe('conBarraLateral', () => {
       expect(conBarraLateral(p), p).toBe(true)
   })
   it('no dentro de un juego, un examen ni un reto proyectado', () => {
-    for (const p of ['/juegos/portadas', '/en/juegos/fuerza-neta', '/examen/prehistoria', '/reto', '/reto/ABC123',
+    for (const p of ['/juegos/portadas', '/en/juegos/fuerza-neta', '/examen/prehistoria', '/estudiar/matematicas/sumas/examen', '/en/estudiar/matematicas/sumas/jugar', '/reto', '/reto/ABC123',
       '/profesor/reto/ABC123', '/profesor/examenes/x1', '/profesor/examenes/x1/imprimir', '/clase/examen/t1', '/admin'])
       expect(conBarraLateral(p), p).toBe(false)
   })

@@ -1,19 +1,24 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
+import ArteExamen from '../components/ArteExamen'
+import CampoRespuesta from '../components/CampoRespuesta'
+import { HudExamen, SiguienteExamen } from '../components/HudExamen'
+import PreguntaOpciones from '../components/PreguntaOpciones'
+import RespuestaExamen from '../components/RespuestaExamen'
+import ResultadoExamen from '../components/ResultadoExamen'
+import { useExamen } from '../lib/useExamen'
 import { ELEMENTOS, TIPOS } from '../data/tablaperiodica'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 
 const TOTAL = 10
-const MAX_ERRORS = 2
+const INTENTOS = 2
 
 // ── Categorías simplificadas para pregunta "classify" ───────────────────────
 const TIPO_A_CATEGORIA = {
@@ -79,15 +84,6 @@ function pickRandom(arr, n, exclude = []) {
   return shuffle(arr.filter(x => !exclude.includes(x))).slice(0, n)
 }
 
-function calificacion(aciertos, lang) {
-  const en = lang === 'en', ca = lang === 'ca'
-  if (aciertos >= 9)  return { label: en ? 'Outstanding' : ca ? 'Excel·lent'  : 'Sobresaliente', color: 'text-green-400'  }
-  if (aciertos >= 7)  return { label: en ? 'Good'        : ca ? 'Notable'     : 'Notable',       color: 'text-blue-400'   }
-  if (aciertos === 6) return { label: en ? 'Fair'        : ca ? 'Bé'          : 'Bien',          color: 'text-yellow-300' }
-  if (aciertos === 5) return { label: en ? 'Pass'        : ca ? 'Suficient'   : 'Suficiente',    color: 'text-orange-400' }
-  return                     { label: en ? 'Fail'        : ca ? 'Insuficient' : 'Insuficiente',  color: 'text-red-400'    }
-}
-
 function getNombre(e, lang) {
   return lang === 'en' ? e.nombreEn : lang === 'ca' ? e.nombreCa : e.nombre
 }
@@ -140,6 +136,7 @@ function buildQuestion(elemento, qType, lang, todosLosElementos) {
       pregunta: lang === 'en' ? 'What type of element is this?' : lang === 'ca' ? 'Quin tipus d\'element és?' : '¿Qué tipo de elemento es?',
       inputType: 'choice',
       correct: cat,
+      solucion: getCatLabel(cat, lang),
       opciones,
       hint: null,
     }
@@ -151,9 +148,10 @@ function buildQuestion(elemento, qType, lang, todosLosElementos) {
     return {
       type: qType,
       elemento,
-      pregunta: lang === 'en' ? `Which group does ${nombre} belong to?` : lang === 'ca' ? `A quin grup pertany el ${nombre}?` : `¿En qué grupo está el ${nombre}?`,
+      pregunta: lang === 'en' ? 'Which group is this element in?' : lang === 'ca' ? 'A quin grup pertany aquest element?' : '¿En qué grupo está este elemento?',
       inputType: 'choice-num',
       correct: elemento.grupo,
+      solucion: `${lang === 'en' ? 'Group' : lang === 'ca' ? 'Grup' : 'Grupo'} ${elemento.grupo}`,
       opciones,
       hint: null,
     }
@@ -164,98 +162,32 @@ function buildQuestion(elemento, qType, lang, todosLosElementos) {
     return {
       type: qType,
       elemento,
-      pregunta: lang === 'en' ? `Which period does ${nombre} belong to?` : lang === 'ca' ? `A quin període pertany el ${nombre}?` : `¿En qué periodo está el ${nombre}?`,
+      pregunta: lang === 'en' ? 'Which period is this element in?' : lang === 'ca' ? 'A quin període pertany aquest element?' : '¿En qué periodo está este elemento?',
       inputType: 'choice-num',
       correct: elemento.periodo,
+      solucion: `${lang === 'en' ? 'Period' : lang === 'ca' ? 'Període' : 'Periodo'} ${elemento.periodo}`,
       opciones,
       hint: null,
     }
   }
 }
 
-// ── Componente carta del elemento ────────────────────────────────────────────
-function ElementCard({ elemento, qType, showHint, hint }) {
-  const tipo = TIPOS[elemento.tipo]
-
-  if (qType === 'z-to-name') {
-    return (
-      <div className="bg-white/5 border border-white/10 rounded-2xl flex flex-col items-center justify-center gap-2 py-10">
-        <p className="text-white/30 text-xs uppercase tracking-widest font-semibold">Número atómico</p>
-        <p className="text-white font-black" style={{ fontSize: 'clamp(4rem,18vw,7rem)' }}>
-          {elemento.z}
-        </p>
-        {showHint && (
-          <p className="text-[#EDAE49] font-bold text-lg">→ {hint}</p>
-        )}
-      </div>
-    )
+// ── La casilla del elemento, como en la tabla ────────────────────────────────
+// Con «?» en lo que se pregunta; al corregir se completa.
+function Casilla({ q, pista, resuelta, lang }) {
+  const e = q.elemento
+  const ve = {
+    z: resuelta || pista || q.type !== 'name-to-symbol',
+    simbolo: resuelta || (q.type === 'z-to-name' ? pista : q.type !== 'name-to-symbol'),
+    nombre: resuelta || (q.type !== 'symbol-to-name' && q.type !== 'z-to-name'),
   }
-
-  if (qType === 'name-to-symbol') {
-    return (
-      <div className={`bg-gradient-to-br ${tipo.color} rounded-2xl flex flex-col items-center justify-center gap-2 py-10`}>
-        <p className="text-white/60 text-xs uppercase tracking-widest font-semibold">Z = {elemento.z}</p>
-        <p className="text-white font-black text-4xl sm:text-5xl text-center px-4">{elemento.nombre}</p>
-        {showHint && (
-          <p className="text-white/70 text-sm font-semibold">{hint}</p>
-        )}
-      </div>
-    )
-  }
-
-  // symbol-to-name / classify / grupo / periodo
+  // El color es el de su tipo: en «¿qué tipo es?» lo diría todo
+  const color = q.type === 'classify' && !resuelta ? 'from-slate-600 to-slate-700' : TIPOS[e.tipo].color
   return (
-    <div className={`bg-gradient-to-br ${tipo.color} rounded-2xl flex flex-col items-center justify-center gap-1 py-8`}
-      style={{ minHeight: '180px' }}>
-      <span className="text-white/50 text-xs font-bold self-start px-5">Z = {elemento.z}</span>
-      <span className="text-white font-black text-center leading-none px-4"
-        style={{ fontSize: 'clamp(3.5rem,15vw,7rem)' }}>
-        {elemento.symbol}
-      </span>
-      {showHint && hint && (
-        <span className="text-white/80 text-xs font-semibold mt-1 text-center px-4">
-          {hint}
-        </span>
-      )}
-    </div>
-  )
-}
-
-// ── Input texto ──────────────────────────────────────────────────────────────
-function TextInput({ value, onChange, onSubmit, disabled, focusKey, placeholder, short }) {
-  const ref = useRef(null)
-  useEffect(() => { if (!disabled) ref.current?.focus() }, [focusKey, disabled])
-
-  return (
-    <input ref={ref} type="text" value={value}
-      onChange={e => onChange(e.target.value)}
-      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(value) } }}
-      disabled={disabled}
-      placeholder={placeholder}
-      maxLength={short ? 3 : 50}
-      className={`w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-3 text-white text-lg placeholder:text-white/25 outline-none transition-colors disabled:opacity-40 ${short ? 'text-center tracking-widest uppercase' : ''}`}
-      autoComplete="off"
-    />
-  )
-}
-
-// ── Opciones múltiple ────────────────────────────────────────────────────────
-function ChoiceButtons({ opciones, onSelect, disabled, correct, revealed, lang, isNum }) {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {opciones.map(op => {
-        const label = isNum ? `${lang === 'en' ? 'Group' : lang === 'ca' ? 'Grup' : 'Grupo / Período'} ${op}` : getCatLabel(op, lang)
-        const isCorrect = op === correct
-        const base = 'py-3 px-4 rounded-xl font-bold text-sm transition-all border-2'
-        const style = revealed
-          ? isCorrect ? `${base} bg-green-500/20 border-green-400 text-green-400` : `${base} bg-white/5 border-white/10 text-white/30`
-          : disabled ? `${base} bg-white/5 border-white/10 text-white/30` : `${base} bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/40 cursor-pointer`
-        return (
-          <button key={op} onClick={() => !disabled && onSelect(op)} className={style} disabled={disabled}>
-            {isNum ? op : label}
-          </button>
-        )
-      })}
+    <div className={`shrink-0 w-28 h-32 sm:w-36 sm:h-40 rounded-2xl bg-gradient-to-br ${color} border border-white/20 flex flex-col items-center justify-between px-1.5 py-2 text-white`}>
+      <span className="self-start pl-1.5 font-black text-lg sm:text-2xl leading-none tabular-nums">{ve.z ? e.z : '?'}</span>
+      <span className="font-black text-5xl sm:text-6xl leading-none">{ve.simbolo ? e.symbol : '?'}</span>
+      <span className="font-bold text-sm sm:text-base leading-tight">{ve.nombre ? getNombre(e, lang) : '?'}</span>
     </div>
   )
 }
@@ -263,124 +195,54 @@ function ChoiceButtons({ opciones, onSelect, disabled, correct, revealed, lang, 
 // ── Componente principal ─────────────────────────────────────────────────────
 export default function TablaPeriodicaExamen() {
   const { tr, lang, localPath } = useLang()
-  const { user } = useAuth()
   const location = useLocation()
   const { backPath, nivel: nivelInicial } = location.state || {}
   const en = lang === 'en', ca = lang === 'ca'
 
   const [nivelSel, setNivelSel] = useState(nivelInicial || null)
+  const [vez, setVez] = useState(0) // cada repetición son otras preguntas
+  const ex = useExamen({ id: 'tabla-periodica', total: TOTAL })
+  const [aviso, setAviso] = useState(null)
+  const [malas, setMalas] = useState([]) // opciones que ha probado y no eran
 
-  const { pool, questions } = useMemo(() => {
-    if (!nivelSel) return { pool: [], questions: [] }
+  const questions = useMemo(() => {
+    if (!nivelSel) return []
     const filtrados = ELEMENTOS.filter(e => e.niveles.includes(nivelSel))
     const shuffled = shuffle(filtrados)
     const qTypePool = shuffle([...Q_POOL[nivelSel]])
-    const total = Math.min(TOTAL, shuffled.length)
-    const pool = shuffled.slice(0, total)
-    const questions = pool.map((el, i) => {
+    return shuffled.slice(0, TOTAL).map((el, i) => {
       const qType = qTypePool[i % qTypePool.length]
       return buildQuestion(el, qType, lang, filtrados)
     })
-    return { pool, questions }
-  }, [nivelSel, lang])
+  }, [nivelSel, lang, vez]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [idx, setIdx]             = useState(0)
-  const [aciertos, setAciertos]   = useState(0)
-  const [historial, setHistorial] = useState([])
-  const [fase, setFase]           = useState('jugando')
-  const [errores, setErrores]     = useState(0)
-  const [showHint, setShowHint]   = useState(false)
-  const [inputVal, setInputVal]   = useState('')
-  const [feedback, setFeedback]   = useState(null)
-  const [resuelto, setResuelto]   = useState(false)
-  const [choiceRevealed, setChoiceRevealed] = useState(false)
+  function limpia() { setAviso(null); setMalas([]) }
+  function empieza(nivel) { limpia(); ex.reinicia(); setVez(v => v + 1); setNivelSel(nivel) }
 
-  function resetQ() {
-    setErrores(0); setShowHint(false); setInputVal('')
-    setFeedback(null); setResuelto(false); setChoiceRevealed(false)
+  const q = questions[ex.i]
+  const backTo = localPath(backPath ?? '/estudiar/quimica/tabla-periodica')
+
+  function falla() {
+    ex.fallo()
+    if (ex.errores + 1 >= INTENTOS) return ex.contesta(false)
+    setAviso(tr({ es: 'No es esa. ', en: 'Not that one. ', ca: 'No és aquesta. ' }) + (q.hint
+      ? tr({ es: 'Pista: ', en: 'Hint: ', ca: 'Pista: ' }) + q.hint
+      : tr({ es: 'Te queda otro intento.', en: 'You have one more try.', ca: 'Et queda un altre intent.' })))
   }
 
-  const q = questions[idx]
-  const backTo = backPath ? localPath(backPath) : localPath('/estudiar/quimica/tabla-periodica')
-
-  // Guardar al terminar el examen (una sola vez por partida)
-  const startRef = useRef(Date.now())
-  const savedRef = useRef(false)
-  useEffect(() => {
-    if (fase !== 'resultado' || savedRef.current || !user) return
-    savedRef.current = true
-    saveActivity(user.uid, {
-      type: 'examen', game: 'tabla-periodica', category: 'tabla-periodica',
-      score: aciertos * 100, aciertos, total: TOTAL, passed: aciertos >= 5,
-      timeSpent: Math.round((Date.now() - startRef.current) / 1000),
-      coinsEarned: Math.min(aciertos * 20, 200),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Reiniciar el flag al empezar una nueva partida
-  useEffect(() => { if (fase === 'jugando') savedRef.current = false }, [fase])
-
-  function handleCorrect() {
-    setAciertos(a => a + 1)
-    setHistorial(h => [...h, { passed: true }])
-    setFeedback({ ok: true, msg: `🎉 ${q.correct}` })
-    setResuelto(true)
-    setTimeout(() => siguiente(), 1500)
+  function escribe(texto) {
+    if (q.inputType === 'text-symbol') return normalize(texto) === normalize(q.correct) ? ex.contesta(true) : falla()
+    const dado = ELEMENTOS.find(e => [e.nombre, e.nombreEn, e.nombreCa].some(n => normalize(n) === normalize(texto)))
+    if (!dado) return setAviso(tr({ es: `No hay ningún elemento que se llame «${texto}»`, en: `There is no element called “${texto}”`, ca: `No hi ha cap element que es digui «${texto}»` }))
+    if (dado === q.elemento) ex.contesta(true)
+    else falla()
   }
 
-  function handleWrong() {
-    const newErr = errores + 1
-    setErrores(newErr)
-    setInputVal('')
-    if (newErr >= MAX_ERRORS) {
-      setHistorial(h => [...h, { passed: false }])
-      setFeedback({ ok: false, msg: en ? `It was: ${q.correct}` : ca ? `Era: ${q.correct}` : `Era: ${q.correct}` })
-      setResuelto(true)
-      setChoiceRevealed(true)
-      setTimeout(() => siguiente(), 2000)
-    } else {
-      setShowHint(true)
-      setFeedback({ ok: false, msg: en ? 'Wrong — check the hint' : ca ? 'Incorrecte — mira la pista' : 'Incorrecto — mira la pista' })
-      setTimeout(() => setFeedback(null), 1600)
-    }
+  function elige(k) {
+    if (q.opciones[k] === q.correct) return ex.contesta(true)
+    setMalas(m => [...m, k])
+    falla()
   }
-
-  function handleTextSubmit(val) {
-    const input = (val || inputVal).trim()
-    if (!input) return
-    if (q.inputType === 'text-nombre') {
-      const match = ELEMENTOS.find(e =>
-        normalize(e.nombre) === normalize(input) ||
-        normalize(e.nombreEn) === normalize(input) ||
-        normalize(e.nombreCa) === normalize(input)
-      )
-      if (!match) {
-        setFeedback({ ok: false, msg: en ? 'Not recognised' : ca ? 'No reconegut' : 'No reconocido' })
-        setTimeout(() => setFeedback(null), 1200)
-        return
-      }
-      if (normalize(getNombre(match, lang)) === normalize(q.correct)) handleCorrect()
-      else handleWrong()
-    } else {
-      // symbol: compare case-insensitive
-      if (normalize(input) === normalize(q.correct)) handleCorrect()
-      else handleWrong()
-    }
-  }
-
-  function handleChoice(op) {
-    if (resuelto) return
-    if (op === q.correct) handleCorrect()
-    else handleWrong()
-  }
-
-  function siguiente() {
-    if (idx + 1 >= pool.length) setFase('resultado')
-    else { setIdx(i => i + 1); resetQ() }
-  }
-
-  const isChoice = q && (q.inputType === 'choice' || q.inputType === 'choice-num')
 
   const pageMeta = <PageMeta
     title={en ? 'Periodic Table Exam' : ca ? 'Examen Taula Periòdica' : 'Examen Tabla Periódica'}
@@ -408,7 +270,7 @@ export default function TablaPeriodicaExamen() {
               const count = ELEMENTOS.filter(e => e.niveles.includes(key)).length
               const tipos = [...new Set(Q_POOL[key])].length
               return (
-                <button key={key} onClick={() => setNivelSel(key)}
+                <button key={key} onClick={() => empieza(key)}
                   className="w-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-2xl px-6 py-4 text-left transition-all flex items-center justify-between group">
                   <div>
                     <p className="text-white font-bold">{lang === 'en' ? labels.en : lang === 'ca' ? labels.ca : labels.es}</p>
@@ -433,158 +295,52 @@ export default function TablaPeriodicaExamen() {
     )
   }
 
+  const titulo = `${tr({ es: 'Tabla Periódica', en: 'Periodic Table', ca: 'Taula Periòdica' })} · ${tr(NIVEL_LABELS[nivelSel])}`
+
   // ── RESULTADO ──────────────────────────────────────────────────────────────
-  if (fase === 'resultado') {
-    const aprobado = aciertos >= 5
-    const cal = calificacion(aciertos, lang)
+  if (ex.acabado) {
     return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+      <>
         {pageMeta}{quizSchema}
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
-            <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? (en ? 'Passed' : ca ? 'Aprovat' : 'Aprobado') : (en ? 'Failed' : ca ? 'Suspès' : 'Suspenso')}
-            </div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{pool.length}</p>
-            <p className="text-white/40 text-sm mb-3">
-              {en ? 'Periodic Table' : ca ? 'Taula Periòdica' : 'Tabla Periódica'} · {lang === 'en' ? NIVEL_LABELS[nivelSel].en : lang === 'ca' ? NIVEL_LABELS[nivelSel].ca : NIVEL_LABELS[nivelSel].es}
-            </p>
-            <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
-              <span className="text-amber-400 text-sm">💰</span>
-              <span className="text-amber-400 font-black text-sm">+{Math.min(aciertos * 20, 200)}</span>
-              <span className="text-amber-400/60 text-xs">{en ? 'coins' : ca ? 'monedes' : 'monedas'}</span>
-            </div>
-          </div>
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-3 font-semibold">{en ? 'Detail' : ca ? 'Detall' : 'Detalle'}</p>
-            <div className="flex gap-2 flex-wrap">
-              {historial.map((h, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold ${h.passed ? 'bg-green-400/20 border-green-400 text-green-400' : 'bg-red-400/20 border-red-400 text-red-400'}`}>{i + 1}</div>
-              ))}
-            </div>
-          </div>
-          <button onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFase('jugando'); setNivelSel(null); resetQ() }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {en ? 'Retake exam' : ca ? 'Repetir examen' : 'Repetir examen'}
-          </button>
-          <Link to={backTo} className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            <DondeVuelve to={backTo} />
-          </Link>
-        </div>
-      </div>
+        <ResultadoExamen id="tabla-periodica" titulo={titulo} resultados={ex.resultados} actividad={ex.acabado}
+          dibujo={<ArteExamen id="tabla-periodica" emoji="⚗️" />} onRepetir={() => empieza(nivelSel)} acciones={[
+            { label: tr({ es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' }), onClick: () => empieza(null) },
+            { label: <DondeVuelve to={backTo} />, to: backTo },
+          ]} />
+      </>
     )
   }
 
   // ── JUGANDO ────────────────────────────────────────────────────────────────
   if (!q) return null
-
-  const Q_TYPE_LABEL = {
-    'symbol-to-name': { es:'Símbolo → Nombre', en:'Symbol → Name',   ca:'Símbol → Nom'    },
-    'name-to-symbol': { es:'Nombre → Símbolo', en:'Name → Symbol',   ca:'Nom → Símbol'    },
-    'z-to-name':      { es:'Z → Nombre',       en:'Z → Name',        ca:'Z → Nom'         },
-    'classify':       { es:'Clasifica',         en:'Classify',        ca:'Classifica'      },
-    'grupo':          { es:'Grupo',             en:'Group',           ca:'Grup'            },
-    'periodo':        { es:'Periodo',           en:'Period',          ca:'Període'         },
-  }
+  const bien = ex.resultados[ex.i]
+  const casilla = <Casilla q={q} pista={ex.errores > 0} resuelta={ex.resuelta} lang={lang} />
+  const dos = tr({ es: 'Dos intentos por pregunta', en: 'Two tries per question', ca: 'Dos intents per pregunta' })
 
   return (
-    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-lg mx-auto w-full">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {pageMeta}
-      <div className="flex items-center justify-between mb-3">
-        <Link to={backTo} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {lang === 'ca' ? '← Sortir' : en ? '← Exit' : '← Salir'}
-        </Link>
-        <span className="text-white/40 text-sm font-bold">
-          ⚗️ {en ? 'Periodic Table' : ca ? 'Taula Periòdica' : 'Tabla Periódica'} · {idx + 1}/{pool.length}
-        </span>
+      <HudExamen titulo={titulo} i={ex.i} total={ex.total} resultados={ex.resultados} corrigiendo={ex.resuelta} salir={{ to: backTo }} reserva={0} />
+      <div className="w-full max-w-[480px]">
+        {q.opciones ? (
+          <PreguntaOpciones dibujo={casilla} pregunta={q.pregunta} opciones={q.opciones.map(o => q.inputType === 'choice-num' ? o : getCatLabel(o, lang))}
+            buena={ex.resuelta ? q.opciones.indexOf(q.correct) : null} malas={malas} onElegir={elige} aviso={aviso ?? dos}
+            explicacion={`${getNombre(q.elemento, lang)}: ${q.solucion.toLowerCase()}`} />
+        ) : (
+          <>
+            <div className="rounded-2xl bg-[#141b2e] border border-white/[0.08] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center gap-4 sm:gap-6">
+              {casilla}
+              <p className="text-white font-bold text-lg leading-snug">{q.pregunta}</p>
+            </div>
+            <p role="status" className={`min-h-[1.25rem] text-center text-sm leading-tight font-bold my-2.5 ${aviso ? 'text-red-300' : 'text-white/35'}`}>{ex.resuelta ? '' : aviso ?? dos}</p>
+            {ex.resuelta
+              ? <RespuestaExamen bien={bien} respuesta={q.correct} dato={q.inputType === 'text-symbol' ? getNombre(q.elemento, lang) : q.elemento.symbol} />
+              : <CampoRespuesta key={`${ex.i}-${ex.errores}`} largo={q.inputType === 'text-symbol' ? 3 : 50} onEnviar={escribe} placeholder={q.inputType === 'text-symbol'
+                ? tr({ es: 'Símbolo…', en: 'Symbol…', ca: 'Símbol…' }) : tr({ es: 'Nombre del elemento…', en: 'Element name…', ca: 'Nom de l’element…' })} />}
+          </>
+        )}
       </div>
-
-      <div className="mb-4">
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-300" style={{ width: `${(idx / pool.length) * 100}%` }} />
-        </div>
-        <div className="flex gap-1.5 mt-2">
-          {historial.map((h, i) => (
-            <div key={i} className={`h-1.5 flex-1 rounded-full ${h.passed ? 'bg-green-400' : 'bg-red-400'}`} />
-          ))}
-          <div className="h-1.5 flex-1 rounded-full bg-white/30" />
-          {Array.from({ length: pool.length - historial.length - 1 }).map((_, i) => (
-            <div key={`p-${i}`} className="h-1.5 flex-1 rounded-full bg-white/10" />
-          ))}
-        </div>
-      </div>
-
-      <div className="flex-1 flex flex-col gap-4">
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-white/30 text-xs font-semibold uppercase tracking-widest">{q.pregunta}</p>
-            <span className="text-white/20 text-xs bg-white/5 px-2 py-0.5 rounded-full">
-              {lang === 'en' ? Q_TYPE_LABEL[q.type].en : lang === 'ca' ? Q_TYPE_LABEL[q.type].ca : Q_TYPE_LABEL[q.type].es}
-            </span>
-          </div>
-          <ElementCard elemento={q.elemento} qType={q.type} showHint={showHint} hint={q.hint} />
-        </div>
-
-        {feedback && (
-          <div className={`text-center py-2 px-4 rounded-xl text-sm font-bold ${feedback.ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-            {feedback.msg}
-          </div>
-        )}
-
-        {!resuelto && isChoice && (
-          <ChoiceButtons
-            opciones={q.opciones}
-            onSelect={handleChoice}
-            disabled={!!feedback}
-            correct={q.correct}
-            revealed={choiceRevealed}
-            lang={lang}
-            isNum={q.inputType === 'choice-num'}
-          />
-        )}
-
-        {resuelto && isChoice && (
-          <ChoiceButtons
-            opciones={q.opciones}
-            onSelect={() => {}}
-            disabled={true}
-            correct={q.correct}
-            revealed={true}
-            lang={lang}
-            isNum={q.inputType === 'choice-num'}
-          />
-        )}
-
-        {!resuelto && !isChoice && (
-          <TextInput
-            value={inputVal}
-            onChange={setInputVal}
-            onSubmit={handleTextSubmit}
-            disabled={!!feedback}
-            focusKey={`${idx}-${errores}`}
-            short={q.inputType === 'text-symbol'}
-            placeholder={
-              q.inputType === 'text-symbol'
-                ? (en ? 'Symbol…' : ca ? 'Símbol…' : 'Símbolo…')
-                : (en ? 'Element name…' : ca ? "Nom de l'element…" : 'Nombre del elemento…')
-            }
-          />
-        )}
-
-        {!resuelto && !isChoice && (
-          <button onClick={() => handleTextSubmit(inputVal)}
-            disabled={!inputVal.trim() || !!feedback}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
-            {en ? 'Confirm' : ca ? 'Confirmar' : 'Confirmar'}
-          </button>
-        )}
-
-        <p className="text-white/20 text-xs text-center">
-          {errores}/{MAX_ERRORS} {en ? 'errors' : ca ? 'errors' : 'errores'}
-        </p>
-      </div>
+      {ex.resuelta && <SiguienteExamen ok={bien} ultima={ex.ultima} onClick={() => { limpia(); ex.sigue() }} />}
     </div>
   )
 }

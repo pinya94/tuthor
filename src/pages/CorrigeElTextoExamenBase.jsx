@@ -5,8 +5,7 @@ import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
 import { PruebaEjemplos } from '../components/EjemplosExamen'
 import { IconoIntro } from '../components/IntroJuego'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
+import { useGuardaExamen } from '../lib/useExamen'
 import {
   nivelesDe, nivelIdsDe, TEXTOS_POR_EXAMEN, generarPartida, corregirRonda,
   notaExamen, preguntasSchema, categoriaDe,
@@ -14,7 +13,10 @@ import {
 import { TextoMarcable, ResumenRonda, RepasoFallos } from '../components/CorrigeTextoPiezas'
 import SEOHead from '../components/SEOHead'
 import QuizSchema from '../components/QuizSchema'
-import CoinsAnimation from '../components/CoinsAnimation'
+import { ArteJuego } from '../components/arte'
+import { HudExamen, SiguienteExamen } from '../components/HudExamen'
+import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
+import { sinEmoji } from '../lib/sinEmoji'
 
 // Examen de Corrige el Texto: la misma mecánica que el juego —marcar las
 // palabras mal escritas sin que nadie diga dónde están— pero sin reloj y con
@@ -51,16 +53,11 @@ const TX = {
   ],
   nivel: { es: 'Elige tu nivel', en: 'Choose your level', ca: 'Tria el teu nivell' },
   volver: { es: 'Jugar al juego', en: 'Play the game', ca: 'Jugar al joc' },
-  texto: { es: 'Texto', en: 'Text', ca: 'Text' },
-  de: { es: 'de', en: 'of', ca: 'de' },
-  faltas: { es: 'faltas que buscar', en: 'mistakes to find', ca: 'faltes a buscar' },
   marcadas: { es: 'marcadas', en: 'marked', ca: 'marcades' },
   comprobar: { es: 'Comprobar', en: 'Check', ca: 'Comprovar' },
   notaTexto: { es: 'Nota de este texto', en: 'Mark for this text', ca: "Nota d'aquest text" },
-  siguiente: { es: 'Siguiente texto →', en: 'Next text →', ca: 'Text següent →' },
-  verNota: { es: 'Ver la nota →', en: 'See your mark →', ca: 'Veure la nota →' },
-  hecho: { es: 'Examen completado', en: 'Exam complete', ca: 'Examen completat' },
-  sobre10: { es: 'sobre 10', en: 'out of 10', ca: 'sobre 10' },
+  toca: { es: 'Toca las palabras mal escritas', en: 'Tap the misspelled words', ca: 'Toca les paraules mal escrites' },
+  cambiar: { es: 'Cambiar de nivel', en: 'Change level', ca: 'Canviar de nivell' },
   encontradas: { es: 'Encontradas', en: 'Found', ca: 'Trobades' },
   escapadas: { es: 'Se escaparon', en: 'Missed', ca: "S'han escapat" },
   deMas: { es: 'Marcadas de más', en: 'Marked by mistake', ca: 'Marcades de més' },
@@ -77,7 +74,6 @@ const sumar = resultados => resultados.reduce((a, r) => ({
 
 export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, metaTitle, metaDesc, subjectSchema }) {
   const { lang, tr, localPath } = useLang()
-  const { user } = useAuth()
 
   const [screen, setScreen] = useState('intro') // intro | leyendo | revision | end
   const [nivel, setNivel] = useState('medio')
@@ -85,7 +81,9 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
   const [idx, setIdx] = useState(0)
   const [marcadas, setMarcadas] = useState(() => new Set())
   const [resultados, setResultados] = useState([])
+  const [acabado, setAcabado] = useState(null) // lo que se guarda
   const inicioRef = useRef(0)
+  useGuardaExamen(acabado)
 
   const metaPath = `/examen/${examId}`
   // El tema del juego en el mismo idioma: "volver al juego" tiene que abrir el
@@ -146,16 +144,13 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
     }
     // `resultados` ya trae el último texto: se añadió al comprobarlo.
     const nota = notaExamen(sumar(resultados))
+    setAcabado({
+      type: 'examen', game: examId, category: examId,
+      score: Math.round(nota * 10), aciertos: nota, total: 10, passed: nota >= 5, // ya viene sobre 10
+      coinsEarned: Math.round((nota / 10) * MONEDAS_MAX),
+      timeSpent: Math.round((ahora() - inicioRef.current) / 1000),
+    })
     setScreen('end')
-    if (user) {
-      saveActivity(user.uid, {
-        type: 'examen', game: examId, category: examId,
-        score: Math.round(nota * 10), aciertos: nota, total: 10, passed: nota >= 5, // ya viene sobre 10
-        coinsEarned: Math.round((nota / 10) * MONEDAS_MAX),
-        timeSpent: Math.round((ahora() - inicioRef.current) / 1000),
-        userName: user.displayName, userPhoto: user.photoURL,
-      }).catch(() => {})
-    }
   }
 
   if (screen === 'intro') {
@@ -201,7 +196,6 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
   if (screen === 'end') {
     const total = sumar(resultados)
     const nota = notaExamen(total)
-    const emoji = nota === 10 ? '🏆' : nota >= 8 ? '⭐' : nota >= 6 ? '✅' : nota >= 4 ? '📚' : '💪'
     // El consejo depende de CÓMO se ha fallado, que es lo único útil que se le
     // puede decir a alguien con un seis.
     const msg = nota === 10
@@ -210,49 +204,24 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
         ? { es: 'Marcas de más: antes de tocar una palabra, asegúrate de que está mal.', en: 'Too many marks: before tapping a word, make sure it is wrong.', ca: "Marques de més: abans de tocar una paraula, assegura't que està malament." }
         : { es: 'Se te escapan faltas: lee más despacio, palabra por palabra.', en: 'Mistakes are slipping past: read more slowly, word by word.', ca: "Se t'escapen faltes: llegeix més a poc a poc, paraula per paraula." }
     return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+      <>
         {seo}
-        <div className="max-w-md w-full">
-          <p className="text-6xl text-center mb-3">{emoji}</p>
-          <p className="text-white/40 text-sm text-center mb-1">{tr(TX.hecho)}</p>
-          <p className="text-5xl font-black text-white text-center mb-1">{formato.format(nota)}</p>
-          <p className="text-white/60 text-lg text-center mb-2">{tr(TX.sobre10)}</p>
-          <p className="text-[#EDAE49] font-bold text-center mb-6">{tr(msg)}</p>
-
-          <div className="grid grid-cols-3 gap-2 text-center mb-4">
-            {[[TX.encontradas, total.encontrados, 'text-green-400'], [TX.escapadas, total.sinMarcar, 'text-red-400'], [TX.deMas, total.deMas, 'text-orange-400']].map(([k, v, color]) => (
-              <div key={k.es} className="rounded-xl bg-white/5 border border-white/10 py-2">
-                <p className={`${color} text-xl font-black`}>{v}</p>
-                <p className="text-white/50 text-[11px]">{tr(k)}</p>
-              </div>
-            ))}
-          </div>
-
+        <ResultadoExamen id={examId} titulo={`${sinEmoji(tr(title))} · ${tr(niveles[nivel].label)}`} actividad={acabado} mensaje={tr(msg)}
+          dibujo={<ArteJuego slug="corrige-el-texto" className="w-full aspect-video block" />}
+          datos={[
+            { label: tr(TX.encontradas), value: total.encontrados, emoji: '✅' },
+            { label: tr(TX.escapadas), value: total.sinMarcar, emoji: '🙈' },
+            { label: tr(TX.deMas), value: total.deMas, emoji: '❌' },
+          ]}
+          onRepetir={() => empezar(nivel)} repetir={tr(TX.repetir)} acciones={[
+            { label: tr(TX.cambiar), onClick: () => setScreen('intro') },
+            { label: tr(TX.jugar), to: alJuego.pathname, state: alJuego.state },
+          ]}>
           {/* La nota de cada texto por separado: una media esconde si el fallo
               fue un texto concreto o todos por igual. */}
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-3 mb-6 space-y-1.5">
-            {resultados.map((r, i) => {
-              const n = notaExamen(r)
-              return (
-                <div key={r.id} className="flex items-center justify-between text-sm px-1">
-                  <span className="text-white/70 truncate">{rondas[i]?.emoji} {tr(rondas[i]?.titulo)}</span>
-                  <span className={`font-black tabular-nums ${n >= 5 ? 'text-green-400' : 'text-red-400'}`}>{formato.format(n)}</span>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <button onClick={() => empezar(nivel)} className="px-6 py-3 rounded-full bg-[#EDAE49] text-black font-bold hover:bg-[#f5c16c] transition-colors">
-              {tr(TX.repetir)}
-            </button>
-            <Link to={alJuego.pathname} state={alJuego.state} className="px-6 py-3 rounded-full bg-white/10 text-white font-bold hover:bg-white/20 transition-colors text-center">
-              {tr(TX.jugar)}
-            </Link>
-          </div>
-        </div>
-        {nota > 0 && <CoinsAnimation coins={Math.round((nota / 10) * MONEDAS_MAX)} />}
-      </div>
+          <RepasoExamen filas={resultados.map((r, i) => ({ bien: notaExamen(r) >= 5, texto: `${rondas[i].emoji} ${tr(rondas[i].titulo)}`, detalle: formato.format(notaExamen(r)) }))} />
+        </ResultadoExamen>
+      </>
     )
   }
 
@@ -262,56 +231,34 @@ export default function CorrigeElTextoExamenBase({ idioma, examId, title, sub, m
   const res = revisando ? resultados[resultados.length - 1] : null
 
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {seo}
-      <div className="w-full max-w-[620px] flex items-center justify-between mb-3 px-1">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">
-            📝 {tr(TX.texto)} {idx + 1} {tr(TX.de)} {rondas.length}
-          </p>
-          <p className="text-white font-bold text-lg">{ronda.emoji} {tr(ronda.titulo)}</p>
-        </div>
-        {/* Sin reloj: en su lugar, cómo ha ido cada texto ya corregido. */}
-        <div className="flex gap-1">
-          {rondas.map((r, i) => {
-            const hecho = resultados[i]
-            const bg = !hecho ? (i === idx ? 'bg-white/60' : 'bg-white/15') : notaExamen(hecho) >= 5 ? 'bg-green-500' : 'bg-red-500'
-            return <div key={r.id} className={`w-3 h-3 rounded-full ${bg} transition-colors`} />
-          })}
-        </div>
+      <HudExamen titulo={sinEmoji(tr(title))} i={idx} total={rondas.length} resultados={resultados.map(r => notaExamen(r) >= 5)} corrigiendo={revisando}
+        salir={{ onClick: () => setScreen('intro') }} ancho={904} />
+      <div className="w-full max-w-[620px] lg:max-w-[904px] flex items-baseline justify-between gap-3 mb-2 px-1">
+        <p className="text-white font-bold leading-snug min-w-0">{ronda.emoji} {tr(ronda.titulo)}</p>
+        <p className="shrink-0 text-white/50 text-xs"><b className="text-white text-base tabular-nums">{marcadas.size}/{ronda.nErrores}</b> {tr(TX.marcadas)}</p>
       </div>
-
-      <div className="w-full max-w-[620px] flex items-center justify-between mb-2 px-1">
-        <p className="text-white/50 text-xs">
-          <span className="text-white font-black">{ronda.nErrores}</span> {tr(TX.faltas)}
-        </p>
-        <p className="text-white/50 text-xs">
-          <span className="text-white font-black">{marcadas.size}</span> {tr(TX.marcadas)}
-        </p>
+      <div className="w-full max-w-[620px] lg:max-w-[904px] lg:grid lg:grid-cols-[1fr_320px] lg:gap-6 lg:items-center">
+        <TextoMarcable ronda={ronda} marcadas={marcadas} revisando={revisando} onAlternar={alternar} className="mb-3 lg:mb-0" />
+        {revisando ? (
+          <div className="space-y-2.5">
+            <ResumenRonda res={res} />
+            <p className="text-center text-sm font-bold text-white/70">
+              {tr(TX.notaTexto)}: <span className={notaExamen(res) >= 5 ? 'text-green-400' : 'text-red-400'}>{formato.format(notaExamen(res))}</span>
+            </p>
+            <RepasoFallos ronda={ronda} marcadas={marcadas} />
+            <SiguienteExamen ultima={idx + 1 >= rondas.length} onClick={siguiente} ancho={904} />
+          </div>
+        ) : (
+          <div>
+            <p className="text-white/60 text-sm text-center mb-3">{tr(TX.toca)}</p>
+            <button type="button" onClick={comprobar} className="w-full py-3.5 rounded-xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
+              {tr(TX.comprobar)}
+            </button>
+          </div>
+        )}
       </div>
-
-      <TextoMarcable ronda={ronda} marcadas={marcadas} revisando={revisando} onAlternar={alternar} />
-
-      {!revisando && (
-        <button onClick={comprobar}
-          className="w-full max-w-[620px] py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
-          {tr(TX.comprobar)}
-        </button>
-      )}
-
-      {revisando && (
-        <div className="w-full max-w-[620px] space-y-3">
-          <ResumenRonda res={res} />
-          <p className="text-center text-sm font-bold text-white/70">
-            {tr(TX.notaTexto)}: <span className={notaExamen(res) >= 5 ? 'text-green-400' : 'text-red-400'}>{formato.format(notaExamen(res))}</span>
-          </p>
-          <RepasoFallos ronda={ronda} marcadas={marcadas} />
-          <button onClick={siguiente}
-            className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
-            {idx + 1 < rondas.length ? tr(TX.siguiente) : tr(TX.verNota)}
-          </button>
-        </div>
-      )}
     </div>
   )
 }

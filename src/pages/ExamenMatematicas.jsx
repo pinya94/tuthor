@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useLocation, Link } from 'react-router-dom'
+import { useParams, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
+import DondeVuelve from '../components/DondeVuelve'
+import ArteExamen from '../components/ArteExamen'
+import { HudExamen } from '../components/HudExamen'
+import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
+import { useExamen } from '../lib/useExamen'
 import { MODOS, GRADOS, rng } from '../lib/mathEngine'
 import PageMeta from '../components/PageMeta'
 
@@ -25,16 +28,6 @@ function generarPregunta(ops, grado) {
 
   const opLabel = op === '×' ? '×' : op === '÷' ? '÷' : op
   return { a, b, op: opLabel, resp }
-}
-
-function calificacion(aciertos, tr) {
-  if (aciertos === 10) return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), nota: 10, color: 'text-green-400' }
-  if (aciertos === 9)  return { label: tr({ es: 'Sobresaliente', en: 'Outstanding', ca: 'Excel·lent' }), nota: 9,  color: 'text-green-400' }
-  if (aciertos === 8)  return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }),                 nota: 8,  color: 'text-blue-400'  }
-  if (aciertos === 7)  return { label: tr({ es: 'Notable', en: 'Good', ca: 'Notable' }),                 nota: 7,  color: 'text-blue-400'  }
-  if (aciertos === 6)  return { label: tr({ es: 'Bien', en: 'Fair', ca: 'Bé' }),                         nota: 6,  color: 'text-yellow-300'}
-  if (aciertos === 5)  return { label: tr({ es: 'Suficiente', en: 'Pass', ca: 'Suficient' }),            nota: 5,  color: 'text-orange-400'}
-  return { label: tr({ es: 'Insuficiente', en: 'Fail', ca: 'Insuficient' }), nota: Math.max(1, aciertos), color: 'text-red-400' }
 }
 
 // Cada intento es un examen nuevo: con otra `key`, React lo monta de cero (otras
@@ -61,177 +54,81 @@ function Examen({ onRepetir }) {
       en: `Practice ${titulo} with 10 questions and instant feedback on Tuthor.`,
       ca: `Practica ${titulo} amb 10 preguntes i correcció immediata a Tuthor.`,
     })}
-    path={`/examen/matematicas/${modo || 'combinado'}`} lang={lang} />
+    path={`/estudiar/matematicas/${modo || 'combinado'}/examen`} lang={lang} />
 
   const [preguntas]   = useState(() =>
     Array.from({ length: TOTAL }, () => generarPregunta(modoCfg.ops, grado))
   )
-  const [idx, setIdx]         = useState(0)
-  const [respuesta, setResp]  = useState('')
-  const [historial, setHist]  = useState([])   // { pregunta, dada, correcto }
-  const [feedback, setFb]     = useState(null) // 'correcto' | 'incorrecto'
-  const [fase, setFase]       = useState('jugando') // 'jugando' | 'resultado'
-  const inputRef = useRef(null)
-  const { user } = useAuth()
+  const ex = useExamen({ id: 'matematicas-examen', total: TOTAL })
+  const [respuesta, setResp] = useState('')
+  const [dadas, setDadas]    = useState([])
+  const casilla = useRef(null)
+  const volver = localPath(`/estudiar/matematicas/${modo}`)
 
-  useEffect(() => { inputRef.current?.focus() }, [idx, feedback])
+  // El cursor no sale de la casilla en todo el examen: en el móvil, el teclado
+  // no se cierra y se abre en cada cuenta.
+  useEffect(() => { casilla.current?.focus({ preventScroll: true }) }, [ex.i])
 
-  // Guardar al terminar (una vez por partida)
-  const startRef = useRef(Date.now())
-  const savedRef = useRef(false)
+  const { resuelta, sigue } = ex
+  const bien = ex.resultados[ex.i]
+  const pasa = () => { setResp(''); sigue() }
+  // Si está bien, pasa sola; si no, espera a que se lea
+  const pasaRef = useRef(null)
+  useEffect(() => { pasaRef.current = pasa })
   useEffect(() => {
-    if (fase !== 'resultado' || savedRef.current || !user) return
-    savedRef.current = true
-    const aciertos = historial.filter(h => h.correcto).length
-    saveActivity(user.uid, {
-      type: 'examen', game: 'matematicas-examen', category: 'matematicas-examen',
-      score: aciertos * 100, aciertos, total: TOTAL, passed: aciertos >= 5,
-      timeSpent: Math.round((Date.now() - startRef.current) / 1000),
-      coinsEarned: Math.min(aciertos * 20, 200),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!resuelta || !bien) return
+    const t = setTimeout(() => pasaRef.current(), 900)
+    return () => clearTimeout(t)
+  }, [resuelta, bien, ex.i])
 
-  function confirmar() {
-    if (feedback) return
+  function envia(e) {
+    e.preventDefault()
+    if (resuelta) return bien ? undefined : pasa()
     const num = parseInt(respuesta, 10)
     if (isNaN(num)) return
-    const p = preguntas[idx]
-    const correcto = num === p.resp
-    setFb(correcto ? 'correcto' : 'incorrecto')
-    setHist(h => [...h, { pregunta: p, dada: num, correcto }])
-
-    setTimeout(() => {
-      setFb(null)
-      setResp('')
-      if (idx + 1 >= TOTAL) setFase('resultado')
-      else setIdx(i => i + 1)
-    }, 900)
+    setDadas(d => [...d, num])
+    ex.contesta(num === preguntas[ex.i].resp)
   }
 
-  if (fase === 'resultado') {
-    const aciertos = historial.filter(h => h.correcto).length
-    const cal = calificacion(aciertos, tr)
+  if (ex.acabado) {
     return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+      <>
         {pageMeta}
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aciertos >= 5 ? '🎉' : '😬'}</div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{TOTAL}</p>
-            <p className="text-white/40 text-sm mb-3">{tr({ es: 'Nota', en: 'Grade', ca: 'Nota' })}: {cal.nota}</p>
-            <div className="inline-flex items-center gap-1.5 bg-amber-400/10 border border-amber-400/30 rounded-full px-3 py-1">
-              <span className="text-amber-400 text-sm">💰</span>
-              <span className="text-amber-400 font-black text-sm">+{Math.min(aciertos * 20, 200)}</span>
-              <span className="text-amber-400/60 text-xs">{tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</span>
-            </div>
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5 space-y-2">
-            {historial.map((h, i) => (
-              <div key={i} className="flex items-center justify-between text-sm">
-                <span className="text-white/60 font-mono">{h.pregunta.a} {h.pregunta.op} {h.pregunta.b} =</span>
-                <span className={`font-bold ${h.correcto ? 'text-green-400' : 'text-red-400'}`}>
-                  {h.dada} {h.correcto ? '✓' : `✗  (${h.pregunta.resp})`}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button" onClick={onRepetir}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
-          >
-            {tr({ es: 'Repetir examen', en: 'Retake exam', ca: 'Repetir examen' })}
-          </button>
-          <Link
-            to={localPath(`/estudiar/matematicas/${modo}`)}
-            className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors"
-          >
-            {tr({ es: '← Volver al tema', en: '← Back to topic', ca: '← Tornar al tema' })}
-          </Link>
-        </div>
-      </div>
+        <ResultadoExamen id="matematicas-examen" titulo={titulo} resultados={ex.resultados} actividad={ex.acabado}
+          dibujo={<ArteExamen id="matematicas-examen" emoji="🧮" />}
+          onRepetir={onRepetir} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]}>
+          <RepasoExamen filas={preguntas.map((p, i) => ({
+            bien: ex.resultados[i], texto: <span className="tabular-nums">{p.a} {p.op} {p.b} = <b className="text-white">{p.resp}</b></span>,
+            detalle: ex.resultados[i] ? null : tr({ es: `pusiste ${dadas[i]}`, en: `you said ${dadas[i]}`, ca: `vas posar ${dadas[i]}` }),
+          }))} />
+        </ResultadoExamen>
+      </>
     )
   }
 
-  const p = preguntas[idx]
-  const bgFb = feedback === 'correcto' ? 'border-green-400/50 bg-green-400/5'
-             : feedback === 'incorrecto' ? 'border-red-400/50 bg-red-400/5'
-             : 'border-white/10'
+  const p = preguntas[ex.i]
+  const borde = !resuelta ? 'border-white/[0.08]' : bien ? 'border-green-400/60' : 'border-red-400/60'
 
   return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {pageMeta}
-      <div className="max-w-md w-full">
-        <p className="text-white/30 text-xs mb-6 text-center">
-          <Link to={localPath(`/estudiar/matematicas/${modo}`)} className="inline-block text-center hover:text-white/60 transition-colors">
-            {titulo}
-          </Link>
-          {'  /  '}<span className="text-white/50">{tr({ es: 'Examen', en: 'Exam', ca: 'Examen' })}</span>
+      <HudExamen comoH1 titulo={`${tr({ es: 'Examen', en: 'Exam', ca: 'Examen' })} · ${titulo}`} i={ex.i} total={TOTAL} resultados={ex.resultados} corrigiendo={resuelta} salir={{ to: volver }} reserva={0} />
+      <form onSubmit={envia} className={`w-full max-w-[480px] bg-[#141b2e] border-2 rounded-2xl px-4 py-5 sm:px-6 text-center transition-colors ${borde}`}>
+        <p className="text-white/45 text-xs uppercase tracking-widest">{tr({ es: '¿Cuánto es?', en: 'What is it?', ca: 'Quant és?' })}</p>
+        <p className="text-5xl sm:text-6xl font-black text-white my-4 tabular-nums">{p.a} {p.op} {p.b} = {resuelta ? <span className={bien ? 'text-green-400' : 'text-red-300'}>{p.resp}</span> : '?'}</p>
+        <div className="flex gap-2">
+          <input ref={casilla} type="number" inputMode="numeric" value={respuesta} onChange={e => { if (!resuelta) setResp(e.target.value) }}
+            placeholder={tr({ es: 'Respuesta', en: 'Answer', ca: 'Resposta' })} aria-label={tr({ es: 'Respuesta', en: 'Answer', ca: 'Resposta' })}
+            className={`flex-1 min-w-0 bg-white/10 border-2 rounded-xl px-4 py-2.5 text-white text-center text-xl font-bold placeholder:text-white/30 outline-none transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
+              !resuelta ? 'border-white/20 focus:border-[#EDAE49]' : bien ? 'border-green-400/60' : 'border-red-400/60 line-through'}`} />
+          <button type="submit" disabled={resuelta ? bien : !respuesta.trim()} className="shrink-0 min-w-[8rem] px-5 rounded-xl bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black transition-all">
+            {resuelta && !bien ? tr({ es: 'Siguiente →', en: 'Next →', ca: 'Següent →' }) : tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}
+          </button>
+        </div>
+        <p role="status" className={`min-h-[1.5rem] mt-3 font-black ${bien ? 'text-green-400' : 'text-red-300'}`}>
+          {!resuelta ? '' : bien ? tr({ es: '✓ ¡Bien!', en: '✓ Well done!', ca: '✓ Molt bé!' }) : tr({ es: `✗ Era ${p.resp}`, en: `✗ It was ${p.resp}`, ca: `✗ Era ${p.resp}` })}
         </p>
-
-        {/* Progreso */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#EDAE49] rounded-full transition-all duration-300"
-              style={{ width: `${(idx / TOTAL) * 100}%` }}
-            />
-          </div>
-          <span className="text-white/50 text-sm tabular-nums">{idx + 1}/{TOTAL}</span>
-        </div>
-
-        {/* Pregunta */}
-        <div className={`border rounded-2xl p-8 text-center mb-4 transition-all duration-200 ${bgFb}`}>
-          <p className="text-white/40 text-xs mb-4 uppercase tracking-widest">{tr({ es: '¿Cuánto es?', en: 'What is it?', ca: 'Quant és?' })}</p>
-          <p className="text-5xl font-black text-white mb-6 font-mono">
-            {p.a} {p.op} {p.b} = ?
-          </p>
-
-          {feedback ? (
-            <div className={`text-3xl font-black ${feedback === 'correcto' ? 'text-green-400' : 'text-red-400'}`}>
-              {feedback === 'correcto' ? `✓ ${p.resp}` : `✗ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${p.resp}`}
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <input
-                ref={inputRef}
-                type="number"
-                value={respuesta}
-                onChange={e => setResp(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && confirmar()}
-                placeholder={tr({ es: 'Respuesta', en: 'Answer', ca: 'Resposta' })}
-                className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-center text-xl font-bold placeholder:text-white/20 focus:outline-none focus:border-white/50"
-              />
-              <button
-                onClick={confirmar}
-                disabled={!respuesta.trim()}
-                className="bg-white text-black font-bold px-5 rounded-xl disabled:opacity-30 hover:bg-white/90 transition"
-              >
-                →
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Aciertos parciales */}
-        <div className="flex gap-1.5 justify-center">
-          {Array.from({ length: TOTAL }).map((_, i) => {
-            const h = historial[i]
-            return (
-              <div
-                key={i}
-                className={`w-5 h-5 rounded-full border ${
-                  h ? (h.correcto ? 'bg-green-400 border-green-400' : 'bg-red-400 border-red-400')
-                    : i === idx ? 'border-white/60 bg-white/10' : 'border-white/20'
-                }`}
-              />
-            )
-          })}
-        </div>
-      </div>
+      </form>
     </div>
   )
 }

@@ -1,9 +1,9 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useCallback, useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
-import { PAISES, NOMBRES_PAISES } from '../data/paises'
+import { PAISES } from '../data/paises'
+import DondeVuelve from '../components/DondeVuelve'
+import ExamenEscribe from '../components/ExamenEscribe'
 import PageMeta from '../components/PageMeta'
 import { SelectorExamen } from '../components/SobreExamen'
 import SEOHead from '../components/SEOHead'
@@ -17,6 +17,8 @@ const REGION_FILTER = {
 }
 
 const TOTAL = 10
+
+const paisesDe = region => REGION_FILTER[region] ? PAISES.filter(REGION_FILTER[region]) : []
 
 const REGIONES = [
   { id: 'europa',  label: { es: 'Europa',  en: 'Europe',  ca: 'Europa' } },
@@ -33,10 +35,6 @@ function shuffle(arr) {
     [a[i], a[j]] = [a[j], a[i]]
   }
   return a
-}
-
-function normalize(s) {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 }
 
 function generarPistas(pais, lang) {
@@ -76,65 +74,6 @@ function generarPistas(pais, lang) {
   return result
 }
 
-function calificacion(aciertos, en) {
-  if (aciertos >= 9)  return { label: en ? 'Outstanding' : 'Sobresaliente', color: 'text-green-400' }
-  if (aciertos >= 7)  return { label: en ? 'Good' : 'Notable',              color: 'text-blue-400'  }
-  if (aciertos === 6) return { label: en ? 'Fair' : 'Bien',                 color: 'text-yellow-300'}
-  if (aciertos === 5) return { label: en ? 'Pass' : 'Suficiente',           color: 'text-orange-400'}
-  return { label: en ? 'Fail' : 'Insuficiente', color: 'text-red-400' }
-}
-
-function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
-  const [focused, setFocused] = useState(false)
-  const [hlIdx, setHlIdx] = useState(-1)
-  const ref = useRef(null)
-
-  useEffect(() => { if (!disabled) ref.current?.focus() }, [focusKey, disabled])
-
-  const filtered = useMemo(() => {
-    if (!value || value.length < 1) return []
-    const norm = normalize(value)
-    return NOMBRES_PAISES.filter(n => normalize(n).includes(norm)).slice(0, 6)
-  }, [value])
-
-  function select(name) {
-    onChange(name); setFocused(false); setHlIdx(-1)
-    setTimeout(() => onSubmit(name), 50)
-  }
-  function handleKey(e) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setHlIdx(i => Math.min(i + 1, filtered.length - 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setHlIdx(i => Math.max(i - 1, 0)) }
-    else if (e.key === 'Enter') {
-      e.preventDefault()
-      if (hlIdx >= 0 && filtered[hlIdx]) select(filtered[hlIdx])
-      else if (filtered.length === 1) select(filtered[0])
-      else onSubmit(value)
-    }
-  }
-
-  return (
-    <div className="relative">
-      <input ref={ref} type="text" value={value}
-        onChange={e => { onChange(e.target.value); setHlIdx(-1) }}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setTimeout(() => setFocused(false), 150)}
-        onKeyDown={handleKey} disabled={disabled} placeholder="Escribe un país…"
-        className="w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-3 text-white text-lg placeholder:text-white/25 outline-none transition-colors disabled:opacity-40"
-        autoComplete="off" />
-      {focused && filtered.length > 0 && (
-        <div className="absolute z-50 w-full bottom-full mb-1 bg-[#1a1a2e] border border-white/20 rounded-xl overflow-hidden shadow-2xl max-h-48 overflow-y-auto">
-          {filtered.map((name, i) => (
-            <button key={name} onMouseDown={() => select(name)}
-              className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
-                i === hlIdx ? 'bg-[#EDAE49]/20 text-[#EDAE49]' : 'text-white/70 hover:bg-white/10'
-              }`}>{name}</button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Sin región (entrada directa o desde el buscador): se explica el examen y se
 // elige una. El key reinicia el examen entero al cambiar de región y al repetir.
 export default function GeoRushExamen() {
@@ -143,7 +82,7 @@ export default function GeoRushExamen() {
   const { tr } = useLang()
   const [intento, setIntento] = useState(1)
   const region = location.state?.region
-  if (REGION_FILTER[region]) return <GeoRushPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
+  if (paisesDe(region).length >= TOTAL) return <GeoRushPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de países por pistas — GeoRush', en: 'Guess the country from clues — GeoRush exam', ca: 'Examen de països per pistes — GeoRush' })}
@@ -152,7 +91,7 @@ export default function GeoRushExamen() {
       <SelectorExamen id="geografia-examen" path="/examen/geografia" arte="georush" datos={[{ es: "10 países", en: "10 countries", ca: "10 països" }, { es: "Con pistas", en: "With clues", ca: "Amb pistes" }]}
         titulo={{ es: 'Adivina el país por pistas', en: 'Guess the country from clues', ca: 'Endevina el país per pistes' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
-        opciones={REGIONES.filter(r => PAISES.filter(REGION_FILTER[r.id]).length >= TOTAL).map(r => ({ ...r, sub: { es: PAISES.filter(REGION_FILTER[r.id]).length + ' países', en: PAISES.filter(REGION_FILTER[r.id]).length + ' countries', ca: PAISES.filter(REGION_FILTER[r.id]).length + ' països' } }))}
+        opciones={REGIONES.filter(r => paisesDe(r.id).length >= TOTAL).map(r => ({ ...r, sub: { es: paisesDe(r.id).length + ' países', en: paisesDe(r.id).length + ' countries', ca: paisesDe(r.id).length + ' països' } }))}
         onElegir={r => navigate(location.pathname, { state: { ...location.state, region: r.id, titulo: tr(r.label) } })}
         parrafos={[
           { es: 'Cada pregunta es un país escondido. Primero salen pistas de razonar —en qué hemisferio está, si tiene más o menos habitantes o kilómetros cuadrados que una cifra de referencia, si participó en las guerras mundiales— y, si no lo sabes, se destapan otras más concretas: una montaña, un río, su idioma o algo por lo que es famoso. Cuantas menos pistas necesites, mejor.',
@@ -167,257 +106,52 @@ export default function GeoRushExamen() {
 }
 
 function GeoRushPartida({ onRepetir }) {
-  const { lang, localPath } = useLang()
-  const { user } = useAuth()
-  const location = useLocation()
-  const { region, titulo, backPath } = location.state || {}
+  const { lang, tr, localPath, lt } = useLang()
+  const navigate = useNavigate()
+  const { pathname, state } = useLocation()
+  const { region, titulo, backPath } = state
+  const [pistasDe] = useState(() => new Map(shuffle(paisesDe(region)).slice(0, TOTAL).map(p => [p, generarPistas(p, lang)])))
+  const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
+  const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
+  const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
 
-  const pool = useMemo(() => {
-    const filter = REGION_FILTER[region]
-    if (!filter) return []
-    return shuffle(PAISES.filter(filter)).slice(0, TOTAL)
-  }, [region])
-
-  const [idx, setIdx]             = useState(0)
-  const [aciertos, setAciertos]   = useState(0)
-  const [historial, setHistorial] = useState([])
-  const [fase, setFase]           = useState('jugando') // 'jugando' | 'resultado'
-
-  // Guardar al terminar (una vez por partida)
-  const startRef = useRef(Date.now())
-  const savedRef = useRef(false)
-  useEffect(() => {
-    if (fase !== 'resultado' || savedRef.current || !user) return
-    savedRef.current = true
-    saveActivity(user.uid, {
-      type: 'examen', game: 'geografia-examen', category: 'geografia-examen',
-      score: aciertos * 100, aciertos, total: TOTAL, passed: aciertos >= 5,
-      timeSpent: Math.round((Date.now() - startRef.current) / 1000),
-      coinsEarned: Math.min(aciertos * 20, 200),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Per-country state
-  const [pistas, setPistas]       = useState([])
-  const [pistaIdx, setPistaIdx]   = useState(0)
-  const [inputVal, setInputVal]   = useState('')
-  const [feedback, setFeedback]   = useState(null)
-  const [resueltoPais, setResueltoPais] = useState(false)
-
-  function iniciarPais(paisIdx) {
-    const pais = pool[paisIdx]
-    if (!pais) return
-    setPistas(generarPistas(pais, lang))
-    setPistaIdx(0)
-    setInputVal('')
-    setFeedback(null)
-    setResueltoPais(false)
-  }
-
-  useState(() => { if (pool.length > 0) iniciarPais(0) })
-
-  const pageMeta = <PageMeta
-    title={lang === 'en' ? `GeoRush — ${titulo || 'Geography'}` : lang === 'ca' ? `GeoRush — ${titulo || 'Geografia'}` : `GeoRush — ${titulo || 'Geografía'}`}
-    description={lang === 'en' ? 'Guess countries from clues. 10 questions, instant feedback.' : lang === 'ca' ? 'Endevina països a partir de pistes. 10 preguntes, retroalimentació immediata.' : 'Adivina países a partir de pistas. 10 preguntas, feedback inmediato.'}
-    path="/examen/geografia" lang={lang} />
-
-  if (!region || pool.length < TOTAL) {
-    return (
-      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)] px-4">
-        {pageMeta}
-        <div className="text-center text-white/50">
-          <p className="text-lg mb-4">{lang === 'en' ? 'There are not enough countries for this region.' : lang === 'ca' ? 'No hi ha prou països per a aquesta regió.' : 'No hay suficientes países para esta región.'}</p>
-          <Link to={backPath ? localPath(backPath) : -1} className="inline-block text-center text-[#EDAE49] hover:underline">{lang === 'en' ? '← Back' : '← Volver'}</Link>
-        </div>
-      </div>
-    )
-  }
-
-  const paisActual = pool[idx]
-
-  function handleRespuesta(val) {
-    const nombreInput = val || inputVal
-    const paisResp = PAISES.find(p => p.nombre === nombreInput)
-    if (!paisResp) {
-      setFeedback({ ok: false, msg: lang === 'en' ? 'Country not recognised' : 'País no reconocido' })
-      setTimeout(() => setFeedback(null), 1200)
-      return
-    }
-
-    if (nombreInput === paisActual.nombre) {
-      setAciertos(a => a + 1)
-      setHistorial(h => [...h, { passed: true }])
-      setFeedback({ ok: true, msg: `🎉 ¡${paisActual.nombre}!` })
-      setResueltoPais(true)
-      setTimeout(() => siguientePais(), 1500)
-      return
-    }
-
-    // Advance clue
-    setInputVal('')
-    const pista = pistas[pistaIdx]
-    if (pista?.tipo === 'regalo') {
-      setFeedback({ ok: 'neutral', msg: `No es ${nombreInput} — siguiente pista` })
-    } else {
-      setFeedback({ ok: false, msg: `No es ${nombreInput}` })
-    }
-    setTimeout(() => {
-      setFeedback(null)
-      if (pistaIdx + 1 < pistas.length) {
-        setPistaIdx(i => i + 1)
-      } else {
-        setHistorial(h => [...h, { passed: false }])
-        setFeedback({ ok: false, msg: `Era ${paisActual.nombre}` })
-        setResueltoPais(true)
-        setTimeout(() => siguientePais(), 2000)
-      }
-    }, 1000)
-  }
-
-  function siguientePais() {
-    if (idx + 1 >= TOTAL) {
-      setFase('resultado')
-    } else {
-      const next = idx + 1
-      setIdx(next)
-      iniciarPais(next)
-    }
-  }
-
-  // ── RESULTADO ─────────────────────────────────────────────────────────────
-  if (fase === 'resultado') {
-    const aprobado = aciertos >= 5
-    const en = lang === 'en'
-    const cal = calificacion(aciertos, en)
-    return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        {pageMeta}
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
-            <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? (en ? 'Passed' : 'Aprobado') : (en ? 'Failed' : 'Suspenso')}
-            </div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{aciertos}/{TOTAL}</p>
-            <p className="text-white/40 text-sm">Países acertados — Geografía de {titulo}</p>
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-3 font-semibold">Detalle</p>
-            <div className="flex gap-2 flex-wrap">
-              {historial.map((h, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold ${
-                  h.passed ? 'bg-green-400/20 border-green-400 text-green-400' : 'bg-red-400/20 border-red-400 text-red-400'
-                }`}>{i + 1}</div>
-              ))}
-            </div>
-          </div>
-
-          <button onClick={onRepetir}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {en ? 'Retake exam' : 'Repetir examen'}
-          </button>
-          <Link to={backPath ? localPath(backPath) : -1}
-            className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {en ? '← Back to Geography' : '← Volver a Geografía'}
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  // ── JUGANDO ───────────────────────────────────────────────────────────────
   return (
-    <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-4 md:px-8 py-5 max-w-3xl mx-auto w-full">
-      {pageMeta}
-      <div className="flex items-center justify-between mb-3">
-        <Link to={backPath ? localPath(backPath) : -1} className="inline-block text-center text-white/40 hover:text-white/70 text-sm transition-colors">
-          {lang === 'en' ? '← Exit' : '← Salir'}
-        </Link>
-        <span className="text-white/40 text-sm font-bold">🌍 {titulo} · {idx + 1}/{TOTAL}</span>
-      </div>
+    <ExamenEscribe id="geografia-examen" tema={region} emoji="🌍"
+      titulo={`${tr({ es: 'Países por pistas', en: 'Countries from clues', ca: 'Països per pistes' })} · ${lugar}`}
+      meta={<PageMeta path="/examen/geografia" lang={lang} title={`GeoRush — ${lugar}`}
+        description={tr({ es: 'Adivina países a partir de pistas. 10 preguntas, feedback inmediato.', en: 'Guess countries from clues. 10 questions, instant feedback.', ca: 'Endevina països a partir de pistes. 10 preguntes, retroalimentació immediata.' })} />}
+      preguntas={[...pistasDe.keys()]} lista={PAISES} nombres={nombres} intentos={p => pistasDe.get(p).length}
+      casilla={tr({ es: 'Escribe un país…', en: 'Type a country…', ca: 'Escriu un país…' })}
+      ayuda={() => tr({ es: 'Tienes una pista más.', en: 'Here’s one more clue.', ca: 'Tens una pista més.' })}
+      dato={p => lt(p, 'capital')}
+      pinta={({ elemento, errores, resuelta }) => <Pistas pistas={pistasDe.get(elemento)} vistas={resuelta ? Infinity : errores + 1} />}
+      salir={backPath ? { to: localPath(backPath) } : { onClick: otroContinente }}
+      onRepetir={onRepetir}
+      acciones={[
+        { label: tr({ es: 'Cambiar de continente', en: 'Change continent', ca: 'Canviar de continent' }), onClick: otroContinente },
+        { label: <DondeVuelve to={localPath(backPath ?? '/estudiar/geografia')} />, to: localPath(backPath ?? '/estudiar/geografia') },
+      ]} />
+  )
+}
 
-      {/* Progress */}
-      <div className="mb-5">
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-          <div className="h-full bg-[#EDAE49] rounded-full transition-all duration-300"
-            style={{ width: `${(idx / TOTAL) * 100}%` }} />
-        </div>
-        <div className="flex gap-1.5 mt-2">
-          {historial.map((h, i) => (
-            <div key={i} className={`h-1.5 flex-1 rounded-full ${h.passed ? 'bg-green-400' : 'bg-red-400'}`} />
-          ))}
-          <div className="h-1.5 flex-1 rounded-full bg-white/30" />
-          {Array.from({ length: TOTAL - historial.length - 1 }).map((_, i) => (
-            <div key={`p-${i}`} className="h-1.5 flex-1 rounded-full bg-white/10" />
-          ))}
-        </div>
-      </div>
-
-      <div className="flex-1 flex flex-col md:grid md:grid-cols-[1fr_320px] md:gap-8 md:items-start">
-
-        {/* Pistas */}
-        <div className="mb-5 md:mb-0">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5 md:p-7">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-white/30 text-xs font-semibold uppercase tracking-widest">País {idx + 1}</h2>
-              <span className="text-white/20 text-xs">{pistaIdx + 1}/{pistas.length}</span>
-            </div>
-            <div className="space-y-2">
-              {pistas.map((p, i) => {
-                const revelada = i < pistaIdx || resueltoPais
-                const activa = i === pistaIdx && !resueltoPais
-                const bloqueada = i > pistaIdx && !resueltoPais
-                const icono = p.tipo === 'regalo' ? '🎁' : '🔒'
-
-                if (bloqueada) return (
-                  <div key={i} className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm bg-white/3 border border-white/5 text-white/15">
-                    <span className="text-base opacity-40">{icono}</span>
-                    <span>{lang === 'en' ? 'Hidden clue' : 'Pista oculta'}</span>
-                  </div>
-                )
-                return (
-                  <div key={i} className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all ${
-                    activa ? 'bg-[#EDAE49]/15 border border-[#EDAE49]/40 text-white'
-                      : 'bg-white/5 border border-white/10 text-white/50'
-                  }`}>
-                    <span className="text-base">{revelada ? '✅' : icono}</span>
-                    <span>{p.texto}</span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Input */}
-        <div className="flex flex-col gap-4">
-          {!resueltoPais && (
-            <>
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-base">{pistas[pistaIdx]?.tipo === 'regalo' ? '🎁' : '🔒'}</span>
-                  <p className="text-white/30 text-xs uppercase tracking-widest">
-                    {pistas[pistaIdx]?.tipo === 'regalo' ? (lang === 'en' ? 'Gift clue' : 'Pista regalo') : (lang === 'en' ? 'Type a country that matches' : 'Escribe un país que cumpla')}
-                  </p>
-                </div>
-                <p className="text-white font-bold text-sm">{pistas[pistaIdx]?.texto}</p>
-              </div>
-              <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
-                disabled={!!feedback} focusKey={`${idx}-${pistaIdx}`} />
-            </>
-          )}
-          {feedback && (
-            <div className={`text-center py-2 rounded-xl font-bold text-sm ${
-              feedback.ok === true ? 'bg-green-500/20 text-green-400'
-                : feedback.ok === 'neutral' ? 'bg-white/10 text-white/60'
-                : 'bg-red-500/20 text-red-400'
-            }`}>{feedback.msg}</div>
-          )}
-        </div>
-      </div>
+// Las que aún no se han ganado, tapadas pero con su sitio
+function Pistas({ pistas, vistas }) {
+  const { tr } = useLang()
+  return (
+    <div className="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4">
+      <h2 className="text-white font-bold text-base leading-tight mb-2.5 px-1">{tr({ es: '¿Qué país es?', en: 'Which country is it?', ca: 'Quin país és?' })}</h2>
+      <ol className="space-y-1.5">
+        {pistas.map((p, i) => {
+          const vista = i < vistas
+          return (
+            <li key={i} className={`flex items-center gap-3 px-3.5 py-2 min-h-[2.75rem] rounded-xl border text-[15px] leading-tight transition-colors ${
+              !vista ? 'bg-white/[0.02] border-white/[0.06] text-white/30' : i === vistas - 1 ? 'bg-[#EDAE49]/15 border-[#EDAE49]/40 text-white' : 'bg-white/5 border-white/10 text-white/80'}`}>
+              <span className="shrink-0 w-6 text-center font-black text-sm" aria-hidden="true">{vista && p.tipo === 'regalo' ? '🎁' : i + 1}</span>
+              <span>{vista ? p.texto : tr({ es: 'Sale si fallas', en: 'Shown if you miss', ca: 'Surt si falles' })}</span>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

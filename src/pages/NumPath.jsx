@@ -7,6 +7,10 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
+import ResultadoExamen from '../components/ResultadoExamen'
+import { HudExamen } from '../components/HudExamen'
+import { ArteJuego } from '../components/arte'
+import { useGuardaExamen } from '../lib/useExamen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { HudPartida } from '../components/RitmoPartida'
@@ -142,14 +146,6 @@ function generateBoard(size, allowedOps, startScore) {
 
 const EXAM_TOTAL = 10
 
-function calificacion(aciertos, lang) {
-  if (aciertos >= 9)  return { label: lang === 'ca' ? 'Excel·lent' : lang === 'en' ? 'Outstanding' : 'Sobresaliente', color: 'text-green-400' }
-  if (aciertos >= 7)  return { label: lang === 'ca' ? 'Notable' : lang === 'en' ? 'Good' : 'Notable', color: 'text-blue-400' }
-  if (aciertos === 6) return { label: lang === 'ca' ? 'Bé' : lang === 'en' ? 'Fair' : 'Bien', color: 'text-yellow-300' }
-  if (aciertos === 5) return { label: lang === 'ca' ? 'Suficient' : lang === 'en' ? 'Pass' : 'Suficiente', color: 'text-orange-400' }
-  return { label: lang === 'ca' ? 'Insuficient' : lang === 'en' ? 'Fail' : 'Insuficiente', color: 'text-red-400' }
-}
-
 const EXTRA_MAX = 60
 
 export default function NumPath() {
@@ -192,7 +188,8 @@ export default function NumPath() {
   const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
   const autoStarted = useRef(false)
   const dailySavedRef = useRef(false)
-  const examGuardadoRef = useRef(false)
+  const [acabado, setAcabado] = useState(null) // el examen terminado
+  useGuardaExamen(acabado)
   const inicioRef = useRef(0)
   const boardsRef = useRef(0)
 
@@ -236,7 +233,7 @@ export default function NumPath() {
     setExRonda(1)
     setExAciertos(0)
     setExHistorial([])
-    examGuardadoRef.current = false
+    setAcabado(null)
     inicioRef.current = Date.now()
     initBoard(d)
     setFase('jugando')
@@ -271,14 +268,12 @@ export default function NumPath() {
   // que manda un profesor se quedaba pendiente aunque el alumno la hiciera.
   function acabaExamen(aciertos) {
     setFase('resultado')
-    if (!user || examGuardadoRef.current) return
-    examGuardadoRef.current = true
     const pts = aciertos * 100
-    saveActivity(user.uid, {
+    setAcabado({
       type: 'examen', game: 'numpath', score: pts, aciertos, total: EXAM_TOTAL, passed: aciertos >= 5,
       timeSpent: Math.round((Date.now() - inicioRef.current) / 1000),
-      coinsEarned: computeCoins('numpath', { score: pts }), userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
+      coinsEarned: computeCoins('numpath', { score: pts }),
+    })
   }
 
   function skipBoard() {
@@ -467,44 +462,10 @@ export default function NumPath() {
       )
     }
 
-    const aprobado = exAciertos >= 5
-    const cal = calificacion(exAciertos, lang)
-    const monedas = computeCoins('numpath', { score: exAciertos * 100 })
-    return (
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        <div className="max-w-md w-full">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center mb-4">
-            <div className="text-5xl mb-3">{aprobado ? '🎉' : '😬'}</div>
-            <div className={`text-xs uppercase tracking-widest font-semibold mb-1 ${aprobado ? 'text-green-400' : 'text-red-400'}`}>
-              {aprobado ? (ca ? 'Aprovat' : en ? 'Passed' : 'Aprobado') : (ca ? 'Suspès' : en ? 'Failed' : 'Suspenso')}
-            </div>
-            <h2 className="text-2xl font-black text-white mb-1">{cal.label}</h2>
-            <p className={`text-5xl font-black mb-1 ${cal.color}`}>{exAciertos}/{EXAM_TOTAL}</p>
-            <p className="text-white/40 text-sm">{ca ? 'Taulers resolts a l\'examen NumPath' : en ? 'Boards solved in the NumPath exam' : 'Tableros resueltos en el examen NumPath'}</p>
-            {user && monedas > 0 && <p className="text-amber-400 font-bold mt-2">💰 +{monedas} {tr({ es: 'monedas', en: 'coins', ca: 'monedes' })}</p>}
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">
-            <p className="text-white/30 text-xs uppercase tracking-widest mb-3 font-semibold">{ca ? 'Detall per tauler' : en ? 'Detail per board' : 'Detalle por tablero'}</p>
-            <div className="flex gap-2 flex-wrap">
-              {exHistorial.map((h, i) => (
-                <div key={i} className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold ${
-                  h.passed ? 'bg-green-400/20 border-green-400 text-green-400' : 'bg-red-400/20 border-red-400 text-red-400'
-                }`}>{i + 1}</div>
-              ))}
-            </div>
-          </div>
-
-          <button onClick={() => { setExRonda(1); setExAciertos(0); setExHistorial([]); startGame(difId) }}
-            className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
-            {ca ? 'Repetir examen' : en ? 'Retake exam' : 'Repetir examen'}
-          </button>
-          <Link to={examBackPath ? localPath(examBackPath) : localPath('/estudiar/matematicas')}
-            className="block text-center w-full py-3 text-white/40 hover:text-white/70 text-sm transition-colors">
-            {ca ? '← Tornar al tema' : en ? '← Back to topic' : '← Volver al tema'}
-          </Link>
-        </div>
-      </div>
+    const volver = localPath(examBackPath ?? '/estudiar/matematicas')
+    return acabado && (
+      <ResultadoExamen id="numpath" titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} resultados={exHistorial.map(h => h.passed)} actividad={acabado}
+        dibujo={<ArteJuego slug="numpath" className="w-full aspect-video block" />} onRepetir={() => startGame(difId)} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
     )
   }
 
@@ -542,31 +503,18 @@ export default function NumPath() {
           extra={needed > 1 && <span className="text-amber-400 text-sm font-bold">🎯 {grid.flat().filter(c => c.isGoal && c.cleared).length}/{needed}</span>}
           restante={timeLeft} total={dif.time} onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
       )}
-      {(modoExamen || modoDaily) && (
+      {modoExamen && (
+        <HudExamen titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} i={exRonda - 1} total={EXAM_TOTAL} resultados={exHistorial.map(h => h.passed)} reserva={0}
+          salir={{ onClick: () => navigate(examBackPath ? localPath(examBackPath) : -1) }} />
+      )}
+      {modoDaily && (
         <div className="flex items-center justify-between mb-2">
-          <button onClick={() => modoExamen ? navigate(examBackPath ? localPath(examBackPath) : -1) : setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
+          <button onClick={() => setFase('intro')} className="text-white/40 hover:text-white/70 text-sm transition-colors">
             {u.salir}
           </button>
           <div className="flex items-center gap-3 text-sm text-white/50">
-            {modoExamen ? (
-              <span className="text-white font-bold tabular-nums">{ca ? 'Tauler' : en ? 'Board' : 'Tablero'} {exRonda}/{EXAM_TOTAL}</span>
-            ) : (
-              <span className="text-white font-bold tabular-nums">🧮 {boards}</span>
-            )}
+            <span className="text-white font-bold tabular-nums">🧮 {boards}</span>
           </div>
-        </div>
-      )}
-
-      {/* Exam progress dots */}
-      {modoExamen && (
-        <div className="flex gap-1.5 mb-2 justify-center">
-          {exHistorial.map((h, i) => (
-            <div key={i} className={`w-3 h-3 rounded-full ${h.passed ? 'bg-green-400' : 'bg-red-400'}`} />
-          ))}
-          <div className="w-3 h-3 rounded-full border border-white/40 bg-white/10" />
-          {Array.from({ length: EXAM_TOTAL - exHistorial.length - 1 }).map((_, i) => (
-            <div key={`p-${i}`} className="w-3 h-3 rounded-full border border-white/10" />
-          ))}
         </div>
       )}
 
@@ -645,7 +593,7 @@ export default function NumPath() {
         </div>
       </div>
 
-      <div className={`mt-2 flex gap-2 ${modoExamen ? '' : ''}`}>
+      <div className="mt-2 flex gap-2">
         <button onClick={resetBoard}
           className="flex-1 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 hover:text-white/80 font-bold text-sm rounded-xl transition-all">
           {u.resetear}

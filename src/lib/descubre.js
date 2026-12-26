@@ -88,17 +88,18 @@ function rutaDirecta(f) {
   return f.ruta
 }
 
-export function relacionados(id, lang = 'es') {
+// temaId: el tema por el que se entró, si el examen sale en varios
+export function relacionados(id, lang = 'es', temaId) {
   if (!id) return null
   const base = id.replace(/-test$/, '')
   const candidatos = new Set([id, `${id}-test`, base])
-  let hallado = null
+  let hallado = null, exacto = false
   for (const m of temario(lang)) {
     for (const t of m.temas) {
-      if (t.formatos.some(f => f.game === id)) { hallado = { m, t }; break }
-      if (!hallado && t.formatos.some(f => candidatos.has(f.game))) hallado = { m, t }
+      const este = t.formatos.some(f => f.game === id)
+      if (este ? !exacto || t.id === temaId : !hallado && t.formatos.some(f => candidatos.has(f.game))) hallado = { m, t }
+      exacto ||= este
     }
-    if (hallado && hallado.t.formatos.some(f => f.game === id)) break
   }
   if (!hallado) return null
   const { m, t } = hallado

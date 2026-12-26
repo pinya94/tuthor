@@ -8,9 +8,10 @@ import { IconoIntro } from '../components/IntroJuego'
 import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
-import { useAuth } from '../context/AuthContext'
-import { saveActivity } from '../lib/activity'
-import CoinsAnimation from '../components/CoinsAnimation'
+import { useGuardaExamen } from '../lib/useExamen'
+import { ArteJuego } from '../components/arte'
+import { HudExamen, SiguienteExamen } from '../components/HudExamen'
+import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
 import { generarTanda } from '../lib/portero'
 import {
   VIEW, W, H, ANIM_DURATION,
@@ -187,62 +188,20 @@ function Intro({ onStart, l }) {
 
 // ── End screen ────────────────────────────────────────────────────────────────
 
-function ExamEnd({ score, results, onRetry, l }) {
-  const { localPath } = useLang()
-  const T = (es, en, ca) => l === 'en' ? en : l === 'ca' ? ca : es
+// Lo que se dice al acabar, según los aciertos
+function mensajeFinal(score, T) {
   const pct = score / TOTAL
-  const grade = pct === 1 ? '🏆' : pct >= 0.8 ? '⭐' : pct >= 0.6 ? '✅' : pct >= 0.4 ? '📚' : '💪'
-  const msg =
-    score === TOTAL ? T('¡Perfecto! Eres el portero del año.', 'Perfect! You\'re goalkeeper of the year.', 'Perfecte! Ets el porter de l\'any.') :
-    pct >= 0.8     ? T('Muy bien. Repasa los que fallaste.', 'Very good. Review your misses.', 'Molt bé. Repassa els que has fallat.') :
-    pct >= 0.6     ? T('Bien encaminado. Sigue calculando funciones.', 'On the right track. Keep practising.', 'Bon camí. Continua practicant.') :
-    pct >= 0.4     ? T('Hay margen de mejora. ¡Repasa la teoría!', 'Room to improve. Review the theory!', 'Hi ha marge de millora. Repassa la teoria!') :
-                     T('Empieza repasando funciones lineales. ¡Tú puedes!', 'Start by reviewing linear functions. You\'ve got this!', 'Comença repassant funcions lineals. Tu pots!')
-
-  return (
-    <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-      <div className="max-w-md w-full">
-        <p className="text-6xl text-center mb-3">{grade}</p>
-        <p className="text-white/40 text-sm text-center mb-1">{T('Examen completado', 'Exam complete', 'Examen completat')}</p>
-        <p className="text-5xl font-black text-white text-center mb-1">{score}</p>
-        <p className="text-white/60 text-lg text-center mb-2">{T('paradas de 10', 'saves out of 10', 'aturades de 10')}</p>
-        <p className="text-[#EDAE49] font-bold text-center mb-8">{msg}</p>
-
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
-          <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-3">{T('Resumen', 'Summary', 'Resum')}</p>
-          <div className="space-y-2">
-            {results.map((r, i) => (
-              <div key={i} className="flex items-center gap-3 text-sm">
-                <span>{r.saved ? '🧤' : '⚽'}</span>
-                <span className="font-mono text-white/70 flex-1 truncate">{r.label}</span>
-                <span className={`text-xs font-bold ${r.saved ? 'text-green-400' : 'text-red-400'}`}>
-                  {r.saved ? T('Parada', 'Save', 'Aturada') : T('Gol', 'Goal', 'Gol')}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <button onClick={onRetry}
-            className="px-6 py-3 rounded-full bg-[#EDAE49] text-black font-bold hover:bg-[#f5c16c] transition-colors">
-            {T('▶ Repetir examen', '▶ Retry exam', '▶ Repetir examen')}
-          </button>
-          <Link to={localPath('/juegos/portero')}
-            className="px-6 py-3 rounded-full bg-white/10 text-white font-bold hover:bg-white/20 transition-colors text-center">
-            {T('Modo partido (90 s)', 'Match mode (90 s)', 'Mode partit (90 s)')}
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
+  return score === TOTAL ? T('¡Perfecto! Eres el portero del año.', 'Perfect! You\'re goalkeeper of the year.', 'Perfecte! Ets el porter de l\'any.') :
+    pct >= 0.8 ? T('Muy bien. Repasa los que fallaste.', 'Very good. Review your misses.', 'Molt bé. Repassa els que has fallat.') :
+    pct >= 0.6 ? T('Bien encaminado. Sigue calculando funciones.', 'On the right track. Keep practising.', 'Bon camí. Continua practicant.') :
+    pct >= 0.4 ? T('Hay margen de mejora. ¡Repasa la teoría!', 'Room to improve. Review the theory!', 'Hi ha marge de millora. Repassa la teoria!') :
+    T('Empieza repasando funciones lineales. ¡Tú puedes!', 'Start by reviewing linear functions. You\'ve got this!', 'Comença repassant funcions lineals. Tu pots!')
 }
 
 // ── Main exam ─────────────────────────────────────────────────────────────────
 
 export default function PorteroExamen() {
-  const { lang } = useLang()
-  const { user } = useAuth()
+  const { lang, localPath } = useLang()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
   const T = (es, en, ca) => l === 'en' ? en : l === 'ca' ? ca : es
   const metaTitle = T('Examen Portero — Funciones', 'Goalkeeper Exam — Functions', 'Examen Porter — Funcions')
@@ -266,21 +225,8 @@ export default function PorteroExamen() {
 
   const animRef      = useRef(null)
   const startTimeRef = useRef(null)
-  const scoreRef     = useRef(0)
-  useEffect(() => { scoreRef.current = score }, [score])
-
-  useEffect(() => {
-    if (screen !== 'end') return
-    const timeSpent = startTimeRef.current ? Math.round((Date.now() - startTimeRef.current) / 1000) : 0
-    const pts = Math.round((scoreRef.current / TOTAL) * 100)
-    const coinsEarned = Math.round((scoreRef.current / TOTAL) * 200)
-    if (user?.uid) {
-      saveActivity(user.uid, {
-        type: 'examen', game: 'portero-examen', category: 'portero-examen',
-        score: pts, aciertos: scoreRef.current, total: TOTAL, coinsEarned, passed: scoreRef.current >= 5, timeSpent,
-      }).catch(() => {})
-    }
-  }, [screen, user])
+  const [acabado, setAcabado] = useState(null) // lo que se guarda
+  useGuardaExamen(acabado)
 
   function startExam() {
     setQuestions(buildExam())
@@ -302,8 +248,13 @@ export default function PorteroExamen() {
   }
 
   function nextQ() {
-    if (qIdx + 1 >= questions.length) setScreen('end')
-    else { setQIdx(i => i + 1); resetQ() }
+    if (qIdx + 1 < questions.length) { setQIdx(i => i + 1); resetQ(); return }
+    setAcabado({
+      type: 'examen', game: 'portero-examen', category: 'portero-examen',
+      score: Math.round((score / TOTAL) * 100), aciertos: score, total: TOTAL, passed: score >= 5,
+      coinsEarned: Math.round((score / TOTAL) * 200), timeSpent: Math.round((Date.now() - startTimeRef.current) / 1000),
+    })
+    setScreen('end')
   }
 
   const question = questions[qIdx] ?? null
@@ -366,8 +317,11 @@ export default function PorteroExamen() {
   if (screen === 'end') return (
     <>
       {pageMeta}{quizSchema}
-      <ExamEnd score={score} results={results} onRetry={startExam} l={l} />
-      {score > 0 && <CoinsAnimation coins={Math.round((score / TOTAL) * 200)} />}
+      <ResultadoExamen titulo={T('Examen Portero', 'Goalkeeper Exam', 'Examen Porter')} resultados={results.map(r => r.saved)} actividad={acabado}
+        mensaje={mensajeFinal(score, T)} dibujo={<ArteJuego slug="portero" className="w-full aspect-video block" />}
+        onRepetir={startExam} acciones={[{ label: T('Modo partido (90 s)', 'Match mode (90 s)', 'Mode partit (90 s)'), to: localPath('/juegos/portero') }]}>
+        <RepasoExamen filas={results.map(r => ({ bien: r.saved, texto: <span className="font-mono">{r.label}</span>, detalle: r.saved ? T('Parada', 'Save', 'Aturada') : T('Gol', 'Goal', 'Gol') }))} />
+      </ResultadoExamen>
     </>
   )
   if (!question) return null
@@ -377,26 +331,14 @@ export default function PorteroExamen() {
   const isLast = qIdx + 1 >= TOTAL
 
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-4 py-4">
+    <div className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-4rem)] px-2 sm:px-4 py-4">
       {pageMeta}{quizSchema}
-      {/* Header */}
-      <div className="w-full max-w-[520px] flex items-center justify-between mb-3 px-2">
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest">🧤 {T('Examen · Funciones', 'Exam · Functions', 'Examen · Funcions')}</p>
-          <p className="text-white font-bold text-lg">{score} 🧤 · {T(`Pregunta ${qIdx + 1} de ${TOTAL}`, `Question ${qIdx + 1} of ${TOTAL}`, `Pregunta ${qIdx + 1} de ${TOTAL}`)}</p>
-        </div>
-        <div className="flex gap-1">
-          {Array.from({ length: TOTAL }).map((_, i) => {
-            const r = results[i]
-            const bg = r ? (r.saved ? 'bg-green-500' : 'bg-red-500') : i === qIdx ? 'bg-white/60' : 'bg-white/15'
-            return <div key={i} className={`w-3 h-3 rounded-full ${bg} transition-colors`} />
-          })}
-        </div>
-      </div>
+      <HudExamen titulo={T('Examen · Funciones', 'Exam · Functions', 'Examen · Funcions')} i={qIdx} total={TOTAL} resultados={results.map(r => r.saved)}
+        corrigiendo={phase === 'result'} salir={{ onClick: () => { resetQ(); setScreen('intro') } }} />
 
       {/* Equation card */}
-      <div className="w-full max-w-[520px] mb-3 px-2">
-        <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-3 flex items-center justify-between gap-4">
+      <div className="w-full max-w-[480px] mb-3">
+        <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4">
           <div className="flex-1 min-w-0">
             <p className="text-white/40 text-[10px] uppercase tracking-widest mb-0.5">
               {T('¿A qué zona llega el balón? · Portería en x =', 'Which zone does the ball reach? · Goal at x =', 'A quina zona arriba la pilota? · Porteria a x =')} {goalX}
@@ -417,34 +359,12 @@ export default function PorteroExamen() {
       </div>
 
       {/* Field */}
-      <div className="relative w-full max-w-[520px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3 mx-2">
+      <div className="relative w-full max-w-[480px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
         <ExamField question={question} phase={phase} chosen={chosen} ballPos={ballPos} trail={trail} />
-
-        {phase === 'result' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-sm px-4">
-            <p className="text-4xl mb-1">{outcome === 'save' ? '🧤' : '⚽'}</p>
-            <p className={`font-black text-xl mb-1 ${outcome === 'save' ? 'text-green-400' : 'text-red-400'}`}>
-              {outcome === 'save' ? T('¡Parada!', 'Save!', 'Aturada!') : T('¡Gol en contra!', 'Goal conceded!', 'Gol en contra!')}
-            </p>
-            <p className="text-white/50 text-xs mb-1">
-              {T('Zona correcta:', 'Correct zone:', 'Zona correcta:')} <span className="text-white font-bold">{correctZone}</span>
-            </p>
-            <p className="text-[#EDAE49] text-sm font-mono text-center mb-4">
-              {question.explanation?.[l] ?? question.explanation?.es ?? ''}
-            </p>
-            <button onClick={nextQ}
-              className="px-5 py-2 rounded-full bg-[#EDAE49] text-black font-bold text-sm hover:bg-[#f5c16c] transition-colors">
-              {isLast ? T('Ver resultados →', 'See results →', 'Veure resultats →') : T('Siguiente →', 'Next →', 'Següent →')}
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Zone buttons */}
-      <div className="w-full max-w-[520px] px-2">
-        <p className="text-white/50 text-xs text-center mb-2">
-          {T('¿En qué zona entra el balón?', 'Which zone does the ball enter?', 'En quina zona entra la pilota?')}
-        </p>
+      <div className="w-full max-w-[480px]">
         <div className="grid grid-cols-2 gap-2">
           {GOAL_ZONES.map(z => {
             const isChosen  = chosen === z.id
@@ -459,7 +379,7 @@ export default function PorteroExamen() {
             return (
               <button key={z.id} onClick={() => handlePick(z.id)}
                 disabled={phase !== 'choose'}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${cls}`}>
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all ${cls}`}>
                 <span className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm shrink-0"
                   style={{ background: z.color + '40', color: z.color }}>{z.id}</span>
                 <span className="text-left min-w-0">
@@ -471,7 +391,14 @@ export default function PorteroExamen() {
             )
           })}
         </div>
+        {phase === 'result' && (
+          <p className="mt-3 text-white/80 text-sm rounded-xl px-3.5 py-2.5 bg-white/5 border border-white/10">
+            <b className={outcome === 'save' ? 'text-green-400' : 'text-red-400'}>{outcome === 'save' ? T('¡Parada!', 'Save!', 'Aturada!') : T('¡Gol en contra!', 'Goal conceded!', 'Gol en contra!')}</b>{' '}
+            {T('Zona correcta:', 'Correct zone:', 'Zona correcta:')} <b className="text-white">{correctZone}</b>. <span className="font-mono text-[#EDAE49]">{question.explanation?.[l] ?? question.explanation?.es ?? ''}</span>
+          </p>
+        )}
       </div>
+      {phase === 'result' && <SiguienteExamen ok={outcome === 'save'} ultima={isLast} onClick={nextQ} />}
     </div>
   )
 }

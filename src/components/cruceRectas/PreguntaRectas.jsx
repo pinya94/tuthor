@@ -95,7 +95,8 @@ export default function PreguntaRectas({ ronda: r, revelado, onResponder }) {
           cuadrícula no se mueve bajo el dedo */}
       {!revelado && <p className="text-center text-sm text-white/75 font-bold mb-2 leading-snug min-h-[2.5rem] flex items-center justify-center">{pista}</p>}
 
-      <div className="rounded-2xl border border-white/10 bg-[#0b1530] overflow-hidden">
+      {/* En pantallas bajas, más pequeña: debajo van tres botones */}
+      <div className="max-w-[calc(100dvh-14rem)] mx-auto rounded-2xl border border-white/10 bg-[#0b1530] overflow-hidden">
         <svg viewBox={`0 0 ${lado} ${lado}`} className="w-full h-auto block select-none" role="img"
           aria-label={tr({ es: 'Cuadrícula de coordenadas', en: 'Coordinate grid', ca: 'Quadrícula de coordenades' })}>
           {Array.from({ length: r.max - r.min + 1 }, (_, i) => r.min + i).map(v => (

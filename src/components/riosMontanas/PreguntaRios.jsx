@@ -150,7 +150,7 @@ function Vertiente({ r, revelado, elegida, onResponder, tr, l }) {
       <div className={`grid gap-2 mt-3 ${r.vertientes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {r.vertientes.map(v => (
           <button key={v} type="button" disabled={revelado} onClick={() => { if (rio) { setDonde(d => ({ ...d, [rio]: v })); setRio(null) } }}
-            className={`min-h-[84px] rounded-xl border-2 border-dashed p-2 text-left ${CAJAS[Object.keys(regionDe(r).vertientes).indexOf(v) % CAJAS.length]}`}>
+            className={`min-h-[66px] sm:min-h-[84px] rounded-xl border-2 border-dashed p-2 text-left ${CAJAS[Object.keys(regionDe(r).vertientes).indexOf(v) % CAJAS.length]}`}>
             <span className="block text-white/70 text-[11px] font-black uppercase tracking-wide mb-1">{tx(regionDe(r).vertientes[v], l)}</span>
             {r.rios.filter(id => valor[id] === v).map(id => {
               const ok = elemento(id).vertiente === v

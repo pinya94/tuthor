@@ -7,7 +7,7 @@
 //                       parado y «Seguir» (Enter/Espacio)
 //   <LineasCorreccion>  una línea por pieza con ✓/✗ (no solo color) y el
 //                       «¿Por qué?» desplegable
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang } from '../context/LangContext'
 import { Corazon, Racha } from './Iconos'
@@ -15,15 +15,9 @@ import SelectorNivel from './SelectorNivel'
 import BotonPantalla from './BotonPantalla'
 import { TXT } from '../lib/ritmoPartida'
 import { useAjustePantalla } from '../lib/useAjustePantalla'
+import { ponHueco, useHuecoAlLado } from '../lib/huecoAlLado'
+import { useTeclaSeguir } from '../lib/useTeclaSeguir'
 import { marcarSalida } from '../lib/analytics'
-
-// Con el marcador al lado, enfrente (a la derecha del juego) queda un hueco del
-// mismo ancho: ahí sale PanelRespuesta, y así responder no empuja nada.
-let huecoRespuesta = null
-const pendientes = new Set()
-const ponHueco = e => { if (e !== huecoRespuesta) { huecoRespuesta = e; pendientes.forEach(f => f()) } }
-const suscribe = f => { pendientes.add(f); return () => pendientes.delete(f) }
-const useHuecoRespuesta = () => useSyncExternalStore(suscribe, () => huecoRespuesta, () => null)
 
 function RelojAnillo({ restante, total, pausa, grande }) {
   const { tr } = useLang()
@@ -119,8 +113,6 @@ export function HudPartida({ titulo, niveles, nivel, onCambiarNivel, puntos, rac
   )
 }
 
-const GUARDA_MS = 350
-
 // fase: 'acierto' | 'fallo'. delta: segundos que cambió el reloj.
 // `compacto`: solo el botón «Seguir», para ponerlo al lado de la corrección en
 // pantallas donde la lámina no puede moverse (Rayos X).
@@ -129,30 +121,8 @@ const GUARDA_MS = 350
 export function PanelRespuesta({ compacto = false, conBoton = false, fase, delta, puntos = 10, racha = 0, onSeguir, textoAcierto }) {
   const { tr } = useLang()
   const btn = useRef(null)
-  const hueco = useHuecoRespuesta()
-  // El mismo Enter/Espacio que cierra la ronda (p. ej. sentar el último
-  // instrumento con el teclado) no debe «pulsar» también Seguir y saltarse la
-  // corrección: durante los primeros GUARDA_MS no se hace caso.
-  const listoEn = useRef(0)
-  const seguir = useCallback(() => { if (performance.now() >= listoEn.current) onSeguir() }, [onSeguir])
-  useEffect(() => {
-    if (fase !== 'fallo') return
-    listoEn.current = performance.now() + GUARDA_MS
-    btn.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
-    const foco = setTimeout(() => btn.current?.focus({ preventScroll: true }), GUARDA_MS)
-    // Enter/Espacio aunque el foco esté en otro sitio (si está en el botón,
-    // ya lo pulsa el propio navegador).
-    const k = e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return
-      if (e.target === btn.current) return
-      const t = e.target?.tagName
-      if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SUMMARY' || (t === 'BUTTON' && !e.target.disabled)) return
-      e.preventDefault()
-      seguir()
-    }
-    window.addEventListener('keydown', k)
-    return () => { clearTimeout(foco); window.removeEventListener('keydown', k) }
-  }, [fase, seguir])
+  const hueco = useHuecoAlLado()
+  const seguir = useTeclaSeguir(btn, fase === 'fallo', onSeguir)
   if (compacto) {
     return fase !== 'fallo' ? null : (
       <button ref={btn} type="button" onClick={seguir}

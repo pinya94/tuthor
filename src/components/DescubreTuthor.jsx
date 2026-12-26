@@ -17,12 +17,12 @@ import { estaInsertado } from '../lib/insertado'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examenDeReto } from '../data/retosExamenes'
 
-export default function DescubreTuthor({ id, className = 'mt-8', conClase = !estaInsertado() }) {
+export default function DescubreTuthor({ id, tema, className = 'mt-8', conClase = !estaInsertado() }) {
   const { tr, lang, localPath } = useLang()
   const { user } = useAuth()
   const { pathname } = useLocation()
   const pagina = id ?? idDeRuta(pathname)
-  const rel = useMemo(() => relacionados(pagina, lang), [pagina, lang])
+  const rel = useMemo(() => relacionados(pagina, lang, tema), [pagina, lang, tema])
   const cifras = useMemo(() => cifrasTuthor(), [])
   const visitante = user === null
   const hayRel = !!rel && rel.items.length > 0
