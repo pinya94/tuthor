@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
+import { nombresPais } from '../lib/nombresPaises'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe, { TarjetaMapa } from '../components/ExamenEscribe'
 import WorldMap from '../components/WorldMap'
@@ -86,7 +87,7 @@ function GeoMapaPartida({ onRepetir }) {
   const { pathname, state } = useLocation()
   const { region, titulo, backPath } = state
   const [preguntas] = useState(() => shuffle(paisesDe(region)).slice(0, TOTAL))
-  const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
+  const nombres = useCallback(p => nombresPais(p, lang), [lang])
   const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
   const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
 

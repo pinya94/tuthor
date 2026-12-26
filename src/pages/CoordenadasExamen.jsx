@@ -3,6 +3,9 @@ import { useLocation } from 'react-router-dom'
 import MechanicExam from '../components/MechanicExam'
 import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenadas'
 import { genRound, isCorrectGuess, distanciaKm } from '../lib/coordenadas'
+import { capitalDe, nombrePais } from '../lib/nombresPaises'
+import { enIdioma } from '../lib/pistasPaises'
+import { miles } from '../lib/numeros'
 
 // Examen con la mecánica del juego Coordenadas: mueves latitud y longitud
 // hasta marcar el país en el mapa. 10 preguntas, sin tiempo. A diferencia
@@ -41,7 +44,7 @@ function Question({ round, phase, onAnswer, l }) {
   return (
     <>
       <p className="text-center text-lg font-black text-white mb-3">
-        <FlagImg bandera={pais.bandera} size={22} /> {l === 'en' && pais.nombreEn ? pais.nombreEn : pais.nombre}
+        <FlagImg bandera={pais.bandera} size={22} /> {nombrePais(pais, l)}
       </p>
 
       <MapaCoordenadas guessLat={lat} guessLon={lon}
@@ -68,9 +71,9 @@ function Question({ round, phase, onAnswer, l }) {
       {reveal ? (
         <div className={`mt-3 rounded-xl px-3 py-2 text-center ${ok ? 'bg-green-500/10 border border-green-500/30' : 'bg-red-500/10 border border-red-500/30'}`}>
           <p className={`font-black ${ok ? 'text-green-400' : 'text-red-400'}`}>
-            {ok ? T.correcto[l] ?? T.correcto.es : T.incorrecto[l] ?? T.incorrecto.es} · {T.distancia[l] ?? T.distancia.es}: {km.toLocaleString()} km
+            {ok ? T.correcto[l] ?? T.correcto.es : T.incorrecto[l] ?? T.incorrecto.es} · {T.distancia[l] ?? T.distancia.es}: {miles(km, l)} km
           </p>
-          <p className="text-white/60 text-xs mt-0.5">{T.capital[l] ?? T.capital.es}: {pais.capital}{pais.famoso ? ` · ${pais.famoso}` : ''}</p>
+          <p className="text-white/60 text-xs mt-0.5">{T.capital[l] ?? T.capital.es}: {capitalDe(pais, l)} · {enIdioma(pais.famoso, l)}</p>
         </div>
       ) : (
         <button onClick={() => onAnswer({ lat, lon })}

@@ -14,117 +14,17 @@ import { HudPartida } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
 import { useEsperas } from '../lib/esperas'
+import { miles } from '../lib/numeros'
+import { pistasDePartida } from '../lib/pistasPaises'
 
 const DIFS = {
-  facil:   { label: 'Fácil', labelEn: 'Easy', labelCa: 'Fàcil',   emoji: '💚', tiempoInicio: 120, obligatorio: false },
-  medio:   { label: 'Medio', labelEn: 'Medium', labelCa: 'Mitjà', emoji: '💛', tiempoInicio: 90,  obligatorio: true },
-  dificil: { label: 'Difícil', labelEn: 'Hard', labelCa: 'Difícil', emoji: '🔴', tiempoInicio: 60,  obligatorio: true },
-}
-
-function shuffle(arr) {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-
-function generarPistasObligatorias(pais, lang) {
-  const en = lang === 'en'
-  const ca = lang === 'ca'
-  const todas = []
-
-  const continentes = pais.continente.split('/')
-  const continenteTexto = continentes.length > 1 ? continentes.join(ca ? ' i ' : en ? ' and ' : ' y ') : pais.continente
-  todas.push({ texto: ca ? `Està a ${continenteTexto}` : en ? `Located in ${continenteTexto}` : `Está en ${continenteTexto}`, validar: r => {
-    const p = PAISES.find(p => p.nombre === r)
-    if (!p) return false
-    const rConts = p.continente.split('/')
-    return continentes.some(c => rConts.includes(c))
-  }})
-
-  const hemiTexto = pais.hemisferio === 'ambos'
-    ? (ca ? 'nord i sud (creua l\'equador)' : en ? 'northern and southern (crosses the equator)' : 'norte y sur (cruza el ecuador)')
-    : (ca ? ({ norte: 'nord', sur: 'sud' }[pais.hemisferio] || pais.hemisferio) : en ? ({ norte: 'northern', sur: 'southern' }[pais.hemisferio] || pais.hemisferio) : pais.hemisferio)
-  todas.push({ texto: ca ? `Està a l'hemisferi ${hemiTexto}` : en ? `${hemiTexto} hemisphere` : `Está en el hemisferio ${hemiTexto}`, validar: r => {
-    const p = PAISES.find(p => p.nombre === r)
-    if (!p) return false
-    if (pais.hemisferio === 'ambos') return true
-    return p.hemisferio === pais.hemisferio || p.hemisferio === 'ambos'
-  }})
-
-  const areaRef = pais.area > 500000 ? 500000 : pais.area > 100000 ? 100000 : 50000
-  const masOMenos = pais.area >= areaRef
-  todas.push({
-    texto: ca
-      ? `Té ${masOMenos ? 'més' : 'menys'} de ${areaRef.toLocaleString()} km²`
-      : en
-      ? `${masOMenos ? 'More' : 'Less'} than ${areaRef.toLocaleString()} km²`
-      : `Tiene ${masOMenos ? 'más' : 'menos'} de ${areaRef.toLocaleString()} km²`,
-    validar: r => {
-      const p = PAISES.find(p => p.nombre === r)
-      return p && (masOMenos ? p.area >= areaRef : p.area < areaRef)
-    }
-  })
-
-  const pobRef = pais.poblacion > 100000000 ? 100000000 : pais.poblacion > 50000000 ? 50000000 : 20000000
-  const masPob = pais.poblacion >= pobRef
-  todas.push({
-    texto: ca
-      ? `Té ${masPob ? 'més' : 'menys'} de ${(pobRef / 1000000).toFixed(0)} milions d'habitants`
-      : en
-      ? `${masPob ? 'More' : 'Less'} than ${(pobRef / 1000000).toFixed(0)}M inhabitants`
-      : `Tiene ${masPob ? 'más' : 'menos'} de ${(pobRef / 1000000).toFixed(0)} millones de habitantes`,
-    validar: r => {
-      const p = PAISES.find(p => p.nombre === r)
-      return p && (masPob ? p.poblacion >= pobRef : p.poblacion < pobRef)
-    }
-  })
-
-  const guerraTexto = ca
-    ? (pais.guerras === 'ambas' ? 'Va participar en la I i II Guerra Mundial'
-      : pais.guerras === 'I' ? 'Va participar en la I Guerra Mundial (però no en la II)'
-      : pais.guerras === 'II' ? 'Va participar en la II Guerra Mundial (però no en la I)'
-      : 'No va participar en cap guerra mundial')
-    : en
-    ? (pais.guerras === 'ambas' ? 'Fought in both World Wars'
-      : pais.guerras === 'I' ? 'Fought in World War I (but not II)'
-      : pais.guerras === 'II' ? 'Fought in World War II (but not I)'
-      : 'Did not fight in any World War')
-    : (pais.guerras === 'ambas' ? 'Participó en la I y II Guerra Mundial'
-      : pais.guerras === 'I' ? 'Participó en la I Guerra Mundial (pero no en la II)'
-      : pais.guerras === 'II' ? 'Participó en la II Guerra Mundial (pero no en la I)'
-      : 'No participó en ninguna guerra mundial')
-  todas.push({ texto: guerraTexto, validar: r => PAISES.find(p => p.nombre === r)?.guerras === pais.guerras })
-
-  return shuffle(todas).slice(0, 3)
-}
-
-function generarPistasRegalo(pais, extra, lang) {
-  const en = lang === 'en'
-  const ca = lang === 'ca'
-  const todas = [
-    { texto: ca ? `La seva muntanya més alta és ${pais.montana}` : en ? `Highest mountain: ${pais.montana}` : `Su montaña más alta es ${pais.montana}` },
-    { texto: ca ? `El seu riu més llarg és ${pais.rio}` : en ? `Longest river: ${pais.rio}` : `Su río más largo es ${pais.rio}` },
-    { texto: ca ? `S'hi parla ${pais.idioma}` : en ? `Language: ${pais.idioma}` : `Se habla ${pais.idioma}` },
-    { texto: ca ? `Un famós d'allà: ${pais.famoso}` : en ? `Famous person: ${pais.famoso}` : `Un famoso de allí: ${pais.famoso}` },
-  ]
-  return shuffle(todas).slice(0, extra ? 3 : 2)
-}
-
-function mezclarPistas(obligatorias, regalos) {
-  const oblig = obligatorias.map(p => ({ ...p, tipo: 'obligatoria' }))
-  const reg   = regalos.map(p => ({ ...p, tipo: 'regalo', validar: () => true }))
-
-  const result = [oblig[0]]
-  const resto  = shuffle([...oblig.slice(1), ...reg])
-  result.push(...resto)
-  return result
+  facil:   { label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' }, tiempoInicio: 120, obligatorio: false },
+  medio:   { label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' }, tiempoInicio: 90, obligatorio: true },
+  dificil: { label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' }, tiempoInicio: 60, obligatorio: true },
 }
 
 function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
-  const { lang } = useLang()
+  const { lang, tr } = useLang()
   const [focused, setFocused] = useState(false)
   const [highlightIdx, setHighlightIdx] = useState(-1)
   const inputRef = useRef(null)
@@ -173,7 +73,7 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
         onBlur={() => setTimeout(() => setFocused(false), 150)}
         onKeyDown={handleKey}
         disabled={disabled}
-        placeholder={lang === 'ca' ? 'Escriu un país…' : lang === 'en' ? 'Type a country…' : 'Escribe un país…'}
+        placeholder={tr({ es: 'Escribe un país…', en: 'Type a country…', ca: 'Escriu un país…' })}
         className="w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-3 text-white text-lg placeholder:text-white/25 outline-none transition-colors disabled:opacity-40"
         autoComplete="off"
       />
@@ -211,7 +111,7 @@ const UI = {
     obligatoria: 'Escribe un país que cumpla', regalo: 'Pista regalo — responde lo que quieras',
     intentaResponder: 'Intenta responder (si fallas, avanzamos):',
     noReconocido: 'País no reconocido', noCumple: 'no cumple esta pista', noCumpleAvanzamos: 'no cumple, pero avanzamos',
-    cumple: 'cumple', siguientePista: 'No es', escribePais: 'Escribe un país…',
+    cumple: 'cumple', dudoso: 'caso dudoso, te vale', siguientePista: 'No es',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Elige recompensa',
     tiempoAgotado: '¡Tiempo agotado!', puntuacion: 'Puntuación', paises: 'Países', mejorRacha: 'Mejor racha',
     compartir: '🔗 Compartir resultado', reintentar: 'Intentarlo de nuevo', cambiarDif: 'Cambiar dificultad',
@@ -234,7 +134,7 @@ const UI = {
     obligatoria: 'Type a country that matches', regalo: 'Gift clue — type anything',
     intentaResponder: 'Try to answer (if wrong, we move on):',
     noReconocido: 'Country not recognised', noCumple: "doesn't match this clue", noCumpleAvanzamos: "doesn't match, but we move on",
-    cumple: 'matches', siguientePista: "It's not", escribePais: 'Type a country…',
+    cumple: 'matches', dudoso: 'debatable, we’ll take it', siguientePista: "It's not",
     saltarPais: 'Skip country (−10s)', eligeRecompensa: 'Choose reward',
     tiempoAgotado: 'Time is up!', puntuacion: 'Score', paises: 'Countries', mejorRacha: 'Best streak',
     compartir: '🔗 Share result', reintentar: 'Try again', cambiarDif: 'Change difficulty',
@@ -257,7 +157,7 @@ const UI = {
     obligatoria: 'Escriu un país que compleixi', regalo: 'Pista regal — respon el que vulguis',
     intentaResponder: 'Intenta respondre (si falles, avancem):',
     noReconocido: 'País no reconegut', noCumple: 'no compleix aquesta pista', noCumpleAvanzamos: 'no compleix, però avancem',
-    cumple: 'compleix', siguientePista: 'No és', escribePais: 'Escriu un país…',
+    cumple: 'compleix', dudoso: 'cas dubtós, et val', siguientePista: 'No és',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Tria la recompensa',
     tiempoAgotado: 'S\'ha acabat el temps!', puntuacion: 'Puntuació', paises: 'Països', mejorRacha: 'Millor ratxa',
     compartir: '🔗 Compartir resultat', reintentar: 'Tornar-ho a provar', cambiarDif: 'Canviar dificultat',
@@ -269,7 +169,6 @@ export default function GeoRush() {
   const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const u = UI[lang] || UI.es
-  const difLabel = d => lang === 'en' ? (d.labelEn || d.label) : lang === 'ca' ? (d.labelCa || d.label) : d.label
   const [fase, setFase]         = useState('intro')
   const [difId, setDifId]       = useState('medio')
   const [timeLeft, setTimeLeft] = useState(60)
@@ -281,7 +180,6 @@ export default function GeoRush() {
   const [paisActual, setPaisActual]       = useState(null)
   const [pistas, setPistas]               = useState([])
   const [pistaIdx, setPistaIdx]           = useState(0)
-  const [pistaExtraActiva, setPistaExtraActiva] = useState(false)
   const [saltarGratis, setSaltarGratis]   = useState(0)
   const [inputVal, setInputVal]           = useState('')
   const [feedback, setFeedback]           = useState(null)
@@ -323,7 +221,6 @@ export default function GeoRush() {
       }
     }, 1000)
     return () => clearInterval(timerRef.current)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fase, levelKey, faseRonda])
 
   function iniciar(selectedDif) {
@@ -337,7 +234,6 @@ export default function GeoRush() {
     setPaisesUsados([])
     setCombo(0)
     setMaxCombo(0)
-    setPistaExtraActiva(false)
     setSaltarGratis(0)
     setSaved(false)
     startRef.current = Date.now()
@@ -345,17 +241,13 @@ export default function GeoRush() {
     siguientePais([])
   }
 
-  function siguientePais(usados) {
+  function siguientePais(usados, regalos = 2) {
     const disponibles = PAISES.filter(p => !usados.includes(p.nombre))
     if (disponibles.length === 0) { setFase('fin'); return }
     const pais = disponibles[Math.floor(Math.random() * disponibles.length)]
 
-    const obligatorias = generarPistasObligatorias(pais, lang)
-    const regalos      = generarPistasRegalo(pais, pistaExtraActiva, lang)
-    const mezcladas    = mezclarPistas(obligatorias, regalos)
-
     setPaisActual(pais)
-    setPistas(mezcladas)
+    setPistas(pistasDePartida(pais, lang, { regalos }))
     setPistaIdx(0)
     setInputVal('')
     setFeedback(null)
@@ -381,13 +273,12 @@ export default function GeoRush() {
     const pista = pistas[pistaIdx]
     if (!pista) return
 
-    if (pista.tipo === 'regalo' || pista.validar(paisResp.nombre)) {
-      const msg = pista.tipo === 'regalo'
-        ? `→ ${u.siguientePista} ${nombre}`
-        : `✓ ${nombre} ${u.cumple}`
-      setFeedback({ ok: true, msg })
+    const vale = pista.regalo || pista.vale(paisResp)
+    if (vale) {
+      const dudoso = vale === 'dudoso'
+      setFeedback({ ok: true, msg: pista.regalo ? `→ ${u.siguientePista} ${nombre}` : dudoso ? `✓ ${nombre}: ${u.dudoso}` : `✓ ${nombre} ${u.cumple}` })
       setInputVal('')
-      espera(() => { setFeedback(null); avanzar() }, 700)
+      espera(() => { setFeedback(null); avanzar() }, dudoso ? 1200 : 700)
     } else if (!dif.obligatorio) {
       setFeedback({ ok: 'neutral', msg: `${nombre} ${u.noCumpleAvanzamos}` })
       setInputVal('')
@@ -409,8 +300,7 @@ export default function GeoRush() {
       setFeedback({ ok: false, msg: `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${nombrePais(paisActual, lang)} · −5s` })
       if (tiempoRef.current <= 0) { setFase('fin'); return }
       espera(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
-      return
-}
+    }
   }
 
   function acertarPais() {
@@ -425,7 +315,8 @@ export default function GeoRush() {
     setPuntos(p => p + pts)
     setPaisesAcertados(n => n + 1)
     setCombo(nuevoCombo)
-    setFeedback({ ok: true, msg: `🎉 ${nombrePais(paisActual, lang)}! +${pts} pts · +20s` })
+    const nombre = nombrePais(paisActual, lang)
+    setFeedback({ ok: true, msg: `${tr({ es: `¡${nombre}!`, en: `${nombre}!`, ca: `${nombre}!` })} +${pts} pts · +20s` })
     setFaseRonda('recompensa')
   }
 
@@ -433,15 +324,13 @@ export default function GeoRush() {
     if (tipo === 'tiempo') {
       tiempoRef.current += 15
       setTimeLeft(tiempoRef.current)
-    } else if (tipo === 'pistaExtra') {
-      setPistaExtraActiva(true)
     } else if (tipo === 'saltar') {
       setSaltarGratis(n => n + 1)
     } else if (tipo === 'bonus') {
       setPuntos(p => p + 150)
     }
     setFeedback(null)
-    siguientePais(paisesUsados)
+    siguientePais(paisesUsados, tipo === 'pistaExtra' ? 3 : 2)
   }
 
   function usarSaltarGratis() {
@@ -458,8 +347,6 @@ export default function GeoRush() {
     siguientePais(paisesUsados)
   }
 
-
-
   useArranqueDirecto(() => iniciar(difId))
 
   // ── INTRO ─────────────────────────────────────────────────────────────────
@@ -467,7 +354,8 @@ export default function GeoRush() {
     const d = DIFS[difId]
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100dvh-4rem)] px-4 py-8">
-        <SEOHead title={lang==='en'?'GeoRush — Guess the Country':'GeoRush — Adivina el País'} description={lang==='en'?'Guess the mystery country from geographical, demographic and historical clues. Beat the clock in this free geography game.':lang==='ca'?'Endevina el país misteriós a partir de pistes geogràfiques, demogràfiques i històriques.':'Descubre el país misterioso a partir de pistas geográficas, demográficas e históricas. Contra el reloj.'} path={lang==='en'?'/en/juegos/georush':lang==='ca'?'/ca/juegos/georush':'/juegos/georush'} lang={lang} />
+        <SEOHead path="/juegos/georush" title={tr({ es: 'GeoRush — Adivina el País', en: 'GeoRush — Guess the Country' })}
+          description={tr({ es: 'Descubre el país misterioso a partir de pistas geográficas, demográficas e históricas. Contra el reloj.', en: 'Guess the mystery country from geographical, demographic and historical clues. Beat the clock in this free geography game.', ca: 'Endevina el país misteriós a partir de pistes geogràfiques, demogràfiques i històriques.' })} />
         <div className="max-w-xl w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
@@ -475,14 +363,13 @@ export default function GeoRush() {
           </Link>
           <CabeceraJuego slug="georush" titulo={u.titulo} sub={u.desc} />
 
-
           <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl mb-6 w-fit mx-auto">
             {Object.entries(DIFS).map(([id, dd], i) => (
               <button key={id} onClick={() => setDifId(id)}
                 className={`flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                   difId === id ? 'bg-white/15 text-white shadow-sm' : 'text-white/40 hover:text-white/70'
                 }`}>
-                <NivelBarras clave={id} i={i} />{difLabel(dd)}
+                <NivelBarras clave={id} i={i} />{tr(dd.label)}
               </button>
             ))}
           </div>
@@ -497,7 +384,7 @@ export default function GeoRush() {
               <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{u.reglas}</p>
               {[
                 ['⏱️', u.tiempo, `${d.tiempoInicio}s`],
-                ['🔍', lang === 'ca' ? 'Pistes' : lang === 'en' ? 'Clues' : 'Pistas', u.pistas],
+                ['🔍', tr({ es: 'Pistas', en: 'Clues', ca: 'Pistes' }), u.pistas],
                 ['✅', u.alAcertar, u.acertar],
                 ['❌', u.noAdivinar, '−5s'],
                 ['⏭️', u.saltar, '−10s'],
@@ -547,15 +434,15 @@ export default function GeoRush() {
   if (fase === 'fin') {
     const enlace = `https://tuthor.es${localPath('/juegos/georush')}`
     const shareText = tr({
-      es: `He acertado ${paisesAcertados} países y conseguido ${puntos.toLocaleString()} pts en GeoRush 🌍 — ¿puedes superarme? ${enlace}`,
-      en: `I guessed ${paisesAcertados} countries and scored ${puntos.toLocaleString()} pts in GeoRush 🌍 — can you beat me? ${enlace}`,
-      ca: `He encertat ${paisesAcertados} països i he aconseguit ${puntos.toLocaleString()} pts a GeoRush 🌍 — em pots superar? ${enlace}`,
+      es: `He acertado ${paisesAcertados} países y conseguido ${miles(puntos, lang)} pts en GeoRush 🌍 — ¿puedes superarme? ${enlace}`,
+      en: `I guessed ${paisesAcertados} countries and scored ${miles(puntos, lang)} pts in GeoRush 🌍 — can you beat me? ${enlace}`,
+      ca: `He encertat ${paisesAcertados} països i he aconseguit ${miles(puntos, lang)} pts a GeoRush 🌍 — em pots superar? ${enlace}`,
     })
     return (
       <GameEndScreen
         game="georush"
         emoji="🌍"
-        title={`${u.tiempoAgotado} · ${difLabel(dif)}`}
+        title={`${u.tiempoAgotado} · ${tr(dif.label)}`}
         score={puntos}
         stats={[
           { label: u.paises, value: paisesAcertados },
@@ -579,7 +466,6 @@ export default function GeoRush() {
 
   // ── JUGANDO ───────────────────────────────────────────────────────────────
   if (!paisActual) return null
-
 
   const recompensaOpciones = difId === 'dificil'
     ? [
@@ -617,7 +503,7 @@ export default function GeoRush() {
                 const revelada = i < pistaIdx
                 const activa   = i === pistaIdx && faseRonda === 'pista'
                 const bloqueada = i > pistaIdx
-                const icono = p.tipo === 'regalo' ? '🎁' : '🔒'
+                const icono = p.regalo ? '🎁' : '🔒'
 
                 if (bloqueada) return (
                   <div key={i} className="flex items-center gap-3 px-4 py-1.5 md:py-3 rounded-xl text-sm bg-white/3 border border-white/5 text-white/25">
@@ -648,9 +534,9 @@ export default function GeoRush() {
             <>
               <div className="hidden md:block bg-white/5 border border-white/10 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-base">{pistaActual.tipo === 'regalo' ? '🎁' : '🔒'}</span>
+                  <span className="text-base">{pistaActual.regalo ? '🎁' : '🔒'}</span>
                   <p className="text-white/30 text-xs uppercase tracking-widest">
-                    {pistaActual.tipo === 'regalo' ? u.regalo : (dif.obligatorio ? u.obligatoria : u.intentaResponder)}
+                    {pistaActual.regalo ? u.regalo : (dif.obligatorio ? u.obligatoria : u.intentaResponder)}
                   </p>
                 </div>
                 <p className="text-white font-bold text-sm">{pistaActual.texto}</p>

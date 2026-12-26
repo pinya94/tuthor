@@ -13,6 +13,9 @@ import MapaCoordenadas, { FlagImg, fmtCoord } from '../components/MapaCoordenada
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { capitalDe, nombrePais } from '../lib/nombresPaises'
+import { enIdioma } from '../lib/pistasPaises'
+import { miles } from '../lib/numeros'
 
 // Roguelike corto: 10 rondas como máximo (el pool tiene 40 países, no hace
 // falta cubrirlo entero en una partida) o hasta que se acaben las vidas. Sin
@@ -242,7 +245,7 @@ export default function Coordenadas() {
           {corregido ? <>{t[corregido.resultado]}{corregido.pts > 0 && ` · +${corregido.pts}`}</> : t.objetivo}
         </p>
         <p className="text-center text-2xl font-black text-white mb-3">
-          <FlagImg bandera={p.bandera} /> {l === 'en' && p.nombreEn ? p.nombreEn : p.nombre}
+          <FlagImg bandera={p.bandera} /> {nombrePais(p, l)}
         </p>
 
         {corregido
@@ -253,11 +256,11 @@ export default function Coordenadas() {
         {corregido ? (
           <>
             <p className="text-center text-white/60 text-sm mt-2">
-              {t.distanciaLbl}: <b className="text-white tabular-nums">{corregido.km.toLocaleString()} km</b>
+              {t.distanciaLbl}: <b className="text-white tabular-nums">{miles(corregido.km, l)} km</b>
             </p>
             <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-2 text-sm text-white/60 leading-relaxed">
-              <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {p.capital}
-              {p.famoso && <span> · {p.famoso}</span>}
+              <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {capitalDe(p, l)}
+              <span> · {enIdioma(p.famoso, l)}</span>
             </div>
             <button onClick={siguiente}
               className="w-full mt-4 py-4 rounded-2xl bg-[#EDAE49] hover:bg-amber-300 text-black font-black text-lg transition-all hover:scale-[1.02]">

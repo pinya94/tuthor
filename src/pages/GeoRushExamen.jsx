@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
+import { nombresPais } from '../lib/nombresPaises'
+import { pistasDePartida } from '../lib/pistasPaises'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe from '../components/ExamenEscribe'
 import PageMeta from '../components/PageMeta'
@@ -35,43 +37,6 @@ function shuffle(arr) {
     [a[i], a[j]] = [a[j], a[i]]
   }
   return a
-}
-
-function generarPistas(pais, lang) {
-  const en = lang === 'en'
-  const ca = lang === 'ca'
-  const pobRef = pais.poblacion > 100000000 ? 100000000 : pais.poblacion > 50000000 ? 50000000 : 20000000
-  const areaRef = pais.area > 500000 ? 500000 : pais.area > 100000 ? 100000 : 50000
-  const masPob = pais.poblacion >= pobRef
-  const masArea = pais.area >= areaRef
-
-  const hemi = pais.hemisferio === 'ambos'
-    ? (ca ? 'nord i sud' : en ? 'Northern & Southern' : 'norte y sur')
-    : (ca ? ({ norte: 'nord', sur: 'sud' }[pais.hemisferio] || pais.hemisferio) : en ? ({ norte: 'Northern', sur: 'Southern' }[pais.hemisferio] || pais.hemisferio) : pais.hemisferio)
-
-  const obligatorias = shuffle([
-    { texto: ca ? `Hemisferi ${hemi}` : en ? `${hemi} hemisphere` : `Hemisferio ${hemi}`, tipo: 'obligatoria' },
-    { texto: ca ? `Té ${masArea ? 'més' : 'menys'} de ${areaRef.toLocaleString()} km²` : en ? `${masArea ? 'More' : 'Less'} than ${areaRef.toLocaleString()} km²` : `Tiene ${masArea ? 'más' : 'menos'} de ${areaRef.toLocaleString()} km²`, tipo: 'obligatoria' },
-    { texto: ca ? `Té ${masPob ? 'més' : 'menys'} de ${(pobRef / 1000000).toFixed(0)}M d'habitants` : en ? `${masPob ? 'More' : 'Less'} than ${(pobRef / 1000000).toFixed(0)}M inhabitants` : `Tiene ${masPob ? 'más' : 'menos'} de ${(pobRef / 1000000).toFixed(0)}M habitantes`, tipo: 'obligatoria' },
-    { texto: ca
-      ? (pais.guerras === 'ambas' ? 'Va participar en ambdues guerres mundials' : pais.guerras === 'I' ? 'Va participar en la I Guerra Mundial' : pais.guerras === 'II' ? 'Va participar en la II Guerra Mundial' : 'No va participar en cap guerra mundial')
-      : en
-      ? (pais.guerras === 'ambas' ? 'Fought in both World Wars' : pais.guerras === 'I' ? 'Fought in WWI' : pais.guerras === 'II' ? 'Fought in WWII' : 'Did not fight in any World War')
-      : (pais.guerras === 'ambas' ? 'Participó en ambas guerras mundiales' : pais.guerras === 'I' ? 'Participó en la I Guerra Mundial' : pais.guerras === 'II' ? 'Participó en la II Guerra Mundial' : 'No participó en guerras mundiales'),
-      tipo: 'obligatoria' },
-  ]).slice(0, 3)
-
-  const regalos = shuffle([
-    { texto: ca ? `Muntanya: ${pais.montana}` : en ? `Mountain: ${pais.montana}` : `Montaña: ${pais.montana}`, tipo: 'regalo' },
-    { texto: ca ? `Riu: ${pais.rio}` : en ? `River: ${pais.rio}` : `Río: ${pais.rio}`, tipo: 'regalo' },
-    { texto: ca ? `Idioma: ${pais.idioma}` : en ? `Language: ${pais.idioma}` : `Idioma: ${pais.idioma}`, tipo: 'regalo' },
-    { texto: ca ? `Famós: ${pais.famoso}` : en ? `Famous: ${pais.famoso}` : `Famoso: ${pais.famoso}`, tipo: 'regalo' },
-  ]).slice(0, 2)
-
-  const result = [obligatorias[0]]
-  const resto = shuffle([...obligatorias.slice(1), ...regalos])
-  result.push(...resto)
-  return result
 }
 
 // Sin región (entrada directa o desde el buscador): se explica el examen y se
@@ -110,8 +75,8 @@ function GeoRushPartida({ onRepetir }) {
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
   const { region, titulo, backPath } = state
-  const [pistasDe] = useState(() => new Map(shuffle(paisesDe(region)).slice(0, TOTAL).map(p => [p, generarPistas(p, lang)])))
-  const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
+  const [pistasDe] = useState(() => new Map(shuffle(paisesDe(region)).slice(0, TOTAL).map(p => [p, pistasDePartida(p, lang, { sin: 'continente' })])))
+  const nombres = useCallback(p => nombresPais(p, lang), [lang])
   const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
   const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
 
@@ -146,7 +111,7 @@ function Pistas({ pistas, vistas }) {
           return (
             <li key={i} className={`flex items-center gap-3 px-3.5 py-2 min-h-[2.75rem] rounded-xl border text-[15px] leading-tight transition-colors ${
               !vista ? 'bg-white/[0.02] border-white/[0.06] text-white/30' : i === vistas - 1 ? 'bg-[#EDAE49]/15 border-[#EDAE49]/40 text-white' : 'bg-white/5 border-white/10 text-white/80'}`}>
-              <span className="shrink-0 w-6 text-center font-black text-sm" aria-hidden="true">{vista && p.tipo === 'regalo' ? '🎁' : i + 1}</span>
+              <span className="shrink-0 w-6 text-center font-black text-sm" aria-hidden="true">{vista && p.regalo ? '🎁' : i + 1}</span>
               <span>{vista ? p.texto : tr({ es: 'Sale si fallas', en: 'Shown if you miss', ca: 'Surt si falles' })}</span>
             </li>
           )

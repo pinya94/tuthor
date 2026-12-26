@@ -732,13 +732,13 @@ export const FICHAS_ES = {
     subtitulo: 'Geografía y Deducción por Pistas',
     emoji: '🌍', gradient: 'from-teal-500 to-cyan-700',
     path: '/juegos/georush',
-    intro: "Un juego de geografía por deducción: hay un país secreto y van cayendo pistas —hemisferio, superficie, idioma, moneda, algún dato histórico— hasta que te atreves a decir el nombre. Cuantas menos pistas necesites, más puntos, así que compensa arriesgar en cuanto dos datos encajan. Lo que entrena no es la lista de capitales, sino la capacidad de cruzar información de fuentes distintas hasta que solo queda una respuesta posible.",
+    intro: "Un juego de geografía por deducción: hay un país secreto y van cayendo pistas —hemisferio, superficie, población, idioma, algún dato histórico— hasta que te atreves a decir el nombre. Cuantas menos pistas necesites, más puntos, así que compensa arriesgar en cuanto dos datos encajan. Lo que entrena no es la lista de capitales, sino la capacidad de cruzar información de fuentes distintas hasta que solo queda una respuesta posible.",
     beneficios: [
       { titulo: "Cruzar datos de varias asignaturas", texto: "Cada país mezcla geografía física, demografía, historia e idioma, así que resolverlo obliga a conectar cosas que en el colegio se estudian por separado. \"Habla portugués y está en el hemisferio sur\" solo se resuelve juntando dos asignaturas distintas." },
       { titulo: "Velocidad de recuperación", texto: "El reloj obliga a sacar del cajón lo que ya se sabe, deprisa. Esa fluidez es lo que separa a quien \"se lo sabe pero no le sale\" en un examen de quien responde con soltura, y solo se entrena con presión de tiempo." },
-      { titulo: "Geografía asociativa, no listas", texto: "En lugar de memorizar capitales sueltas, el alumno construye una red: Japón queda asociado a Asia, al Fuji, al yen y a las dos guerras mundiales. Esa red se recuerda durante años, mientras que la lista se olvida en una semana." },
+      { titulo: "Geografía asociativa, no listas", texto: "En lugar de memorizar capitales sueltas, el alumno construye una red: Japón queda asociado a Asia, al Fuji, al japonés y a las dos guerras mundiales. Esa red se recuerda durante años, mientras que la lista se olvida en una semana." },
     ],
-    ejemplo: "Primera pista: \"hemisferio sur\". Segunda: \"más de 8 millones de km²\". Con eso quedan pocos candidatos. La tercera, \"se habla portugués\", lo cierra: Brasil. Tres datos de tres asignaturas distintas y solo un país que cumple los tres a la vez.",
+    ejemplo: "Primera pista: \"Está en los dos hemisferios: lo cruza el ecuador\". Segunda: \"Tiene más de 100 millones de habitantes\". Con eso quedan tres: Brasil, Indonesia y la República Democrática del Congo. La tercera, \"Allí se habla portugués\", lo cierra: Brasil. Tres datos de tres asignaturas distintas y solo un país que cumple los tres a la vez.",
     enPapel: {
       titulo: 'Adivina el país en grupo',
       pasos: [
@@ -3916,13 +3916,13 @@ export const FICHAS_EN = {
   'georush': {
     titulo: 'GeoRush', subtitulo: 'Geography & Deduction by Clues',
     emoji: '🌍', gradient: 'from-teal-500 to-cyan-700', path: '/juegos/georush',
-    intro: "A geography game built on deduction: there is a secret country and clues keep dropping — hemisphere, area, language, currency, a historical fact — until you dare name it. The fewer clues you need, the more points, so it pays to gamble as soon as two facts line up. What it trains is not a list of capitals but the ability to cross information from different sources until only one answer is possible.",
+    intro: "A geography game built on deduction: there is a secret country and clues keep dropping — hemisphere, area, population, language, a historical fact — until you dare name it. The fewer clues you need, the more points, so it pays to gamble as soon as two facts line up. What it trains is not a list of capitals but the ability to cross information from different sources until only one answer is possible.",
     beneficios: [
       { titulo: "Crossing facts from several subjects", texto: "Each country mixes physical geography, demography, history and language, so solving it means connecting things school teaches separately. \"Speaks Portuguese and is in the southern hemisphere\" only resolves by joining two subjects." },
       { titulo: "Speed of recall", texto: "The clock forces you to pull out what you already know, fast. That fluency separates the student who \"knows it but cannot get it out\" in an exam from the one who answers smoothly." },
-      { titulo: "Associative geography, not lists", texto: "Instead of memorising loose capitals, students build a web: Japan links to Asia, Mount Fuji, the yen and both world wars. That web lasts for years; the list is gone in a week." },
+      { titulo: "Associative geography, not lists", texto: "Instead of memorising loose capitals, students build a web: Japan links to Asia, Mount Fuji, Japanese and both world wars. That web lasts for years; the list is gone in a week." },
     ],
-    ejemplo: "First clue: \"southern hemisphere\". Second: \"over 8 million km²\". Few candidates remain. The third, \"Portuguese is spoken\", closes it: Brazil. Three facts from three different subjects, and only one country meets all three at once.",
+    ejemplo: "First clue: \"It is in both hemispheres: the equator crosses it\". Second: \"It has more than 100 million inhabitants\". That leaves three: Brazil, Indonesia and the Democratic Republic of the Congo. The third, \"People there speak Portuguese\", closes it: Brazil. Three facts from three different subjects, and only one country meets all three at once.",
     enPapel: { titulo: 'Guess the country in a group', pasos: ['One player picks a country secretly and prepares 5 clues from general to specific.', 'Read the clues one by one. After each, the others can try to guess.', 'Fewer clues needed = more points: 5 clues = 1pt, 4 = 2pts, 3 = 3pts, 2 = 4pts, 1 = 5pts.', 'If nobody guesses after 5 clues, the chooser gets a bonus point.'] },
     alternativas: [
       { nombre: "Guess the country in a group", desc: "One player picks a country and prepares five clues from broad to specific. Preparing the clues teaches more than guessing them." },
@@ -6767,13 +6767,13 @@ export const FICHAS_CA = {
     subtitulo: 'Geografia i Deducció per Pistes',
     emoji: '🌍', gradient: 'from-teal-500 to-cyan-700',
     path: '/juegos/georush',
-    intro: "Un joc de geografia per deducció: hi ha un país secret i van caient pistes —hemisferi, superfície, idioma, moneda, alguna dada històrica— fins que t'atreveixes a dir-ne el nom. Com menys pistes necessitis, més punts. El que entrena no és la llista de capitals, sinó la capacitat de creuar informació de fonts diferents fins que només queda una resposta possible.",
+    intro: "Un joc de geografia per deducció: hi ha un país secret i van caient pistes —hemisferi, superfície, població, idioma, alguna dada històrica— fins que t'atreveixes a dir-ne el nom. Com menys pistes necessitis, més punts. El que entrena no és la llista de capitals, sinó la capacitat de creuar informació de fonts diferents fins que només queda una resposta possible.",
     beneficios: [
       { titulo: "Creuar dades de diverses assignatures", texto: "Cada país barreja geografia física, demografia, història i idioma, així que resoldre'l obliga a connectar coses que a l'escola s'estudien per separat." },
       { titulo: "Velocitat de recuperació", texto: "El rellotge obliga a treure del calaix el que ja se sap, de pressa. Aquesta fluïdesa separa qui \"s'ho sap però no li surt\" en un examen de qui respon amb soltesa." },
-      { titulo: "Geografia associativa, no llistes", texto: "En comptes de memoritzar capitals soltes, l'alumne construeix una xarxa: el Japó queda associat a Àsia, al Fuji, al ien i a les dues guerres mundials." },
+      { titulo: "Geografia associativa, no llistes", texto: "En comptes de memoritzar capitals soltes, l'alumne construeix una xarxa: el Japó queda associat a Àsia, al Fuji, al japonès i a les dues guerres mundials." },
     ],
-    ejemplo: "Primera pista: \"hemisferi sud\". Segona: \"més de 8 milions de km²\". Amb això queden pocs candidats. La tercera, \"s'hi parla portuguès\", ho tanca: Brasil. Tres dades de tres assignatures diferents.",
+    ejemplo: "Primera pista: \"És als dos hemisferis: el travessa l’equador\". Segona: \"Té més de 100 milions d’habitants\". Amb això en queden tres: el Brasil, Indonèsia i la República Democràtica del Congo. La tercera, \"Allà es parla portuguès\", ho tanca: el Brasil. Tres dades de tres assignatures diferents i només un país que les compleix totes tres.",
     enPapel: {
       titulo: 'Endevina el país en grup',
       pasos: [
