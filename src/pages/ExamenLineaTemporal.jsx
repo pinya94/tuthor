@@ -10,10 +10,7 @@ import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenColocar from '../components/ExamenColocar'
-
-const MAX_LIVES_PRIMARIA = 5
-const WIN_AT_PRIMARIA    = 10
-const MAX_LIVES_EXAM     = 3
+import { reglasLineaTiempo } from '../lib/grades'
 
 
 // ── INTRO ──────────────────────────────────────────────────────────────────────
@@ -32,7 +29,7 @@ function Intro({ config, totalEvents, onStart }) {
             {[
               { icon: '📋', title: tr({ es: 'Coloca cada carta en su posición', en: 'Place each card in position', ca: 'Col·loca cada carta al seu lloc' }), desc: tr({ es: 'El año está oculto. Decide si va antes o después de los que ya tienes.', en: 'The year is hidden. Decide if it goes before or after.', ca: 'L’any està amagat. Decideix si va abans o després dels que ja tens.' }) },
               { icon: '❤️', title: `${lives} ${tr({ es: 'vidas', en: 'lives', ca: 'vides' })}`, desc: tr({ es: 'Cada error te cuesta una vida.', en: 'Each mistake costs a life.', ca: 'Cada error et costa una vida.' }) },
-              { icon: '🏆', title: winAt ? (tr({ es: `Coloca ${winAt} bien → Apruebas`, en: `Place ${winAt} correctly → Pass`, ca: `Col·loca’n ${winAt} bé → Aproves` })) : (tr({ es: 'Coloca todos bien → Apruebas', en: 'Place all correctly → Pass', ca: 'Col·loca’ls tots bé → Aproves' })), desc: totalEvents ? (tr({ es: `Hay ${totalEvents} eventos en este examen.`, en: `${totalEvents} events in this exam.`, ca: `Hi ha ${totalEvents} esdeveniments en aquest examen.` })) : '' },
+              { icon: '🏆', title: winAt ? (tr({ es: `Coloca ${winAt} bien → Apruebas`, en: `Place ${winAt} correctly → Pass`, ca: `Col·loca’n ${winAt} bé → Aproves` })) : (tr({ es: 'Llega al final con alguna vida → Apruebas', en: 'Reach the end with a life left → Pass', ca: 'Arriba al final amb alguna vida → Aproves' })), desc: totalEvents ? (tr({ es: `Hay ${totalEvents} eventos en este examen.`, en: `${totalEvents} events in this exam.`, ca: `Hi ha ${totalEvents} esdeveniments en aquest examen.` })) : '' },
             ].map(r => (
               <div key={r.title} className="flex items-start gap-3">
                 <IconoIntro emoji={r.icon} className="w-5 h-5" />
@@ -65,16 +62,9 @@ export default function ExamenLineaTemporal() {
     (!nivel || !e.nivel || e.nivel.includes(nivel))
   )
 
-  // Configuración según nivel. El primer evento (shuffled[0]) se coloca solo
-  // como ancla inicial y NUNCA cuenta en `placed` — el máximo alcanzable de
-  // verdad es allEvents.length-1, no allEvents.length. `winAt` no puede pedir
-  // más que eso (p. ej. Prehistoria en Primaria solo tiene unos pocos eventos:
-  // pedir más de los que se pueden colocar de verdad deja el examen en
-  // SUSPENSO permanente aunque se acierte todo, que es justo el bug reportado).
-  const maxAchievable = Math.max(0, allEvents.length - 1)
-  const isPrimaria = nivel === 'primaria'
-  const maxLives   = isPrimaria ? MAX_LIVES_PRIMARIA : MAX_LIVES_EXAM
-  const winAt      = isPrimaria ? Math.min(WIN_AT_PRIMARIA, maxAchievable) : null // null = colocar todos los alcanzables
+  const { vidas: maxLives, hasta, aprobar } = reglasLineaTiempo(nivel, allEvents.length)
+  // En ESO y Bachillerato no hace falta decir cuántas: basta con llegar al final
+  const winAt = nivel === 'primaria' ? aprobar : null
 
   const CONFIGS = en ? {
     primaria: { label: 'Great Milestones', emoji: '🌍', descripcion: 'The most important moments that changed the world. Perfect for revising key milestones of universal history.', lives: maxLives, winAt },
@@ -114,8 +104,10 @@ export default function ExamenLineaTemporal() {
     'espana-xix': { label: 'España en el siglo XIX', emoji: '🎩', descripcion: 'Del 2 de mayo al Desastre del 98. Ordena constituciones, guerras y reyes.', lives: maxLives, winAt },
   }
 
-  // Los textos en catalán son los del registro de exámenes
-  const enCa = lang === 'ca' && EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria'))
+  // Los textos en catalán son los del registro de exámenes, que no trae la Edad Antigua
+  const enCa = lang === 'ca' && (categoria === 'antigua'
+    ? { nombreCa: 'Edat Antiga', descripcionCa: 'De la invenció de l’escriptura a la caiguda de Roma. Ordena les fites de Mesopotàmia, Egipte i Grècia.' }
+    : EXAMENES_HISTORIA.find(e => e.id === (categoria || 'primaria')))
   const config = { ...(CONFIGS[categoria] || CONFIGS.primaria), ...(enCa && { label: lt(enCa, 'nombre'), descripcion: lt(enCa, 'descripcion') }) }
 
   const [vez, setVez] = useState(0) // 0, la portada; luego, cada intento
@@ -139,17 +131,16 @@ export default function ExamenLineaTemporal() {
     </div>
   )
 
-  const target = winAt ?? maxAchievable
   const volver = localPath(backPath || '/estudiar/historia')
 
   return (
     <ExamenColocar key={vez} id="linea-temporal" tema={categoria} emoji={config.emoji} meta={<>{pageMeta}{quizSchema}</>}
-      titulo={winAt ? `${config.label} · ${tr({ es: `coloca ${winAt} bien`, en: `place ${winAt} right`, ca: `col·loca’n ${winAt} bé` })}` : config.label}
-      mazo={() => [...allEvents].sort(() => Math.random() - 0.5)} posicion={getCorrectPos} vidas={maxLives} hasta={target}
+      titulo={winAt ? `${config.label} · ${tr({ es: `se aprueba con ${winAt}`, en: `${winAt} to pass`, ca: `s’aprova amb ${winAt}` })}` : config.label}
+      mazo={() => [...allEvents].sort(() => Math.random() - 0.5)} posicion={getCorrectPos} vidas={maxLives} hasta={hasta}
       actividad={n => ({
         type: 'examen', game: 'linea-temporal', category: categoria,
-        score: n * 10, aciertos: n, total: target, paraAprobar: target,
-        coinsEarned: Math.min(n * 10, 200), passed: n >= target,
+        score: n * 10, aciertos: n, total: hasta, paraAprobar: aprobar,
+        coinsEarned: Math.min(n * 10, 200), passed: n >= aprobar,
       })}
       salir={{ to: volver }} onRepetir={() => setVez(n => n + 1)} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
   )

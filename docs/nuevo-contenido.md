@@ -91,6 +91,8 @@ ningún juego tiene que hacer nada).
    `ExamenMC` y `MechanicExam` ya lo llevan. Uno con pantalla propia:
    - Escribir un nombre (un mapa, unas pistas): `<ExamenEscribe>`. Colocar en
      orden: `<ExamenColocar>`. La página solo pone los datos.
+     Con vidas se aprueba llegando al final con alguna: `paraAprobarConVidas()`
+     (`src/lib/grades.js`), nunca «todas bien».
    - Otra cosa: `<HudExamen>`, hija directa de la caja de la pregunta, y
      `<SiguienteExamen>` al corregir; `<CampoRespuesta>` y
      `<RespuestaExamen>` si se escribe, `<PreguntaOpciones>` si se elige.

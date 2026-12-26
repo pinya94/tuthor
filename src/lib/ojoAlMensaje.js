@@ -67,13 +67,13 @@ export const PLANTILLAS = [
   ], porque: T('Las empresas de envíos no cobran por SMS desde un móvil cualquiera. Si esperas un paquete, mira el seguimiento en la web o la app oficial, escribiéndola tú.', 'Delivery firms don’t charge you by text from a random mobile. If you’re expecting a parcel, check tracking on the official site or app, typing it yourself.', 'Les empreses d’enviaments no cobren per SMS des d’un mòbil qualsevol. Si esperes un paquet, mira el seguiment a la web o l’app oficial, escrivint-la tu.') },
 
   { id: 'banco', nivel: 'facil', canal: 'email', veredicto: 'timo', segs: [
-    X('remitente', T('alertas@banco-girasol-seguridad.net', 'alerts@sunflower-bank-security.net', 'alertes@banc-girasol-seguretat.net')),
+    X('remitente', T('alertas@banco-girasol-seguridad.net', 'alerts@teacup-bank-security.net', 'alertes@banc-girasol-seguretat.net')),
     N(T('Estimado cliente:', 'Dear customer,', 'Benvolgut client,')),
     N(T('hemos detectado un acceso extraño a su cuenta.', 'we have detected an unusual login to your account.', 'hem detectat un accés estrany al seu compte.')),
     X('urgencia', T('Si no la verifica HOY, quedará bloqueada.', 'If you don’t verify it TODAY, it will be locked.', 'Si no el verifica AVUI, quedarà bloquejat.')),
     X('datos', T('Escriba su contraseña y el código que le llegará por SMS', 'Enter your password and the code we text you', 'Escrigui la seva contrasenya i el codi que li arribarà per SMS')),
-    X('enlace', T('👉 girasol-verifica.com/acceso', '👉 sunflower-verify.com/login', '👉 girasol-verifica.com/acces')),
-    N(T('Atentamente, Banco Girasol', 'Kind regards, Sunflower Bank', 'Atentament, Banc Girasol')),
+    X('enlace', T('👉 girasol-verifica.com/acceso', '👉 teacup-verify.com/login', '👉 girasol-verifica.com/acces')),
+    N(T('Atentamente, Banco Girasol', 'Kind regards, Teacup Bank', 'Atentament, Banc Girasol')),
   ], porque: T('Un banco nunca te pide la contraseña ni el código del SMS por correo. El miedo a que «se bloquee hoy» es para que pulses sin pensar.', 'A bank never asks for your password or text code by email. The fear of it being “locked today” is to make you tap without thinking.', 'Un banc mai et demana la contrasenya ni el codi de l’SMS per correu. La por que «es bloquegi avui» és perquè premis sense pensar.') },
 
   { id: 'premio', nivel: 'facil', canal: 'popup', veredicto: 'timo', segs: [
@@ -124,10 +124,10 @@ export const PLANTILLAS = [
   ], porque: T('Es una cuenta que copia la de alguien famoso (fíjate en la letra repetida). Un premio de verdad nunca te pide pagar para recibirlo.', 'It’s an account copying someone famous (look at the repeated letter). A real prize never asks you to pay to get it.', 'És un compte que copia el d’algú famós (fixa’t en la lletra repetida). Un premi de debò mai et demana pagar per rebre’l.') },
 
   { id: 'banco-sutil', nivel: 'dificil', canal: 'sms', veredicto: 'timo', segs: [
-    N(T('Banco Girasol', 'Sunflower Bank', 'Banc Girasol')),
+    N(T('Banco Girasol', 'Teacup Bank', 'Banc Girasol')),
     N(T('Se ha añadido un nuevo dispositivo a tu cuenta.', 'A new device has been added to your account.', 'S’ha afegit un dispositiu nou al teu compte.')),
     N(T('Si no has sido tú,', 'If this wasn’t you,', 'Si no has estat tu,')),
-    X('enlace', T('cancélalo en bancogirasol.es-cancelar.com', 'cancel it at sunflowerbank.co.uk-cancel.com', 'cancel·la’l a bancgirasol.cat-cancellar.com'), T('cancélalo en banco-giraso1.com', 'cancel it at sunflower-bank1.com', 'cancel·la’l a banc-giraso1.com')),
+    X('enlace', T('cancélalo en bancogirasol.es-cancelar.com', 'cancel it at teacupbank.co.uk-cancel.com', 'cancel·la’l a bancgirasol.cat-cancellar.com'), T('cancélalo en banco-giraso1.com', 'cancel it at teacup-bank1.com', 'cancel·la’l a banc-giraso1.com')),
   ], porque: T('El nombre del banco puede salir bien escrito como remitente: se puede falsificar. Lo que delata el timo es la dirección: lo que va justo antes de .com no es la web del banco. Entra tú en la app.', 'The bank’s name can appear correctly as the sender: it can be faked. What gives the scam away is the address: what comes right before .com isn’t the bank’s site. Open the app yourself.', 'El nom del banc pot sortir ben escrit com a remitent: es pot falsificar. El que delata l’estafa és l’adreça: el que va just abans de .com no és la web del banc. Entra tu a l’app.') },
 
   { id: 'trabajo', nivel: 'dificil', canal: 'chat', veredicto: 'timo', segs: [

@@ -73,7 +73,7 @@ Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL d
 - Coste: juego trilingüe con examen y ficha ≈ 9 páginas (~5 s); solo en castellano ≈ 3; idioma nuevo completo ≈ 700-800 (~6-7 min).
 - Antes de proponer un idioma, una tanda grande o páginas en serie: contar las URLs, sumar y decirle al usuario cuánto queda. Si no cabe, primero el prerender incremental (regenerar solo lo que cambia).
 - **Peticiones: 1M cada 30 días, el tope que más crece** (113k el 2-nov → 473k el 12-dic-2026). Si se supera, Vercel puede parar la web hasta 30 días. Cada página pide ~40 archivos: `vercel.json` guarda `/assets` un año en el navegador (llevan hash); no quitarlo. No partir el código en más trozos sin motivo.
-- Otros topes: almacenamiento de despliegues 10 GB (7,6 el 12-dic; cada push a `main` o `audit/*` guarda una copia), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
+- Otros topes: 100 horas de build cada 30 días (52 el 26-dic; cada push a `main` o `audit/*` gasta 12-19 min), almacenamiento de despliegues 10 GB (10,7 el 26-dic: cada push guarda una copia; Vercel borra las viejas, pero pasarse puede frenar una publicación), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
 - Revisar el consumo en el panel Usage de Vercel antes de cada tanda grande.
 
 ## Varios chats a la vez

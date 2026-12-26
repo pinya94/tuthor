@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { IconoIntro } from '../components/IntroJuego'
 import { useLocation } from 'react-router-dom'
-import { getEventosPorCategoria, calcularMargen, EXAMENES_HISTORIA } from '../data/historiaEvents'
+import { getEventosPorCategoria, calcularMargen, margenDeFecha, EXAMENES_HISTORIA } from '../data/historiaEvents'
 import { useLang } from '../context/LangContext'
 import PortadaExamen from '../components/PortadaExamen'
 import EnviarClase from '../components/EnviarClase'
@@ -21,6 +21,7 @@ import { miles, textoAno } from '../lib/numeros'
 // ── PANTALLA INTRO ─────────────────────────────────────────────────────────
 function Intro({ examen, eventos, margen, onStart }) {
   const { tr, lt, lang } = useLang()
+  const varia = eventos.some(e => margenDeFecha(e.año, margen) < margen)
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
       <div className="max-w-lg w-full">
@@ -40,8 +41,9 @@ function Intro({ examen, eventos, margen, onStart }) {
           <div className="flex items-start gap-4">
             <IconoIntro emoji="🎯" className="w-6 h-6" />
             <div>
-              <p className="font-bold text-white text-sm">{tr({ es: 'Margen de este examen', en: 'Margin for this exam', ca: 'Marge d’aquest examen' })}: <span className="text-amber-300">±{miles(margen, lang)} {margen === 1 ? (tr({ es: 'año', en: 'year', ca: 'any' })) : (tr({ es: 'años', en: 'years', ca: 'anys' }))}</span></p>
-              <p className="text-white/50 text-xs mt-0.5">{tr({ es: `Calculado según el rango histórico de los ${eventos.length} eventos. Cuanto más comprimida la época, menos margen.`, en: `Calculated from the historical range of the ${eventos.length} events. The more compressed the era, the less margin.`, ca: `Calculat segons el rang històric dels ${eventos.length} esdeveniments. Com més comprimida és l’època, menys marge.` })}</p>
+              <p className="font-bold text-white text-sm">{tr({ es: 'Margen de este examen', en: 'Margin for this exam', ca: 'Marge d’aquest examen' })}: <span className="text-amber-300">{varia && tr({ es: 'hasta ', en: 'up to ', ca: 'fins a ' })}±{miles(margen, lang)} {margen === 1 ? (tr({ es: 'año', en: 'year', ca: 'any' })) : (tr({ es: 'años', en: 'years', ca: 'anys' }))}</span></p>
+              <p className="text-white/50 text-xs mt-0.5">{varia ? tr({ es: 'Cuanto más cerca de hoy, menos margen: lo verás en cada fecha.', en: 'The closer to today, the smaller the margin: you’ll see it for each date.', ca: 'Com més a prop d’avui, menys marge: ho veuràs a cada data.' })
+                : tr({ es: `Calculado según el rango histórico de los ${eventos.length} eventos. Cuanto más comprimida la época, menos margen.`, en: `Calculated from the historical range of the ${eventos.length} events. The more compressed the era, the less margin.`, ca: `Calculat segons el rang històric dels ${eventos.length} esdeveniments. Com més comprimida és l’època, menys marge.` })}</p>
             </div>
           </div>
           <div className="flex items-start gap-4">
@@ -89,7 +91,8 @@ export default function ExamenJuego() {
   const [ac, setAc] = useState(false) // el año que se escribe es a. C.
   const [acabado, setAcabado] = useState(null)
   const inicio = useRef(0)
-  const margen = calcularMargen(examen.id, nivel)
+  const margenExamen = calcularMargen(examen.id, nivel)
+  const margen = eventos[i] ? margenDeFecha(eventos[i].año, margenExamen) : margenExamen // el de esta fecha
   useGuardaExamen(acabado)
 
   useEffect(() => { setEventos(getEventosPorCategoria(examen.id, nivel)) }, [examen, nivel])
@@ -143,7 +146,7 @@ export default function ExamenJuego() {
     return (
       <div className="relative z-10">
         {meta}
-        <Intro examen={examen} eventos={eventos} margen={margen} onStart={empieza} />
+        <Intro examen={examen} eventos={eventos} margen={margenExamen} onStart={empieza} />
       </div>
     )
   }

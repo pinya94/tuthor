@@ -68,9 +68,9 @@ export function textoNota(v, lang) {
 // ── Del examen a la nota ─────────────────────────────────────────────────────
 // Cada examen manda cuántas ha acertado, de cuántas y con cuántas se aprueba.
 // El 5 cae donde ESE examen pone el aprobado: casi todos aprueban con la mitad
-// y es una regla de tres, pero «De menor a mayor» pide 7 de 10 y la línea del
-// tiempo, todas. Sin eso, 6 de 10 sería SUSPENSO en la pantalla del alumno y un
-// 6 en este cuaderno.
+// y es una regla de tres, pero «De menor a mayor» pide 7 de 10 y los de vidas,
+// llegar al final con alguna. Sin eso, 6 de 10 sería SUSPENSO en la pantalla
+// del alumno y un 6 en este cuaderno.
 const unDecimal = n => Math.round(n * 10) / 10
 
 export function notaSobre10(aciertos, total, paraAprobar = total / 2) {
@@ -80,6 +80,21 @@ export function notaSobre10(aciertos, total, paraAprobar = total / 2) {
   if (bien < paraAprobar) return Math.min(unDecimal((APROBADO * bien) / paraAprobar), APROBADO - 0.1)
   if (paraAprobar >= total) return NOTA_MAX
   return unDecimal(APROBADO + ((NOTA_MAX - APROBADO) * (bien - paraAprobar)) / (total - paraAprobar))
+}
+
+// Los exámenes de colocar cartas (línea del tiempo, ciclos) se acaban al perder
+// las vidas: se aprueba llegando al final con alguna, y con la mitad bien si las
+// cartas son pocas. Antes pedían todas, y con un solo fallo ya no se podía
+// aprobar aunque quedaran dos vidas. `tope`: bastan esas, por muchas que haya.
+export const paraAprobarConVidas = (cartas, vidas, tope = Infinity) =>
+  Math.min(tope, Math.max(Math.ceil(cartas / 2), cartas - (vidas - 1)))
+
+// La línea del tiempo de historia: la primera carta sale puesta y no cuenta. En
+// Primaria hay cinco vidas y se acaba al colocar diez, aunque queden más.
+export function reglasLineaTiempo(nivel, eventos) {
+  const primaria = nivel === 'primaria', vidas = primaria ? 5 : 3
+  const cartas = Math.max(0, eventos - 1), hasta = primaria ? Math.min(10, cartas) : cartas
+  return { vidas, hasta, aprobar: paraAprobarConVidas(cartas, vidas, hasta) }
 }
 
 // ── Traer al cuaderno una tarea de Tuthor ────────────────────────────────────

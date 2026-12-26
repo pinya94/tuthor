@@ -15,7 +15,7 @@ import { TEMA_DISCIPLINA } from './ciencias'
 import { COMO_APRENDER } from './comoAprender'
 import { diagnosticosPorTema } from './diagnostico'
 import { CONTENIDO_TEMA } from './estudioTemaContenido'
-import { EVENTOS_HISTORIA, calcularMargen } from './historiaEvents'
+import { EVENTOS_HISTORIA, calcularMargen, margenVaria } from './historiaEvents'
 import { FICHAS_CA, FICHAS_EN, FICHAS_ES } from './infoJuegosFichas'
 import { PAISES } from './paises'
 import { PORTADAS } from './portadas'
@@ -57,6 +57,7 @@ function historiaDe(tema) {
     historia: {
       eventos: porNivel(n => EVENTOS_HISTORIA.filter(e => e.categoria === tema && (!e.nivel || e.nivel.includes(n))).length),
       margen: porNivel(n => calcularMargen(tema, n)),
+      margenVaria: porNivel(n => margenVaria(tema, n)),
       portadas: PORTADAS.filter(p => p.temas?.includes(tema)).length,
     },
   }

@@ -117,7 +117,8 @@ function frase(tema, nivel, esc, rand) {
   // possessives
   const M = MASCOTAS[nino.mascota]
   if (nivel === 'dificil') {
-    return { partes: [`Look at ${nino.n}’s ${M.a.slice(2)}. `, H('Its', ["It's", nino.his === 'his' ? 'His' : 'Her']), ' name is Spot.'] }
+    // Ni His ni Her como falsas: de una mascota también se dice «His name is Spot»
+    return { partes: [`Look at ${nino.n}’s ${M.a.slice(2)}. `, H('Its', ["It's", 'It']), ' name is Spot.'] }
   }
   const pos = H(nino.his, [nino.his === 'his' ? 'her' : 'his', nino.he])
   if (!dos) return { partes: [`${nino.n} has got ${M.a}. It is `, pos, ` ${M.a.slice(2)}.`] }
