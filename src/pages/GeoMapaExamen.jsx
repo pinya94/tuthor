@@ -112,13 +112,15 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey, lang
   )
 }
 
-// Sin región (entrada directa o desde el buscador): se explica y se elige.
+// Sin región (entrada directa o desde el buscador): se explica y se elige. El key
+// reinicia el examen entero al cambiar de región y al repetir.
 export default function GeoMapaExamen() {
   const location = useLocation()
   const navigate = useNavigate()
   const { tr } = useLang()
+  const [intento, setIntento] = useState(1)
   const region = location.state?.region
-  if (REGION_FILTER[region]) return <GeoMapaPartida key={region} />
+  if (REGION_FILTER[region]) return <GeoMapaPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de mapa: países del mundo', en: 'Map exam: countries of the world', ca: 'Examen de mapa: països del món' })}
@@ -141,7 +143,7 @@ export default function GeoMapaExamen() {
   )
 }
 
-function GeoMapaPartida() {
+function GeoMapaPartida({ onRepetir }) {
   const { lang, localPath, lt } = useLang()
   const { user } = useAuth()
   const location = useLocation()
@@ -303,7 +305,7 @@ function GeoMapaPartida() {
             </div>
           </div>
 
-          <button onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFase('jugando'); iniciarPais(0) }}
+          <button onClick={onRepetir}
             className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2">
             {en ? 'Retake exam' : 'Repetir examen'}
           </button>

@@ -86,14 +86,16 @@ const TEMAS_PORTADAS = [
   { id: 'edad-moderna', label: { es: 'Edad Moderna', en: 'The Early Modern Period', ca: 'Edat Moderna' } },
 ]
 
-// Sin tema (entrada directa o desde el buscador): se explica y se elige.
+// Sin tema (entrada directa o desde el buscador): se explica y se elige. El key
+// reinicia el examen entero al cambiar de tema y al repetir.
 export default function PortadasExamen() {
   const location = useLocation()
   const navigate = useNavigate()
   const { tr } = useLang()
+  const [intento, setIntento] = useState(1)
   const categoria = location.state?.categoria
   const n = id => PORTADAS.filter(p => p.temas?.includes(id)).length
-  if (categoria && n(categoria) >= TOTAL) return <PortadasPartida key={categoria} />
+  if (categoria && n(categoria) >= TOTAL) return <PortadasPartida key={`${categoria}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de portadas históricas: ¿real o inventada?', en: 'Historical front pages exam: real or fake?', ca: 'Examen de portades històriques: real o inventada?' })}
@@ -116,7 +118,7 @@ export default function PortadasExamen() {
   )
 }
 
-function PortadasPartida() {
+function PortadasPartida({ onRepetir }) {
   const { lang, localPath, lt } = useLang()
   const { user } = useAuth()
   const en = lang === 'en'
@@ -223,7 +225,7 @@ function PortadasPartida() {
           </div>
 
           <button
-            onClick={() => { setIdx(0); setAciertos(0); setHistorial([]); setFeedback(null); setFase('jugando') }}
+            onClick={onRepetir}
             className="w-full py-3 bg-[#EDAE49] hover:bg-amber-300 text-black font-black rounded-2xl transition-all mb-2"
           >
             {en ? 'Retake exam' : 'Repetir examen'}
