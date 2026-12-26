@@ -192,6 +192,27 @@ catálogo, falla.
 generador determinista por fecha (ver `funciones-grafica`,
 `balanza-algebraica`, `analiza-frases` como referencia).
 
+## §6 Versión de un juego y clase para un día señalado
+
+Una **versión** es otra manera de jugar a un juego que ya existe, con su propia dirección debajo de la
+suya: `/juegos/quien-es-quien/cientificas`. No es un juego nuevo: no sale en el catálogo ni tiene ficha,
+y guarda puntos, monedas y ranking con el id del original. Se apunta en `VARIANTES` (`src/lib/games.js`)
+para que en /admin se vea aparte cuánto se juega. Necesita ruta en App.jsx, `STATIC_META`
+(`src/lib/staticMeta.js`), sitemap y `<GameEndScreen variante="…">`.
+
+Una **clase preparada** es una página de /recursos con el juego, lo que se imprime y la sesión organizada
+para un día concreto (`/recursos/cientificas`, 11 de febrero). Se apunta en `src/data/diasSenalados.js`:
+de ahí salen su tarjeta en /recursos, en su tema de estudio y en la ficha del juego, el buscador de la
+portada y el aviso del panel del profesor, que se enseña solo los días antes. Su dibujo se añade en
+`scripts/gen-og.mjs` (`DIBUJO_DIA`), que hace la imagen para compartir y la de las tarjetas.
+
+Lo que se imprime (`src/components/cientificas/Hojas.jsx`) usa los datos y dibujos del juego: hojas
+`.hoja-papel` dentro de `<VisorHoja>`, de 255 mm de alto para caber en A4 y en carta. `.para-colorear`
+convierte un dibujo de color plano en uno de línea. Mirarlas siempre en PDF antes de subirlas.
+
+Los datos de personas reales se comprueban uno a uno, y sus caras se dibujan solo si ya murieron.
+Todo esto lo vigila `cientificas.test.js`.
+
 ## Verificación (siempre, en este orden)
 
 ```bash

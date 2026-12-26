@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { fechaEspana } from '../../lib/ranking'
-import { GAMES, gameLabel, gameEmoji } from '../../lib/games'
+import { GAMES, VARIANTES, gameLabel, gameEmoji } from '../../lib/games'
 import { slugDeRuta } from '../arte'
 import { examLabel } from '../../lib/exams'
 import CambiosJuegos from './CambiosJuegos'
@@ -37,6 +37,7 @@ const totalDia = d => ['juegos', 'examenes'].reduce((t, g) => t + Object.values(
 const RUTA_DE = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, slugDeRuta(g.route)]))
 const ID_DE_RUTA = {}
 for (const [id, r] of Object.entries(RUTA_DE)) if (r && !ID_DE_RUTA[r]) ID_DE_RUTA[r] = id
+for (const v of Object.keys(VARIANTES)) RUTA_DE[v] = ID_DE_RUTA[v] = v // con página propia: fila propia
 const idsDe = slug => Object.keys(RUTA_DE).filter(id => RUTA_DE[id] === slug)
 const nombreDe = slug => (ID_DE_RUTA[slug] ? `${gameEmoji(ID_DE_RUTA[slug])} ${gameLabel(ID_DE_RUTA[slug])}` : slug)
 function embudo(docs) {

@@ -291,6 +291,16 @@ export const STATIC_META = {
     en: { title: 'Orchestra rehearsal: Ode to Joy to play in class', desc: 'Every part on the projector: recorder, tuned percussion, ukulele and percussion, or the orchestra version. Mute or solo each part, tempo and loop. Free.' },
     ca: { title: 'Assaig amb l’orquestra: l’Himne de l’alegria per tocar a classe', desc: 'Partitura de totes les veus al projector: flauta dolça, làmines, ukelele i percussió, o versió d’orquestra. Silencia o deixa sola cada veu, tempo i bucle. Gratis.' },
   },
+  '/juegos/quien-es-quien/cientificas': {
+    es: { title: "¿Quién es quién? de mujeres científicas: juego online gratis", desc: "Juego de mujeres científicas para el 11 de febrero: pregunta, descarta y descubre a la científica secreta entre 24, de Hipatia a Wangari Maathai. Gratis y sin registro." },
+    en: { title: "Who’s who? Women in science: free online game", desc: "A women in science game for 11 February: ask yes-or-no questions, rule them out and find the secret scientist among 24, from Hypatia to Wangari Maathai. Free, no sign-up." },
+    ca: { title: "Qui és qui? de dones científiques: joc en línia gratis", desc: "Joc de dones científiques per a l’11 de febrer: pregunta, descarta i descobreix la científica secreta entre 24, d’Hipàtia a Wangari Maathai. Gratis i sense registre." },
+  },
+  '/recursos/cientificas': {
+    es: { title: "Mujeres científicas: fichas, cartas y juego para el 11 de febrero", desc: "24 mujeres científicas y qué hizo cada una, con cartas y tablero para imprimir, dibujos para colorear, una ficha con soluciones, un juego y una clase de 50 minutos. Gratis." },
+    en: { title: "Women in science activities: printable cards, colouring and a game", desc: "24 women scientists and what each one did, with printable cards and board, colouring pages, a worksheet with answers, a game and a 50-minute lesson plan. Free." },
+    ca: { title: "Dones científiques: fitxes, cartes i joc per a l’11 de febrer", desc: "24 dones científiques i què va fer cadascuna, amb cartes i tauler per imprimir, dibuixos per pintar, una fitxa amb solucions, un joc i una classe de 50 minuts. Gratis." },
+  },
   '/recursos/sistema-solar': {
     es: { title: 'Sistema solar en 3D: dónde están hoy los planetas', desc: 'Gira el sistema solar en 3D y mira dónde están los planetas en cualquier fecha, con distancias, tamaños y datos de cada uno. Posiciones reales, gratis y sin registro.' },
     en: { title: 'Solar system in 3D: where the planets are today', desc: 'Rotate the solar system in 3D and see where the planets are on any date, with distances, sizes and facts for each one. Real positions, free, no sign-up.' },

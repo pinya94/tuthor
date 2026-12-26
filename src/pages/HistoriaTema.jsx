@@ -9,6 +9,8 @@ import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import RecursosDelTema from '../components/RecursosDelTema'
+import ClasePreparada from '../components/ClasePreparada'
+import { DIAS_SENALADOS } from '../data/diasSenalados'
 import ContenidoTema from '../components/ContenidoTema'
 import { useContenidoMeta, useTextoTema } from '../lib/textoTema'
 
@@ -252,6 +254,7 @@ export default function HistoriaTema() {  const location       = useLocation()
       {/* Material en papel de ESTA época: quien está en esta página ya está
           preparando esta clase. No pinta nada si la época no tiene tarjetas. */}
       <div className="max-w-2xl mx-auto w-full mt-10">
+        {DIAS_SENALADOS.filter(d => d.tema === `historia/${categoria}`).map(d => <ClasePreparada key={d.id} dia={d} className="mb-10" />)}
         <RecursosDelTema materia="historia" tema={categoria} />
       </div>
     </div>

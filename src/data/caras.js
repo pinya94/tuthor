@@ -133,4 +133,23 @@ export const CARAS = {
   mendel: C('redonda recta normal azul recta sonrisa 1 papada'),
   mendeleiev: C('larga recta hundidos azul poblada fina 2'),
   levi_montalcini: C('fina afilada hundidos verde arqueada sonrisa 2'),
+
+  // Las científicas del 11 de febrero
+  hildegarda: C('oval larga normal gris fina fina 1'),
+  merian: C('redonda larga grandes marron arqueada llena 1'),
+  chatelet: C('corazon recta grandes negro arqueada sonrisa 0 lunar'),
+  casamayor: C('oval pequena grandes negro recta sonrisa 0'),
+  herschel: C('larga larga caidos azul fina sonrisa 2'),
+  anning: C('cuadrada bulbo normal verde recta fina 0'),
+  aleu: C('oval recta normal marron poblada llena 0'),
+  meitner: C('fina afilada hundidos negro recta fina 1 ojeras'),
+  noether: C('ancha bulbo normal marron recta sonrisa 1 papada'),
+  ruiz_robles: C('redonda recta normal marron arqueada sonrisa 1'),
+  hopper: C('fina larga normal gris fina fina 2'),
+  wu: C('corazon pequena rasgados negro fina sonrisa 0'),
+  lamarr: C('corazon pequena grandes verde arqueada llena 0'),
+  johnson: C('oval ancha normal negro fina sonrisa 1'),
+  rubin: C('redonda bulbo normal azul recta risa 2'),
+  goodall: C('larga recta normal azul fina sonrisa 1'),
+  maathai: C('ancha ancha normal negro fina risa 1 hoyuelo'),
 }

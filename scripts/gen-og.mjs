@@ -1,6 +1,8 @@
 // Genera las imágenes que salen al compartir un enlace (WhatsApp, redes):
 //   public/og/tuthor.jpg      → la general (portada y todo lo demás)
 //   public/og/<slug>.jpg      → una por juego: su dibujo + el logo
+//   public/og/<dia>.jpg       → una por día señalado (data/diasSenalados.js), y el
+//   public/dias/<dia>.webp      mismo dibujo sin logo para las tarjetas de la web
 //   src/data/ogJuegos.js      → qué juegos la tienen (lo leen SEOHead y el prerender)
 //
 // Sin texto en la imagen a propósito: el título ya lo pone WhatsApp debajo,
@@ -16,6 +18,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { chromium } from 'playwright'
 import { ARTE_JUEGOS } from '../src/components/arte/index.jsx'
 import { GAMES } from '../src/data/constants.js'
+import { DIAS_SENALADOS } from '../src/data/diasSenalados.js'
+import { CIENTIFICAS } from '../src/data/cientificas.js'
+import { FondoCampo } from '../src/components/cientificas/Campo.jsx'
+import Retrato from '../src/components/quienEsQuien/Retrato.jsx'
 
 const SALIDA = 'public/og'
 fs.mkdirSync(SALIDA, { recursive: true })
@@ -32,17 +38,29 @@ const BASE = `
     background: radial-gradient(circle at 50% 35%, #1b2541 0%, #0d1324 55%, #0a0f1d 100%); }
   svg.arte, .arte svg { width: 100%; height: 100%; display: block; }
   .logo svg { height: 100%; width: auto; display: block; }
+  .caras { width: 100%; height: 100%; display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); }
+  .caras > div { position: relative; overflow: hidden; }
+  .caras svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 `
 
-function htmlJuego(slug) {
+// El dibujo de cada día señalado, por su id
+const h = React.createElement
+const DIBUJO_DIA = {
+  cientificas: () => h('div', { className: 'caras' }, ['hipatia', 'maathai', 'hopper', 'merian', 'johnson', 'goodall', 'wu', 'casamayor'].map(id => {
+    const c = CIENTIFICAS.find(x => x.id === id)
+    return h('div', { key: id }, h(FondoCampo, { campo: c.campos[0] }), h(Retrato, { p: c, entero: true }))
+  })),
+}
+
+function htmlJuego(dibujo, lleno = false) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
     .marco { position: absolute; left: 190px; top: 42px; width: 820px; height: 440px; border-radius: 32px;
-      background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.10); padding: 18px; }
+      background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.10); ${lleno ? 'overflow: hidden' : 'padding: 18px'}; }
     .pie { position: absolute; left: 0; right: 0; top: 512px; display: flex; justify-content: center; align-items: center; gap: 22px; }
     .logo { height: 58px; }
     .web { color: #EDAE49; font-size: 30px; font-weight: 700; letter-spacing: .5px; }
   </style></head><body>
-    <div class="marco">${arte(slug)}</div>
+    <div class="marco">${dibujo}</div>
     <div class="pie"><div class="logo">${logo}</div><div class="web">tuthor.es</div></div>
   </body></html>`
 }
@@ -76,12 +94,28 @@ async function foto(html, ruta) {
 // Con slugs en la línea de órdenes solo se rehacen esos (sin tocar el resto)
 const solo = process.argv.slice(2)
 if (!solo.length) await foto(htmlGeneral(['portadas', 'clave-dicotomica', 'escalera-unidades', 'fuerza-neta', 'corrige-el-texto', 'climograma', 'numpath', 'europa-27'].filter(s => ARTE_JUEGOS[s])), `${SALIDA}/tuthor.jpg`)
-for (const s of slugs) if (!solo.length || solo.includes(s)) await foto(htmlJuego(s), `${SALIDA}/${s}.jpg`)
+for (const s of slugs) if (!solo.length || solo.includes(s)) await foto(htmlJuego(arte(s)), `${SALIDA}/${s}.jpg`)
+fs.mkdirSync('public/dias', { recursive: true })
+for (const { id } of DIAS_SENALADOS) if (!solo.length || solo.includes(id)) {
+  const dibujo = renderToStaticMarkup(DIBUJO_DIA[id]())
+  await foto(htmlJuego(dibujo, true), `${SALIDA}/${id}.jpg`)
+  await p.setContent(`<style>${BASE}</style><div id="d" style="width:640px;height:360px">${dibujo}</div>`, { waitUntil: 'load' })
+  const png = (await p.locator('#d').screenshot()).toString('base64')
+  // Playwright no hace webp: lo convierte el propio navegador
+  const webp = await p.evaluate(async src => {
+    const im = new Image(); im.src = src; await im.decode()
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0)
+    return c.toDataURL('image/webp', 0.85).split(',')[1]
+  }, `data:image/png;base64,${png}`)
+  fs.writeFileSync(`public/dias/${id}.webp`, Buffer.from(webp, 'base64'))
+}
 await b.close()
 
 fs.writeFileSync('src/data/ogJuegos.js', `// GENERADO por scripts/gen-og.mjs: juegos con imagen propia para compartir
 // (public/og/<slug>.jpg). No editar a mano.
 export const OG_JUEGOS = new Set(${JSON.stringify(slugs)})
+// Días señalados: la página de la clase y la del juego comparten imagen
+export const OG_PAGINAS = ${JSON.stringify(Object.fromEntries(DIAS_SENALADOS.flatMap(d => [[d.path, d.id], [d.juego, d.id]])))}
 `)
 const kb = Math.round([...slugs, 'tuthor'].reduce((t, s) => t + fs.statSync(`${SALIDA}/${s}.jpg`).size, 0) / 1024)
 console.log(`${slugs.length} juegos + general · ${kb} KB en total`)
