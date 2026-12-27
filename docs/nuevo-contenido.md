@@ -69,6 +69,12 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
    Ahora mismo todos los juegos del registro tienen la suya.
 7. **Hub de materia** (si existe): enlazar donde encaje
    (MatematicasIndex, QuimicaIndex vía datos, HistoriaIndex…).
+8. **Página de su curso**: en `src/data/landingsCurso.js` (Primaria, ESO o
+   Bachillerato; los tests fallan si no está en ninguna) y la misma lista en
+   `src/data/cursosDeJuego.js`, que decide qué juego se propone al acabar.
+9. **Buscador** (portada): ya sale por su nombre, su subtítulo y su tema. Si
+   se pide con otras palabras («mcm», «volcanes»), van en
+   `src/data/palabrasBuscador.js`.
 
 Gratis al registrar: perfil, "Por materia", panel del profesor (Asignar
 tarea → Juego), leaderboard (`saveActivity` avisa en dev si el id no está
