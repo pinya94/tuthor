@@ -67,13 +67,13 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 
 ## Límites de Vercel: comprobar ANTES de proponer contenido
 
-Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL del sitemap cuesta ~0,53 s (medido el 12-dic-2026: 2.110 páginas, 19 min 41 s).
+Plan Hobby: el build se corta a los 45 min y solo corre uno a la vez. Cada URL del sitemap cuesta de 0,35 a 0,75 s, según la máquina que toque: en diciembre de 2026, con 2.040 páginas, de 12 a 27 min.
 
-- **Presupuesto: 30 min ≈ 3.200 páginas** (tope real ≈ 4.900). Lo vigila `presupuestoVercel.test.js`.
-- Coste: juego trilingüe con examen y ficha ≈ 9 páginas (~5 s); solo en castellano ≈ 3; idioma nuevo completo ≈ 700-800 (~6-7 min).
+- **Presupuesto: 2.900 páginas** (hay 2.042): en la máquina más lenta serían 38 de los 45 min. Lo vigila `presupuestoVercel.test.js`.
+- Coste: juego trilingüe con examen y ficha ≈ 9 páginas (~7 s); solo en castellano ≈ 3; idioma nuevo completo ≈ 700-800 (~9 min).
 - Antes de proponer un idioma, una tanda grande o páginas en serie: contar las URLs, sumar y decirle al usuario cuánto queda. Si no cabe, primero el prerender incremental (regenerar solo lo que cambia).
-- **Peticiones: 1M cada 30 días, el tope que más crece** (113k el 2-nov → 473k el 12-dic-2026). Si se supera, Vercel puede parar la web hasta 30 días. Cada página pide ~40 archivos: `vercel.json` guarda `/assets` un año en el navegador (llevan hash); no quitarlo. No partir el código en más trozos sin motivo.
-- Otros topes: 100 horas de build cada 30 días (52 el 26-dic; cada push a `main` o `audit/*` gasta 12-19 min), almacenamiento de despliegues 10 GB (10,7 el 26-dic: cada push guarda una copia; Vercel borra las viejas, pero pasarse puede frenar una publicación), 100 GB de tráfico cada 30 días (8 el 12-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
+- **Peticiones: 1M cada 30 días, el tope que más crece** (113k el 2-nov → 473k el 12-dic → 482k el 27-dic-2026). Si se supera, Vercel puede parar la web hasta 30 días. Cada página pide ~40 archivos: `vercel.json` guarda `/assets` un año en el navegador (llevan hash); no quitarlo. No partir el código en más trozos sin motivo.
+- Otros topes: 100 horas de build cada 30 días (panel Usage → Build Time, 53 el 27-dic; cada push a `main` o `audit/*` gasta 12-27 min), almacenamiento de despliegues 10 GB (6 el 27-dic: cada push guarda una copia; Vercel borra las viejas, pero pasarse puede frenar una publicación), 100 GB de tráfico cada 30 días (12 el 27-dic), 100 despliegues al día. Agrupar cambios en pocos push y no subir archivos pesados a `public/`.
 - Revisar el consumo en el panel Usage de Vercel antes de cada tanda grande.
 
 ## Varios chats a la vez
