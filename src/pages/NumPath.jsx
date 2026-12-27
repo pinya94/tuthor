@@ -474,7 +474,11 @@ export default function NumPath() {
 
   // ── FIN (free play) ──────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const shareText = `He completado ${boards} tableros en NumPath 🧮 — ¿puedes superarme? https://tuthor.es/juegos/numpath`
+    const shareText = tr({
+      es: `He completado ${boards} ${boards === 1 ? 'tablero' : 'tableros'} en NumPath 🧮 — ¿puedes superarme? https://tuthor.es/juegos/numpath`,
+      en: `I cleared ${boards} ${boards === 1 ? 'board' : 'boards'} in NumPath 🧮 — can you beat me? https://tuthor.es/en/juegos/numpath`,
+      ca: `He completat ${boards} ${boards === 1 ? 'tauler' : 'taulers'} a NumPath 🧮 — em pots superar? https://tuthor.es/ca/juegos/numpath`,
+    })
     return (
       <GameEndScreen
         game="numpath"

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import GameEndScreen from '../components/GameEndScreen'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
@@ -336,7 +337,11 @@ export default function Portadas() {
   if (fase === 'fin') {
     const pct      = total > 0 ? Math.round((aciertos / total) * 100) : 0
     const emoji    = pct >= 80 ? '🏆' : pct >= 60 ? '📰' : pct >= 40 ? '🤔' : '😬'
-    const shareText = `He conseguido ${puntos.toLocaleString()} pts en Portadas Históricas 📰 — ¿puedes superarme? https://tuthor.es/juegos/portadas`
+    const shareText = tr({
+      es: `He conseguido ${miles(puntos, 'es')} pts en Portadas Históricas 📰 — ¿puedes superarme? https://tuthor.es/juegos/portadas`,
+      en: `I scored ${miles(puntos, 'en')} pts in Headlines 📰 — can you beat me? https://tuthor.es/en/juegos/portadas`,
+      ca: `He aconseguit ${miles(puntos, 'ca')} pts a Portades 📰 — em pots superar? https://tuthor.es/ca/juegos/portadas`,
+    })
     return (
       <GameEndScreen
         game="portadas"
