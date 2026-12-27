@@ -716,7 +716,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               <p className="text-white/70 text-sm mb-2 text-center">
                 {ca ? 'Col·loca el teu pes de' : en ? 'Place your' : 'Coloca tu peso de'}{' '}
                 <span className="text-[#EDAE49] font-black">{blRound.playerWeight} kg</span>{' '}
-                {ca ? 'a la osca que equilibri' : en ? 'weight on the notch that balances' : 'en la muesca que equilibre'}
+                {ca ? 'a l’osca que equilibri' : en ? 'weight on the notch that balances' : 'en la muesca que equilibre'}
               </p>
               <div className="relative rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
                 <BalanceBeam round={blRound} placed={answered ? Number(selected) : null} onPick={answered ? undefined : confirmarBalanza} />

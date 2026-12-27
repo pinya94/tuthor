@@ -367,7 +367,7 @@ export default function TocaOrquesta() {
           </ul>
           <div className="mt-4">
             <OpinionBeta juego={SLUG} nombre="Toca con la Orquesta" pagina={`/juegos/${SLUG}`}
-              pista="¿Algo que mejorar? ¿Te marcó mal una nota que estaba bien? ¿Qué instrumento tocabas? Cuéntanoslo."
+              pista={{ es: '¿Algo que mejorar? ¿Te marcó mal una nota que estaba bien? ¿Qué instrumento tocabas? Cuéntanoslo.', en: 'Anything to improve? Did it mark a right note as wrong? What instrument were you playing? Tell us.', ca: 'Alguna cosa a millorar? T’ha marcat malament una nota que estava bé? Quin instrument tocaves? Explica’ns-ho.' }}
               contexto={`${obraId} · ${vozId} · ${instId}${instId === 'otro' ? ` (${semitonos})` : ''} · ${nivel} · ${r.pct}%`} />
           </div>
         </div>

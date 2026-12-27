@@ -23,7 +23,7 @@ const PF = PERFILES[PERFIL]
 
 const DIFS = {
   facil:   { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' },
-             desc: { es: 'Qué ponerte, el mapa del tiempo, presentar el parte y organizar la excursión', en: 'What to wear, the weather map, presenting the forecast and planning a trip', ca: 'Què posar-te, el mapa del temps, presentar el parte i organitzar l’excursió' } },
+             desc: { es: 'Qué ponerte, el mapa del tiempo, presentar el parte y organizar la excursión', en: 'What to wear, the weather map, presenting the forecast and planning a trip', ca: 'Què posar-te, el mapa del temps, presentar el butlletí i organitzar l’excursió' } },
   medio:   { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' },
              desc: { es: 'Con viento y previsión por horas, alertas, isobaras y comparar hoy con mañana', en: 'With wind and hourly forecasts, warnings, isobars and comparing today with tomorrow', ca: 'Amb vent i previsió per hores, avisos, isòbares i comparar avui amb demà' } },
   dificil: { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' },
@@ -104,7 +104,7 @@ export default function ElTiempo() {
     desc: tr({
       es: 'Juego del tiempo atmosférico sobre el mapa real de España: presenta el parte, activa las alertas, lee las isobaras y el viento, el frente frío y qué ponerte según la previsión. Tres niveles. Gratis.',
       en: 'A weather game on the real map of Spain: present the forecast, issue warnings, read isobars and the wind, track a cold front and decide what to wear. Three levels. Free.',
-      ca: 'Joc del temps atmosfèric sobre el mapa real d’Espanya: presenta el parte, activa els avisos, llegeix les isòbares i el vent, el front fred i què posar-te segons la previsió. Tres nivells. Gratis.',
+      ca: 'Joc del temps atmosfèric sobre el mapa real d’Espanya: presenta el butlletí, activa els avisos, llegeix les isòbares i el vent, el front fred i què posar-te segons la previsió. Tres nivells. Gratis.',
     }),
     path: '/juegos/el-tiempo',
   }

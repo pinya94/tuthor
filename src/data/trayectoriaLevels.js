@@ -256,7 +256,7 @@ export const HARD = [
       { label: 'x+1 (x<1) ; −½x+2.5 (x≥1)', fn: x => x < 1 ? x + 1 : -0.5 * x + 2.5, startX: -3 },  // f(5)=0  ✓  starts at (-3,-2)
       { label: 'x+1 (x<1) ; ½x+2.5 (x≥1)',  fn: x => x < 1 ? x + 1 : 0.5 * x + 2.5,  startX:  0 },  // f(5)=5  ✗
       { label: 'x−1 (x<1) ; −½x+5 (x≥1)',   fn: x => x < 1 ? x - 1 : -0.5 * x + 5,   startX:  1 },  // f(5)=2.5 ✗
-      { label: 'f(x) = x + 1 (toda x)',       fn: x => x + 1,                             startX: -2 },  // f(5)=6  ✗
+      { label: 'f(x) = x + 1',       fn: x => x + 1,                             startX: -2 },  // f(5)=6  ✗
     ],
     correctIndex: 0,
     correctIndices: [0],

@@ -17,6 +17,7 @@ import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { PERFILES, textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
+import { creditoEn } from '../lib/credito'
 
 // Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
 // la partida se acaba siempre. Al acertar se deja algo más de un segundo (con el
@@ -317,7 +318,7 @@ export default function Microscopio() {
               título habría dado la respuesta. */}
           {esPrep && (
             <p className="text-center text-white/35 text-[11px]">
-              {round.preparacion.titulo[l] ?? round.preparacion.titulo.es} · {round.preparacion.credito}
+              {round.preparacion.titulo[l] ?? round.preparacion.titulo.es} · {creditoEn(round.preparacion.credito, l)}
             </p>
           )}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} racha={streak} onSeguir={ritmo.seguir} />

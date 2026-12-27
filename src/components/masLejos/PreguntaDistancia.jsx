@@ -27,7 +27,7 @@ function Tarjeta({ t, color, km, l, titulo }) {
       <p className="text-white font-black text-[15px] leading-tight">{etiqueta(t.a, l)}</p>
       <p className="text-white/40 text-xs leading-none my-0.5">↓</p>
       <p className="text-white font-black text-[15px] leading-tight">{etiqueta(t.b, l)}</p>
-      <p className="mt-1 font-black tabular-nums text-lg" style={{ color }}>{km ?? '¿…?'}</p>
+      <p className="mt-1 font-black tabular-nums text-lg" style={{ color }}>{km ?? '?'}</p>
     </div>
   )
 }

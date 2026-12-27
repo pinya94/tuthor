@@ -3,7 +3,8 @@
 // África de contexto, el mar y las ciudades. Las capas (radar, isobaras,
 // símbolos…) van como hijos, en las mismas coordenadas (lib/meteo.js).
 import { useEffect, useState } from 'react'
-import { VIEWBOX, VISTA, CIUDADES, proyecta, PROVINCIAS_FUERA } from '../../lib/meteo'
+import { useLang } from '../../context/LangContext'
+import { VIEWBOX, VISTA, CIUDADES, proyecta, PROVINCIAS_FUERA, enIdioma } from '../../lib/meteo'
 
 let cargando = null
 export function useProvincias() {
@@ -24,14 +25,15 @@ const FRANCIA = ruta([[-1.78, 43.37], [-1.45, 44.6], [-1.2, 46.2], [-2.3, 47.2],
 const AFRICA = ruta([[-11, 28], [-9.8, 30.5], [-9.6, 32.5], [-6.8, 34.2], [-5.9, 35.8], [-5.3, 35.9], [-4.4, 35.2], [-2.2, 35.1], [-1.2, 35.3], [1.0, 36.6], [3.5, 36.8], [8.6, 36.9], [10, 33], [2, 30]])
 
 export function Ciudad({ id, rotulo = true, activa = false, marca = null, onClick, dx = 0 }) {
+  const { lang } = useLang()
   const c = CIUDADES.find(x => x.id === id)
   if (!c) return null
-  const [x, y] = c.xy
+  const [x, y] = c.xy, nombre = enIdioma(c.nombre, lang)
   return (
-    <g onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined} role={onClick ? 'button' : undefined} aria-label={onClick ? c.nombre : undefined}>
+    <g onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined} role={onClick ? 'button' : undefined} aria-label={onClick ? nombre : undefined}>
       {onClick && <circle cx={x} cy={y} r="30" fill="transparent" />}
       <circle cx={x} cy={y} r={activa ? 9 : 6} fill={marca ?? (activa ? '#FBBF24' : '#F8FAFC')} stroke="#0B1220" strokeWidth="2" />
-      {rotulo && <text x={x + 11 + dx} y={y + 7} fontSize="21" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke" pointerEvents="none">{c.nombre}</text>}
+      {rotulo && <text x={x + 11 + dx} y={y + 7} fontSize="21" fontWeight="800" fill="#F8FAFC" stroke="#0B1220" strokeWidth="3.5" paintOrder="stroke" pointerEvents="none">{nombre}</text>}
     </g>
   )
 }

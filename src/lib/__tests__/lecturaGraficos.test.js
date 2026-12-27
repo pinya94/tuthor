@@ -884,3 +884,15 @@ describe('los exámenes por tema aguantan los tamaños que el juego no usa', () 
     })
   })
 })
+
+describe('los nombres dentro de la frase', () => {
+  it('en catalán se contraen y en inglés el posesivo de un plural va sin s', () => {
+    const vistos = new Set()
+    for (const l of ['ca', 'en']) for (let i = 0; i < 1500; i++) for (const tema of ['tabla', 'medida']) {
+      const { pregunta } = rondaDeExamen(tema, 'medio', l) ?? {}
+      expect(pregunta ?? '', l).not.toMatch(/(^| )de (els?|El|Els|La|Les) |s’s|s's/)
+      for (const [x] of (pregunta ?? '').matchAll(/dels Llops|del Port|de les Àligues|Wolves’ |Harbour’s /g)) vistos.add(x)
+    }
+    expect(vistos.size, [...vistos].join()).toBeGreaterThan(3)
+  })
+})

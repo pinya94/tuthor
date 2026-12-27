@@ -27,7 +27,7 @@
 // nacimientos y defunciones— y una pregunta sobre lo que sale de restarlas,
 // que no está dibujado en ninguna parte.
 
-import { miles } from './numeros'
+import { miles, contrae } from './numeros'
 
 export function rng(min, max) { return min + Math.floor(Math.random() * (max - min + 1)) }
 export function pick(arr) { return arr[Math.floor(Math.random() * arr.length)] }
@@ -857,9 +857,7 @@ function preguntaDeGrupos(dif, lang) {
     contexto: duelo, etiquetas: duelo.etiquetas(n, lang), valores: a, segunda: b, tipo, familia: 'grupos',
     grafico: 'barras', ejeTruncado: false, etiquetarValores: true, leyenda: [nombreA, nombreB],
   }
-  const q = extra => tr3(T_GRUPOS[tipo], lang)
-    .replace('{que}', tr3(duelo.que, lang))
-    .replace('{quien}', extra?.quien ?? '')
+  const q = extra => conNombre(tr3(T_GRUPOS[tipo], lang).replace('{que}', tr3(duelo.que, lang)), extra?.quien ?? '', lang)
 
   if (tipo === 'mejor-media') {
     return { ...base, pregunta: q(), correcta: mediaA > mediaB ? nombreA : nombreB,
@@ -880,6 +878,11 @@ function preguntaDeGrupos(dif, lang) {
   return { ...base, pregunta: q({ quien: deA ? nombreA : nombreB }), correcta: con(media), bruto: media,
     marcar: [], opciones: shuffle([con(media), ...distractores(con(media), otros)]) }
 }
+
+// El nombre dentro de la frase: «The Wolves’ goal difference», «la diferència dels Llops».
+const conNombre = (txt, quien, lang) => lang === 'ca'
+  ? contrae(txt.replace('{quien}', quien.replace(/^(Els?|La|Les) /, a => a.toLowerCase())), 'ca')
+  : txt.replace("{quien}'s", quien + (quien.endsWith('s') ? '’' : '’s')).replace('{quien}', quien)
 
 // ── Familia "tabla": una clasificación con criterio de desempate ────────────
 // Idea del usuario, con una corrección importante: si el juego diera por
@@ -999,9 +1002,7 @@ function preguntaDeTabla(dif, lang) {
     formato: 'tabla', etiquetas: nombres, valores: filas.map(f => f.gf), segunda: filas.map(f => f.gc),
     leyenda: [tr3(comp.aFavor, lang), tr3(comp.enContra, lang)],
   }
-  const q = extra => tr3(T_TABLA[tipo], lang)
-    .replace('{diferencia}', tr3(comp.diferencia, lang))
-    .replace('{quien}', extra?.quien ?? '')
+  const q = extra => conNombre(tr3(T_TABLA[tipo], lang).replace('{diferencia}', tr3(comp.diferencia, lang)), extra?.quien ?? '', lang)
     .replace(' de Grup', ' del Grup')
 
   if (tipo === 'tabla-ganador') {

@@ -3,7 +3,7 @@
 // escala (lo dice el pie): las medidas son las de las etiquetas.
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import { enunciado, esCorrecta, explicacion, usaPi } from '../../lib/cuantoCabe'
+import { enunciado, esCorrecta, explicacion, usaPi, NOMBRE } from '../../lib/cuantoCabe'
 
 const W = 320, H = 210
 const LAB = { fontSize: 15, fontWeight: 900, fill: '#fde68a', stroke: '#0b1530', strokeWidth: 4, paintOrder: 'stroke' }
@@ -108,9 +108,10 @@ function Esfera({ r }) {
 }
 
 export function Cuerpo({ r }) {
+  const { tr } = useLang()
   const m = r.m
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block select-none" role="img" aria-label={r.cuerpo}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block select-none" role="img" aria-label={tr(NOMBRE[r.cuerpo])}>
       <defs><marker id="fl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#fde68a" /></marker></defs>
       {r.cuerpo === 'cubitos' && <Cubitos {...m} />}
       {r.cuerpo === 'ortoedro' && <Ortoedro {...m} />}

@@ -6351,7 +6351,7 @@ export const FICHAS_CA = {
       { titulo: 'Proporcionalitat Inversa', texto: 'Per equilibrar, si el teu pes és la meitat l’has de posar al doble de distància. Aquell raonament invers reforça la proporcionalitat, clau en matemàtiques i física.' },
       { titulo: 'Càlcul Àgil', texto: 'Dividir el moment entre el teu pes per trobar la distància exacta entrena la divisió i el càlcul mental amb una meta clara i motivadora.' },
     ],
-    ejemplo: 'A l’esquerra hi ha 3 kg a 4 osques (moment 12). Amb un pes de 4 kg, l’alumne calcula 12 ÷ 4 = 3 i el col·loca a la osca 3 per equilibrar.',
+    ejemplo: 'A l’esquerra hi ha 3 kg a 4 osques (moment 12). Amb un pes de 4 kg, l’alumne calcula 12 ÷ 4 = 3 i el col·loca a l’osca 3 per equilibrar.',
     enPapel: { titulo: 'La balança en paper (o amb un regle)', pasos: ['Recolza un regle sobre un llapis (l’eix) per fer una balança real.', 'Posa monedes iguals a un costat, a un cert nombre de marques del centre.', 'Calcula on posar les teves monedes a l’altre costat perquè quedi horitzontal: monedes × distància igual als dos costats.', 'Comprova-ho col·locant-les i veient si s’equilibra.'] },
     alternativas: [
       { nombre: 'Balancí del parc', desc: 'En un balancí, el més pesant s’acosta al centre i el més lleuger s’allunya per equilibrar. Física de palanques en directe.' },

@@ -27,7 +27,7 @@ function renderQuestion({ round, phase, answer, onAnswer, l }) {
       <p className="text-white/70 text-sm mb-1 text-center px-2">
         {l === 'en' ? 'Place your' : l === 'ca' ? 'Col·loca el teu pes de' : 'Coloca tu peso de'}{' '}
         <span className="text-[#EDAE49] font-black">{round.playerWeight} {kg}</span>{' '}
-        {l === 'en' ? 'weight on the notch that balances' : l === 'ca' ? 'a la osca que equilibri' : 'en la muesca que equilibre'}
+        {l === 'en' ? 'weight on the notch that balances' : l === 'ca' ? 'a l’osca que equilibri' : 'en la muesca que equilibre'}
       </p>
       <div className="relative rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] mb-3">
         <BalanceBeam round={round} placed={answer} onPick={reveal ? undefined : onAnswer} />
@@ -56,7 +56,7 @@ export default function BalanzaExamen() {
       emoji="⚖️"
       badge={{ es: 'Examen · Palancas', en: 'Exam · Levers', ca: 'Examen · Palanques' }}
       title={{ es: '⚖️ Examen Balanza', en: '⚖️ Balance Exam', ca: '⚖️ Examen Balança' }}
-      sub={{ es: 'Coloca el peso en la muesca que equilibra los momentos', en: 'Place the weight on the notch that balances the moments', ca: 'Col·loca el pes a la osca que equilibra els moments' }}
+      sub={{ es: 'Coloca el peso en la muesca que equilibra los momentos', en: 'Place the weight on the notch that balances the moments', ca: 'Col·loca el pes a l’osca que equilibra els moments' }}
       metaTitle={{ es: 'Examen de Palancas y Momentos — Física', en: 'Levers & Moments Exam — Physics', ca: 'Examen de Palanques i Moments — Física' }}
       metaDesc={{ es: 'Examen de palancas con la mecánica del juego: coloca el peso a la distancia que equilibra la balanza. 10 preguntas, sin tiempo, con el cálculo del momento.', en: 'Levers exam using the game mechanic: place the weight at the distance that balances the scale. 10 questions, no timer, with the moment calculation.', ca: 'Examen de palanques amb la mecànica del joc: col·loca el pes a la distància que equilibra la balança. 10 preguntes, sense temps, amb el càlcul del moment.' }}
       metaPath="/examen/balanza-test"

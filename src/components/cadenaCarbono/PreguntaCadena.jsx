@@ -12,6 +12,7 @@ import {
   carbonos, molecula, nombre, enunciado, explicacion, sub, atomos, formulaClave, verFormula, deClave,
   PIEZAS, DONDE, MAX_C, deConstruida, claveConstruida,
 } from '../../lib/cadenaCarbono'
+import { cuantos } from '../../lib/numeros'
 
 const PASO = 76
 const COLOR = { O: '#F87171', N: '#60A5FA' }
@@ -41,6 +42,7 @@ function Lineas({ x1, y1, x2, y2, orden, c }) {
 // zonas que se pueden tocar. diana: qué zonas resaltar ('carbono',
 // 'interior', 'enlace').
 export function Molecula({ m, espejo, numerar, hs, onCarbon, onEnlace, diana }) {
+  const { tr } = useLang()
   let cs = carbonos(m)
   if (espejo) cs = [...cs].reverse()
   const n = cs.length
@@ -56,7 +58,8 @@ export function Molecula({ m, espejo, numerar, hs, onCarbon, onEnlace, diana }) 
   const xs = cs.map((_, k) => 30 + k * PASO)
   const esDiana = (c, k) => diana === 'carbono' || (diana === 'interior' && k > 0 && k < n - 1)
   return (
-    <svg viewBox={`0 0 ${W} 150`} className="w-full max-h-[9.5rem] mx-auto block" style={{ maxWidth: W * 1.25 }} role="img" aria-label={nombre(m)}>
+    <svg viewBox={`0 0 ${W} 150`} className="w-full max-h-[9.5rem] mx-auto block" style={{ maxWidth: W * 1.25 }} role="img"
+      aria-label={tr({ es: `Molécula de ${cuantos(n, 'carbono', 'carbonos')}`, en: `Molecule with ${cuantos(n, 'carbon', 'carbons')}`, ca: `Molècula de ${cuantos(n, 'carboni', 'carbonis')}` })}>
       {cs.slice(0, -1).map((c, k) => {
         const sig = cs[k + 1]
         const menor = Math.min(c.num, sig.num)

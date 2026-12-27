@@ -11,7 +11,7 @@ function Tarjeta({ titulo, nombre, dato, color }) {
     <div className="flex-1 rounded-xl border px-3 py-3 min-h-[7.5rem] flex flex-col" style={{ borderColor: `${color}66`, background: `${color}14` }}>
       <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color }}>{titulo}</p>
       <p className="text-white font-black text-lg leading-tight mt-1 flex-1">{nombre}</p>
-      <p className="font-black tabular-nums text-[15px] leading-tight" style={{ color }}>{dato ?? '¿…?'}</p>
+      <p className="font-black tabular-nums text-[15px] leading-tight" style={{ color }}>{dato ?? '?'}</p>
     </div>
   )
 }
@@ -50,8 +50,8 @@ export default function PreguntaMasOMenos({ ronda: r, revelado, onResponder }) {
 
       {!revelado && (
         <div className="flex gap-2">
-          <button type="button" onClick={() => responde('menos')} className="flex-1 rounded-xl bg-sky-500 hover:bg-sky-400 py-3 text-black font-black text-lg">⬇ {C.menos[l]}</button>
-          <button type="button" onClick={() => responde('mas')} className="flex-1 rounded-xl bg-amber-400 hover:bg-amber-300 py-3 text-black font-black text-lg">⬆ {C.mas[l]}</button>
+          <button type="button" onClick={() => responde('menos')} className="flex-1 rounded-xl bg-sky-500 hover:bg-sky-400 py-3 px-2 text-black font-black text-base sm:text-lg">⬇ {C.menos[l]}</button>
+          <button type="button" onClick={() => responde('mas')} className="flex-1 rounded-xl bg-amber-400 hover:bg-amber-300 py-3 px-2 text-black font-black text-base sm:text-lg">⬆ {C.mas[l]}</button>
         </div>
       )}
       {revelado && (

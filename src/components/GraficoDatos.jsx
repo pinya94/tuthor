@@ -13,6 +13,7 @@
 // visible, no escondida: el objetivo es que el alumno aprenda a buscar esa
 // marca, no engañarle.
 import { useId } from 'react'
+import { useLang } from '../context/LangContext'
 
 const W = 320
 const H = 190
@@ -35,6 +36,7 @@ export default function GraficoDatos({
   etiquetarValores = false,
 }) {
   const id = useId()
+  const { tr } = useLang()
   const todos = [...valores, ...(segunda ?? [])]
   const maxDato = Math.max(...todos)
   const minDato = Math.min(...todos)
@@ -82,7 +84,7 @@ export default function GraficoDatos({
             escala: dos números encima del otro, ilegibles los dos. La señal
             en texto ya la da la página debajo del gráfico. */}
         {ejeTruncado && (
-          <g aria-label="el eje no empieza en cero">
+          <g role="img" aria-label={tr({ es: 'El eje no empieza en cero', en: 'The axis does not start at zero', ca: 'L’eix no comença a zero' })}>
             <line x1={M.left - 5} x2={M.left + 5} y1={H - M.bottom - 4} y2={H - M.bottom - 10}
               stroke="#fbbf24" strokeWidth="1.4" />
             <line x1={M.left - 5} x2={M.left + 5} y1={H - M.bottom - 1} y2={H - M.bottom - 7}

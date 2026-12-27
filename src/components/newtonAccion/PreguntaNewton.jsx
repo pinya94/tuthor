@@ -134,6 +134,10 @@ function Ascensor({ r, revelado, tr, marca, max }) {
 
 // Diagrama de fuerzas: el cuerpo en el centro y un hueco por lado; cada toque
 // pasa a la fuerza siguiente (nada → P → N → F → Fr → T).
+const NOMBRE_LADO = {
+  arriba: { es: 'hacia arriba', en: 'upwards', ca: 'cap amunt' }, abajo: { es: 'hacia abajo', en: 'downwards', ca: 'cap avall' },
+  izq: { es: 'hacia la izquierda', en: 'to the left', ca: 'cap a l’esquerra' }, der: { es: 'hacia la derecha', en: 'to the right', ca: 'cap a la dreta' },
+}
 function Diagrama({ r, revelado, valor, onCambia, tr, l }) {
   const e = ESCENAS.find(x => x.id === r.escena)
   const bueno = diagramaBueno(r)
@@ -165,7 +169,7 @@ function Diagrama({ r, revelado, valor, onCambia, tr, l }) {
         const f = valor[lado] ?? ''
         return (
           <button key={lado} type="button" onClick={() => onCambia({ ...valor, [lado]: siguiente(f) })}
-            aria-label={`${tr({ es: 'Fuerza', en: 'Force', ca: 'Força' })} ${lado}: ${f ? tx(NOMBRE_FUERZA[f], l) : tr({ es: 'ninguna', en: 'none', ca: 'cap' })}`}
+            aria-label={`${tr({ es: 'Fuerza', en: 'Force', ca: 'Força' })} ${tr(NOMBRE_LADO[lado])}: ${f ? tx(NOMBRE_FUERZA[f], l) : tr({ es: 'ninguna', en: 'none', ca: 'cap' })}`}
             className={`absolute ${pos} w-12 h-12 rounded-full ${f ? 'border-2 border-transparent' : 'border-2 border-dashed border-white/25 bg-white/[0.03]'} text-white/40 text-xl font-black active:scale-95`}>
             {f ? '' : '+'}
           </button>

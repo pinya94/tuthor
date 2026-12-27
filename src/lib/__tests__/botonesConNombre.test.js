@@ -42,6 +42,15 @@ describe('los botones que solo llevan un signo', () => {
     expect(soloSigno('<button onClick={x}>Seguir →</button>')).toHaveLength(0)
   })
 
+  // «Vaso», «Termómetro» o «Mezcla de agua» se leían en castellano también en /en y /ca
+  it('ninguna etiqueta está escrita en un solo idioma', () => {
+    const SOLO_ES = /\/admin\/|\/Admin|DiloEnIngles|EscapeCodice|SalasCodice/ // páginas que solo existen en castellano
+    const IGUAL = new Set(['Cookies', 'Piano', 'breadcrumb', 'zoom −', 'zoom +', 'Books on a table']) // valen en todos (la última, en el idioma que se aprende)
+    const fijas = Object.entries(PAGINAS).filter(([f]) => !SOLO_ES.test(f))
+      .flatMap(([f, s]) => [...s.matchAll(/aria-label="([^"]*\p{L}{3,}[^"]*)"/gu)].filter(m => !IGUAL.has(m[1])).map(m => `${f.replace('../../', '')}: «${m[1]}»`))
+    expect(fijas, 'ponlas con tr({ es, en, ca })').toEqual([])
+  })
+
   it('los nombres están en los tres idiomas', () => {
     for (const [k, v] of Object.entries(BOTON)) for (const l of ['es', 'en', 'ca']) expect(v[l], `${k} ${l}`).toBeTruthy()
   })

@@ -109,6 +109,9 @@ ningún juego tiene que hacer nada).
    - Al acabar, `<ResultadoExamen actividad={acabado}>`: nota, monedas, fallos,
      invitación a registrarse y repetir.
    Lo vigila `ajustePantalla.test.js`.
+   **Explicación**: la portada promete «Con explicación». Al corregir sale
+   siempre el porqué con los datos de esa pregunta, en `<Explicacion>` y con
+   `explicacion(ronda, idioma)` de su lib; el juego enseña la misma al fallar.
 2. **Registro** `src/lib/exams.js`: entrada con `label/emoji/subject` +
    `path: 'examen/mi-examen'` (relativo, sin `/` inicial) + `page: () => import(...)`.
    La `<Route>` se genera sola en App.jsx (`routableExams()`) y la meta del
@@ -298,6 +301,12 @@ Los textos se escriben en los archivos grandes (`estudioTemaContenido.js`, `como
 Si una página necesita solo un dato de un archivo grande (cuántos países, cuántas tarjetas), se
 calcula en `src/data/textosPorPagina.js` y viaja con el tema. `textosPorPagina.test.js` falla si
 alguien importa el archivo entero.
+
+## Frases montadas con trozos, en tres idiomas
+
+- Plurales con la palabra entera: `cuantos(n, 'casella', 'caselles')`, nunca «casella» + «es» (salía «casellaes»). En catalán, `contrae()` para «cap al sud» y «l’est»; las dos, en `src/lib/numeros.js`.
+- Los nombres cambian: Zaragoza es Saragossa en catalán y Sevilla, Seville en inglés. Ciudades del tiempo, `enIdioma()` de `src/lib/meteo.js`; créditos de fotos, `creditoEn()` de `src/lib/credito.js`.
+- Lo que lee el lector de pantalla (`aria-label`) también va en los tres (`botonesConNombre.test.js`), y no puede decir la respuesta antes de corregir.
 
 ## Mapas, países y nombres que se escriben
 

@@ -31,7 +31,8 @@
 // Con 2 °C o menos no se genera lluvia: sería nieve, y la nieve tiene su
 // propio símbolo en el mapa.
 import { genMapa, genIsobaras, PREGUNTAS_MAPA, nombreCiudad, RESP_TIEMPO, RESP_CONCEPTO } from './elTiempoMapas'
-import { sensacionViento } from './meteo'
+import { sensacionViento, enIdioma, inicial } from './meteo'
+import { contrae } from './numeros'
 
 export const PRENDAS = ['abrigo', 'chaqueta', 'camiseta']
 export const VIENTO_FUERTE = 30
@@ -273,12 +274,12 @@ const tCielo = (c, l) => NOMBRE_CIELO[c][l] ?? NOMBRE_CIELO[c].es
 
 // Texto de una opción del mapa o de las isobaras.
 export function textoOpcion(ronda, o, l) {
-  if (ronda.tipo === 'mapa') return nombreCiudad(o)
+  if (ronda.tipo === 'mapa') return nombreCiudad(o, l)
   if (ronda.tipo === 'isobaras') {
     const p = ronda.datos.pregunta
     if (p === 'tiempo') return RESP_TIEMPO[o][l] ?? RESP_TIEMPO[o].es
     if (p === 'concepto') return RESP_CONCEPTO[o][l] ?? RESP_CONCEPTO[o].es
-    return o === 'igual' ? ({ es: 'Igual en las dos', en: 'The same in both', ca: 'Igual a les dues' }[l]) : nombreCiudad(o)
+    return o === 'igual' ? ({ es: 'Igual en las dos', en: 'The same in both', ca: 'Igual a les dues' }[l]) : nombreCiudad(o, l)
   }
   return o
 }
@@ -294,33 +295,33 @@ export function explicacion(ronda, l) {
       frio: tx('Hay que comparar los números, no fiarse de la zona.', 'Compare the numbers rather than going by the region.', 'Cal comparar els números, no refiar-se de la zona.'),
       calor: tx('Hay que comparar los números, no fiarse de la zona.', 'Compare the numbers rather than going by the region.', 'Cal comparar els números, no refiar-se de la zona.'),
     }[pregunta]
-    const lista = ronda.opciones.map(id => `${nombreCiudad(id)}: ${tCielo(tiempo[id].cielo, l)}, ${tiempo[id].temp} °C`).join(' · ')
+    const lista = ronda.opciones.map(id => `${nombreCiudad(id, l)}: ${tCielo(tiempo[id].cielo, l)}, ${tiempo[id].temp} °C`).join(' · ')
     return `${regla} ${lista}.`
   }
   if (ronda.tipo === 'isobaras') {
     const { pregunta, ciudad, letra } = ronda.datos
     if (pregunta === 'tiempo' && ronda.datos.pareja) {
-      const b = nombreCiudad(ronda.datos.lluviaEn), a = nombreCiudad(ronda.datos.pareja.find(id => id !== ronda.datos.lluviaEn))
+      const b = inicial(nombreCiudad(ronda.datos.lluviaEn, l)), a = inicial(nombreCiudad(ronda.datos.pareja.find(id => id !== ronda.datos.lluviaEn), l))
       return tx(`${b} está junto a la B, una borrasca: presión baja, el aire sube, se enfría y forma nubes y lluvia. ${a} está bajo la A, un anticiclón: el aire baja y el cielo se despeja.`, `${b} is next to the L, a depression: low pressure, the air rises, cools and forms clouds and rain. ${a} is under the H, an anticyclone: the air sinks and skies clear.`, `${b} és al costat de la B, una borrasca: pressió baixa, l’aire puja, es refreda i forma núvols i pluja. ${a} és sota la A, un anticicló: l’aire baixa i el cel s’aclareix.`)
     }
     if (pregunta === 'tiempo') {
-      const c = nombreCiudad(ciudad)
+      const c = inicial(nombreCiudad(ciudad, l))
       return ronda.bueno === 'borrasca'
         ? tx(`${c} está junto a la B, una borrasca: la presión es baja, el aire sube, se enfría y forma nubes y lluvia. Las isobaras juntas traen viento.`, `${c} is next to the L, a depression: pressure is low, the air rises, cools and forms clouds and rain. Close isobars bring wind.`, `${c} és al costat de la B, una borrasca: la pressió és baixa, l’aire puja, es refreda i forma núvols i pluja. Les isòbares juntes porten vent.`)
         : tx(`${c} está bajo la A, un anticiclón: la presión es alta y el aire baja, así que el cielo se despeja. Las isobaras separadas significan poco viento.`, `${c} is under the H, an anticyclone: pressure is high and the air sinks, so skies clear. Widely spaced isobars mean little wind.`, `${c} és sota la A, un anticicló: la pressió és alta i l’aire baixa, així que el cel s’aclareix. Les isòbares separades volen dir poc vent.`)
     }
-    if (pregunta === 'viento') return tx(`Cuanto más juntas están las isobaras, más fuerte sopla el viento. Alrededor de la borrasca van cada pocos kilómetros; en el anticiclón están muy separadas. Por eso sopla más en ${nombreCiudad(ronda.bueno)}.`, `The closer the isobars, the stronger the wind. Around the depression they are tightly packed; in the anticyclone they are far apart. That is why it is windier in ${nombreCiudad(ronda.bueno)}.`, `Com més juntes són les isòbares, més fort bufa el vent. Al voltant de la borrasca van molt juntes; a l’anticicló estan molt separades. Per això bufa més a ${nombreCiudad(ronda.bueno)}.`)
+    if (pregunta === 'viento') return tx(`Cuanto más juntas están las isobaras, más fuerte sopla el viento. Alrededor de la borrasca van cada pocos kilómetros; en el anticiclón están muy separadas. Por eso sopla más en ${nombreCiudad(ronda.bueno, l)}.`, `The closer the isobars, the stronger the wind. Around the depression they are tightly packed; in the anticyclone they are far apart. That is why it is windier in ${nombreCiudad(ronda.bueno, l)}.`, `Com més juntes són les isòbares, més fort bufa el vent. Al voltant de la borrasca van molt juntes; a l’anticicló estan molt separades. Per això bufa més a ${nombreCiudad(ronda.bueno, l)}.`)
     return letra === 'B'
       ? tx('B es una borrasca: la presión baja hacia el centro (996 hPa), y trae nubes, lluvia y viento.', 'L marks a depression (in Spanish maps, B for «borrasca»): pressure drops towards the centre (996 hPa), bringing clouds, rain and wind.', 'B és una borrasca: la pressió baixa cap al centre (996 hPa), i porta núvols, pluja i vent.')
       : tx('A es un anticiclón: la presión sube hacia el centro (1028 hPa), y trae cielo despejado y estabilidad.', 'H marks an anticyclone (in Spanish maps, A for «anticiclón»): pressure rises towards the centre (1028 hPa), bringing clear skies and settled weather.', 'A és un anticicló: la pressió puja cap al centre (1028 hPa), i porta cel serè i estabilitat.')
   }
   if (ronda.tipo === 'radar') {
     const { kmh, horas, dir } = ronda.datos
-    const casillas = (kmh / KM_CASILLA) * horas
+    const casillas = (kmh / KM_CASILLA) * horas, lugar = enIdioma(ronda.datos.ciudad.nombre, l)
     return tx(
-      `La lluvia avanza hacia ${NOMBRE_DIR[dir].es} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km, ${casillas} casilla${casillas === 1 ? '' : 's'}. En ${ronda.datos.ciudad.nombre}: ${NOMBRE_INTENSIDAD[ronda.bueno].es.toLowerCase()}.`,
-      `The rain is moving towards ${NOMBRE_DIR[dir].en} at ${kmh} km/h: in ${horas} h it travels ${kmh * horas} km, ${casillas} square${casillas === 1 ? '' : 's'}. In ${ronda.datos.ciudad.nombre}: ${NOMBRE_INTENSIDAD[ronda.bueno].en.toLowerCase()}.`,
-      `La pluja avança cap a ${NOMBRE_DIR[dir].ca} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km, ${casillas} casella${casillas === 1 ? '' : 'es'}. A ${ronda.datos.ciudad.nombre}: ${NOMBRE_INTENSIDAD[ronda.bueno].ca.toLowerCase()}.`,
+      `La lluvia avanza hacia ${NOMBRE_DIR[dir].es} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km, ${casillas} casilla${casillas === 1 ? '' : 's'}. En ${lugar}: ${NOMBRE_INTENSIDAD[ronda.bueno].es.toLowerCase()}.`,
+      `The rain is moving towards ${NOMBRE_DIR[dir].en} at ${kmh} km/h: in ${horas} h it travels ${kmh * horas} km, ${casillas} square${casillas === 1 ? '' : 's'}. In ${lugar}: ${NOMBRE_INTENSIDAD[ronda.bueno].en.toLowerCase()}.`,
+      `La pluja avança ${contrae(`cap a ${NOMBRE_DIR[dir].ca}`, 'ca')} a ${kmh} km/h: en ${horas} h recorre ${kmh * horas} km, ${casillas} casell${casillas === 1 ? 'a' : 'es'}. A ${lugar}: ${NOMBRE_INTENSIDAD[ronda.bueno].ca.toLowerCase()}.`,
     )
   }
   const { temp, viento, lluvia, uv } = ronda.datos
@@ -346,11 +347,11 @@ export function explicacion(ronda, l) {
 export function schemaQuestion(ronda, l) {
   if (ronda.tipo === 'mapa') {
     const { tiempo, pregunta } = ronda.datos
-    const prev = ronda.opciones.map(id => `${nombreCiudad(id)} ${tCielo(tiempo[id].cielo, l)} ${tiempo[id].temp} °C`).join('; ')
+    const prev = ronda.opciones.map(id => `${nombreCiudad(id, l)} ${tCielo(tiempo[id].cielo, l)} ${tiempo[id].temp} °C`).join('; ')
     return {
       question: `${PREGUNTAS_MAPA[pregunta][l] ?? PREGUNTAS_MAPA[pregunta].es} (${prev})`,
-      correctAnswer: nombreCiudad(ronda.bueno),
-      wrongAnswers: ronda.opciones.filter(o => o !== ronda.bueno).map(nombreCiudad),
+      correctAnswer: nombreCiudad(ronda.bueno, l),
+      wrongAnswers: ronda.opciones.filter(o => o !== ronda.bueno).map(o => nombreCiudad(o, l)),
     }
   }
   if (ronda.tipo !== 'simple') return null

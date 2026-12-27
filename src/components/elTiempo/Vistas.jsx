@@ -1,7 +1,10 @@
 // Dibujos del juego El Tiempo: iconos del cielo y de la ropa, la tarjeta de
 // previsión de una app, la gráfica por horas y el radar de lluvia.
 import { HORAS, RADAR_W, RADAR_H, KM_CASILLA, NOMBRE_DIR } from '../../lib/elTiempo'
-import { MAPA_W, MAPA_H, PATH_PENINSULA, PATH_PORTUGAL, BALEARES, CIUDADES_MAPA, VIEWBOX_ISOBARAS, ANILLOS_B, ANILLOS_A } from '../../lib/elTiempoMapas'
+import { MAPA_W, MAPA_H, PATH_PENINSULA, PATH_PORTUGAL, BALEARES, CIUDADES_MAPA, VIEWBOX_ISOBARAS, ANILLOS_B, ANILLOS_A, nombreCiudad } from '../../lib/elTiempoMapas'
+import { useLang } from '../../context/LangContext'
+import { enIdioma } from '../../lib/meteo'
+import { contrae } from '../../lib/numeros'
 
 // ── Cielo ────────────────────────────────────────────────────────────────
 function Sol({ cx = 32, cy = 32, r = 11 }) {
@@ -204,7 +207,7 @@ export function Radar({ datos, revelado, t, l, movido = null, acierto = false })
         ))}
         {/* ciudad */}
         <circle cx={ciudad.x * C + C / 2} cy={ciudad.y * C + C / 2} r="7" fill="#fff" stroke="#0F172A" strokeWidth="3" />
-        <text x={ciudad.x * C + C / 2} y={ciudad.y * C + C / 2 + (ciudad.y >= RADAR_H - 2 ? -12 : 22)} fontSize="11" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0F172A" strokeWidth="3" paintOrder="stroke">{ciudad.nombre}</text>
+        <text x={ciudad.x * C + C / 2} y={ciudad.y * C + C / 2 + (ciudad.y >= RADAR_H - 2 ? -12 : 22)} fontSize="11" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0F172A" strokeWidth="3" paintOrder="stroke">{enIdioma(ciudad.nombre, l)}</text>
         {/* flecha de movimiento junto a la mancha */}
         {(() => {
           const cx = ahora.reduce((s, c) => s + c.x, 0) / ahora.length * C + C / 2
@@ -221,7 +224,7 @@ export function Radar({ datos, revelado, t, l, movido = null, acierto = false })
         })()}
       </svg>
       <div className="flex flex-wrap justify-between gap-2 px-1 pt-1.5 text-[11px] font-bold">
-        <span className="text-white/80">➜ {t.haciaDir} {NOMBRE_DIR[dir][l] ?? NOMBRE_DIR[dir].es} · {kmh} km/h</span>
+        <span className="text-white/80">➜ {contrae(`${t.haciaDir} ${NOMBRE_DIR[dir][l] ?? NOMBRE_DIR[dir].es}`, l)} · {kmh} km/h</span>
         <span className="text-white/50">▢ = {KM_CASILLA} km</span>
       </div>
       <div className="flex gap-3 px-1 pb-1 text-[11px] font-bold">
@@ -245,6 +248,7 @@ function Peninsula({ fill = '#1F3A2E' }) {
 // Cada ciudad: su símbolo encima, el nombre y la temperatura debajo. Las
 // opciones de la pregunta se resaltan; al corregir, la buena en verde.
 export function MapaTiempo({ datos, opciones, bueno, revelado, t, onCiudad, elegida }) {
+  const { lang } = useLang()
   return (
     <div className="rounded-2xl bg-[#0b1d33] border border-white/[0.08] p-1.5">
       <svg viewBox={`-6 -8 ${MAPA_W + 12} ${MAPA_H + 16}`} className="w-full h-auto" role="img" aria-label={t.ariaMapa}>
@@ -260,7 +264,7 @@ export function MapaTiempo({ datos, opciones, bueno, revelado, t, onCiudad, eleg
               {revelado && elegida === c.id && c.id !== bueno && <circle cx={x} cy={y - 6} r="27" fill="#EF4444" fillOpacity=".2" stroke="#EF4444" strokeWidth="2.5" />}
               {op && !revelado && onCiudad && <circle cx={x} cy={y - 6} r="27" fill="none" stroke="#FDE68A" strokeOpacity=".7" strokeWidth="1.5" strokeDasharray="4 3" />}
               <CieloEn cielo={w.cielo} x={x} y={y - 12} size={36} />
-              <text x={x} y={y + 14} fontSize="11" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0b1d33" strokeWidth="3" paintOrder="stroke">{c.nombre}</text>
+              <text x={x} y={y + 14} fontSize="11" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0b1d33" strokeWidth="3" paintOrder="stroke">{nombreCiudad(c.id, lang)}</text>
               <text x={x} y={y + 27} fontSize="12" fill={w.temp <= 5 ? '#93C5FD' : w.temp >= 28 ? '#FCA5A5' : '#FDE68A'} textAnchor="middle" fontWeight="900" stroke="#0b1d33" strokeWidth="3" paintOrder="stroke">{w.temp}°</text>
               {op && onCiudad && !revelado && <circle cx={x} cy={y} r="30" fill="transparent" className="cursor-pointer" onClick={() => onCiudad(c.id)} />}
             </g>
@@ -277,6 +281,7 @@ export function MapaTiempo({ datos, opciones, bueno, revelado, t, onCiudad, eleg
 // onCiudad / onLetra: qué se puede tocar. simbolos {id: 'sol' | 'lluvia'}: el
 // tiempo que el alumno ha puesto en cada ciudad. verdes / rojas: al corregir.
 export function MapaIsobaras({ datos, t, onCiudad, onLetra, simbolos = {}, verdes = [], rojas = [] }) {
+  const { lang } = useLang()
   const { B, A, marcadas, letra, pregunta } = datos
   const anillos = (C, lista, color) => lista.map(([p, r], i) => (
     <g key={p}>
@@ -304,7 +309,7 @@ export function MapaIsobaras({ datos, t, onCiudad, onLetra, simbolos = {}, verde
             {onCiudad && !simbolos[c.id] && <circle cx={c.xy[0]} cy={c.xy[1] - 8} r="24" fill="none" stroke="#FDE68A" strokeOpacity=".8" strokeWidth="1.5" strokeDasharray="4 3" />}
             {simbolos[c.id] && <CieloEn cielo={simbolos[c.id]} x={c.xy[0]} y={c.xy[1] - 22} size={34} />}
             <circle cx={c.xy[0]} cy={c.xy[1]} r="6" fill="#fff" stroke="#0b1d33" strokeWidth="2.5" />
-            <text x={c.xy[0]} y={c.xy[1] + 20} fontSize="13" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0b1d33" strokeWidth="3.5" paintOrder="stroke">{c.nombre}</text>
+            <text x={c.xy[0]} y={c.xy[1] + 20} fontSize="13" fill="#fff" textAnchor="middle" fontWeight="800" stroke="#0b1d33" strokeWidth="3.5" paintOrder="stroke">{nombreCiudad(c.id, lang)}</text>
             {onCiudad && <circle cx={c.xy[0]} cy={c.xy[1]} r="32" fill="transparent" className="cursor-pointer" onClick={() => onCiudad(c.id)} />}
           </g>
         ))}
