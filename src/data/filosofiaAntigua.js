@@ -12,7 +12,6 @@ function q(id, nivel, emoji, pregunta, opciones, explicacion) {
 }
 const T = (es, en, ca) => ({ es, en, ca })
 const O = (es, en, ca) => ({ es, en, ca })
-const N = (...xs) => ({ es: xs, en: xs, ca: xs })
 
 export const PREGUNTAS = [
   // ── ESO ─────────────────────────────────────────────────────────────────
@@ -22,11 +21,11 @@ export const PREGUNTAS = [
     T('Tales (siglo VI a. C.), considerado el primer filósofo, buscó una explicación natural del mundo, no mitológica. El fuego es de Heráclito, los átomos de Demócrito y el número de los pitagóricos.', 'Thales (6th century BC), considered the first philosopher, looked for a natural, non-mythological explanation of the world. Fire belongs to Heraclitus, atoms to Democritus and number to the Pythagoreans.', 'Tales (segle VI aC), considerat el primer filòsof, va buscar una explicació natural del món, no mitològica. El foc és d’Heràclit, els àtoms de Demòcrit i el nombre dels pitagòrics.')),
   q('fa-02', 'eso', '🌊',
     T('«Nadie se baña dos veces en el mismo río.» ¿De quién es la idea de que todo cambia?', '"No one steps in the same river twice." Whose idea is it that everything changes?', '«Ningú no es banya dues vegades al mateix riu.» De qui és la idea que tot canvia?'),
-    N('Heráclito', 'Parménides', 'Platón', 'Tales'),
+    O(['Heráclito', 'Parménides', 'Platón', 'Tales'], ['Heraclitus', 'Parmenides', 'Plato', 'Thales'], ['Heràclit', 'Parmènides', 'Plató', 'Tales']),
     T('Heráclito de Éfeso: todo fluye, la realidad es un cambio constante regido por un orden (el logos). Parménides defendió lo contrario: el ser es único e inmutable y el cambio es una ilusión.', 'Heraclitus of Ephesus: everything flows, reality is constant change governed by an order (the logos). Parmenides argued the opposite: being is one and unchanging, and change is an illusion.', 'Heràclit d’Efes: tot flueix, la realitat és un canvi constant regit per un ordre (el logos). Parmènides va defensar el contrari: l’ésser és únic i immutable i el canvi és una il·lusió.')),
   q('fa-03', 'eso', '📏',
     T('«El hombre es la medida de todas las cosas.» ¿Qué sofista lo dijo?', '"Man is the measure of all things." Which sophist said it?', '«L’home és la mesura de totes les coses.» Quin sofista ho va dir?'),
-    N('Protágoras', 'Sócrates', 'Aristóteles', 'Epicuro'),
+    O(['Protágoras', 'Sócrates', 'Aristóteles', 'Epicuro'], ['Protagoras', 'Socrates', 'Aristotle', 'Epicurus'], ['Protàgores', 'Sòcrates', 'Aristòtil', 'Epicur']),
     T('Protágoras: no hay verdades absolutas, cada uno juzga desde sí mismo (relativismo). Sócrates discutió con los sofistas precisamente porque creía en verdades universales.', 'Protagoras: there are no absolute truths, each person judges from their own point of view (relativism). Socrates argued with the sophists precisely because he believed in universal truths.', 'Protàgores: no hi ha veritats absolutes, cadascú jutja des de si mateix (relativisme). Sòcrates va discutir amb els sofistes precisament perquè creia en veritats universals.')),
   q('fa-04', 'eso', '🤔',
     T('¿Cómo se llama el método de Sócrates, que con preguntas ayudaba al otro a descubrir la verdad por sí mismo?', 'What is Socrates’ method called, in which he used questions to help others discover the truth for themselves?', 'Com es diu el mètode de Sòcrates, que amb preguntes ajudava l’altre a descobrir la veritat per si mateix?'),
@@ -34,7 +33,7 @@ export const PREGUNTAS = [
     T('La mayéutica es el «arte de la partera»: Sócrates decía que, como su madre ayudaba a dar a luz niños, él ayudaba a dar a luz ideas. Empezaba con la ironía, mostrando que el otro no sabía lo que creía saber.', 'Maieutics is the "midwife’s art": Socrates said that, just as his mother helped deliver babies, he helped deliver ideas. He began with irony, showing that the other person did not know what they thought they knew.', 'La maièutica és l’«art de la llevadora»: Sòcrates deia que, com la seva mare ajudava a néixer nens, ell ajudava a néixer idees. Començava amb la ironia, mostrant que l’altre no sabia el que creia saber.')),
   q('fa-05', 'eso', '🕳️',
     T('¿Qué filósofo explicó con el mito de la caverna que el mundo que vemos es solo una sombra de la verdadera realidad?', 'Which philosopher used the allegory of the cave to explain that the world we see is only a shadow of true reality?', 'Quin filòsof va explicar amb el mite de la caverna que el món que veiem és només una ombra de la veritable realitat?'),
-    N('Platón', 'Aristóteles', 'Sócrates', 'Descartes'),
+    O(['Platón', 'Aristóteles', 'Sócrates', 'Descartes'], ['Plato', 'Aristotle', 'Socrates', 'Descartes'], ['Plató', 'Aristòtil', 'Sòcrates', 'Descartes']),
     T('Platón, en La República: los prisioneros solo ven sombras y las toman por la realidad. Salir de la caverna es educarse hasta conocer el mundo de las Ideas, cuya cumbre es la Idea de Bien.', 'Plato, in The Republic: the prisoners only see shadows and take them for reality. Leaving the cave means educating oneself until one knows the world of Ideas, whose summit is the Idea of the Good.', 'Plató, a La República: els presoners només veuen ombres i les prenen per la realitat. Sortir de la caverna és educar-se fins a conèixer el món de les Idees, el cim del qual és la Idea de Bé.')),
   q('fa-06', 'eso', '🏛️',
     T('¿Qué escuela fundó Platón en Atenas?', 'Which school did Plato found in Athens?', 'Quina escola va fundar Plató a Atenes?'),
@@ -42,7 +41,7 @@ export const PREGUNTAS = [
     T('La Academia (hacia 387 a. C.). Aristóteles, que estudió en ella veinte años, fundó después el Liceo; el Jardín era la escuela de Epicuro y la Stoa, la de los estoicos.', 'The Academy (around 387 BC). Aristotle, who studied there for twenty years, later founded the Lyceum; the Garden was Epicurus’ school and the Stoa, the Stoics’.', 'L’Acadèmia (cap al 387 aC). Aristòtil, que hi va estudiar vint anys, va fundar després el Liceu; el Jardí era l’escola d’Epicur i la Stoa, la dels estoics.')),
   q('fa-07', 'eso', '🦉',
     T('«El ser humano es por naturaleza un animal político (social).» ¿Quién lo dijo?', '"Human beings are by nature political (social) animals." Who said it?', '«L’ésser humà és per naturalesa un animal polític (social).» Qui ho va dir?'),
-    N('Aristóteles', 'Hobbes', 'Protágoras', 'Nietzsche'),
+    O(['Aristóteles', 'Hobbes', 'Protágoras', 'Nietzsche'], ['Aristotle', 'Hobbes', 'Protagoras', 'Nietzsche'], ['Aristòtil', 'Hobbes', 'Protàgores', 'Nietzsche']),
     T('Aristóteles, en la Política: solo en la ciudad (polis) puede el ser humano desarrollarse del todo, porque tiene lenguaje para hablar de lo justo y lo injusto. Hobbes, en cambio, pensaba que por naturaleza estamos enfrentados.', 'Aristotle, in the Politics: only in the city (polis) can humans develop fully, because they have language to talk about what is just and unjust. Hobbes, by contrast, thought we are naturally in conflict.', 'Aristòtil, a la Política: només a la ciutat (polis) pot l’ésser humà desenvolupar-se del tot, perquè té llenguatge per parlar del que és just i injust. Hobbes, en canvi, pensava que per naturalesa estem enfrontats.')),
   q('fa-08', 'eso', '⚖️',
     T('Para Aristóteles, la virtud moral consiste en…', 'For Aristotle, moral virtue consists of…', 'Per a Aristòtil, la virtut moral consisteix en…'),
@@ -54,13 +53,13 @@ export const PREGUNTAS = [
     T('Epicuro buscaba la ataraxia, la serenidad: placeres sencillos y moderados, no excesos. Los estoicos ponían la felicidad en la virtud y en aceptar lo que no depende de nosotros.', 'Epicurus sought ataraxia, serenity: simple, moderate pleasures, not excess. The Stoics placed happiness in virtue and in accepting what does not depend on us.', 'Epicur buscava l’ataràxia, la serenitat: plaers senzills i moderats, no excessos. Els estoics posaven la felicitat en la virtut i en acceptar el que no depèn de nosaltres.')),
   q('fa-10', 'eso', '❓',
     T('«Solo sé que no sé nada.» ¿A quién se atribuye?', '"I know that I know nothing." Who is it attributed to?', '«Només sé que no sé res.» A qui s’atribueix?'),
-    N('Sócrates', 'Descartes', 'Platón', 'Kant'),
+    O(['Sócrates', 'Descartes', 'Platón', 'Kant'], ['Socrates', 'Descartes', 'Plato', 'Kant'], ['Sòcrates', 'Descartes', 'Plató', 'Kant']),
     T('A Sócrates: reconocer la propia ignorancia es el primer paso para buscar la verdad. No escribió nada; lo conocemos sobre todo por los diálogos de su discípulo Platón.', 'To Socrates: recognising one’s own ignorance is the first step towards seeking the truth. He wrote nothing; we know him mainly through the dialogues of his pupil Plato.', 'A Sòcrates: reconèixer la pròpia ignorància és el primer pas per buscar la veritat. No va escriure res; el coneixem sobretot pels diàlegs del seu deixeble Plató.')),
 
   // ── Bachillerato ────────────────────────────────────────────────────────
   q('fa-11', 'bachillerato', '🚫',
     T('¿Qué filósofo defendió que el ser es único, eterno e inmóvil, y que el cambio y la pluralidad son apariencia?', 'Which philosopher argued that being is one, eternal and unmoving, and that change and plurality are mere appearance?', 'Quin filòsof va defensar que l’ésser és únic, etern i immòbil, i que el canvi i la pluralitat són aparença?'),
-    N('Parménides', 'Heráclito', 'Demócrito', 'Anaximandro'),
+    O(['Parménides', 'Heráclito', 'Demócrito', 'Anaximandro'], ['Parmenides', 'Heraclitus', 'Democritus', 'Anaximander'], ['Parmènides', 'Heràclit', 'Demòcrit', 'Anaximandre']),
     T('Parménides de Elea: «el ser es y el no ser no es». Si nada puede salir del no ser, el cambio es imposible y los sentidos nos engañan. Es el gran rival teórico de Heráclito.', 'Parmenides of Elea: "being is and non-being is not". If nothing can come from non-being, change is impossible and the senses deceive us. He is Heraclitus’ great theoretical rival.', 'Parmènides d’Elea: «l’ésser és i el no-ésser no és». Si res no pot sortir del no-ésser, el canvi és impossible i els sentits ens enganyen. És el gran rival teòric d’Heràclit.')),
   q('fa-12', 'bachillerato', '🧭',
     T('En la ética de Sócrates (intelectualismo moral), ¿por qué se obra mal?', 'In Socrates’ ethics (moral intellectualism), why do people do wrong?', 'En l’ètica de Sòcrates (intel·lectualisme moral), per què s’obra malament?'),
@@ -88,7 +87,7 @@ export const PREGUNTAS = [
     T('Su ética es eudemonista y teleológica: todo tiende a un fin, y el del ser humano es la felicidad, que consiste en realizar bien lo propio del hombre, la razón (la vida contemplativa es la más alta).', 'His ethics is eudaimonist and teleological: everything tends towards an end, and the human end is happiness, which consists in doing well what is proper to humans, reason (the contemplative life is the highest).', 'La seva ètica és eudemonista i teleològica: tot tendeix a un fi, i el de l’ésser humà és la felicitat, que consisteix a fer bé el que és propi de l’home, la raó (la vida contemplativa és la més alta).')),
   q('fa-18', 'bachillerato', '✝️',
     T('«Cree para entender, entiende para creer.» ¿Qué autor resume así la relación entre fe y razón?', '"Believe in order to understand, understand in order to believe." Which author sums up the relation between faith and reason like this?', '«Creu per entendre, entén per creure.» Quin autor resumeix així la relació entre fe i raó?'),
-    N('Agustín de Hipona', 'Tomás de Aquino', 'Guillermo de Ockham', 'Aristóteles'),
+    O(['Agustín de Hipona', 'Tomás de Aquino', 'Guillermo de Ockham', 'Aristóteles'], ['Augustine of Hippo', 'Thomas Aquinas', 'William of Ockham', 'Aristotle'], ['Agustí d’Hipona', 'Tomàs d’Aquino', 'Guillem d’Ockham', 'Aristòtil']),
     T('San Agustín (siglos IV-V): fe y razón colaboran y no se separan; la verdad se encuentra en el interior del alma, iluminada por Dios. Tomás de Aquino, en cambio, distinguirá claramente sus ámbitos.', 'Saint Augustine (4th-5th centuries): faith and reason work together and are not separated; truth is found within the soul, illuminated by God. Thomas Aquinas, by contrast, would clearly distinguish their domains.', 'Sant Agustí (segles IV-V): fe i raó col·laboren i no se separen; la veritat es troba a l’interior de l’ànima, il·luminada per Déu. Tomàs d’Aquino, en canvi, en distingirà clarament els àmbits.')),
   q('fa-19', 'bachillerato', '🏙️',
     T('¿Qué obra de San Agustín contrapone la ciudad terrena y la ciudad de Dios?', 'Which work by Saint Augustine contrasts the earthly city and the city of God?', 'Quina obra de sant Agustí contraposa la ciutat terrenal i la ciutat de Déu?'),

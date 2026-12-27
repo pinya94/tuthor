@@ -21,7 +21,7 @@ export const PREGUNTAS = [
 
   q('pr-03', 'primaria',
     { es: '¿Qué gran descubrimiento controlaron los humanos durante el Paleolítico?', en: 'What great discovery did humans control during the Palaeolithic?', ca: 'Quin gran descobriment van controlar els humans durant el Paleolític?' },
-    { es: ['El fuego', 'La electricidad', 'La rueda de vapor', 'El imán'], en: ['Fire', 'Electricity', 'The steam wheel', 'The magnet'], ca: ['El foc', 'L\'electricitat', 'La roda de vapor', 'L\'imant'] },
+    { es: ['El fuego', 'La electricidad', 'La máquina de vapor', 'El imán'], en: ['Fire', 'Electricity', 'The steam engine', 'The magnet'], ca: ['El foc', 'L\'electricitat', 'La màquina de vapor', 'L\'imant'] },
     { es: 'El fuego', en: 'Fire', ca: 'El foc' },
     '🔥',
     { es: 'El control del fuego fue uno de los grandes avances del Paleolítico: sirvió para calentarse, cocinar y ahuyentar a los animales peligrosos.', en: 'The control of fire was one of the great advances of the Palaeolithic: it was used for warmth, cooking and scaring off dangerous animals.', ca: 'El control del foc va ser un dels grans avenços del Paleolític: va servir per escalfar-se, cuinar i espantar els animals perillosos.' }),

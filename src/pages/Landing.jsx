@@ -103,7 +103,7 @@ const ANGLES = [
     games: [
       {
         angle: { es: 'Inferencia y deducción funcional', en: 'Functional inference and deduction', ca: 'Inferència i deducció funcional' },
-        name: 'El Portero',
+        name: { es: 'El Portero', en: 'The Goalkeeper', ca: 'El Porter' },
         img: '/games/capturas/portero.webp',
         body: {
           es: 'A partir de la expresión algebraica de la función, el alumno debe predecir y anticipar la trayectoria de la curva para resolver una situación de interceptación vectorial en tiempo real.',
@@ -113,7 +113,7 @@ const ANGLES = [
       },
       {
         angle: { es: 'Manipulación paramétrica e interactiva', en: 'Interactive parametric manipulation', ca: 'Manipulació paramètrica i interactiva' },
-        name: 'Caza la Función',
+        name: { es: 'Caza la Función', en: 'Function Hunt', ca: 'Caça la Funció' },
         img: '/games/capturas/caza-funcion.webp',
         body: {
           es: 'Al modificar los coeficientes y variables independientes uno a uno, observa de manera inmediata cómo se alteran la pendiente, la concavidad y la traslación de la gráfica en el plano cartesiano.',
@@ -123,7 +123,7 @@ const ANGLES = [
       },
       {
         angle: { es: 'Geometría analítica y reconocimiento espacial', en: 'Analytic geometry and spatial recognition', ca: 'Geometria analítica i reconeixement espacial' },
-        name: 'Trayectoria',
+        name: { es: 'Trayectoria', en: 'Trajectory', ca: 'Trajectòria' },
         img: '/games/capturas/trayectoria.webp',
         body: {
           es: 'A través de la resolución de obstáculos en un sistema de coordenadas, el estudiante identifica la ecuación matemática idónea que conecta distintos puntos del espacio continuo.',
@@ -139,7 +139,7 @@ const ANGLES = [
     games: [
       {
         angle: { es: 'Modelado sintético y descomposición numérica', en: 'Synthetic modelling and number decomposition', ca: 'Modelatge sintètic i descomposició numèrica' },
-        name: 'Acércate',
+        name: { es: 'Acércate', en: 'Target Number', ca: 'Acosta’t' },
         img: '/games/capturas/acercate.webp',
         body: {
           es: 'En lugar de resolver un algoritmo predeterminado, el alumno realiza la descomposición inversa de una cifra objetivo planteando sus propios términos y operadores matemáticos.',

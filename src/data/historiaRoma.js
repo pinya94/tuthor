@@ -7,7 +7,7 @@ function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
 export const PREGUNTAS = [
   q('roma-01', 'eso',
     { es: '¿Quién fundó Roma según la leyenda?', en: 'Who founded Rome, according to legend?', ca: 'Qui va fundar Roma segons la llegenda?' },
-    { es: ['Rómulo', 'Julio César', 'Augusto', 'Eneas'], en: ['Romulus', 'Julius Caesar', 'Augustus', 'Aeneas'], ca: ['Ròmul', 'Juli Cèsar', 'August', 'Eneas'] },
+    { es: ['Rómulo', 'Julio César', 'Augusto', 'Eneas'], en: ['Romulus', 'Julius Caesar', 'Augustus', 'Aeneas'], ca: ['Ròmul', 'Juli Cèsar', 'August', 'Enees'] },
     { es: 'Rómulo', en: 'Romulus', ca: 'Ròmul' },
     '🏛️',
     { es: 'La fundación mítica de Roma se atribuye a Rómulo en el año 753 a.C. — la fecha con la que arranca toda la cronología romana.', en: 'The mythical founding of Rome is attributed to Romulus in 753 BC — the date that begins the whole Roman chronology.', ca: 'La fundació mítica de Roma s\'atribueix a Ròmul l\'any 753 aC — la data amb què arrenca tota la cronologia romana.' }),

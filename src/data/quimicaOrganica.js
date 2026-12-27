@@ -73,7 +73,7 @@ export const PREGUNTAS = [
     T('Cada carbono lleva dos H más los dos de los extremos: metano CH₄ (n = 1), etano C₂H₆, propano C₃H₈. CₙH₂ₙ es la de los alquenos (y cicloalcanos) y CₙH₂ₙ₋₂ la de los alquinos.', 'Each carbon carries two H plus the two at the ends: methane CH₄ (n = 1), ethane C₂H₆, propane C₃H₈. CₙH₂ₙ is the formula of alkenes (and cycloalkanes) and CₙH₂ₙ₋₂ of alkynes.', 'Cada carboni porta dos H més els dos dels extrems: metà CH₄ (n = 1), età C₂H₆, propà C₃H₈. CₙH₂ₙ és la dels alquens (i cicloalcans) i CₙH₂ₙ₋₂ la dels alquins.')),
   q('or-14', 'bachillerato', '🏷️',
     T('¿Cómo se nombra CH₃–CH=CH–CH₃?', 'What is the name of CH₃–CH=CH–CH₃?', 'Com s’anomena CH₃–CH=CH–CH₃?'),
-    N('but-2-eno', 'but-1-eno', 'butano', 'but-2-ino'),
+    O(['but-2-eno', 'but-1-eno', 'butano', 'but-2-ino'], ['but-2-ene', 'but-1-ene', 'butane', 'but-2-yne'], ['but-2-è', 'but-1-è', 'butà', 'but-2-í']),
     T('Cuatro carbonos (but-), un doble enlace (-eno) que empieza en el carbono 2, contando desde el extremo que da el número más bajo. Sería but-1-eno si el doble enlace estuviera al principio: CH₂=CH–CH₂–CH₃.', 'Four carbons (but-), a double bond (-ene) starting at carbon 2, counting from the end that gives the lowest number. It would be but-1-ene if the double bond were at the start: CH₂=CH–CH₂–CH₃.', 'Quatre carbonis (but-), un doble enllaç (-è) que comença al carboni 2, comptant des de l’extrem que dona el número més baix. Seria but-1-è si el doble enllaç fos al principi: CH₂=CH–CH₂–CH₃.')),
   q('or-15', 'bachillerato', '🔀',
     T('El butano y el metilpropano tienen la misma fórmula, C₄H₁₀. ¿Qué son entre sí?', 'Butane and methylpropane have the same formula, C₄H₁₀. What are they to each other?', 'El butà i el metilpropà tenen la mateixa fórmula, C₄H₁₀. Què són entre si?'),
@@ -109,11 +109,11 @@ export const PREGUNTAS = [
     T('Cada eteno abre su doble enlace y se engancha al siguiente: n CH₂=CH₂ → (–CH₂–CH₂–)ₙ. Es una polimerización por adición; el monómero es el eteno y el polímero, el polietileno.', 'Each ethene opens its double bond and links to the next: n CH₂=CH₂ → (–CH₂–CH₂–)ₙ. It is addition polymerisation; the monomer is ethene and the polymer, polythene.', 'Cada etè obre el doble enllaç i s’enganxa al següent: n CH₂=CH₂ → (–CH₂–CH₂–)ₙ. És una polimerització per addició; el monòmer és l’etè i el polímer, el polietilè.')),
   q('or-23', 'bachillerato', '🔄',
     T('¿Cuál de estos compuestos puede presentar isomería cis-trans?', 'Which of these compounds can show cis-trans isomerism?', 'Quin d’aquests compostos pot presentar isomeria cis-trans?'),
-    N('but-2-eno', 'but-1-eno', 'butano', 'propeno'),
+    O(['but-2-eno', 'but-1-eno', 'butano', 'propeno'], ['but-2-ene', 'but-1-ene', 'butane', 'propene'], ['but-2-è', 'but-1-è', 'butà', 'propè']),
     T('Hace falta un doble enlace (que impide girar) y que cada carbono del doble enlace tenga dos sustituyentes distintos. En el but-2-eno los dos CH₃ pueden quedar del mismo lado (cis) o en lados opuestos (trans). En el but-1-eno y el propeno, un carbono del doble enlace tiene dos H.', 'You need a double bond (which prevents rotation) and each carbon of the double bond must have two different substituents. In but-2-ene the two CH₃ can be on the same side (cis) or opposite sides (trans). In but-1-ene and propene, one carbon of the double bond has two H.', 'Cal un doble enllaç (que impedeix girar) i que cada carboni del doble enllaç tingui dos substituents diferents. En el but-2-è els dos CH₃ poden quedar al mateix costat (cis) o a costats oposats (trans). En el but-1-è i el propè, un carboni del doble enllaç té dos H.')),
   q('or-24', 'bachillerato', '🏷️',
     T('¿Cómo se nombra CH₃–CH₂–CH₂OH?', 'What is the name of CH₃–CH₂–CH₂OH?', 'Com s’anomena CH₃–CH₂–CH₂OH?'),
-    N('propan-1-ol', 'propan-2-ol', 'propanal', 'propanona'),
+    O(['propan-1-ol', 'propan-2-ol', 'propanal', 'propanona'], ['propan-1-ol', 'propan-2-ol', 'propanal', 'propanone'], ['propan-1-ol', 'propan-2-ol', 'propanal', 'propanona']),
     T('Tres carbonos y un –OH en el carbono 1: propan-1-ol. Si el –OH estuviera en el carbono del medio, sería propan-2-ol; el propanal es un aldehído y la propanona, una cetona.', 'Three carbons and an –OH on carbon 1: propan-1-ol. If the –OH were on the middle carbon, it would be propan-2-ol; propanal is an aldehyde and propanone a ketone.', 'Tres carbonis i un –OH al carboni 1: propan-1-ol. Si el –OH fos al carboni del mig, seria propan-2-ol; el propanal és un aldehid i la propanona, una cetona.')),
 ]
 

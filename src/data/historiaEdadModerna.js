@@ -113,7 +113,7 @@ export const PREGUNTAS = [
 
   q('mo-18', 'primaria',
     { es: "¿Quién dio la primera vuelta al mundo?", en: "Who completed the first voyage around the world?", ca: "Qui va fer la primera volta al món?" },
-    { es: ["Colón","La expedición de Magallanes y Elcano","Marco Polo","Vasco de Gama"], en: ["Columbus","The Magellan and Elcano expedition","Marco Polo","Vasco da Gama"], ca: ["Colom","L'expedició de Magallanes i Elcano","Marco Polo","Vasco de Gama"] },
+    { es: ["Colón","La expedición de Magallanes y Elcano","Marco Polo","Vasco de Gama"], en: ["Columbus","The Magellan and Elcano expedition","Marco Polo","Vasco da Gama"], ca: ["Colom","L'expedició de Magallanes i Elcano","Marco Polo","Vasco da Gama"] },
     { es: "La expedición de Magallanes y Elcano", en: "The Magellan and Elcano expedition", ca: "L'expedició de Magallanes i Elcano" },
     '🌍',
     { es: "Salieron cinco barcos en 1519 y volvió uno en 1522, con Elcano al mando: Magallanes había muerto por el camino. Demostró que la Tierra es redonda y navegable.", en: "Five ships left in 1519 and one returned in 1522 under Elcano; Magellan had died on the way.", ca: "Van sortir cinc vaixells el 1519 i en va tornar un el 1522, amb Elcano al comandament." }),

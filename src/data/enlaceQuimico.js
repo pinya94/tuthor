@@ -68,7 +68,7 @@ export const PREGUNTAS = [
   // ── Bachillerato ────────────────────────────────────────────────────────
   q('en-13', 'bachillerato', '🧲',
     T('¿Cuál es el elemento más electronegativo?', 'Which is the most electronegative element?', 'Quin és l’element més electronegatiu?'),
-    N('Flúor', 'Oxígeno', 'Cloro', 'Francio'),
+    O(['Flúor', 'Oxígeno', 'Cloro', 'Francio'], ['Fluorine', 'Oxygen', 'Chlorine', 'Francium'], ['Fluor', 'Oxigen', 'Clor', 'Franci']),
     T('La electronegatividad (tendencia a atraer los electrones de un enlace) crece hacia arriba y a la derecha de la tabla, sin contar los gases nobles: el flúor tiene 4,0 en la escala de Pauling. El francio es de los menos electronegativos.', 'Electronegativity (the tendency to attract the electrons in a bond) increases up and to the right of the table, excluding noble gases: fluorine has 4.0 on the Pauling scale. Francium is among the least electronegative.', 'L’electronegativitat (tendència a atreure els electrons d’un enllaç) creix cap amunt i cap a la dreta de la taula, sense comptar els gasos nobles: el fluor té 4,0 a l’escala de Pauling. El franci és dels menys electronegatius.')),
   q('en-14', 'bachillerato', '🧪',
     T('¿Qué tipo de enlace hay en la molécula de HCl?', 'What type of bond is there in the HCl molecule?', 'Quin tipus d’enllaç hi ha a la molècula d’HCl?'),
@@ -104,7 +104,7 @@ export const PREGUNTAS = [
     T('Cada N tiene 5 electrones de valencia y le faltan 3: comparten tres pares, N≡N. Es un enlace muy fuerte, por eso el nitrógeno del aire es tan poco reactivo.', 'Each N has 5 valence electrons and needs 3 more: they share three pairs, N≡N. It is a very strong bond, which is why nitrogen in the air is so unreactive.', 'Cada N té 5 electrons de valència i n’hi falten 3: comparteixen tres parells, N≡N. És un enllaç molt fort, per això el nitrogen de l’aire és tan poc reactiu.')),
   q('en-22', 'bachillerato', '🧬',
     T('¿Qué hibridación tiene el carbono en el metano, CH₄?', 'What is the hybridisation of carbon in methane, CH₄?', 'Quina hibridació té el carboni en el metà, CH₄?'),
-    N('sp³', 'sp²', 'sp', 'Ninguna'),
+    O(['sp³', 'sp²', 'sp', 'Ninguna'], ['sp³', 'sp²', 'sp', 'None'], ['sp³', 'sp²', 'sp', 'Cap']),
     T('Un orbital s y tres p se combinan en cuatro orbitales sp³ iguales, dirigidos a los vértices de un tetraedro. sp² aparece en el doble enlace (eteno) y sp en el triple (etino).', 'One s and three p orbitals combine into four identical sp³ orbitals pointing to the corners of a tetrahedron. sp² appears in double bonds (ethene) and sp in triple bonds (ethyne).', 'Un orbital s i tres p es combinen en quatre orbitals sp³ iguals, dirigits als vèrtexs d’un tetraedre. sp² apareix en l’enllaç doble (etè) i sp en el triple (etí).')),
   q('en-23', 'bachillerato', '📐',
     T('¿En qué se basa la teoría RPECV (VSEPR) para predecir la forma de una molécula?', 'What is VSEPR theory based on to predict a molecule’s shape?', 'En què es basa la teoria RPECV (VSEPR) per predir la forma d’una molècula?'),

@@ -148,7 +148,7 @@ export default function GraficoDatos({
             {e}
           </text>
         ))}
-        <desc id={id}>Gráfico de {valores.length} valores</desc>
+        <desc id={id}>{tr({ es: `Gráfico de ${valores.length} valores`, en: `Chart with ${valores.length} values`, ca: `Gràfic de ${valores.length} valors` })}</desc>
       </svg>
 
       {segunda && (

@@ -7090,7 +7090,7 @@ export const FICHAS_CA = {
     titulo: 'Estadístic Exprés',
     subtitulo: 'Calcula Mitjana, Mediana, Moda i Rang a Contrarellotge',
     emoji: '📊', gradient: 'from-sky-500 to-blue-700', path: '/juegos/estadistico-expres',
-    intro: 'Sense rodes ni atzar: es mostra un conjunt de dades com a gràfic de barres i cal calcular, escrivint el número, la mitjana, la mediana, la moda o el rang — aplicar la fórmula de debò, a contrarellotge. Els números es generen perquè la resposta sigui sempre un enter exacte, així que mai es discuteix si tocava arrodonir.',
+    intro: 'Sense rodes ni atzar: es mostra un conjunt de dades com a gràfic de barres i cal calcular, escrivint el número, la mitjana, la mediana, la moda o el rang — aplicar la fórmula de debò, a contrarellotge. Els números es generen perquè la resposta sigui sempre un enter exacte, així que no es discuteix mai si tocava arrodonir.',
     beneficios: [
       { titulo: 'Calcular, no Predir', texto: 'Cada ronda demana un número que s\'obté aplicant una fórmula concreta sobre dades reals — no hi ha atzar, ni aposta, ni intuïció: només càlcul.' },
       { titulo: 'Les Quatre Mesures, no Només la Mitjana', texto: 'Mediana i moda s\'ensenyen menys que la mitjana, i són les que més es confonen entre elles. Practicar-les barrejades obliga a distingir bé què demana cadascuna.' },
@@ -7191,7 +7191,7 @@ export const FICHAS_CA = {
       ],
     },
     alternativas: [
-      { nombre: 'Penals al pati', desc: 'El porter real fa servir les mateixes heurístiques visuals que el joc entrena. Reflexiona sobre quines senyals corporals del llançador vas predir correctament.' },
+      { nombre: 'Penals al pati', desc: 'El porter real fa servir les mateixes heurístiques visuals que el joc entrena. Reflexiona sobre quins senyals corporals del llançador vas predir correctament.' },
       { nombre: 'Exercicis d\'angles', desc: 'A classe de matemàtiques, calcula des de quina posició del camp és més probable que la pilota arribi a cada zona. Connecta geometria amb esport.' },
       { nombre: 'Joc de probabilitats', desc: 'Amb daus o cartes, simula partits de penals i aplica regles de probabilitat per veure si l\'estratègia millora el resultat.' },
     ],

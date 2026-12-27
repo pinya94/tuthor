@@ -472,7 +472,7 @@ const finanzas = {
       lista: T(
         ['Promete mucha ganancia «garantizada» o sin riesgo. Eso no existe.', 'Mete prisa: «solo hoy», «quedan dos plazas».', 'Pide contraseñas, códigos que te llegan al móvil o pagar antes para cobrar un premio.', 'No aparece en los registros oficiales. En España se mira en las webs de la CNMV y del Banco de España.', 'Si ves dos de estas señales juntas, no contestes y cuéntaselo a alguien de confianza.'],
         ['It promises big «guaranteed» gains or no risk. That does not exist.', 'It rushes you: «today only», «two places left».', 'It asks for passwords, codes sent to your phone or a payment before you can collect a prize.', 'It is not in the official registers. In the United Kingdom you can check the Financial Conduct Authority’s website.', 'If you see two of these signs together, do not reply and tell someone you trust.'],
-        ['Promet molt de guany «garantit» o sense risc. Això no existeix.', 'Fica pressa: «només avui», «queden dues places».', 'Demana contrasenyes, codis que t’arriben al mòbil o pagar abans per cobrar un premi.', 'No surt als registres oficials. A Espanya es mira als webs de la CNMV i del Banc d’Espanya.', 'Si veus dues d’aquestes senyals juntes, no contestis i explica-ho a algú de confiança.']),
+        ['Promet molt de guany «garantit» o sense risc. Això no existeix.', 'Fica pressa: «només avui», «queden dues places».', 'Demana contrasenyes, codis que t’arriben al mòbil o pagar abans per cobrar un premi.', 'No surt als registres oficials. A Espanya es mira als webs de la CNMV i del Banc d’Espanya.', 'Si veus dos d’aquests senyals junts, no contestis i explica-ho a algú de confiança.']),
     },
   ],
   preguntas: [

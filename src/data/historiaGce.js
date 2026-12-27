@@ -83,7 +83,7 @@ export const PREGUNTAS = [
 
   q('gce-13', 'bachillerato',
     { es: '¿Cómo se conoce popularmente a Dolores Ibárruri, destacada oradora del bando republicano?', en: 'What is Dolores Ibárruri, a prominent Republican orator, popularly known as?', ca: 'Com es coneix popularment Dolores Ibárruri, destacada oradora del bàndol republicà?' },
-    { es: ['La Pasionaria', 'La Dama de Elche', 'La Bella Otero', 'La Malinche'], en: ['La Pasionaria', 'La Dama de Elche', 'La Bella Otero', 'La Malinche'], ca: ['La Pasionaria', 'La Dama d\'Elx', 'La Bella Otero', 'La Malinche'] },
+    { es: ['La Pasionaria', 'La Dama de Elche', 'La Bella Otero', 'La Malinche'], en: ['La Pasionaria', 'The Lady of Elche', 'La Bella Otero', 'La Malinche'], ca: ['La Pasionaria', 'La Dama d\'Elx', 'La Bella Otero', 'La Malinche'] },
     { es: 'La Pasionaria', en: 'La Pasionaria', ca: 'La Pasionaria' },
     '📢',
     { es: 'Dolores Ibárruri, conocida como "La Pasionaria", fue una destacada dirigente comunista y una de las voces más reconocibles del bando republicano.', en: 'Dolores Ibárruri, known as "La Pasionaria", was a prominent Communist leader and one of the most recognisable voices of the Republican side.', ca: 'Dolores Ibárruri, coneguda com a "La Pasionaria", va ser una destacada dirigent comunista i una de les veus més reconeixibles del bàndol republicà.' }),

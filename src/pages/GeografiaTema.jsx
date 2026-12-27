@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import ArteCabecera from '../components/ArteCabecera'
 import TarjetaPractica from '../components/TarjetaPractica'
 import { useLang } from '../context/LangContext'
+import { gameLabel } from '../lib/games'
 import PageMeta from '../components/PageMeta'
 import CourseSchema from '../components/CourseSchema'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
@@ -67,7 +68,7 @@ export default function GeografiaTema() {
   if (region === 'espana') {
     modos = [{
       id: 'geomapa-espana',
-      titulo: 'GeoMapa',
+      titulo: gameLabel('geomapa', lang),
       descripcion: ca
         ? 'Identifica la comunitat autònoma il·luminada al mapa d\'Espanya. Si falles, reps pistes: la capital.'
         : en
@@ -80,7 +81,7 @@ export default function GeografiaTema() {
   } else if (region === 'eeuu') {
     modos = [{
       id: 'geomapa-eeuu',
-      titulo: 'GeoMapa',
+      titulo: gameLabel('geomapa', lang),
       descripcion: ca
         ? 'Identifica l\'estat il·luminat al mapa dels Estats Units. Si falles, reps pistes: la capital.'
         : en
@@ -106,7 +107,7 @@ export default function GeografiaTema() {
       },
       paises?.geomapa >= 10 && {
         id: 'geomapa',
-        titulo: 'GeoMapa',
+        titulo: gameLabel('geomapa', lang),
         descripcion: ca
           ? 'Identifica el país il·luminat al mapa mundial. Si falles, reps pistes: bandera i capital.'
           : en
@@ -119,7 +120,7 @@ export default function GeografiaTema() {
       // Con 3 basta: este examen puede repetir país
       paises?.coordenadas >= 3 && {
         id: 'coordenadas',
-        titulo: 'Coordenadas',
+        titulo: gameLabel('coordenadas', lang),
         descripcion: ca
           ? 'Mou la latitud i la longitud fins a marcar cada país al mapa. Sense rellotge — el repte és saber, no ser ràpid.'
           : en

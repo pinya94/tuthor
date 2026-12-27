@@ -27,7 +27,7 @@ export const CASOS = [
       {
         texto: { es: 'Animarle a seguir tosiendo', en: 'Encourage them to keep coughing', ca: 'Animar-lo a seguir tossint' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Con obstrucción parcial (tos eficaz, puede hablar) la propia tos es lo más efectivo para expulsar el objeto.', en: 'With partial obstruction (effective cough, can speak) their own cough is the most effective way to expel the object.', ca: 'Amb obstrucció parcial (tos eficaç, pot parlar) la mateixa tos és el més efectiu per expulsar l\'objecte.' },
+        explicacion: { es: 'Con obstrucción parcial (tos eficaz, puede hablar) la propia tos es lo más efectivo para expulsar el objeto.', en: 'With partial obstruction (effective cough, can speak) their own cough is the most effective way to expel the object.', ca: 'Amb obstrucció parcial (tos eficaç, pot parlar) la mateixa tos és la manera més efectiva d\'expulsar l\'objecte.' },
       },
       {
         texto: { es: 'Golpearle la espalda ya mismo', en: 'Give them back blows right away', ca: 'Copejar-li l\'esquena de seguida' },
@@ -85,7 +85,7 @@ export const CASOS = [
         explicacion: { es: 'Un posible infarto no admite esperar: hay que llamar al 112 ya. La aspirina, si procede, la indica el propio servicio de emergencias.', en: 'A possible heart attack can\'t wait: call emergency services now. Aspirin, if appropriate, should be guided by the emergency dispatcher.', ca: 'Un possible infart no admet esperar: cal trucar al 112 ja. L\'aspirina, si escau, la indica el mateix servei d\'emergències.' },
       },
       {
-        texto: { es: 'Que se acueste y descanse, seguro que se pasa', en: 'Have him lie down and rest, it\'ll probably pass', ca: 'Que s\'ajegui i descansi, segur que se li passa' },
+        texto: { es: 'Que se acueste y descanse, seguro que se pasa', en: 'Have him lie down and rest, it\'ll probably pass', ca: 'Que s\'ajegui i descansi, segur que li passa' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Restar importancia a estos síntomas retrasa una atención que puede salvarle la vida.', en: 'Dismissing these symptoms delays care that could save his life.', ca: 'Restar importància a aquests símptomes retarda una atenció que li pot salvar la vida.' },
       },
@@ -107,7 +107,7 @@ export const CASOS = [
       {
         texto: { es: 'Provocarle el vómito', en: 'Induce vomiting', ca: 'Provocar-li el vòmit' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Nunca se provoca el vómito ante un objeto tragado: puede atascarse al subir o dañar el esófago.', en: 'Never induce vomiting for a swallowed object: it can get stuck coming back up or damage the food pipe.', ca: 'Mai es provoca el vòmit davant un objecte empassat: pot encallar-se en pujar o malmetre l\'esòfag.' },
+        explicacion: { es: 'Nunca se provoca el vómito ante un objeto tragado: puede atascarse al subir o dañar el esófago.', en: 'Never induce vomiting for a swallowed object: it can get stuck coming back up or damage the food pipe.', ca: 'No es provoca mai el vòmit davant un objecte empassat: pot encallar-se en pujar o malmetre l\'esòfag.' },
       },
       {
         texto: { es: 'Hacerle compresiones abdominales por si acaso', en: 'Give him abdominal thrusts just in case', ca: 'Fer-li compressions abdominals per si de cas' },
@@ -179,17 +179,17 @@ export const CASOS = [
       {
         texto: { es: 'Ir a urgencias ahora', en: 'Go to the ER now', ca: 'Anar a urgències ara' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Un dolor de cabeza súbito, intensísimo y con cambios de visión es una señal de alarma que puede indicar algo grave: no se espera.', en: 'A sudden, extremely intense headache with vision changes is a warning sign that can indicate something serious: don\'t wait.', ca: 'Un mal de cap sobtat, intensíssim i amb canvis de visió és una senyal d\'alarma que pot indicar alguna cosa greu: no s\'espera.' },
+        explicacion: { es: 'Un dolor de cabeza súbito, intensísimo y con cambios de visión es una señal de alarma que puede indicar algo grave: no se espera.', en: 'A sudden, extremely intense headache with vision changes is a warning sign that can indicate something serious: don\'t wait.', ca: 'Un mal de cap sobtat, intensíssim i amb canvis de visió és un senyal d\'alarma que pot indicar alguna cosa greu: no s\'espera.' },
       },
       {
-        texto: { es: 'Tomar un analgésico y esperar en casa a ver si se pasa', en: 'Take a painkiller and wait at home to see if it passes', ca: 'Prendre un analgèsic i esperar a casa a veure si es passa' },
+        texto: { es: 'Tomar un analgésico y esperar en casa a ver si se pasa', en: 'Take a painkiller and wait at home to see if it passes', ca: 'Prendre un analgèsic i esperar a casa a veure si passa' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Con estas señales de alarma, esperar en casa retrasa un diagnóstico que puede ser urgente.', en: 'With these warning signs, waiting at home delays a diagnosis that could be urgent.', ca: 'Amb aquestes senyals d\'alarma, esperar a casa retarda un diagnòstic que pot ser urgent.' },
+        explicacion: { es: 'Con estas señales de alarma, esperar en casa retrasa un diagnóstico que puede ser urgente.', en: 'With these warning signs, waiting at home delays a diagnosis that could be urgent.', ca: 'Amb aquests senyals d\'alarma, esperar a casa retarda un diagnòstic que pot ser urgent.' },
       },
       {
         texto: { es: 'Pedir cita con el médico de cabecera para dentro de unos días', en: 'Book an appointment with your GP for a few days from now', ca: 'Demanar cita amb el metge de capçalera per d\'aquí uns dies' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Estas señales de alarma no admiten esperar días a una cita programada: hace falta valoración urgente ya.', en: 'These warning signs can\'t wait days for a scheduled appointment: urgent evaluation is needed now.', ca: 'Aquestes senyals d\'alarma no admeten esperar dies a una cita programada: cal valoració urgent ja.' },
+        explicacion: { es: 'Estas señales de alarma no admiten esperar días a una cita programada: hace falta valoración urgente ya.', en: 'These warning signs can\'t wait days for a scheduled appointment: urgent evaluation is needed now.', ca: 'Aquests senyals d\'alarma no admeten esperar dies a una cita programada: cal valoració urgent ja.' },
       },
     ],
   },
@@ -210,12 +210,12 @@ export const CASOS = [
       {
         texto: { es: 'Ir a urgencias ahora mismo', en: 'Go to the ER right now', ca: 'Anar a urgències ara mateix' },
         esCorrecta: false, esPeligrosa: false,
-        explicacion: { es: 'Sin sangrado activo ni otra urgencia, no hace falta ir a urgencias: lo adecuado es una cita con el especialista.', en: 'Without active bleeding or another emergency, the ER isn\'t needed: the right move is a specialist appointment.', ca: 'Sense sagnat actiu ni una altra urgència, no cal anar a urgències: el correcte és una cita amb l\'especialista.' },
+        explicacion: { es: 'Sin sangrado activo ni otra urgencia, no hace falta ir a urgencias: lo adecuado es una cita con el especialista.', en: 'Without active bleeding or another emergency, the ER isn\'t needed: the right move is a specialist appointment.', ca: 'Sense sagnat actiu ni una altra urgència, no cal anar a urgències: el que toca és una cita amb l\'especialista.' },
       },
       {
         texto: { es: 'No hacer nada, seguro que no es importante', en: 'Do nothing, it\'s surely not important', ca: 'No fer res, segur que no és important' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Un lunar que cambia es precisamente la señal que hay que vigilar: ignorarlo puede retrasar el diagnóstico de algo serio.', en: 'A changing mole is exactly the sign to watch for: ignoring it can delay diagnosis of something serious.', ca: 'Un piga que canvia és precisament la senyal que cal vigilar: ignorar-ho pot retardar el diagnòstic d\'alguna cosa seriosa.' },
+        explicacion: { es: 'Un lunar que cambia es precisamente la señal que hay que vigilar: ignorarlo puede retrasar el diagnóstico de algo serio.', en: 'A changing mole is exactly the sign to watch for: ignoring it can delay diagnosis of something serious.', ca: 'Un piga que canvia és precisament el senyal que cal vigilar: ignorar-ho pot retardar el diagnòstic d\'alguna cosa seriosa.' },
       },
     ],
   },
@@ -225,7 +225,7 @@ export const CASOS = [
     situacion: {
       es: 'Te duele un poco la garganta y tienes mocos desde ayer, sin fiebre alta ni dificultad para tragar o respirar.',
       en: 'Your throat hurts a little and you\'ve had a runny nose since yesterday, with no high fever or trouble swallowing or breathing.',
-      ca: 'Et fa mal una mica la gola i tens mocs des d\'ahir, sense febre alta ni dificultat per empassar o respirar.',
+      ca: 'Et fa una mica de mal la gola i tens mocs des d\'ahir, sense febre alta ni dificultat per empassar o respirar.',
     },
     opciones: [
       {
@@ -264,7 +264,7 @@ export const CASOS = [
         explicacion: { es: 'Ante un posible abdomen agudo, un laxante puede empeorar las cosas: hace falta valoración médica, no automedicarse.', en: 'With a possible acute abdomen, a laxative can make things worse: it needs medical assessment, not self-medication.', ca: 'Davant un possible abdomen agut, un laxant pot empitjorar les coses: cal valoració mèdica, no automedicar-se.' },
       },
       {
-        texto: { es: 'Esperar unos días a ver si se pasa antes de pedir cita', en: 'Wait a few days to see if it passes before booking an appointment', ca: 'Esperar uns dies a veure si es passa abans de demanar cita' },
+        texto: { es: 'Esperar unos días a ver si se pasa antes de pedir cita', en: 'Wait a few days to see if it passes before booking an appointment', ca: 'Esperar uns dies a veure si passa abans de demanar cita' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Un posible apéndice inflamado puede perforarse si se espera: no se deja pasar el tiempo con estos síntomas.', en: 'A possibly inflamed appendix can rupture if you wait: you don\'t let time pass with these symptoms.', ca: 'Un possible apèndix inflamat es pot perforar si s\'espera: no es deixa passar el temps amb aquests símptomes.' },
       },
@@ -471,7 +471,7 @@ export const CASOS = [
       {
         texto: { es: 'Cubrir la quemadura primero y enfriarla después', en: 'Cover the burn first and cool it afterwards', ca: 'Cobrir la cremada primer i refredar-la després' },
         esCorrecta: false, esPeligrosa: false,
-        explicacion: { es: 'Cubrir antes de enfriar retrasa lo más importante: el agua fría, que limita el daño mientras antes se aplique.', en: 'Covering before cooling delays the most important step: cold water, which limits damage the sooner it\'s applied.', ca: 'Cobrir abans de refredar retarda el més important: l\'aigua freda, que limita el dany com més aviat s\'apliqui.' },
+        explicacion: { es: 'Cubrir antes de enfriar retrasa lo más importante: el agua fría, que limita el daño mientras antes se aplique.', en: 'Covering before cooling delays the most important step: cold water, which limits damage the sooner it\'s applied.', ca: 'Cobrir abans de refredar retarda el més important: l\'aigua freda, que limita més el dany com més aviat s\'aplica.' },
       },
     ],
   },
@@ -491,7 +491,7 @@ export const CASOS = [
       {
         texto: { es: 'Darle un analgésico y ver cómo evoluciona en casa', en: 'Give him a painkiller and see how he does at home', ca: 'Donar-li un analgèsic i veure com evoluciona a casa' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Con estas señales de alarma, esperar en casa retrasa una atención que puede ser urgente.', en: 'With these warning signs, waiting at home delays care that could be urgent.', ca: 'Amb aquestes senyals d\'alarma, esperar a casa retarda una atenció que pot ser urgent.' },
+        explicacion: { es: 'Con estas señales de alarma, esperar en casa retrasa una atención que puede ser urgente.', en: 'With these warning signs, waiting at home delays care that could be urgent.', ca: 'Amb aquests senyals d\'alarma, esperar a casa retarda una atenció que pot ser urgent.' },
       },
       {
         texto: { es: 'Aplicarle calor en la zona para relajar el músculo', en: 'Apply heat to the area to relax the muscle', ca: 'Aplicar-li calor a la zona per relaxar el múscul' },
@@ -561,7 +561,7 @@ export const CASOS = [
     situacion: {
       es: 'Una persona lleva horas pasando frío a la intemperie: ha dejado de temblar, está muy confusa y apenas puede mantenerse en pie.',
       en: 'Someone has been out in the cold for hours: they have stopped shivering, are very confused and can barely stand.',
-      ca: 'Una persona fa hores que passa fred a la intempèrie: ha deixat de tremolar, està molt confusa i a penes es pot mantenir dreta.',
+      ca: 'Una persona fa hores que passa fred a la intempèrie: ha deixat de tremolar, està molt confusa i amb prou feines es pot mantenir dreta.',
     },
     opciones: [
       {
@@ -602,7 +602,7 @@ export const CASOS = [
       {
         texto: { es: 'Acercar la mano a una estufa para calentarla rápido', en: 'Hold your hand near a heater to warm it up quickly', ca: 'Acostar la mà a una estufa per escalfar-la ràpid' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'La piel congelada no siente bien el calor y puede quemarse sin darte cuenta con una fuente de calor directa.', en: 'Frostbitten skin doesn\'t sense heat well and can get burned without you noticing from a direct heat source.', ca: 'La pell congelada no sent bé la calor i es pot cremar sense adonar-te\'n amb una font de calor directa.' },
+        explicacion: { es: 'La piel congelada no siente bien el calor y puede quemarse sin darte cuenta con una fuente de calor directa.', en: 'Frostbitten skin doesn\'t sense heat well and can get burned without you noticing from a direct heat source.', ca: 'La pell congelada no sent bé la calor i es pot cremar sense que te n\'adonis amb una font de calor directa.' },
       },
     ],
   },
@@ -645,12 +645,12 @@ export const CASOS = [
         explicacion: { es: 'Dolor de cabeza, mareo y náuseas en toda la casa tras dormir con una caldera puede ser monóxido de carbono: hay que ventilar, salir y pedir ayuda.', en: 'Headache, dizziness and nausea throughout the house after sleeping with a boiler on can be carbon monoxide: ventilate, get out and call for help.', ca: 'Mal de cap, marejos i nàusees a tota la casa després de dormir amb una caldera pot ser monòxid de carboni: cal ventilar, sortir i demanar ajuda.' },
       },
       {
-        texto: { es: 'Tomar un analgésico para el dolor de cabeza y seguir con el día en casa', en: 'Take a painkiller for the headache and carry on with the day at home', ca: 'Prendre un analgèsic pel mal de cap i seguir el dia a casa' },
+        texto: { es: 'Tomar un analgésico para el dolor de cabeza y seguir con el día en casa', en: 'Take a painkiller for the headache and carry on with the day at home', ca: 'Prendre un analgèsic per al mal de cap i seguir el dia a casa' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Quedarse en un ambiente con posible monóxido de carbono mientras solo se trata el síntoma puede agravar la intoxicación.', en: 'Staying in an environment with possible carbon monoxide while only treating the symptom can worsen the poisoning.', ca: 'Quedar-se en un ambient amb possible monòxid de carboni mentre només es tracta el símptoma pot agreujar la intoxicació.' },
       },
       {
-        texto: { es: 'Abrir una ventana y esperar a ver si se pasa a lo largo del día', en: 'Open a window and wait to see if it passes over the day', ca: 'Obrir una finestra i esperar a veure si es passa al llarg del dia' },
+        texto: { es: 'Abrir una ventana y esperar a ver si se pasa a lo largo del día', en: 'Open a window and wait to see if it passes over the day', ca: 'Obrir una finestra i esperar a veure si passa al llarg del dia' },
         esCorrecta: false, esPeligrosa: false,
         explicacion: { es: 'Con sospecha de monóxido de carbono no basta con abrir una ventana: hay que salir de casa y pedir ayuda, no quedarse a esperar.', en: 'With suspected carbon monoxide, opening a window isn\'t enough: you need to leave the house and get help, not stay and wait.', ca: 'Amb sospita de monòxid de carboni no n\'hi ha prou amb obrir una finestra: cal sortir de casa i demanar ajuda, no quedar-se a esperar.' },
       },
@@ -661,7 +661,7 @@ export const CASOS = [
     situacion: {
       es: 'En una fiesta, un amigo ha bebido mucho y ya no responde bien: contesta a duras penas y parece muy adormilado.',
       en: 'At a party, a friend has had too much to drink and isn\'t responding well: he barely answers and seems very drowsy.',
-      ca: 'En una festa, un amic ha begut molt i ja no respon bé: contesta a penes i sembla molt adormit.',
+      ca: 'En una festa, un amic ha begut molt i ja no respon bé: gairebé no contesta i sembla molt adormit.',
     },
     opciones: [
       {
@@ -670,7 +670,7 @@ export const CASOS = [
         explicacion: { es: 'Si casi no responde, es una emergencia: puede dejar de respirar bien o ahogarse con su propio vómito. De lado y vigilado hasta que llegue la ayuda.', en: 'If he barely responds, it is an emergency: his breathing can fail or he can choke on his own vomit. On his side and watched until help arrives.', ca: 'Si gairebé no respon, és una emergència: pot deixar de respirar bé o ofegar-se amb el seu propi vòmit. De costat i vigilat fins que arribi l\'ajuda.' },
       },
       {
-        texto: { es: 'Dejarlo dormir solo en una habitación para que se le pase', en: 'Let him sleep it off alone in a room', ca: 'Deixar-lo dormir sol en una habitació perquè se li passi' },
+        texto: { es: 'Dejarlo dormir solo en una habitación para que se le pase', en: 'Let him sleep it off alone in a room', ca: 'Deixar-lo dormir sol en una habitació perquè li passi' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Dejarlo solo es peligroso: si vomita mientras duerme boca arriba puede ahogarse sin que nadie se dé cuenta.', en: 'Leaving him alone is dangerous: if he vomits while sleeping on his back, he could choke without anyone noticing.', ca: 'Deixar-lo sol és perillós: si vomita mentre dorm boca amunt es pot ofegar sense que ningú se n\'adoni.' },
       },
@@ -684,15 +684,15 @@ export const CASOS = [
   {
     id: 'ictus-fast',
     situacion: {
-      es: 'Tu padre, mientras habláis, se le cae de golpe media cara, no puede levantar un brazo, y las palabras le salen arrastradas y confusas.',
+      es: 'Mientras habláis, a tu padre se le cae de golpe media cara, no puede levantar un brazo y las palabras le salen arrastradas y confusas.',
       en: 'While talking with your father, one side of his face suddenly droops, he can\'t raise one arm, and his words come out slurred and confused.',
-      ca: 'El teu pare, mentre parleu, se li cau de cop mitja cara, no pot aixecar un braç, i les paraules li surten arrossegades i confuses.',
+      ca: 'Mentre parleu, al teu pare li cau de cop mitja cara, no pot aixecar un braç i les paraules li surten arrossegades i confuses.',
     },
     opciones: [
       {
         texto: { es: 'Llamar al 112 de inmediato y anotar la hora en que empezaron los síntomas', en: 'Call emergency services immediately and note the time the symptoms started', ca: 'Trucar al 112 de seguida i anotar l\'hora en què van començar els símptomes' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Cara caída, debilidad en un brazo y habla confusa son las señales FAST de un ictus: cada minuto cuenta, y saber la hora exacta ayuda al tratamiento.', en: 'Facial droop, arm weakness and slurred speech are the FAST signs of a stroke: every minute counts, and knowing the exact time helps treatment.', ca: 'Cara caiguda, debilitat en un braç i parla confusa són les senyals FAST d\'un ictus: cada minut compta, i saber l\'hora exacta ajuda al tractament.' },
+        explicacion: { es: 'Cara caída, debilidad en un brazo y habla confusa son las señales FAST de un ictus: cada minuto cuenta, y saber la hora exacta ayuda al tratamiento.', en: 'Facial droop, arm weakness and slurred speech are the FAST signs of a stroke: every minute counts, and knowing the exact time helps treatment.', ca: 'Cara caiguda, debilitat en un braç i parla confusa són els senyals FAST d\'un ictus: cada minut compta, i saber l\'hora exacta ajuda al tractament.' },
       },
       {
         texto: { es: 'Darle algo de comer con azúcar, seguro que es una bajada de tensión', en: 'Give him something sugary to eat, it\'s probably just low blood pressure', ca: 'Donar-li alguna cosa de menjar amb sucre, segur que és una baixada de tensió' },
@@ -700,7 +700,7 @@ export const CASOS = [
         explicacion: { es: 'No se le debe dar comida ni bebida: si es un ictus, puede tener dificultad para tragar y atragantarse, y se pierde tiempo crucial.', en: 'He shouldn\'t be given food or drink: if it\'s a stroke, he may have trouble swallowing and could choke, and crucial time is lost.', ca: 'No se li ha de donar menjar ni beure: si és un ictus, pot tenir dificultat per empassar i ennuegar-se, i es perd temps crucial.' },
       },
       {
-        texto: { es: 'Esperar a ver si se le pasa solo en un rato', en: 'Wait to see if it passes on its own in a while', ca: 'Esperar a veure si se li passa sol en una estona' },
+        texto: { es: 'Esperar a ver si se le pasa solo en un rato', en: 'Wait to see if it passes on its own in a while', ca: 'Esperar una estona a veure si li passa sol' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Ante un posible ictus, cada minuto sin tratamiento aumenta el daño cerebral: no se espera, se llama ya.', en: 'With a possible stroke, every minute without treatment increases brain damage: you don\'t wait, you call right away.', ca: 'Davant un possible ictus, cada minut sense tractament augmenta el dany cerebral: no s\'espera, es truca ja.' },
       },
@@ -726,7 +726,7 @@ export const CASOS = [
         explicacion: { es: 'Una crisis de ansiedad sin otras señales de alarma no suele necesitar ambulancia: primero se intenta calmar y guiar la respiración.', en: 'An anxiety attack without other warning signs usually doesn\'t need an ambulance: first try to calm him and guide his breathing.', ca: 'Una crisi d\'ansietat sense altres senyals d\'alarma no sol necessitar ambulància: primer s\'intenta calmar i guiar la respiració.' },
       },
       {
-        texto: { es: 'Decirle que se calme y dejarlo solo un rato para que se le pase', en: 'Tell him to calm down and leave him alone for a while', ca: 'Dir-li que es calmi i deixar-lo sol una estona perquè se li passi' },
+        texto: { es: 'Decirle que se calme y dejarlo solo un rato para que se le pase', en: 'Tell him to calm down and leave him alone for a while', ca: 'Dir-li que es calmi i deixar-lo sol una estona perquè li passi' },
         esCorrecta: false, esPeligrosa: false,
         explicacion: { es: 'Dejarlo solo no ayuda: acompañarlo y guiar la respiración es mucho más efectivo que decirle simplemente que se calme.', en: 'Leaving him alone doesn\'t help: staying with him and guiding his breathing is much more effective than just telling him to calm down.', ca: 'Deixar-lo sol no ajuda: acompanyar-lo i guiar la respiració és molt més efectiu que dir-li simplement que es calmi.' },
       },
@@ -737,7 +737,7 @@ export const CASOS = [
     situacion: {
       es: 'Un operario lleva casi una hora con una pierna atrapada bajo un mueble muy pesado. Está consciente, pero no puede moverla.',
       en: 'A worker has had one leg trapped under a very heavy piece of furniture for almost an hour. He\'s conscious, but can\'t move it.',
-      ca: 'Un operari porta gairebé una hora amb una cama atrapada sota un moble molt pesat. Està conscient, però no la pot moure.',
+      ca: 'Un operari fa gairebé una hora que té una cama atrapada sota un moble molt pesat. Està conscient, però no la pot moure.',
     },
     opciones: [
       {
@@ -773,7 +773,7 @@ export const CASOS = [
       {
         texto: { es: 'Echar alcohol o yodo directamente en la herida', en: 'Pour alcohol or iodine directly on the wound', ca: 'Tirar alcohol o iode directament a la ferida' },
         esCorrecta: false, esPeligrosa: false,
-        explicacion: { es: 'Los productos irritantes no son lo primero: lo prioritario es lavar bien con agua antes de aplicar cualquier otra cosa.', en: 'Irritant products aren\'t the first step: the priority is washing well with water before applying anything else.', ca: 'Els productes irritants no són el primer: el prioritari és rentar bé amb aigua abans d\'aplicar qualsevol altra cosa.' },
+        explicacion: { es: 'Los productos irritantes no son lo primero: lo prioritario es lavar bien con agua antes de aplicar cualquier otra cosa.', en: 'Irritant products aren\'t the first step: the priority is washing well with water before applying anything else.', ca: 'Els productes irritants no són el primer: la prioritat és rentar bé amb aigua abans d\'aplicar qualsevol altra cosa.' },
       },
       {
         texto: { es: 'No darle importancia, ya cicatrizará sola', en: 'Not worry about it, it\'ll heal on its own', ca: 'No donar-hi importància, ja cicatritzarà sola' },
@@ -787,7 +787,7 @@ export const CASOS = [
     situacion: {
       es: 'Un bebé de 2 meses tiene 38,2 °C de fiebre y está muy decaído, apenas reacciona.',
       en: 'A 2-month-old baby has a 38.2°C fever and is very listless, barely reacting.',
-      ca: 'Un nadó de 2 mesos té 38,2 °C de febre i està molt decaigut, a penes reacciona.',
+      ca: 'Un nadó de 2 mesos té 38,2 °C de febre i està molt decaigut, gairebé no reacciona.',
     },
     opciones: [
       {
@@ -798,12 +798,12 @@ export const CASOS = [
       {
         texto: { es: 'Darle un antitérmico y esperar a ver cómo sigue mañana', en: 'Give him a fever reducer and see how he is tomorrow', ca: 'Donar-li un antitèrmic i esperar a veure com segueix demà' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'En un bebé tan pequeño, la fiebre con decaimiento no se maneja solo con antitérmico en casa: hace falta que lo valore un médico ya.', en: 'In such a young baby, fever with listlessness isn\'t managed with just a fever reducer at home: he needs to be seen by a doctor now.', ca: 'En un nadó tan petit, la febre amb decaïment no es maneja només amb antitèrmic a casa: cal que el valori un metge ja.' },
+        explicacion: { es: 'En un bebé tan pequeño, la fiebre con decaimiento no se maneja solo con antitérmico en casa: hace falta que lo valore un médico ya.', en: 'In such a young baby, fever with listlessness isn\'t managed with just a fever reducer at home: he needs to be seen by a doctor now.', ca: 'En un nadó tan petit, la febre amb decaïment no es tracta només amb un antitèrmic a casa: cal que el valori un metge ja.' },
       },
       {
         texto: { es: 'Bañarlo en agua muy fría para bajarle la temperatura rápido', en: 'Bathe him in very cold water to bring his temperature down fast', ca: 'Banyar-lo en aigua molt freda per baixar-li la temperatura ràpid' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'El agua muy fría puede provocarle escalofríos y que suba de nuevo la temperatura interna, además de no ser lo prioritario ahora mismo.', en: 'Very cold water can cause shivering and make his internal temperature rise again, and it\'s not the priority right now anyway.', ca: 'L\'aigua molt freda li pot provocar calfreds i que pugi de nou la temperatura interna, a més de no ser el prioritari ara mateix.' },
+        explicacion: { es: 'El agua muy fría puede provocarle escalofríos y que suba de nuevo la temperatura interna, además de no ser lo prioritario ahora mismo.', en: 'Very cold water can cause shivering and make his internal temperature rise again, and it\'s not the priority right now anyway.', ca: 'L\'aigua molt freda li pot provocar calfreds i que pugi de nou la temperatura interna, a més de no ser la prioritat ara mateix.' },
       },
     ],
   },
@@ -813,16 +813,16 @@ export const CASOS = [
     situacion: {
       es: 'Corriendo una carrera popular en un día caluroso, te empiezan a dar calambres fuertes en las piernas.',
       en: 'Running a race on a hot day, you start getting strong cramps in your legs.',
-      ca: 'Corrent una cursa popular en un dia calorós, et comencen a fer rampes fortes a les cames.',
+      ca: 'Corrent una cursa popular en un dia calorós, et comencen a agafar rampes fortes a les cames.',
     },
     opciones: [
       {
         texto: { es: 'Parar, descansar a la sombra y beber agua o una bebida con electrolitos', en: 'Stop, rest in the shade and drink water or a drink with electrolytes', ca: 'Parar, descansar a l\'ombra i beure aigua o una beguda amb electròlits' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Los calambres por calor se deben a la pérdida de líquidos y sales al sudar: parar, descansar e hidratarse es lo correcto.', en: 'Heat cramps are caused by fluid and salt loss from sweating: stopping, resting and rehydrating is the right response.', ca: 'Les rampes per calor es deuen a la pèrdua de líquids i sals en suar: parar, descansar i hidratar-se és el correcte.' },
+        explicacion: { es: 'Los calambres por calor se deben a la pérdida de líquidos y sales al sudar: parar, descansar e hidratarse es lo correcto.', en: 'Heat cramps are caused by fluid and salt loss from sweating: stopping, resting and rehydrating is the right response.', ca: 'Les rampes per calor es deuen a la pèrdua de líquids i sals en suar: parar, descansar i hidratar-se és el que cal fer.' },
       },
       {
-        texto: { es: 'Seguir corriendo, ya se pasará el calambre solo', en: 'Keep running, the cramp will pass on its own', ca: 'Seguir corrent, ja se li passarà la rampa sola' },
+        texto: { es: 'Seguir corriendo, ya se pasará el calambre solo', en: 'Keep running, the cramp will pass on its own', ca: 'Seguir corrent, ja et passarà la rampa sola' },
         esCorrecta: false, esPeligrosa: false,
         explicacion: { es: 'Seguir esforzándote con calambres por calor puede llevar a un cuadro más grave, como un agotamiento por calor.', en: 'Continuing to push through heat cramps can lead to a more serious condition, like heat exhaustion.', ca: 'Seguir esforçant-te amb rampes per calor pot portar a un quadre més greu, com un esgotament per calor.' },
       },
@@ -847,9 +847,9 @@ export const CASOS = [
         explicacion: { es: 'El humo tóxico sube con el calor: el aire más respirable está cerca del suelo, así que hay que agacharse para salir.', en: 'Toxic smoke rises with the heat: the most breathable air is near the ground, so you need to crouch down to get out.', ca: 'El fum tòxic puja amb la calor: l\'aire més respirable és a prop del terra, així que cal ajupir-se per sortir.' },
       },
       {
-        texto: { es: 'Usar el ascensor para bajar cuanto antes', en: 'Use the elevator to get down as fast as possible', ca: 'Fer servir l\'ascensor per baixar com abans millor' },
+        texto: { es: 'Usar el ascensor para bajar cuanto antes', en: 'Use the elevator to get down as fast as possible', ca: 'Fer servir l\'ascensor per baixar com més aviat millor' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'El hueco del ascensor se llena de humo y puede fallar durante un incendio: nunca se usa, siempre las escaleras.', en: 'The elevator shaft fills with smoke and can fail during a fire: never use it, always take the stairs.', ca: 'El buit de l\'ascensor s\'omple de fum i pot fallar durant un incendi: mai s\'utilitza, sempre les escales.' },
+        explicacion: { es: 'El hueco del ascensor se llena de humo y puede fallar durante un incendio: nunca se usa, siempre las escaleras.', en: 'The elevator shaft fills with smoke and can fail during a fire: never use it, always take the stairs.', ca: 'El buit de l\'ascensor s\'omple de fum i pot fallar durant un incendi: no s\'utilitza mai, sempre les escales.' },
       },
       {
         texto: { es: 'Caminar erguido y deprisa hacia la salida para llegar antes', en: 'Walk upright and fast toward the exit to get there sooner', ca: 'Caminar dret i de pressa cap a la sortida per arribar abans' },
@@ -904,7 +904,7 @@ export const CASOS = [
       {
         texto: { es: 'Provocarle el vómito para que la expulse', en: 'Induce vomiting to get it out', ca: 'Provocar-li el vòmit perquè l\'expulsi' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Provocar el vómito puede hacer que la pila dañe el esófago al subir: nunca se hace, hay que ir a urgencias.', en: 'Inducing vomiting can make the battery damage the esophagus on the way up: never do this, go to the ER instead.', ca: 'Provocar el vòmit pot fer que la pila malmeti l\'esòfag en pujar: mai es fa, cal anar a urgències.' },
+        explicacion: { es: 'Provocar el vómito puede hacer que la pila dañe el esófago al subir: nunca se hace, hay que ir a urgencias.', en: 'Inducing vomiting can make the battery damage the esophagus on the way up: never do this, go to the ER instead.', ca: 'Provocar el vòmit pot fer que la pila malmeti l\'esòfag en pujar: no es fa mai, cal anar a urgències.' },
       },
     ],
   },
@@ -938,7 +938,7 @@ export const CASOS = [
     situacion: {
       es: 'Nadando en el mar, sientes un escozor fuerte al rozar una medusa. Se te queda una marca roja en la piel.',
       en: 'Swimming in the sea, you feel a sharp sting after brushing against a jellyfish. A red mark is left on your skin.',
-      ca: 'Nadant al mar, sents un escalfament fort en fregar una medusa. Et queda una marca vermella a la pell.',
+      ca: 'Nadant al mar, sents una coïssor forta en fregar una medusa. Et queda una marca vermella a la pell.',
     },
     opciones: [
       {
@@ -977,7 +977,7 @@ export const CASOS = [
         explicacion: { es: 'Con una obstrucción total, esperar sin actuar es muy peligroso: hay que intentar desobstruirse uno mismo mientras se pueda.', en: 'With total obstruction, waiting without acting is very dangerous: you should try to clear it yourself while you still can.', ca: 'Amb una obstrucció total, esperar sense actuar és molt perillós: cal intentar desobstruir-se un mateix mentre es pugui.' },
       },
       {
-        texto: { es: 'Beber agua para intentar que el bocado baje', en: 'Drink water to try to wash the food down', ca: 'Beure aigua per intentar que la mossegada baixi' },
+        texto: { es: 'Beber agua para intentar que el bocado baje', en: 'Drink water to try to wash the food down', ca: 'Beure aigua per intentar que el mos baixi' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Con la vía aérea bloqueada, beber agua no ayuda a que baje el objeto y puede empeorar la obstrucción.', en: 'With the airway blocked, drinking water doesn\'t help move the object down and can worsen the obstruction.', ca: 'Amb la via aèria bloquejada, beure aigua no ajuda que baixi l\'objecte i pot empitjorar l\'obstrucció.' },
       },
@@ -999,7 +999,7 @@ export const CASOS = [
       {
         texto: { es: 'Presionar el ojo con la mano para calmar el dolor', en: 'Press on the eye with your hand to ease the pain', ca: 'Prémer l\'ull amb la mà per calmar el dolor' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Presionar un ojo golpeado puede agravar una lesión interna: nunca se presiona directamente sobre el globo ocular.', en: 'Pressing on an injured eye can worsen an internal injury: never press directly on the eyeball.', ca: 'Prémer un ull colpejat pot agreujar una lesió interna: mai es pressiona directament sobre el globus ocular.' },
+        explicacion: { es: 'Presionar un ojo golpeado puede agravar una lesión interna: nunca se presiona directamente sobre el globo ocular.', en: 'Pressing on an injured eye can worsen an internal injury: never press directly on the eyeball.', ca: 'Prémer un ull colpejat pot agreujar una lesió interna: no es pressiona mai directament sobre el globus ocular.' },
       },
       {
         texto: { es: 'Lavarte el ojo con agua abundante', en: 'Rinse your eye with plenty of water', ca: 'Rentar-te l\'ull amb aigua abundant' },
@@ -1012,15 +1012,15 @@ export const CASOS = [
     id: 'alergia-leve',
     ambiguo: true,
     situacion: {
-      es: 'Después de comer algo nuevo, te salen unas ronchas rojas que pican en el brazo, pero respiras con normalidad y no te hincha la cara.',
+      es: 'Después de comer algo nuevo, te salen unas ronchas rojas que pican en el brazo, pero respiras con normalidad y no se te hincha la cara.',
       en: 'After eating something new, you get some itchy red hives on your arm, but you\'re breathing normally and your face isn\'t swelling.',
-      ca: 'Després de menjar alguna cosa nova, et surten unes rovellons vermells que piquen al braç, però respires amb normalitat i no se t\'infla la cara.',
+      ca: 'Després de menjar alguna cosa nova, et surten unes taques vermelles i inflades que piquen al braç, però respires amb normalitat i no se t\'infla la cara.',
     },
     opciones: [
       {
         texto: { es: 'Observarte, tomar un antihistamínico si lo tienes y vigilar si aparecen más síntomas', en: 'Watch yourself, take an antihistamine if you have one, and monitor for more symptoms', ca: 'Observar-te, prendre un antihistamínic si en tens i vigilar si apareixen més símptomes' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Ronchas leves sin dificultad para respirar ni hinchazón en la cara no son anafilaxia: se puede tratar con antihistamínico y vigilar la evolución.', en: 'Mild hives without breathing trouble or facial swelling aren\'t anaphylaxis: it can be treated with an antihistamine while watching how it develops.', ca: 'Rovellons lleus sense dificultat per respirar ni inflor a la cara no són anafilaxi: es pot tractar amb antihistamínic i vigilar l\'evolució.' },
+        explicacion: { es: 'Ronchas leves sin dificultad para respirar ni hinchazón en la cara no son anafilaxia: se puede tratar con antihistamínico y vigilar la evolución.', en: 'Mild hives without breathing trouble or facial swelling aren\'t anaphylaxis: it can be treated with an antihistamine while watching how it develops.', ca: 'Unes taques lleus sense dificultat per respirar ni inflor a la cara no són anafilaxi: es pot tractar amb antihistamínic i vigilar l\'evolució.' },
       },
       {
         texto: { es: 'Llamar al 112 de inmediato como si fuera una anafilaxia', en: 'Call emergency services immediately as if it were anaphylaxis', ca: 'Trucar al 112 de seguida com si fos una anafilaxi' },
@@ -1028,7 +1028,7 @@ export const CASOS = [
         explicacion: { es: 'Sin dificultad para respirar ni hinchazón facial, no hace falta tratarlo como una emergencia; sí hay que vigilar por si los síntomas evolucionan.', en: 'Without breathing trouble or facial swelling, it doesn\'t need to be treated as an emergency; you should still watch in case symptoms progress.', ca: 'Sense dificultat per respirar ni inflor facial, no cal tractar-ho com una emergència; sí que cal vigilar per si els símptomes evolucionen.' },
       },
       {
-        texto: { es: 'No hacer nada, seguro que se pasa solo sin más', en: 'Do nothing, it\'ll surely pass on its own', ca: 'No fer res, segur que es passa sol sense més' },
+        texto: { es: 'No hacer nada, seguro que se pasa solo sin más', en: 'Do nothing, it\'ll surely pass on its own', ca: 'No fer res, segur que passa sol' },
         esCorrecta: false, esPeligrosa: false,
         explicacion: { es: 'Aunque sea leve, conviene vigilar por si la reacción avanza hacia dificultad para respirar o hinchazón, señales de que sí sería una emergencia.', en: 'Even if mild, you should watch in case the reaction progresses to breathing trouble or swelling, signs that it would become an emergency.', ca: 'Encara que sigui lleu, convé vigilar per si la reacció avança cap a dificultat per respirar o inflor, senyals que sí que seria una emergència.' },
       },
@@ -1050,7 +1050,7 @@ export const CASOS = [
       {
         texto: { es: 'Dejarla boca arriba y limpiarle la boca con los dedos', en: 'Leave her on her back and clean her mouth out with your fingers', ca: 'Deixar-la boca amunt i netejar-li la boca amb els dits' },
         esCorrecta: false, esPeligrosa: true,
-        explicacion: { es: 'Boca arriba, el vómito puede bajar directamente hacia los pulmones antes de que te dé tiempo a limpiar nada: lo urgente es girarla.', en: 'On her back, vomit can go straight down toward the lungs before you have time to clean anything: the urgent thing is to roll her over.', ca: 'Boca amunt, el vòmit pot baixar directament cap als pulmons abans que tinguis temps de netejar res: l\'urgent és girar-la.' },
+        explicacion: { es: 'Boca arriba, el vómito puede bajar directamente hacia los pulmones antes de que te dé tiempo a limpiar nada: lo urgente es girarla.', en: 'On her back, vomit can go straight down toward the lungs before you have time to clean anything: the urgent thing is to roll her over.', ca: 'Boca amunt, el vòmit pot baixar directament cap als pulmons abans que tinguis temps de netejar res: el que urgeix és girar-la.' },
       },
       {
         texto: { es: 'Incorporarla y sentarla para que no se atragante', en: 'Sit her up so she doesn\'t choke', ca: 'Incorporar-la i asseure-la perquè no s\'ennuegui' },
@@ -1064,13 +1064,13 @@ export const CASOS = [
     situacion: {
       es: 'Tras tomar un medicamento nuevo, te salen ronchas por todo el cuerpo y notas la garganta un poco rara, aunque respiras bien.',
       en: 'After taking a new medication, hives break out all over your body and your throat feels a bit odd, though you\'re breathing fine.',
-      ca: 'Després de prendre un medicament nou, et surten rovellons per tot el cos i notes la gola una mica estranya, encara que respires bé.',
+      ca: 'Després de prendre un medicament nou, et surten taques inflades per tot el cos i notes la gola una mica estranya, encara que respires bé.',
     },
     opciones: [
       {
         texto: { es: 'No tomar más y llamar al 112, aunque de momento respires bien', en: 'Stop taking it and call emergency services, even though you can breathe fine for now', ca: 'No prendre\'n més i trucar al 112, encara que de moment respiris bé' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Ronchas por todo el cuerpo y una sensación rara en la garganta pueden ser el principio de una reacción alérgica grave, que empeora en minutos: no se espera a que cueste respirar.', en: 'Hives all over the body and an odd feeling in the throat can be the start of a severe allergic reaction, which gets worse within minutes: you don\'t wait until breathing becomes hard.', ca: 'Rovellons per tot el cos i una sensació estranya a la gola poden ser el principi d\'una reacció al·lèrgica greu, que empitjora en minuts: no s\'espera que costi respirar.' },
+        explicacion: { es: 'Ronchas por todo el cuerpo y una sensación rara en la garganta pueden ser el principio de una reacción alérgica grave, que empeora en minutos: no se espera a que cueste respirar.', en: 'Hives all over the body and an odd feeling in the throat can be the start of a severe allergic reaction, which gets worse within minutes: you don\'t wait until breathing becomes hard.', ca: 'Taques inflades per tot el cos i una sensació estranya a la gola poden ser el principi d\'una reacció al·lèrgica greu, que empitjora en minuts: no s\'espera que costi respirar.' },
       },
       {
         texto: { es: 'Tomar otra dosis por si el cuerpo se acostumbra', en: 'Take another dose in case the body gets used to it', ca: 'Prendre una altra dosi per si el cos s\'hi acostuma' },
@@ -1099,7 +1099,7 @@ export const CASOS = [
         explicacion: { es: 'El protocolo básico para un esguince leve es reposo, hielo, compresión y elevación: reduce la hinchazón y el dolor.', en: 'The basic protocol for a mild sprain is rest, ice, compression and elevation: it reduces swelling and pain.', ca: 'El protocol bàsic per a un esquinç lleu és repòs, gel, compressió i elevació: redueix la inflor i el dolor.' },
       },
       {
-        texto: { es: 'Seguir jugando, el calentamiento hará que se pase', en: 'Keep playing, staying warmed up will make it go away', ca: 'Seguir jugant, l\'escalfament farà que se li passi' },
+        texto: { es: 'Seguir jugando, en caliente se te pasará', en: 'Keep playing, staying warmed up will make it go away', ca: 'Seguir jugant, en calent ja et passarà' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Seguir forzando un tobillo torcido puede empeorar la lesión de los ligamentos.', en: 'Continuing to push a twisted ankle can worsen the ligament injury.', ca: 'Seguir forçant un turmell girat pot empitjorar la lesió dels lligaments.' },
       },
@@ -1167,7 +1167,7 @@ export const CASOS = [
     situacion: {
       es: 'De excursión, rozas sin querer una ortiga y te queda la piel roja, con picor y pequeñas ronchas en el brazo.',
       en: 'On a hike, you accidentally brush against a nettle and your skin turns red, itchy, with small welts on your arm.',
-      ca: 'D\'excursió, fregues sense voler una ortiga i et queda la pell vermella, amb picor i petits rovellons al braç.',
+      ca: 'D\'excursió, fregues sense voler una ortiga i et queda la pell vermella, amb picor i petits grans al braç.',
     },
     opciones: [
       {

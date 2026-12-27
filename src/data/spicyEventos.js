@@ -269,7 +269,7 @@ export const EVENTOS = [
     texto: {
       es: 'Sale el videojuego del año: {hoy} de lanzamiento. Todos tus amigos ya lo tienen y juegan juntos cada tarde. Dicen que "seguro que baja pronto"… pero eso nunca se sabe.',
       en: 'The game of the year is out: {hoy} at launch. All your friends have it and play together every evening. They say "it\'ll surely drop soon"… but you never know that.',
-      ca: 'Surt el videojoc de l\'any: {hoy} de llançament. Tots els teus amics ja el tenen i juguen junts cada tarda. Diuen que "segur que baixa aviat"… però això mai se sap.',
+      ca: 'Surt el videojoc de l\'any: {hoy} de llançament. Tots els teus amics ja el tenen i juguen junts cada tarda. Diuen que "segur que baixa aviat"… però això no se sap mai.',
     },
     opciones: [
       {
@@ -461,7 +461,7 @@ export const EVENTOS = [
       return {
         es: `Llevas unos años trabajando y ves el techo: sin más formación, no pasarás de ahí. Con {precio} y un año de esfuerzo puedes hacer ${f.es}. Y hay más de un camino: subir en lo que ya haces, reciclarte hacia otro trabajo mejor, o formarte para montar algo tuyo el día de mañana. Nadie garantiza nada — pero cada puerta lleva a un sitio distinto.`,
         en: `You've worked a few years and you can see the ceiling: without more training, you won't get past it. With {precio} and a year of effort you can do ${f.en}. And there's more than one road: climb in what you already do, retrain for a better job, or train to run something of your own someday. Nobody guarantees anything — but each door leads somewhere different.`,
-        ca: `Portes uns anys treballant i veus el sostre: sense més formació, no passaràs d'aquí. Amb {precio} i un any d'esforç pots fer ${f.ca}. I hi ha més d'un camí: pujar en el que ja fas, reciclar-te cap a una altra feina millor, o formar-te per muntar alguna cosa teva el dia de demà. Ningú et garanteix res — però cada porta porta a un lloc diferent.`,
+        ca: `Fa uns anys que treballes i veus el sostre: sense més formació, no passaràs d'aquí. Amb {precio} i un any d'esforç pots fer ${f.ca}. I hi ha més d'un camí: pujar en el que ja fas, reciclar-te cap a una altra feina millor, o formar-te per muntar alguna cosa teva el dia de demà. Ningú et garanteix res — però cada porta porta a un lloc diferent.`,
       }
     },
     senales: ['iliquido'],
@@ -875,7 +875,7 @@ export const EVENTOS = [
         id: 'ok',
         texto: { es: 'Sonreír y guardarlo de recuerdo', en: 'Smile and keep it as a memento', ca: 'Somriure i guardar-lo de record' },
         aplicar: (p, ctx) => {
-          ctx.autopsia({ tipo: 'neutra', titulo: { es: 'El cromo de la infancia', en: 'The childhood card', ca: 'El cromo de la infància' }, senales: [], texto: { es: '7 de cada 10 objetos "de coleccionista" nunca se revalorizan. Comprar cosas esperando que suban de precio es especular, no ahorrar — está bien saberlo desde niño.', en: '7 in 10 "collector" items never gain value. Buying things hoping they\'ll appreciate is speculating, not saving — good to learn as a kid.', ca: '7 de cada 10 objectes "de col·leccionista" mai es revaloritzen. Comprar coses esperant que pugin de preu és especular, no estalviar — està bé saber-ho des de petit.' } })
+          ctx.autopsia({ tipo: 'neutra', titulo: { es: 'El cromo de la infancia', en: 'The childhood card', ca: 'El cromo de la infància' }, senales: [], texto: { es: '7 de cada 10 objetos "de coleccionista" nunca se revalorizan. Comprar cosas esperando que suban de precio es especular, no ahorrar — está bien saberlo desde niño.', en: '7 in 10 "collector" items never gain value. Buying things hoping they\'ll appreciate is speculating, not saving — good to learn as a kid.', ca: '7 de cada 10 objectes "de col·leccionista" no es revaloritzen mai. Comprar coses esperant que pugin de preu és especular, no estalviar — està bé saber-ho des de petit.' } })
           return { nota: { es: 'Nostalgia: gratis. Lección sobre especular: pagada hace años, a precio de niño.', en: 'Nostalgia: free. Lesson on speculation: paid years ago, at kid prices.', ca: 'Nostàlgia: gratis. Lliçó sobre especular: pagada fa anys, a preu de nen.' } }
         },
       },

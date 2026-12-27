@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async'
+import { materiaEnIdioma } from '../lib/materiaEnIdioma'
 
 const BASE_URL = 'https://www.tuthor.es'
 
@@ -70,7 +71,7 @@ export default function QuizSchema({ name, description, path, lang = 'es', subje
     // que no traían ninguna. Declarar algo que el propio HTML desmiente es
     // justo lo que hace desconfiar a un validador de datos estructurados.
     'numberOfQuestions': kind === 'Quiz' ? questions?.length : undefined,
-    'about': subject ? { '@type': 'Thing', 'name': subject } : undefined,
+    'about': subject ? { '@type': 'Thing', 'name': materiaEnIdioma(subject, inLang) } : undefined,
     // `teaches` es la propiedad de schema.org para "qué se aprende usando
     // esto". Importa sobre todo en los ejercicios VISUALES (portero,
     // trayectoria, geomapa…), donde el enunciado es un dibujo y no se puede

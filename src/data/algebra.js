@@ -39,7 +39,7 @@ const TODAS = [
       ca: ['Sí', 'No', 'Només si x > 0', 'Depèn'],
     },
     0, '✅',
-    { es: '4·3 − 1 = 12 − 1 = 11 ✓. Sí es solución.', en: '4·3 − 1 = 12 − 1 = 11 ✓. Yes it is.', ca: '4·3 − 1 = 12 − 1 = 11 ✓. Sí és solució.' }
+    { es: '4·3 − 1 = 12 − 1 = 11 ✓. Sí es solución.', en: '4·3 − 1 = 12 − 1 = 11 ✓. Yes it is.', ca: '4·3 − 1 = 12 − 1 = 11 ✓. Sí que és solució.' }
   ),
   q('al-06', 'eso',
     { es: 'Resuelve: 2(x + 3) = 14', en: 'Solve: 2(x + 3) = 14', ca: 'Resol: 2(x + 3) = 14' },
