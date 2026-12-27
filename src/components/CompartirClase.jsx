@@ -3,7 +3,8 @@
 // en otra web y el directo con código. Nació al ver en Analytics que dos
 // colegios ya pegaban enlaces a mano en Google Classroom y en su aula virtual.
 // `ruta` (con su idioma) cuando se envía otra página: desde la ficha de un
-// juego se envía el juego, no la ficha.
+// juego se envía el juego, no la ficha. De la página abierta se envía también el
+// tema que lleve en la dirección: es otro examen.
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -11,16 +12,18 @@ import { trackEvent } from '../lib/analytics'
 import { idDeRuta } from '../lib/descubre'
 import { examenDeReto } from '../data/retosExamenes'
 import { codigoInsertar, sePuedeInsertar, WEB } from '../lib/insertado'
+import { soloTema } from '../lib/temaEnDireccion'
 
 export default function CompartirClase({ ruta }) {
   const { tr, localPath } = useLang()
-  const { pathname } = useLocation()
-  const destino = ruta ?? pathname
+  const { pathname, search } = useLocation()
+  const pagina = ruta ?? pathname
+  const destino = ruta ?? pathname + soloTema(search)
   const url = WEB + destino
   const [copiado, setCopiado] = useState(null) // 'enlace' | 'codigo'
   const [qr, setQr] = useState(null)
   const [codigo, setCodigo] = useState(null)
-  const examen = examenDeReto(idDeRuta(destino))
+  const examen = examenDeReto(idDeRuta(pagina))
 
   // En Analytics: cuántas veces y por qué vía se comparte (evento estándar «share»)
   const cuenta = method => trackEvent('share', { method, content_type: 'clase', item_id: destino })

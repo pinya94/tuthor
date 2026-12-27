@@ -59,7 +59,8 @@ describe('el tiro siempre se puede contestar', () => {
     cada((n, dif) => {
       const y = n.fn(GOAL_X)
       const esperado = String(Math.round(y * 1e6) / 1e6).replace('-', '−')
-      expect(n.explanation.es, `${dif}: ${n.label} vale ${y}`).toContain(` = ${esperado} →`)
+      expect(n.explanation.en, `${dif}: ${n.label} vale ${y}`).toContain(` = ${esperado} →`)
+      expect(n.explanation.es, `${dif}: ${n.label} vale ${y}`).toContain(` = ${esperado.replace('.', ',')} →`)
     })
   })
 

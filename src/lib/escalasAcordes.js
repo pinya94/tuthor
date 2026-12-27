@@ -12,6 +12,8 @@
 //   acorde     marcar la tercera y la quinta del acorde
 //   clasifica  intervalos escritos (Do–Mi) a sus cajas (3ª mayor, 5ª justa…)
 
+import { cuantos } from './numeros'
+
 export const tx = (o, l) => o[l] ?? o.es
 const s = (l, es, en, ca) => ({ es, en, ca })[l] ?? es
 
@@ -184,7 +186,7 @@ export const listaNotas = (ns, l) => ns.map(n => nombre(n, l)).join(' – ')
 // ── Textos ────────────────────────────────────────────────────────────────
 export function enunciado(r, l) {
   const raiz = nombre(r.raiz ?? r.items?.[0].raiz, l)
-  if (r.tipo === 'intervalo') return s(l, `Toca la nota que está una ${nombreIntervalo(r.intervalo, l)} por encima de ${raiz}`, `Play the note a ${nombreIntervalo(r.intervalo, l)} above ${raiz}`, `Toca la nota que és una ${nombreIntervalo(r.intervalo, l)} per sobre de ${raiz}`)
+  if (r.tipo === 'intervalo') return s(l, `Toca la nota que está una ${nombreIntervalo(r.intervalo, l)} por encima de ${raiz}`, `Play the note ${/^a/.test(nombreIntervalo(r.intervalo, l)) ? 'an' : 'a'} ${nombreIntervalo(r.intervalo, l)} above ${raiz}`, `Toca la nota que és una ${nombreIntervalo(r.intervalo, l)} per sobre de ${raiz}`)
   if (r.tipo === 'escala') return s(l, `Marca la escala de ${raiz} ${tx(ESCALAS[r.modo].nombre, l)}`, `Mark the ${raiz} ${tx(ESCALAS[r.modo].nombre, l)} scale`, `Marca l’escala de ${raiz} ${tx(ESCALAS[r.modo].nombre, l)}`)
   if (r.tipo === 'acorde') return s(l, `Marca el acorde de ${raiz} ${tx(ACORDES[r.clase].nombre, l)}`, `Mark the ${raiz} ${tx(ACORDES[r.clase].nombre, l)} chord`, `Marca l’acord de ${raiz} ${tx(ACORDES[r.clase].nombre, l)}`)
   return s(l, '¿Qué intervalo es cada uno?', 'Which interval is each one?', 'Quin interval és cadascun?')
@@ -194,9 +196,9 @@ export function explicacion(r, l) {
   if (r.tipo === 'intervalo') {
     const [num, , st] = INTERVALOS[r.intervalo]
     return s(l,
-      `De ${nombre(r.raiz, l)} a ${nombre(r.meta, l)}: ${num} notas contando las dos y ${st} semitonos.`,
-      `From ${nombre(r.raiz, l)} to ${nombre(r.meta, l)}: ${num} letter names counting both, and ${st} semitones.`,
-      `De ${nombre(r.raiz, l)} a ${nombre(r.meta, l)}: ${num} notes comptant les dues i ${st} semitons.`)
+      `De ${nombre(r.raiz, l)} a ${nombre(r.meta, l)}: ${num} notas contando las dos y ${cuantos(st, 'semitono', 'semitonos')}.`,
+      `From ${nombre(r.raiz, l)} to ${nombre(r.meta, l)}: ${num} letter names counting both, and ${cuantos(st, 'semitone', 'semitones')}.`,
+      `De ${nombre(r.raiz, l)} a ${nombre(r.meta, l)}: ${num} notes comptant les dues i ${cuantos(st, 'semitò', 'semitons')}.`)
   }
   if (r.tipo === 'escala') {
     const patron = r.modo === 'mayor' ? s(l, 'tono, tono, semitono, tono, tono, tono, semitono', 'tone, tone, semitone, tone, tone, tone, semitone', 'to, to, semitò, to, to, to, semitò') : s(l, 'tono, semitono, tono, tono, semitono, tono, tono', 'tone, semitone, tone, tone, semitone, tone, tone', 'to, semitò, to, to, semitò, to, to')

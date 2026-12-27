@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
+import { miles } from '../lib/numeros'
+import { conTema } from '../lib/temaEnDireccion'
+import { temaPedido } from '../lib/topicCatalog'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe from '../components/ExamenEscribe'
 import PageMeta from '../components/PageMeta'
@@ -51,7 +54,7 @@ function generarPistas(pais, lang) {
 
   const obligatorias = shuffle([
     { texto: ca ? `Hemisferi ${hemi}` : en ? `${hemi} hemisphere` : `Hemisferio ${hemi}`, tipo: 'obligatoria' },
-    { texto: ca ? `Té ${masArea ? 'més' : 'menys'} de ${areaRef.toLocaleString()} km²` : en ? `${masArea ? 'More' : 'Less'} than ${areaRef.toLocaleString()} km²` : `Tiene ${masArea ? 'más' : 'menos'} de ${areaRef.toLocaleString()} km²`, tipo: 'obligatoria' },
+    { texto: ca ? `Té ${masArea ? 'més' : 'menys'} de ${miles(areaRef, lang)} km²` : en ? `${masArea ? 'More' : 'Less'} than ${miles(areaRef, lang)} km²` : `Tiene ${masArea ? 'más' : 'menos'} de ${miles(areaRef, lang)} km²`, tipo: 'obligatoria' },
     { texto: ca ? `Té ${masPob ? 'més' : 'menys'} de ${(pobRef / 1000000).toFixed(0)}M d'habitants` : en ? `${masPob ? 'More' : 'Less'} than ${(pobRef / 1000000).toFixed(0)}M inhabitants` : `Tiene ${masPob ? 'más' : 'menos'} de ${(pobRef / 1000000).toFixed(0)}M habitantes`, tipo: 'obligatoria' },
     { texto: ca
       ? (pais.guerras === 'ambas' ? 'Va participar en ambdues guerres mundials' : pais.guerras === 'I' ? 'Va participar en la I Guerra Mundial' : pais.guerras === 'II' ? 'Va participar en la II Guerra Mundial' : 'No va participar en cap guerra mundial')
@@ -81,8 +84,8 @@ export default function GeoRushExamen() {
   const navigate = useNavigate()
   const { tr } = useLang()
   const [intento, setIntento] = useState(1)
-  const region = location.state?.region
-  if (paisesDe(region).length >= TOTAL) return <GeoRushPartida key={`${region}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
+  const { tema: region } = temaPedido(location.search, 'geografia', 'pistas')
+  if (region) return <GeoRushPartida key={`${region}-${intento}`} region={region} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de países por pistas — GeoRush', en: 'Guess the country from clues — GeoRush exam', ca: 'Examen de països per pistes — GeoRush' })}
@@ -92,7 +95,7 @@ export default function GeoRushExamen() {
         titulo={{ es: 'Adivina el país por pistas', en: 'Guess the country from clues', ca: 'Endevina el país per pistes' }}
         intro={{ es: 'Elige un continente para empezar', en: 'Choose a continent to start', ca: 'Tria un continent per començar' }}
         opciones={REGIONES.filter(r => paisesDe(r.id).length >= TOTAL).map(r => ({ ...r, sub: { es: paisesDe(r.id).length + ' países', en: paisesDe(r.id).length + ' countries', ca: paisesDe(r.id).length + ' països' } }))}
-        onElegir={r => navigate(location.pathname, { state: { ...location.state, region: r.id, titulo: tr(r.label) } })}
+        onElegir={r => navigate(conTema(location.pathname, r.id), { state: location.state })}
         parrafos={[
           { es: 'Cada pregunta es un país escondido. Primero salen pistas de razonar —en qué hemisferio está, si tiene más o menos habitantes o kilómetros cuadrados que una cifra de referencia, si participó en las guerras mundiales— y, si no lo sabes, se destapan otras más concretas: una montaña, un río, su idioma o algo por lo que es famoso. Cuantas menos pistas necesites, mejor.',
             en: 'Each question is a hidden country. First come clues to reason with — which hemisphere it is in, whether it has more or fewer inhabitants or square kilometres than a reference figure, whether it fought in the world wars — and if you do not know, more specific ones are revealed: a mountain, a river, its language or something it is famous for. The fewer clues you need, the better.',
@@ -105,15 +108,16 @@ export default function GeoRushExamen() {
   )
 }
 
-function GeoRushPartida({ onRepetir }) {
+function GeoRushPartida({ region, onRepetir }) {
   const { lang, tr, localPath, lt } = useLang()
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
-  const { region, titulo, backPath } = state
+  const backPath = state?.backPath
   const [pistasDe] = useState(() => new Map(shuffle(paisesDe(region)).slice(0, TOTAL).map(p => [p, generarPistas(p, lang)])))
   const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
-  const otroContinente = () => navigate(pathname, { state: { ...state, region: undefined } })
-  const lugar = titulo || tr(REGIONES.find(r => r.id === region).label)
+  const otroContinente = () => navigate(pathname, { state })
+  const volver = localPath(backPath ?? `/estudiar/geografia/${region}`)
+  const lugar = tr(REGIONES.find(r => r.id === region).label)
 
   return (
     <ExamenEscribe id="geografia-examen" tema={region} emoji="🌍"
@@ -129,7 +133,7 @@ function GeoRushPartida({ onRepetir }) {
       onRepetir={onRepetir}
       acciones={[
         { label: tr({ es: 'Cambiar de continente', en: 'Change continent', ca: 'Canviar de continent' }), onClick: otroContinente },
-        { label: <DondeVuelve to={localPath(backPath ?? '/estudiar/geografia')} />, to: localPath(backPath ?? '/estudiar/geografia') },
+        { label: <DondeVuelve to={volver} />, to: volver },
       ]} />
   )
 }

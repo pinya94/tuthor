@@ -200,7 +200,7 @@ export function explicacion(r) {
   if (r.tipo === 'empareja') return r.ejemplos.map(i => `«${EJEMPLOS[i].marca.slice(0, 3).join(' … ')}»: ${FIGURAS[EJEMPLOS[i].fig].nombre.toLowerCase()}`).join(' · ') + '.'
   const e = ejemplo(r)
   const f = FIGURAS[e.fig]
-  const tambien = e.tambien.length ? ` Este texto también tiene ${e.tambien.map(x => FIGURAS[x].nombre.toLowerCase()).join(' y ')}.` : ''
+  const tambien = e.tambien.length ? ` Este texto también tiene ${new Intl.ListFormat('es').format(e.tambien.map(x => FIGURAS[x].nombre.toLowerCase()))}.` : ''
   return `${f.nombre}: ${f.def} Aquí, en «${e.marca.join(' … ')}».${tambien}`
 }
 

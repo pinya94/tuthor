@@ -46,23 +46,24 @@ export const CONTINENTES = {
   'África': { es: 'África', en: 'Africa', ca: 'Àfrica' },
 }
 
-// Los datos de Tuthor tienen nombre en castellano y en inglés; en catalán se usa
-// el castellano, que para nombres de país coincide casi siempre.
-export const nombrePais = (g, l = 'es') => (g.pais ? (l === 'en' ? g.pais.nombreEn ?? g.pais.nombre : g.pais.nombre) : g.nombreMapa)
-export const capitalPais = (g, l = 'es') => (g.pais ? (l === 'en' ? g.pais.capitalEn ?? g.pais.capital : g.pais.capital) : null)
+// Los datos de Tuthor llevan el nombre en los tres idiomas (nombreEn y nombreCa,
+// solo si cambian)
+const enIdioma = (p, campo, l) => p[campo + { es: '', en: 'En', ca: 'Ca' }[l]] ?? p[campo]
+export const nombrePais = (g, l = 'es') => (g.pais ? enIdioma(g.pais, 'nombre', l) : g.nombreMapa)
+export const capitalPais = (g, l = 'es') => (g.pais ? enIdioma(g.pais, 'capital', l) : null)
 
 // Qué país hay en un punto [lon, lat], o null si es mar.
 export const paisEn = (lon, lat) => PAISES_GLOBO.find(g => geoContains(g.feature, [lon, lat])) ?? null
 
 const sinTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// Búsqueda por nombre sin tildes, en castellano o en inglés: primero los que
+// Búsqueda por nombre sin tildes, en cualquiera de los tres idiomas: primero los que
 // empiezan por lo escrito, luego los que lo contienen.
 export function buscarPaises(texto, max = 6) {
   const t = sinTildes(String(texto ?? '').trim())
   if (!t) return []
   const puntos = g => {
-    const nombres = [g.pais?.nombre, g.pais?.nombreEn, g.nombreMapa].filter(Boolean).map(sinTildes)
+    const nombres = [g.pais?.nombre, g.pais?.nombreEn, g.pais?.nombreCa, g.nombreMapa].filter(Boolean).map(sinTildes)
     if (nombres.some(n => n.startsWith(t))) return 2
     if (nombres.some(n => n.includes(t))) return 1
     return 0

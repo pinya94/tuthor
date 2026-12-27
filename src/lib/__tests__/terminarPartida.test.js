@@ -11,9 +11,13 @@ describe('terminar la partida sin perder los puntos', () => {
     expect(conMarcador.filter(f => !leer(f).includes('onTerminar='))).toEqual([])
   })
   it('¿Quién es quién? guarda al llegar al final, no dentro del reloj', () => {
-    // Dentro del intervalo `puntos` valía siempre 0 y la partida no se guardaba
+    // Dentro del intervalo `puntos` valía siempre 0 y la partida no se guardaba.
+    // Ahora el reloj es el de useRitmoPartida, que llama al `onFin` del último render
     const t = leer('QuienEsQuien.jsx')
     expect(t.match(/saveActivity\(/g)).toHaveLength(1)
-    expect(t).toMatch(/if \(fase !== 'fin' \|\| puntos <= 0[\s\S]{0,140}saveActivity\(/)
+    expect(t).not.toContain('setInterval')
+    expect(t).toMatch(/onFin: \(\{ jugadoSeg \}\) => \{[\s\S]{0,80}puntos <= 0[\s\S]{0,40}saveActivity\(/)
+    const hook = fs.readFileSync(new URL('../useRitmoPartida.js', import.meta.url), 'utf8')
+    expect(hook).toContain('useEffect(() => { cb.current = { onSiguiente, onFin } })')
   })
 })

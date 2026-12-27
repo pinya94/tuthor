@@ -2,6 +2,9 @@
 // dientes de verdad y un radio proporcional a ellos, así «la pequeña va más
 // rápida» se ve. La motriz gira desde el principio (para que se vea el
 // sentido); al corregir giran todas, cada una a su velocidad y en su sentido.
+import { useLang } from '../../context/LangContext'
+import { decimal } from '../../lib/numeros'
+
 const K = 2.15          // radio por diente
 const ALTO_DIENTE = 6
 const GIRO = 480        // segundos por vuelta a 1 rpm: 60 rpm → 8 s por vuelta
@@ -43,6 +46,7 @@ const COLORES = ['#94a3b8', '#60a5fa', '#a78bfa', '#34d399', '#f472b6', '#fbbf24
 // alumno ha puesto en cada rueda (una flecha, un número). amarilla: la rueda
 // de la pregunta (-1, ninguna). etiqueta: el rótulo de encima de la amarilla.
 export default function TrenEngranajes({ ronda, revelado, t, onRueda, marcas = {}, amarilla, etiqueta }) {
+  const { lang } = useLang()
   const { tren } = ronda
   const pos = posiciones(tren)
   const xs = pos.map((p, i) => [p.x - radio(tren[i].z) - 8, p.x + radio(tren[i].z) + 8]).flat()
@@ -87,7 +91,7 @@ export default function TrenEngranajes({ ronda, revelado, t, onRueda, marcas = {
       ))}
       {/* La motriz se rotula fuera del dibujo (PreguntaEngranajes); aquí, la de la pregunta */}
       {ultima >= 0 && <text x={pos[ultima].x} y={pos[ultima].y - radio(tren[ultima].z) - 10} fontSize="14" fontWeight="900" fill="#facc15" textAnchor="middle">
-        {etiqueta ?? (revelado ? `${tren[ultima].sentido === 1 ? '↻' : '↺'} ${Math.round(tren[ultima].rpm * 100) / 100} rpm` : '?')}
+        {etiqueta ?? (revelado ? `${tren[ultima].sentido === 1 ? '↻' : '↺'} ${decimal(tren[ultima].rpm, lang)} rpm` : '?')}
       </text>}
     </svg>
   )

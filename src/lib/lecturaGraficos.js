@@ -75,7 +75,7 @@ export const CONTEXTOS = {
     magnitud: { es: 'grados', en: 'degrees', ca: 'graus' },
     ejeX: { es: 'Mes', en: 'Month', ca: 'Mes' },
     unidad: { es: '°C', en: '°C', ca: '°C' },
-    etiquetas: (_, n) => MESES.slice(0, n),
+    etiquetas: (_, n, lang) => tr3(MESES, lang).slice(0, n),
   },
   visitas: {
     id: 'visitas', emoji: '🌐', grafico: 'barras', escala: 100, decimales: 0,
@@ -84,7 +84,7 @@ export const CONTEXTOS = {
     magnitud: { es: 'visitas', en: 'visits', ca: 'visites' },
     ejeX: { es: 'Mes', en: 'Month', ca: 'Mes' },
     unidad: { es: '', en: '', ca: '' },
-    etiquetas: (_, n) => MESES.slice(0, n),
+    etiquetas: (_, n, lang) => tr3(MESES, lang).slice(0, n),
   },
   vivienda: {
     id: 'vivienda', emoji: '🏠', grafico: 'linea', escala: 1000, decimales: 0,
@@ -102,7 +102,7 @@ export const CONTEXTOS = {
     magnitud: { es: 'usuarios', en: 'users', ca: 'usuaris' },
     ejeX: { es: 'Mes', en: 'Month', ca: 'Mes' },
     unidad: { es: '', en: '', ca: '' },
-    etiquetas: (_, n) => MESES.slice(0, n),
+    etiquetas: (_, n, lang) => tr3(MESES, lang).slice(0, n),
   },
   biblioteca: {
     id: 'biblioteca', emoji: '📚', grafico: 'barras', escala: 10, decimales: 0,
@@ -111,7 +111,7 @@ export const CONTEXTOS = {
     magnitud: { es: 'libros prestados', en: 'books lent', ca: 'llibres prestats' },
     ejeX: { es: 'Mes', en: 'Month', ca: 'Mes' },
     unidad: { es: '', en: '', ca: '' },
-    etiquetas: (_, n) => MESES.slice(0, n),
+    etiquetas: (_, n, lang) => tr3(MESES, lang).slice(0, n),
   },
   luz: {
     id: 'luz', emoji: '💡', grafico: 'barras', escala: 100, decimales: 0,
@@ -120,7 +120,7 @@ export const CONTEXTOS = {
     magnitud: { es: 'kilovatios hora', en: 'kilowatt hours', ca: 'quilowatts hora' },
     ejeX: { es: 'Mes', en: 'Month', ca: 'Mes' },
     unidad: { es: 'kWh', en: 'kWh', ca: 'kWh' },
-    etiquetas: (_, n) => MESES.slice(0, n),
+    etiquetas: (_, n, lang) => tr3(MESES, lang).slice(0, n),
   },
   residuos: {
     id: 'residuos', emoji: '♻️', grafico: 'barras', escala: 1, decimales: 0,
@@ -135,7 +135,11 @@ export const CONTEXTOS = {
 
 export const CONTEXTO_IDS = Object.keys(CONTEXTOS)
 
-const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+const MESES = {
+  es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ca: ['Gen', 'Febr', 'Març', 'Abr', 'Maig', 'Juny', 'Jul', 'Ag', 'Set', 'Oct', 'Nov', 'Des'],
+}
 
 export const RANGOS = {
   facil:   { n: 5, series: 1, ruido: 0,  ejeTruncado: false, tipos: ['tendencia', 'maximo', 'minimo', 'comparar-puntos'] },
@@ -282,6 +286,7 @@ export function generarDatos(dif, formaPedida = null, { pasos = [4, 9], techo = 
 // más puntos, sino que la respuesta no esté dibujada y haya que sacarla
 // relacionando dos cosas. Y trae de propina la trampa buena: el año de más
 // ingresos casi nunca es el de más beneficio.
+// `positivo` y `negativo`, en inglés, sin conjugar: van detrás de «did it…»
 export const PARES = {
   empresa: {
     id: 'empresa', emoji: '💶', escala: 1000, unidad: { es: '€', en: '€', ca: '€' },
@@ -291,8 +296,8 @@ export const PARES = {
     b: { es: 'Gastos', en: 'Costs', ca: 'Despeses' },
     derivada: { es: 'beneficio', en: 'profit', ca: 'benefici' },
     genero: 'm',
-    positivo: { es: 'ganó dinero', en: 'made money', ca: 'va guanyar diners' },
-    negativo: { es: 'tuvo pérdidas', en: 'made a loss', ca: 'va tenir pèrdues' },
+    positivo: { es: 'ganó dinero', en: 'make money', ca: 'va guanyar diners' },
+    negativo: { es: 'tuvo pérdidas', en: 'make a loss', ca: 'va tenir pèrdues' },
     ejeX: 'año',
   },
   demografia: {
@@ -303,8 +308,8 @@ export const PARES = {
     b: { es: 'Defunciones', en: 'Deaths', ca: 'Defuncions' },
     derivada: { es: 'crecimiento vegetativo', en: 'natural growth', ca: 'creixement vegetatiu' },
     genero: 'm',
-    positivo: { es: 'ganó población', en: 'gained people', ca: 'va guanyar població' },
-    negativo: { es: 'perdió población', en: 'lost people', ca: 'va perdre població' },
+    positivo: { es: 'ganó población', en: 'gain people', ca: 'va guanyar població' },
+    negativo: { es: 'perdió población', en: 'lose people', ca: 'va perdre població' },
     ejeX: 'año',
   },
   comercio: {
@@ -315,8 +320,8 @@ export const PARES = {
     b: { es: 'Importaciones', en: 'Imports', ca: 'Importacions' },
     derivada: { es: 'saldo comercial', en: 'trade balance', ca: 'saldo comercial' },
     genero: 'm',
-    positivo: { es: 'vendió más de lo que compró', en: 'sold more than it bought', ca: 'va vendre més del que va comprar' },
-    negativo: { es: 'compró más de lo que vendió', en: 'bought more than it sold', ca: 'va comprar més del que va vendre' },
+    positivo: { es: 'vendió más de lo que compró', en: 'sell more than it bought', ca: 'va vendre més del que va comprar' },
+    negativo: { es: 'compró más de lo que vendió', en: 'buy more than it sold', ca: 'va comprar més del que va vendre' },
     ejeX: 'año',
   },
   embalse: {
@@ -327,8 +332,8 @@ export const PARES = {
     b: { es: 'Agua consumida', en: 'Water used', ca: 'Aigua consumida' },
     derivada: { es: 'balance de agua', en: 'water balance', ca: "balanç d'aigua" },
     genero: 'm',
-    positivo: { es: 'el embalse subió', en: 'the reservoir rose', ca: "l'embassament va pujar" },
-    negativo: { es: 'el embalse bajó', en: 'the reservoir fell', ca: "l'embassament va baixar" },
+    positivo: { es: 'el embalse subió', en: 'rise', ca: "l'embassament va pujar" },
+    negativo: { es: 'el embalse bajó', en: 'fall', ca: "l'embassament va baixar" },
     ejeX: 'año',
   },
   energia: {
@@ -339,8 +344,8 @@ export const PARES = {
     b: { es: 'Energía consumida', en: 'Energy used', ca: 'Energia consumida' },
     derivada: { es: 'balance energético', en: 'energy balance', ca: 'balanç energètic' },
     genero: 'm',
-    positivo: { es: 'produjo más de lo que gastó', en: 'produced more than it used', ca: 'va produir més del que va gastar' },
-    negativo: { es: 'gastó más de lo que produjo', en: 'used more than it produced', ca: 'va gastar més del que va produir' },
+    positivo: { es: 'produjo más de lo que gastó', en: 'produce more than it used', ca: 'va produir més del que va gastar' },
+    negativo: { es: 'gastó más de lo que produjo', en: 'use more than it produced', ca: 'va gastar més del que va produir' },
     ejeX: 'año',
   },
   migracion: {
@@ -351,8 +356,8 @@ export const PARES = {
     b: { es: 'Salidas', en: 'Departures', ca: 'Sortides' },
     derivada: { es: 'saldo migratorio', en: 'migration balance', ca: 'saldo migratori' },
     genero: 'm',
-    positivo: { es: 'ganó habitantes', en: 'gained residents', ca: 'va guanyar habitants' },
-    negativo: { es: 'perdió habitantes', en: 'lost residents', ca: 'va perdre habitants' },
+    positivo: { es: 'ganó habitantes', en: 'gain residents', ca: 'va guanyar habitants' },
+    negativo: { es: 'perdió habitantes', en: 'lose residents', ca: 'va perdre habitants' },
     ejeX: 'año',
   },
   club: {
@@ -363,8 +368,8 @@ export const PARES = {
     b: { es: 'Bajas', en: 'Left', ca: 'Baixes' },
     derivada: { es: 'variación de socios', en: 'net change in members', ca: 'variació de socis' },
     genero: 'f',
-    positivo: { es: 'ganó socios', en: 'gained members', ca: 'va guanyar socis' },
-    negativo: { es: 'perdió socios', en: 'lost members', ca: 'va perdre socis' },
+    positivo: { es: 'ganó socios', en: 'gain members', ca: 'va guanyar socis' },
+    negativo: { es: 'perdió socios', en: 'lose members', ca: 'va perdre socis' },
     ejeX: 'año',
   },
 }
@@ -515,6 +520,12 @@ const RESP_TENDENCIA = {
 
 const tr3 = (o, lang) => o?.[lang] ?? o?.es ?? ''
 
+// «Sem. 1», «Sem. 2»…: las etiquetas del eje que son un número de orden
+const numera = texto => (n, lang) => Array.from({ length: n }, (_, i) => tr3(texto, lang).replace('#', i + 1))
+
+// Un valor con su unidad, en singular si es uno solo: «1 gol», «3 goles»
+const conUnidad = (v, serie, lang) => `${v} ${tr3((v === 1 && serie.uno) || serie.unidad, lang)}`.trim()
+
 // Formatea un valor con su escala y unidad: 45 → "45.000 hab." o "23 °C".
 export function formatear(v, ctx, lang = 'es') {
   const n = v * ctx.escala
@@ -547,7 +558,11 @@ function distractores(correcta, candidatos, n = 3) {
 // gráfico y pasa a ser una cuenta a mano, que ya tiene su propio juego.
 const MAX_RECORRIDO = 8
 
-const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+const DIAS_SEMANA = {
+  es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  ca: ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'],
+}
 
 // Ningún sujeto puede decir CUÁNTOS valores hay ("en cinco partidos"): el
 // número de barras lo decide el nivel del examen —5 en fácil, 7 en difícil— y
@@ -564,11 +579,11 @@ export const SERIES_MEDIDA = {
     rango: [3, 9],
   },
   goles: {
-    id: 'goles', emoji: '⚽', escala: 1, unidad: { es: 'goles', en: 'goals', ca: 'gols' },
+    id: 'goles', emoji: '⚽', escala: 1, unidad: { es: 'goles', en: 'goals', ca: 'gols' }, uno: { es: 'gol', en: 'goal', ca: 'gol' },
     materia: { es: 'Estadística', en: 'Statistics', ca: 'Estadística' },
     sujeto: { es: 'los goles de un equipo en cada partido', en: "a team's goals in each match", ca: "els gols d'un equip en cada partit" },
     corto: { es: 'goles', en: 'goals', ca: 'gols' },
-    etiquetas: n => Array.from({ length: n }, (_, i) => `P${i + 1}`),
+    etiquetas: numera({ es: 'P#', en: 'M#', ca: 'P#' }),
     rango: [0, 6],
   },
   estudio: {
@@ -576,15 +591,15 @@ export const SERIES_MEDIDA = {
     materia: { es: 'Estadística', en: 'Statistics', ca: 'Estadística' },
     sujeto: { es: 'las horas que estudió cada día de la semana', en: 'the hours studied each weekday', ca: 'les hores que va estudiar cada dia de la setmana' },
     corto: { es: 'horas', en: 'hours', ca: 'hores' },
-    etiquetas: n => DIAS_SEMANA.slice(0, n),
+    etiquetas: (n, lang) => tr3(DIAS_SEMANA, lang).slice(0, n),
     rango: [1, 7],
   },
   libros: {
-    id: 'libros', emoji: '📚', escala: 1, unidad: { es: 'libros', en: 'books', ca: 'llibres' },
+    id: 'libros', emoji: '📚', escala: 1, unidad: { es: 'libros', en: 'books', ca: 'llibres' }, uno: { es: 'libro', en: 'book', ca: 'llibre' },
     materia: { es: 'Lengua', en: 'Language', ca: 'Llengua' },
     sujeto: { es: 'los libros que leyó cada mes', en: 'the books read each month', ca: 'els llibres que va llegir cada mes' },
     corto: { es: 'libros', en: 'books', ca: 'llibres' },
-    etiquetas: n => MESES.slice(0, n),
+    etiquetas: (n, lang) => tr3(MESES, lang).slice(0, n),
     rango: [0, 7],
   },
   // Tres contextos más, con el eje x de tres clases distintas (días, semanas,
@@ -595,7 +610,7 @@ export const SERIES_MEDIDA = {
     materia: { es: 'Ciencias', en: 'Science', ca: 'Ciències' },
     sujeto: { es: 'la temperatura máxima de cada día', en: 'the highest temperature each day', ca: 'la temperatura màxima de cada dia' },
     corto: { es: 'grados', en: 'degrees', ca: 'graus' },
-    etiquetas: n => DIAS_SEMANA.slice(0, n),
+    etiquetas: (n, lang) => tr3(DIAS_SEMANA, lang).slice(0, n),
     rango: [12, 30],
   },
   reciclaje: {
@@ -603,11 +618,11 @@ export const SERIES_MEDIDA = {
     materia: { es: 'Ciencias', en: 'Science', ca: 'Ciències' },
     sujeto: { es: 'los kilos de papel que recicló la clase cada semana', en: 'the kilos of paper the class recycled each week', ca: 'els quilos de paper que va reciclar la classe cada setmana' },
     corto: { es: 'kilos', en: 'kilos', ca: 'quilos' },
-    etiquetas: n => Array.from({ length: n }, (_, i) => 'Sem. ' + (i + 1)),
+    etiquetas: numera({ es: 'Sem. #', en: 'Wk #', ca: 'Set. #' }),
     rango: [4, 18],
   },
   arboles: {
-    id: 'arboles', emoji: '🌳', escala: 1, unidad: { es: 'árboles', en: 'trees', ca: 'arbres' },
+    id: 'arboles', emoji: '🌳', escala: 1, unidad: { es: 'árboles', en: 'trees', ca: 'arbres' }, uno: { es: 'árbol', en: 'tree', ca: 'arbre' },
     materia: { es: 'Ciencias', en: 'Science', ca: 'Ciències' },
     sujeto: { es: 'los árboles que plantó el pueblo cada año', en: 'the trees the town planted each year', ca: 'els arbres que va plantar el poble cada any' },
     corto: { es: 'árboles', en: 'trees', ca: 'arbres' },
@@ -615,11 +630,11 @@ export const SERIES_MEDIDA = {
     rango: [2, 16],
   },
   lluvia: {
-    id: 'lluvia', emoji: '🌧️', escala: 1, unidad: { es: 'días', en: 'days', ca: 'dies' },
+    id: 'lluvia', emoji: '🌧️', escala: 1, unidad: { es: 'días', en: 'days', ca: 'dies' }, uno: { es: 'día', en: 'day', ca: 'dia' },
     materia: { es: 'Geografía', en: 'Geography', ca: 'Geografia' },
     sujeto: { es: 'los días de lluvia de cada mes', en: 'the rainy days each month', ca: 'els dies de pluja de cada mes' },
     corto: { es: 'días', en: 'days', ca: 'dies' },
-    etiquetas: n => MESES.slice(0, n),
+    etiquetas: (n, lang) => tr3(MESES, lang).slice(0, n),
     rango: [2, 14],
   },
 }
@@ -683,9 +698,9 @@ const T_MEDIDA = {
 
 function preguntaDeMedida(dif, lang) {
   const { serie, valores, media, mediana } = generarMedida(dif.nMedida ?? 5)
-  const etiquetas = serie.etiquetas(valores.length)
+  const etiquetas = serie.etiquetas(valores.length, lang)
   const tipo = pick(dif.tiposMedida)
-  const pregunta = tr3(T_MEDIDA[tipo], lang).replace('{sujeto}', tr3(serie.sujeto, lang))
+  const pregunta = tr3(T_MEDIDA[tipo], lang).replace('{sujeto}', tr3(serie.sujeto, lang)).replace(' de els ', ' dels ')
   const base = {
     contexto: serie, etiquetas, valores, segunda: null, tipo, familia: 'medida',
     grafico: 'barras', ejeTruncado: false, etiquetarValores: true, leyenda: null,
@@ -706,7 +721,7 @@ function preguntaDeMedida(dif, lang) {
   // el error del tema, así que la otra medida siempre está entre las opciones.
   const correcta = tipo === 'media' ? media : mediana
   const otra = tipo === 'media' ? mediana : media
-  const con = v => `${v}${tr3(serie.unidad, lang) ? ' ' + tr3(serie.unidad, lang) : ''}`
+  const con = v => conUnidad(v, serie, lang)
   // Pool ancho a propósito: con pocos candidatos dos coinciden (la otra
   // medida puede ser justo correcta+1) y la pregunta sale con tres opciones.
   const otros = [otra, correcta + 1, correcta - 1, correcta + 2, correcta - 2,
@@ -729,7 +744,7 @@ export const DUELOS = {
     b: { es: 'Iván', en: 'Ivan', ca: 'Ivan' },
     que: { es: 'nota media', en: 'average mark', ca: 'nota mitjana' },
     calculable: true,
-    etiquetas: n => Array.from({ length: n }, (_, i) => `${i + 1}ª ev.`),
+    etiquetas: numera({ es: '#ª ev.', en: 'Term #', ca: '#a av.' }),
     rango: [3, 10],
   },
   tienda: {
@@ -740,18 +755,18 @@ export const DUELOS = {
     b: { es: 'Tienda Sur', en: 'South Shop', ca: 'Botiga Sud' },
     que: { es: 'media de ventas', en: 'average sales', ca: 'mitjana de vendes' },
     calculable: false,
-    etiquetas: n => Array.from({ length: n }, (_, i) => `T${i + 1}`),
+    etiquetas: numera({ es: 'T#', en: 'Q#', ca: 'T#' }),
     rango: [10, 60],
   },
   equipos: {
-    id: 'equipos', emoji: '⚽', unidad: { es: 'goles', en: 'goals', ca: 'gols' },
+    id: 'equipos', emoji: '⚽', unidad: { es: 'goles', en: 'goals', ca: 'gols' }, uno: { es: 'gol', en: 'goal', ca: 'gol' },
     materia: { es: 'Estadística', en: 'Statistics', ca: 'Estadística' },
     sujeto: { es: 'los goles de dos equipos', en: "two teams' goals", ca: "els gols de dos equips" },
     a: { es: 'Los Lobos', en: 'The Wolves', ca: 'Els Llops' },
     b: { es: 'Las Águilas', en: 'The Eagles', ca: 'Les Àligues' },
     que: { es: 'media de goles', en: 'average goals', ca: 'mitjana de gols' },
     calculable: true,
-    etiquetas: n => Array.from({ length: n }, (_, i) => `Jorn. ${i + 1}`),
+    etiquetas: numera({ es: 'Jorn. #', en: 'Round #', ca: 'Jorn. #' }),
     rango: [0, 8],
   },
   cafeterias: {
@@ -762,7 +777,7 @@ export const DUELOS = {
     b: { es: 'Café Estación', en: 'Station Café', ca: 'Cafè Estació' },
     que: { es: 'media de clientes', en: 'average customers', ca: 'mitjana de clients' },
     calculable: false,
-    etiquetas: n => Array.from({ length: n }, (_, i) => `Sem. ${i + 1}`),
+    etiquetas: numera({ es: 'Sem. #', en: 'Wk #', ca: 'Set. #' }),
     rango: [15, 55],
   },
   atletas: {
@@ -773,7 +788,7 @@ export const DUELOS = {
     b: { es: 'Bruno', en: 'Bruno', ca: 'Bruno' },
     que: { es: 'media de puntos', en: 'average points', ca: 'mitjana de punts' },
     calculable: true,
-    etiquetas: n => Array.from({ length: n }, (_, i) => `Prueba ${i + 1}`),
+    etiquetas: numera({ es: 'Prueba #', en: 'Event #', ca: 'Prova #' }),
     rango: [7, 19],
   },
 }
@@ -838,7 +853,7 @@ function preguntaDeGrupos(dif, lang) {
   const nombreA = tr3(duelo.a, lang)
   const nombreB = tr3(duelo.b, lang)
   const base = {
-    contexto: duelo, etiquetas: duelo.etiquetas(n), valores: a, segunda: b, tipo, familia: 'grupos',
+    contexto: duelo, etiquetas: duelo.etiquetas(n, lang), valores: a, segunda: b, tipo, familia: 'grupos',
     grafico: 'barras', ejeTruncado: false, etiquetarValores: true, leyenda: [nombreA, nombreB],
   }
   const q = extra => tr3(T_GRUPOS[tipo], lang)
@@ -857,7 +872,7 @@ function preguntaDeGrupos(dif, lang) {
   const deA = Math.random() < 0.5
   const media = deA ? mediaA : mediaB
   const otra = deA ? mediaB : mediaA
-  const con = v => `${v}${tr3(duelo.unidad, lang) ? ' ' + tr3(duelo.unidad, lang) : ''}`
+  const con = v => conUnidad(v, duelo, lang)
   const serie = deA ? a : b
   const otros = [otra, media + 1, media - 1, media + 2, media - 2,
     Math.max(...serie), Math.min(...serie), media + 3].filter(v => v >= 0).map(con)
@@ -890,7 +905,7 @@ export const COMPETICIONES = {
     aFavor: { es: 'Goles a favor', en: 'Goals for', ca: 'Gols a favor' },
     enContra: { es: 'Goles en contra', en: 'Goals against', ca: 'Gols en contra' },
     diferencia: { es: 'diferencia de goles', en: 'goal difference', ca: 'diferència de gols' },
-    nombres: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'],
+    nombres: { es: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'] },
   },
   torneo: {
     id: 'torneo', emoji: '🏫',
@@ -900,7 +915,7 @@ export const COMPETICIONES = {
     aFavor: { es: 'Puntos a favor', en: 'Points for', ca: 'Punts a favor' },
     enContra: { es: 'Puntos en contra', en: 'Points against', ca: 'Punts en contra' },
     diferencia: { es: 'diferencia de puntos', en: 'points difference', ca: 'diferència de punts' },
-    nombres: ['1º A', '1º B', '2º A', '2º B', '3º A'],
+    nombres: { es: ['1º A', '1º B', '2º A', '2º B', '3º A'], en: ['1A', '1B', '2A', '2B', '3A'], ca: ['1r A', '1r B', '2n A', '2n B', '3r A'] },
   },
   ciencias: {
     id: 'ciencias', emoji: '🔬',
@@ -910,7 +925,11 @@ export const COMPETICIONES = {
     aFavor: { es: 'Aciertos', en: 'Correct', ca: 'Encerts' },
     enContra: { es: 'Fallos', en: 'Wrong', ca: 'Errors' },
     diferencia: { es: 'diferencia entre aciertos y fallos', en: 'difference between correct and wrong', ca: "diferència entre encerts i errors" },
-    nombres: ['Grupo Azul', 'Grupo Verde', 'Grupo Rojo', 'Grupo Amarillo', 'Grupo Naranja'],
+    nombres: {
+      es: ['Grupo Azul', 'Grupo Verde', 'Grupo Rojo', 'Grupo Amarillo', 'Grupo Naranja'],
+      en: ['Blue Group', 'Green Group', 'Red Group', 'Yellow Group', 'Orange Group'],
+      ca: ['Grup Blau', 'Grup Verd', 'Grup Vermell', 'Grup Groc', 'Grup Taronja'],
+    },
   },
 }
 export const COMPETICION_IDS = Object.keys(COMPETICIONES)
@@ -918,10 +937,11 @@ export const COMPETICION_IDS = Object.keys(COMPETICIONES)
 // Cuatro filas, y las DOS PRIMERAS empatadas a puntos con diferencias
 // distintas: si no empatara nadie, el desempate sobraría y la pregunta se
 // contestaría mirando una sola columna. El empate es el ejercicio.
-function generarTabla(nFilas = 4) {
+function generarTabla(nFilas, lang) {
   const comp = COMPETICIONES[pick(COMPETICION_IDS)]
-  const n = Math.min(Math.max(3, nFilas), comp.nombres.length)
-  const nombres = shuffle(comp.nombres).slice(0, n)
+  const todos = tr3(comp.nombres, lang)
+  const n = Math.min(Math.max(3, nFilas), todos.length)
+  const nombres = shuffle(todos).slice(0, n)
   const puntosTope = rng(9, 16)
 
   for (let intento = 0; intento < 60; intento++) {
@@ -970,7 +990,7 @@ const T_TABLA = {
 }
 
 function preguntaDeTabla(dif, lang) {
-  const { comp, filas } = generarTabla(dif.nFilas ?? 4)
+  const { comp, filas } = generarTabla(dif.nFilas ?? 4, lang)
   const tipo = pick(dif.tiposTabla)
   const nombres = filas.map(f => f.nombre)
   const base = {
@@ -981,6 +1001,7 @@ function preguntaDeTabla(dif, lang) {
   const q = extra => tr3(T_TABLA[tipo], lang)
     .replace('{diferencia}', tr3(comp.diferencia, lang))
     .replace('{quien}', extra?.quien ?? '')
+    .replace(' de Grup', ' del Grup')
 
   if (tipo === 'tabla-ganador') {
     // Los dos primeros van empatados a puntos por construcción.
@@ -1106,7 +1127,7 @@ export function generarPregunta(dif, lang = 'es', ctxId = null) {
   const { tendencia, valores, segunda } = generarDatos(dif, pick(FORMAS_PARA[tipoPedido] ?? SORTEO_TENDENCIA), ctx)
   const n = valores.length
   const añoBase = rng(2010, 2018)
-  const etiquetas = ctx.etiquetas(Array.from({ length: n }, (_, i) => String(añoBase + i)), n)
+  const etiquetas = ctx.etiquetas(Array.from({ length: n }, (_, i) => String(añoBase + i)), n, lang)
 
   // Una serie ESTABLE es plana, y sobre una recta horizontal casi ninguna
   // pregunta tiene una respuesta única: el máximo empata con el mínimo, el

@@ -7,7 +7,7 @@
 //   escuelas  tocar un filósofo y luego su corriente
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import { filosofo, enunciado, explicacion, fechas, tx, textoItem, CORRIENTES } from '../../lib/quienLoPenso'
+import { filosofo, enunciado, explicacion, fechas, nombreCorto, tx, textoItem, CORRIENTES } from '../../lib/quienLoPenso'
 
 const COLORES = ['bg-sky-500', 'bg-fuchsia-500', 'bg-amber-500', 'bg-emerald-500']
 const TRAMOS = [
@@ -36,7 +36,7 @@ function Tiempo({ ids, tr, l }) {
         return (
           <g key={id}>
             <circle cx={x} cy="52" r="5" fill="#4ADE80" />
-            <text x={x} y={k % 2 ? 40 : 24} textAnchor="middle" fontSize="9" fontWeight="800" fill="#E2E8F0">{tx(f.nombre, l).split(' ')[0]}</text>
+            <text x={x} y={k % 2 ? 40 : 24} textAnchor="middle" fontSize="9" fontWeight="800" fill="#E2E8F0">{nombreCorto(f, l)}</text>
           </g>
         )
       })}

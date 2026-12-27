@@ -14,9 +14,11 @@
 // Solo casos indiscutibles en ESO: fuera los semimetales en los compuestos y
 // el AlCl₃ (con mucho carácter covalente).
 
+import { contrae } from './numeros'
+
 const T = (es, en, ca) => ({ es, en, ca })
-const tx = (o, l) => o[l] ?? o.es
-const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
+const tx = (o, l) => contrae(o[l] ?? o.es, l)
+const s = (l, es, en, ca) => contrae(l === 'en' ? en : l === 'ca' ? ca : es, l)
 
 // tipo: m (metal), n (no metal), s (semimetal), g (gas noble).
 // col: columna en la mini-tabla (0-10). carga: ion habitual. enlaces: covalentes.
@@ -297,9 +299,9 @@ export function explicacion(r, l) {
     case 'ionico': {
       const cm = ELEMENTOS[r.metal].carga, cn = ELEMENTOS[r.nometal].carga
       return s(l,
-        `El ${nombre(r.metal, l).toLowerCase()} es un metal: le sobran ${cm} electrón(es) y los cede (${ionTexto(r.metal, cm)}). Al ${nombre(r.nometal, l).toLowerCase()} le faltan ${-cn} y los gana (${ionTexto(r.nometal, cn)}). Hacen falta ${r.m} de uno y ${r.n} de otro para que no sobre ni falte ninguno: ${formulaIonica(r.metal, r.nometal)}. Enlace iónico.`,
-        `${nombre(r.metal, l)} is a metal: it has ${cm} spare electron(s) and gives them up (${ionTexto(r.metal, cm)}). ${nombre(r.nometal, l)} is ${-cn} short and gains them (${ionTexto(r.nometal, cn)}). You need ${r.m} of one and ${r.n} of the other so none are left over or missing: ${formulaIonica(r.metal, r.nometal)}. Ionic bond.`,
-        `El ${nombre(r.metal, l).toLowerCase()} és un metall: li sobren ${cm} electró(ns) i els cedeix (${ionTexto(r.metal, cm)}). Al ${nombre(r.nometal, l).toLowerCase()} li’n falten ${-cn} i els guanya (${ionTexto(r.nometal, cn)}). Calen ${r.m} d’un i ${r.n} de l’altre perquè no en sobri ni en falti cap: ${formulaIonica(r.metal, r.nometal)}. Enllaç iònic.`)
+        `El ${nombre(r.metal, l).toLowerCase()} es un metal: ${cm === 1 ? 'le sobra 1 electrón y lo cede' : `le sobran ${cm} electrones y los cede`} (${ionTexto(r.metal, cm)}). Al ${nombre(r.nometal, l).toLowerCase()} ${cn === -1 ? 'le falta 1 y lo gana' : `le faltan ${-cn} y los gana`} (${ionTexto(r.nometal, cn)}). Hacen falta ${r.m} de uno y ${r.n} de otro para que no sobre ni falte ninguno: ${formulaIonica(r.metal, r.nometal)}. Enlace iónico.`,
+        `${nombre(r.metal, l)} is a metal: it has ${cm === 1 ? '1 spare electron and gives it up' : `${cm} spare electrons and gives them up`} (${ionTexto(r.metal, cm)}). ${nombre(r.nometal, l)} is ${-cn} short and gains ${cn === -1 ? 'it' : 'them'} (${ionTexto(r.nometal, cn)}). You need ${r.m} of one and ${r.n} of the other so none are left over or missing: ${formulaIonica(r.metal, r.nometal)}. Ionic bond.`,
+        `El ${nombre(r.metal, l).toLowerCase()} és un metall: ${cm === 1 ? 'li sobra 1 electró i el cedeix' : `li sobren ${cm} electrons i els cedeix`} (${ionTexto(r.metal, cm)}). Al ${nombre(r.nometal, l).toLowerCase()} ${cn === -1 ? 'li’n falta 1 i el guanya' : `li’n falten ${-cn} i els guanya`} (${ionTexto(r.nometal, cn)}). Calen ${r.m} d’un i ${r.n} de l’altre perquè no en sobri ni en falti cap: ${formulaIonica(r.metal, r.nometal)}. Enllaç iònic.`)
     }
     case 'covalente': {
       const m = molecula(r.molecula)

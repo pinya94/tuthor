@@ -12,9 +12,11 @@
 //
 // Todas las respuestas numéricas salen enteras: los datos se eligen para eso.
 
+import { contrae } from './numeros'
+
 const T = (es, en, ca) => ({ es, en, ca })
-const tx = (o, l) => o[l] ?? o.es
-const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
+const tx = (o, l) => contrae(o[l] ?? o.es, l)
+const s = (l, es, en, ca) => contrae(l === 'en' ? en : l === 'ca' ? ca : es, l)
 export const num = (n, l = 'es') => n.toLocaleString(l === 'en' ? 'en-GB' : l === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 1 }).replace('-', '−')
 
 export const NIVELES = {

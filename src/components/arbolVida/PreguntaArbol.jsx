@@ -7,6 +7,7 @@
 // Cada mecánica responde una sola vez (ver esCorrecta).
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
+import { decimal } from '../../lib/numeros'
 import {
   ARBOLES, APARICION, RASGOS, hojas, escalera, claveNodo, ancestroComun, emo, ser,
   enunciado, explicacion, cajaDe, textoItem, textoCaja,
@@ -158,7 +159,7 @@ function Ordena({ r, l, tr, revelado, onResponder }) {
     setSeq(s2)
     if (s2.length === r.grupo.length) onResponder(s2.join(','))
   }
-  const fmt = g => (APARICION[g].ma >= 1 ? `${APARICION[g].ma.toLocaleString(l === 'en' ? 'en-GB' : 'es-ES')} Ma` : '0,3 Ma')
+  const fmt = g => `${decimal(APARICION[g].ma, l)} Ma`
   return (
     <>
       <p className="text-white font-bold text-center mb-2 leading-snug text-[15px]">{enunciado(r, l)}</p>

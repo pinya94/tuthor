@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { entregarExamen, getSoluciones } from '../../lib/examenesProfesor'
 import { contestada, puntosTotales, corregirExamen, unirSoluciones, conSolucion } from '../../lib/examenModelo'
+import { cuantos } from '../../lib/numeros'
 import PreguntaAlumno from './PreguntaAlumno'
 
 const claveBorrador = (taskId, uid) => `tuthor_examen_${taskId}_${uid}`
@@ -39,9 +40,9 @@ export default function TareaExamenV2({ task, uid }) {
 
   async function entregar() {
     if (sinContestar > 0 && !window.confirm(tr({
-      es: `Te quedan ${sinContestar} pregunta(s) sin contestar. ¿Entregar igualmente?`,
-      en: `You have ${sinContestar} unanswered question(s). Submit anyway?`,
-      ca: `Et queden ${sinContestar} pregunta(es) sense contestar. Lliurar igualment?`,
+      es: `Te ${sinContestar === 1 ? 'queda' : 'quedan'} ${cuantos(sinContestar, 'pregunta', 'preguntas')} sin contestar. ¿Entregar igualmente?`,
+      en: `You have ${cuantos(sinContestar, 'unanswered question', 'unanswered questions')}. Submit anyway?`,
+      ca: `Et ${sinContestar === 1 ? 'queda' : 'queden'} ${cuantos(sinContestar, 'pregunta', 'preguntes')} sense contestar. Lliurar igualment?`,
     }))) return
     setEnviando(true); setError('')
     try {
@@ -85,7 +86,7 @@ export default function TareaExamenV2({ task, uid }) {
             )}
             {nota !== null && !revisado && pendientes > 0 && (
               <p className="mt-3 text-amber-300/90 text-[13px]">
-                {tr({ es: `Nota provisional: falta que tu profesor corrija ${pendientes} pregunta(s) de desarrollo.`, en: `Provisional mark: your teacher still has to mark ${pendientes} open question(s).`, ca: `Nota provisional: falta que el teu professor corregeixi ${pendientes} pregunta(es) de desenvolupament.` })}
+                {tr({ es: `Nota provisional: falta que tu profesor corrija ${cuantos(pendientes, 'pregunta', 'preguntas')} de desarrollo.`, en: `Provisional mark: your teacher still has to mark ${cuantos(pendientes, 'open question', 'open questions')}.`, ca: `Nota provisional: falta que el teu professor corregeixi ${cuantos(pendientes, 'pregunta', 'preguntes')} de desenvolupament.` })}
               </p>
             )}
             {revisado && entrega.comentarioGeneral && <p className="mt-3 text-white/75 text-[13.5px] italic">«{entrega.comentarioGeneral}»</p>}

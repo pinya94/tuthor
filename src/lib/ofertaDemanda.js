@@ -16,6 +16,8 @@
 // Niveles: facil → curva (sin «ninguna»); medio → curva (con «ninguna»),
 // efecto; dificil → efecto, equilibrio, exceso.
 
+import { contrae } from './numeros'
+
 const T = (es, en, ca) => ({ es, en, ca })
 
 // curva: 'D' | 'S' | null (movimiento a lo largo); dir: +1 (derecha), −1
@@ -121,7 +123,7 @@ function genVieja(nivel, tipo, { rand = Math.random, evitar = null } = {}) {
 
 
 // ── Textos ───────────────────────────────────────────────────────────────
-const tx = (o, l) => o[l] ?? o.es
+const tx = (o, l) => contrae(o[l] ?? o.es, l)
 const flecha = s => (s === '+' ? '↑' : '↓')
 
 export const noticiaDe = ronda => NOTICIAS[ronda.noticia]

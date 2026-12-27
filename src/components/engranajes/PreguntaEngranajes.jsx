@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, esCorrecta, ruedasConFlecha, resolverTren, DIENTES } from '../../lib/engranajes'
+import { decimal } from '../../lib/numeros'
 import TrenEngranajes from './TrenEngranajes'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'

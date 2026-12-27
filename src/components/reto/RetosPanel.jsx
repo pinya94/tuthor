@@ -6,16 +6,17 @@
 //   🏠 deberes     un examen con nota del profe; cada uno lo hace en casa
 //   🏆 ranking     sus récords de cualquier juego, toda la semana
 import { useEffect, useMemo, useState } from 'react'
-import { NivelBarras } from '../IntroJuego'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { EXAMS, examLabel } from '../../lib/exams'
 import { RETOS_TODOS, esTest, sinColetilla } from '../../data/retosExamenes'
+import { NIVELES_RETO } from '../../data/nivelesRetos'
 import { SEGUNDOS, N_PREGUNTAS } from '../../lib/apodo'
-import { crearReto, misRankings } from '../../lib/rankingClase'
+import { crearReto, misRankings, nivelDelReto, nivelInicial } from '../../lib/rankingClase'
 import { getTeacherClasses } from '../../lib/classes'
 import { SUBJECT_DEFS } from '../../lib/statsAggregation'
 import VideoRetos from '../VideoRetos'
+import ElegirNivel from './ElegirNivel'
 import JugarConClase from './JugarConClase'
 
 const MODOS = [
@@ -25,11 +26,6 @@ const MODOS = [
     desc: { es: 'Cada uno hace el examen en casa; tú ves la nota de cada uno.', en: 'Everyone does the exam at home; you see each mark.', ca: 'Cadascú fa l’examen a casa; tu veus la nota de cadascú.' } },
   { id: 'ranking', emoji: '🏆', label: { es: 'Ranking libre', en: 'Open ranking', ca: 'Rànquing lliure' },
     desc: { es: 'Sus récords en cualquier juego suben solos, toda la semana.', en: 'Their best scores in any game go up on their own, all week.', ca: 'Els seus rècords a qualsevol joc pugen sols, tota la setmana.' } },
-]
-const NIVELES = [
-  { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' } },
-  { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' } },
-  { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' } },
 ]
 // La etiqueta del examen sin el «(con el juego)» del registro, que aquí sobra
 const sinTildes = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -92,7 +88,8 @@ export function CrearReto({ uid, classId: claseFija, nombreClase: nombreFijo = '
   // Para casa: fecha de entrega (por defecto, dentro de una semana)
   const [fecha, setFecha] = useState(() => new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10))
   const [examen, setExamen] = useState(() => (examenInicial && RETOS_TODOS.includes(examenInicial) ? examenInicial : ''))
-  const [nivel, setNivel] = useState(1)
+  const [nivelElegido, setNivel] = useState(null) // null: el que sale puesto
+  const nivel = nivelElegido ?? nivelInicial(NIVELES_RETO[examen])
   const [nPreguntas, setNPreguntas] = useState(10)
   const [segundos, setSegundos] = useState(30)
   const [nota, setNota] = useState('')
@@ -154,13 +151,10 @@ export function CrearReto({ uid, classId: claseFija, nombreClase: nombreFijo = '
         <>
           <div>
             <span className="block text-white/50 text-xs font-bold mb-1">{tr({ es: 'Juego', en: 'Game', ca: 'Joc' })}</span>
-            <SelectorJuego valor={examen} onElige={setExamen} />
+            <SelectorJuego valor={examen} onElige={id => { setExamen(id); setNivel(null) }} />
           </div>
           <div className="flex flex-wrap gap-4">
-            <div>
-              <span className="block text-white/50 text-xs font-bold mb-1">{tr({ es: 'Nivel', en: 'Level', ca: 'Nivell' })}</span>
-              <div className="flex gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}><NivelBarras i={i} className="w-4 h-4 inline -mt-0.5 mr-1" />{tr(n.label)}</button>)}</div>
-            </div>
+            <ElegirNivel examen={examen} nivel={nivel} onElige={setNivel} claseChip={chip} />
             <div>
               <span className="block text-white/50 text-xs font-bold mb-1">{tr({ es: 'Preguntas', en: 'Questions', ca: 'Preguntes' })}</span>
               <div className="flex gap-1.5">{N_PREGUNTAS.map(n => <button key={n} type="button" onClick={() => setNPreguntas(n)} className={chip(nPreguntas === n)}>{n}</button>)}</div>
@@ -223,13 +217,14 @@ const fechaCorta = (d, lang) => (d ? new Date(`${d}T12:00:00`).toLocaleDateStrin
 export function FilaReto({ r, conClase = false }) {
   const { tr, lang, localPath } = useLang()
   const m = MODOS.find(x => x.id === (r.modo ?? 'ranking'))
+  const { lv } = nivelDelReto(NIVELES_RETO[r.examen], r.nivel)
   return (
     <li className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/[0.06] px-3 py-2 list-none">
       <span className="text-lg" title={tr(m.label)}>{m.emoji}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-white text-sm font-bold truncate">{r.nombre}{r.cerrado ? ' 🔒' : ''}</span>
         <span className="block text-white/40 text-[11px] truncate">
-          {tr(m.label)}{r.fecha ? ` · ${tr({ es: 'para el', en: 'due', ca: 'per al' })} ${fechaCorta(r.fecha, lang)}` : ''}
+          {tr(m.label)}{lv ? ` · ${tr(lv)}` : ''}{r.fecha ? ` · ${tr({ es: 'para el', en: 'due', ca: 'per al' })} ${fechaCorta(r.fecha, lang)}` : ''}
           {' · '}{r.createdAt?.toDate?.().toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? ''}{conClase && r.claseNombre ? ` · 🏫 ${r.claseNombre}` : ''}{r.enNotas ? ' · 📝' : ''}
         </span>
       </span>

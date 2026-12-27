@@ -13,7 +13,9 @@
 // Todo es entero (gramos múltiplos de 10, céntimos, minutos), así que la
 // comprobación es exacta y la respuesta siempre se puede construir.
 
-const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
+import { contrae, cuantos } from './numeros'
+
+const s = (l, es, en, ca) => contrae(l === 'en' ? en : l === 'ca' ? ca : es, l)
 const ent = (rand, a, b) => a + Math.floor(rand() * (b - a + 1))
 const elige = (rand, xs) => xs[Math.floor(rand() * xs.length)]
 function baraja(rand, xs) {
@@ -256,9 +258,9 @@ export function enunciado(r, l) {
     case 'reparto': {
       const [a, b, c] = NOMBRES[l] ?? NOMBRES.es
       return s(l,
-        `En la rifa de la fiesta, ${a} compró ${r.partes[0]} papeletas, ${b} ${r.partes[1]} y ${c} ${r.partes[2]}. Os toca un premio de ${r.total} €: repartidlo según las papeletas.`,
-        `At the party raffle, ${a} bought ${r.partes[0]} tickets, ${b} ${r.partes[1]} and ${c} ${r.partes[2]}. You win ${r.total} €: share it out according to the tickets.`,
-        `A la rifa de la festa, ${a} va comprar ${r.partes[0]} paperetes, ${b} ${r.partes[1]} i ${c} ${r.partes[2]}. Us toca un premi de ${r.total} €: repartiu-lo segons les paperetes.`)
+        `En la rifa de la fiesta, ${a} compró ${cuantos(r.partes[0], 'papeleta', 'papeletas')}, ${b} ${r.partes[1]} y ${c} ${r.partes[2]}. Os toca un premio de ${r.total} €: repartidlo según las papeletas.`,
+        `At the party raffle, ${a} bought ${cuantos(r.partes[0], 'ticket', 'tickets')}, ${b} ${r.partes[1]} and ${c} ${r.partes[2]}. You win ${r.total} €: share it out according to the tickets.`,
+        `A la rifa de la festa, ${a} va comprar ${cuantos(r.partes[0], 'papereta', 'paperetes')}, ${b} ${r.partes[1]} i ${c} ${r.partes[2]}. Us toca un premi de ${r.total} €: repartiu-lo segons les paperetes.`)
     }
     default: return ''
   }

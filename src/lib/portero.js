@@ -24,6 +24,7 @@
 //
 // La partida y el examen usan el MISMO generador, así que "difícil" significa
 // lo mismo en los dos sitios.
+import { conComa } from './numeros'
 
 export const GOAL_X = 3
 
@@ -160,7 +161,7 @@ function explicar(sustituida, intermedia, y3, zona) {
     .filter((p, i, todos) => p !== todos[i - 1])
   const out = {}
   for (const l of ['es', 'en', 'ca']) {
-    out[l] = `f(3) = ${pasos.join(' = ')} → ${ZONA_PALABRA[l]} ${zona} (${RANGO[zona]})`
+    out[l] = conComa(`f(3) = ${pasos.join(' = ')} → ${ZONA_PALABRA[l]} ${zona} (${RANGO[zona]})`, l)
   }
   return out
 }

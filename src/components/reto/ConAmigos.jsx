@@ -9,7 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { useAuth } from '../../context/AuthContext'
 import AuthModal from '../AuthModal'
-import { crearReto } from '../../lib/rankingClase'
+import { crearReto, nivelInicial } from '../../lib/rankingClase'
 import { RETOS_TODOS } from '../../data/retosExamenes'
 
 const chip = on => `rounded-xl border px-3 py-2 text-sm font-bold ${on ? 'border-amber-400 bg-amber-400/20 text-white' : 'border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'}`
@@ -20,7 +20,7 @@ export default function ConAmigos({ gameId, levels, title }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const [abierto, setAbierto] = useState(() => new URLSearchParams(search).get('amigos') === '1')
-  const [nivel, setNivel] = useState(Math.min(1, (levels?.length ?? 1) - 1))
+  const [nivel, setNivel] = useState(() => nivelInicial(levels?.map(lv => lv.label)))
   const [segundos, setSegundos] = useState(30)
   const [n, setN] = useState(10)
   const [auth, setAuth] = useState(false)

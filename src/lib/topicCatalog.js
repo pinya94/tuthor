@@ -62,7 +62,7 @@ export const LEVELS = Object.fromEntries(
 const examTema = (formatos, extra = {}) => ({ niveles: [], formatos, ...extra })
 const examFormato = (label, emoji) => ({ label, emoji, usesLevel: false, tracksTopic: true })
 // Examen COMPARTIDO por varios temas (p.ej. el mismo examen de GeoMapa sirve
-// para Europa, Asia…, recibiendo la región por location.state). Como la página
+// para Europa, Asia…: la región va en la dirección, ?tema=asia). Como la página
 // guarda `category` fija, no puede decir qué tema se jugó: la category de la
 // tarea es el tema (para etiquetar y enrutar) y el match cae a solo-juego.
 const compartido = exam => ({ exam, shared: true })
@@ -403,16 +403,16 @@ export const TOPIC_CATALOG = {
   },
 
   // Tema = la región (las 7 de /estudiar/geografia); formato = la mecánica.
-  // Los cinco continentes comparten los dos exámenes y reciben la región por
-  // location.state; España y EE. UU. tienen examen propio.
+  // Los cinco continentes comparten sus exámenes (la región va en la dirección);
+  // España y EE. UU. tienen examen propio.
   geografia: {
-    stateKey: 'region', // qué clave de location.state espera el examen
     temas: {
       europa: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['eso'] }),
       america: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['eso'] }),
       asia: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['eso', 'bachillerato'] }),
       africa: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['bachillerato'] }),
-      oceania: examTema({ pistas: compartido('geografia-examen'), mapa: compartido('geomapa-examen'), coordenadas: compartido('coordenadas-test') }, { niveles: ['bachillerato'] }),
+      // Sin pistas ni mapa: son exámenes de 10 países y aquí hay 3 (las coordenadas repiten)
+      oceania: examTema({ coordenadas: compartido('coordenadas-test') }, { niveles: ['bachillerato'] }),
       // Puzle de Mapas: cada mapa es su propio examen (el juego no tiene selector)
       espana: examTema({ mapa: 'geomapa-espana-examen', puzleProvincias: 'puzle-mapa-provincias-test', puzleComunidades: 'puzle-mapa-comunidades-test', puzleComarques: 'puzle-mapa-comarques-test' }, { niveles: ['primaria'] }),
       eeuu: examTema({ mapa: 'geomapa-eeuu-examen', puzleEstados: 'puzle-mapa-estados-test' }, { niveles: ['primaria', 'eso'] }),
@@ -910,6 +910,22 @@ export function defaultLevel(materia, tema, formatoId) {
   return niveles[0] ?? null
 }
 
+// El nivel que pide un enlace o una tarea, si ese formato lo tiene en ese tema;
+// si no, el de partida.
+export function nivelPedido(materia, tema, formatoId, pedido) {
+  return formatLevels(materia, tema, formatoId).includes(pedido) ? pedido : defaultLevel(materia, tema, formatoId)
+}
+
+// { tema, nivel } que pide la dirección de un examen que sirve para varios temas
+// (temaEnDireccion.js). Vacío si no trae tema o ese formato no lo tiene: la página
+// enseña entonces el examen general o deja elegir.
+export function temaPedido(search, materia, formatoId) {
+  const p = new URLSearchParams(search)
+  const tema = p.get('tema')
+  if (!topicFormats(materia, tema).some(f => f.id === formatoId)) return {}
+  return { tema, nivel: nivelPedido(materia, tema, formatoId, p.get('nivel')) }
+}
+
 // ── Tarea asignable ──────────────────────────────────────────────────────────
 // (materia, tema, formato, nivel) → lo que se guarda en el documento de tarea.
 // `category` debe coincidir con lo que la página guarda en saveActivity para
@@ -934,7 +950,7 @@ export function resolveFormat(materia, tema, formatoId) {
       resolvedCategory: shared ? tema : exam,
       tracksTopic: !shared,
       usesLevel: false,
-      stateKey: shared ? subj.stateKey : null,
+      compartido: !!shared,
     }
   }
   return fmt
@@ -1006,7 +1022,7 @@ export function catalogTaskLabel(task, lang, { games, exams, subjects }) {
 }
 
 // URL estable de una combinación tema+formato (+nivel): la resuelve
-// ExamenTema.jsx traduciéndola al location.state que espera cada página.
+// ExamenTema.jsx, que la traduce a la página de cada formato (destinoTema.js).
 export function topicRoute(materia, tema, formatoId, nivel = null) {
   const base = `/examen/${materia}/${tema}/${formatoId}`
   return nivel ? `${base}?nivel=${nivel}` : base

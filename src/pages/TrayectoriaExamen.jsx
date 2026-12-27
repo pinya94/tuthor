@@ -9,6 +9,7 @@ import PageMeta from '../components/PageMeta'
 import QuizSchema from '../components/QuizSchema'
 import { skillsFor } from '../data/exerciseSkills'
 import { useGuardaExamen } from '../lib/useExamen'
+import { conComa } from '../lib/numeros'
 import { ArteJuego } from '../components/arte'
 import { HudExamen, SiguienteExamen } from '../components/HudExamen'
 import ResultadoExamen, { RepasoExamen } from '../components/ResultadoExamen'
@@ -250,7 +251,7 @@ export default function TrayectoriaExamen() {
       <ResultadoExamen titulo={tr({ es: 'Examen Trayectoria', en: 'Trajectory Exam', ca: 'Examen Trajectòria' })} resultados={results.map(r => r.outcome === 'goal')} actividad={acabado}
         mensaje={tr(MENSAJES.find(([desde]) => score / TOTAL >= desde)[1])} dibujo={<ArteJuego slug="trayectoria" className="w-full aspect-video block" />}
         onRepetir={startExam} acciones={[{ label: tr({ es: 'Modo partido (90 s)', en: 'Match mode (90 s)', ca: 'Mode partit (90 s)' }), to: localPath('/juegos/trayectoria') }]}>
-        <RepasoExamen filas={results.map(r => ({ bien: r.outcome === 'goal', texto: <span className="font-mono">{r.chosenLabel}</span>, detalle: t(r.outcome === 'goal' ? 'goal_txt' : r.outcome) }))} />
+        <RepasoExamen filas={results.map(r => ({ bien: r.outcome === 'goal', texto: <span className="font-mono">{conComa(r.chosenLabel, l)}</span>, detalle: t(r.outcome === 'goal' ? 'goal_txt' : r.outcome) }))} />
       </ResultadoExamen>
     </>
   )
@@ -305,7 +306,7 @@ export default function TrayectoriaExamen() {
                   style={{ background: optColors[i] }}>
                   {String.fromCharCode(65 + i)}
                 </span>
-                {opt.label}
+                {conComa(opt.label, l)}
               </button>
             )
           })}

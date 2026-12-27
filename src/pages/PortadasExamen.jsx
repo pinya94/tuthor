@@ -8,6 +8,8 @@ import { HudExamen, SiguienteExamen } from '../components/HudExamen'
 import PortadaCard from '../components/PortadaCard'
 import ResultadoExamen from '../components/ResultadoExamen'
 import { PORTADAS } from '../data/portadas'
+import { conTema } from '../lib/temaEnDireccion'
+import { temaPedido } from '../lib/topicCatalog'
 import PageMeta from '../components/PageMeta'
 import { SelectorExamen } from '../components/SobreExamen'
 import SEOHead from '../components/SEOHead'
@@ -40,9 +42,9 @@ export default function PortadasExamen() {
   const navigate = useNavigate()
   const { tr } = useLang()
   const [intento, setIntento] = useState(1)
-  const categoria = location.state?.categoria
+  const { tema } = temaPedido(location.search, 'historia', 'portadas')
+  if (tema) return <PortadasPartida key={`${tema}-${intento}`} categoria={tema} onRepetir={() => setIntento(n => n + 1)} />
   const n = id => PORTADAS.filter(p => p.temas?.includes(id)).length
-  if (categoria && n(categoria) >= TOTAL) return <PortadasPartida key={`${categoria}-${intento}`} onRepetir={() => setIntento(n => n + 1)} />
   return (
     <>
       <SEOHead title={tr({ es: 'Examen de portadas históricas: ¿real o inventada?', en: 'Historical front pages exam: real or fake?', ca: 'Examen de portades històriques: real o inventada?' })}
@@ -52,7 +54,7 @@ export default function PortadasExamen() {
         titulo={{ es: 'Portadas históricas: ¿real o inventada?', en: 'Historical front pages: real or fake?', ca: 'Portades històriques: real o inventada?' }}
         intro={{ es: 'Elige un tema para empezar', en: 'Choose a topic to start', ca: 'Tria un tema per començar' }}
         opciones={TEMAS_PORTADAS.filter(t => n(t.id) >= TOTAL).map(t => ({ ...t, sub: { es: n(t.id) + ' portadas', en: n(t.id) + ' front pages', ca: n(t.id) + ' portades' } }))}
-        onElegir={t => navigate(location.pathname, { state: { ...location.state, categoria: t.id } })}
+        onElegir={t => navigate(conTema(location.pathname, t.id), { state: location.state })}
         parrafos={[
           { es: 'Cada pregunta es la portada de un periódico del día de un acontecimiento histórico: el fin de una guerra, una proclamación, unas elecciones. Algunas son tal cual se publicaron y otras tienen un dato cambiado —la fecha, el lugar, el protagonista—. Hay que decidir si es real o falsa, y después se explica qué pasó de verdad.',
             en: 'Each question is the front page of a newspaper on the day of a historic event: the end of a war, a proclamation, an election. Some are exactly as published and others have one detail changed — the date, the place, the person. You decide whether it is real or fake, and then what really happened is explained.',
@@ -65,17 +67,17 @@ export default function PortadasExamen() {
   )
 }
 
-function PortadasPartida({ onRepetir }) {
+function PortadasPartida({ categoria, onRepetir }) {
   const { lang, localPath, lt, tr } = useLang()
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
-  const { categoria, backPath } = state
+  const backPath = state?.backPath
   const [preguntas] = useState(() => shuffle(PORTADAS.filter(p => p.temas?.includes(categoria))).slice(0, TOTAL))
   const ex = useExamen({ id: 'portadas-examen', total: TOTAL })
   const [dada, setDada] = useState(null)
   const portada = preguntas[ex.i]
   const bien = ex.resultados[ex.i]
-  const otroTema = () => navigate(pathname, { state: { ...state, categoria: undefined } })
+  const otroTema = () => navigate(pathname, { state })
   const tema = TEMAS_PORTADAS.find(t => t.id === categoria)
   const titulo = [tr({ es: 'Portadas', en: 'Front pages', ca: 'Portades' }), tema && tr(tema.label)].filter(Boolean).join(' · ')
 
@@ -84,7 +86,7 @@ function PortadasPartida({ onRepetir }) {
     description={tr({ es: '¿Real o falsa? Identifica portadas históricas de periódico. 10 preguntas, feedback inmediato.', en: 'Real or fake? Identify historic newspaper front pages. 10 questions, instant feedback.', ca: 'Real o falsa? Identifica portades històriques de diari. 10 preguntes, retroalimentació immediata.' })} />
 
   if (ex.acabado) {
-    const volver = localPath(backPath ?? '/estudiar/historia')
+    const volver = localPath(backPath ?? `/estudiar/historia/${categoria}`)
     return (
       <>
         {meta}

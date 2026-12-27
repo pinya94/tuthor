@@ -55,7 +55,7 @@ export const EASY = [
     barriers: [{ x: 1, y: -1 }, { x: 2, y: -2 }],
     goal: { x: 3, yMin: 4, yMax: 5.5 },
     explanation: {
-      goal:      { es: '¡Gol! f(x)=1.5x sube con pendiente 1.5. En x=3, f(3)=4.5, en la portería alta.', en: 'Goal! f(x)=1.5x climbs with slope 1.5. At x=3, f(3)=4.5 — high goal.',    ca: 'Gol! f(x)=1.5x puja amb pendent 1.5. A x=3, f(3)=4.5, a la porteria alta.' },
+      goal:      { es: '¡Gol! f(x)=1,5x sube con pendiente 1,5. En x=3, f(3)=4,5, en la portería alta.', en: 'Goal! f(x)=1.5x climbs with slope 1.5. At x=3, f(3)=4.5 — high goal.',    ca: 'Gol! f(x)=1,5x puja amb pendent 1,5. A x=3, f(3)=4,5, a la porteria alta.' },
       miss:      { es: 'Esa pendiente no llega a la portería alta.',                                       en: 'That slope misses the high goal.',                                          ca: 'Aquella pendent no arriba a la porteria alta.' },
       collision: { es: 'Chocaste con un defensor.',                                                       en: 'Hit a defender.',                                                          ca: 'Has xocat amb un defensor.' },
     },
@@ -113,7 +113,7 @@ export const MEDIUM = [
     barriers: [{ x: 2, y: 4 }, { x: 3, y: 4 }],
     goal: { x: 5, yMin: 1, yMax: 2 },
     explanation: {
-      goal:      { es: '¡Gol! f(x)=½x−1 tiene pendiente ½ y corte −1. En x=5, f(5)=1.5, entrando en la portería.', en: 'Goal! f(x)=½x−1 has slope ½ and y-intercept −1. At x=5, f(5)=1.5.', ca: 'Gol! f(x)=½x−1 té pendent ½ i tall −1. A x=5, f(5)=1.5, entrant a la porteria.' },
+      goal:      { es: '¡Gol! f(x)=½x−1 tiene pendiente ½ y corte −1. En x=5, f(5)=1,5, entrando en la portería.', en: 'Goal! f(x)=½x−1 has slope ½ and y-intercept −1. At x=5, f(5)=1.5.', ca: 'Gol! f(x)=½x−1 té pendent ½ i tall −1. A x=5, f(5)=1,5, entrant a la porteria.' },
       miss:      { es: 'La pendiente o el corte Y incorrecto manda la pelota fuera.',                               en: 'Wrong slope or intercept sends the ball out.',                          ca: 'Pendent o tall Y incorrecte fa que la pilota surti fora.' },
       collision: { es: 'Esa función pasa por un defensor.',                                                        en: 'That function passes through a defender.',                             ca: 'Aquella funció passa per un defensor.' },
     },
@@ -263,7 +263,7 @@ export const HARD = [
     barriers: [{ x: 2, y: 4 }, { x: 3, y: -1 }],
     goal: { x: 5, yMin: -0.5, yMax: 1.5 },
     explanation: {
-      goal:      { es: '¡Gol! La función sube (x+1) para x<1, luego baja (−½x+2.5). En x=5: f(5)=0, en la portería.', en: 'Goal! The function rises (x+1) for x<1, then falls (−½x+2.5). At x=5: f(5)=0.', ca: 'Gol! La funció puja (x+1) per x<1, després baixa (−½x+2.5). A x=5: f(5)=0.' },
+      goal:      { es: '¡Gol! La función sube (x+1) para x<1, luego baja (−½x+2,5). En x=5: f(5)=0, en la portería.', en: 'Goal! The function rises (x+1) for x<1, then falls (−½x+2.5). At x=5: f(5)=0.', ca: 'Gol! La funció puja (x+1) per x<1, després baixa (−½x+2,5). A x=5: f(5)=0.' },
       miss:      { es: 'Si el segundo tramo sube en vez de bajar, la pelota pasa muy por encima de la portería.',       en: 'If the second piece rises instead of falling, the ball sails way above.',              ca: 'Si el segon tram puja en comptes de baixar, la pilota passa molt per sobre.' },
       collision: { es: 'Una parte de la función te lleva a un defensor.',                                               en: 'One piece sends the ball into a defender.',                                          ca: 'Un tram de la funció porta la pilota a un defensor.' },
     },

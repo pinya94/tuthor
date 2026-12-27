@@ -17,6 +17,7 @@
 import { construirTemario } from './temario'
 import { GAMES, disponibleEn } from './games'
 import { EXAMS, examRoute } from './exams'
+import { destinoDeTema } from './destinoTema'
 import { juegosDelDiaPosibles } from './juegoDelDia'
 import { TEMA_DISCIPLINA } from '../data/ciencias'
 import { DIAS_SENALADOS } from '../data/diasSenalados'
@@ -89,12 +90,14 @@ export function juegoDePagina(ruta, lang = 'es') {
 const HUB = { lengua: '/estudiar/idiomas/espanol', ingles: '/estudiar/idiomas/ingles' }
 export const hubDeMateria = materia => HUB[materia] || `/estudiar/${materia}`
 
-// A dónde lleva de verdad un formato: al examen o al juego directamente, y
-// si no, al puente /examen/<materia>/<tema>/<formato>.
-function rutaDirecta(f) {
-  if (f.game && EXAMS[f.game]) return examRoute(f.game) || f.ruta
-  if (f.game && GAMES[f.game]?.route) return GAMES[f.game].route
-  return f.ruta
+// A dónde lleva de verdad un formato: al juego o al examen directamente (con su
+// tema en la dirección si sale en varios), y si no, al puente
+// /examen/<materia>/<tema>/<formato>.
+function rutaDirecta(m, t, f) {
+  const juego = GAMES[f.game]?.route
+  if (juego?.startsWith('/juegos/')) return juego
+  const d = destinoDeTema(m.id, t.id, f.id)
+  return d && !d.state ? d.ruta : f.ruta
 }
 
 // temaId: el tema por el que se entró, si el examen sale en varios
@@ -123,7 +126,7 @@ export function relacionados(id, lang = 'es', temaId) {
     if (f.game === id || (f.game && !disponibleEn(f.game, lang))) continue
     // Desde el juego, su propio examen se presenta como tal, no con el nombre del juego otra vez.
     const label = f.game === `${id}-test` ? tx({ es: 'Examen de este juego (sin reloj)', en: 'This game as a quiz (no timer)', ca: 'Examen d’aquest joc (sense rellotge)' }, lang) : f.label
-    items.push({ emoji: f.emoji, label, ruta: rutaDirecta(f) })
+    items.push({ emoji: f.emoji, label, ruta: rutaDirecta(m, t, f) })
   }
   // Y siempre, la materia entera.
   items.push({ emoji: m.emoji, label: tx({ es: `Todo ${m.label}`, en: `All of ${m.label}`, ca: `Tot ${m.label}` }, lang), ruta: hubDeMateria(m.id) })
@@ -193,10 +196,10 @@ function indice(lang) {
   for (const m of temario(lang)) {
     mete({ tipo: 'materia', label: m.label, sub: tx({ es: 'Materia', en: 'Subject', ca: 'Matèria' }, lang), emoji: m.emoji, ruta: hubDeMateria(m.id) }, PALABRAS_MATERIA[m.id])
     for (const t of m.temas) {
-      const ruta = paginaDelTema(m.id, t.id) || (t.formatos[0] && rutaDirecta(t.formatos[0]))
+      const ruta = paginaDelTema(m.id, t.id) || (t.formatos[0] && rutaDirecta(m, t, t.formatos[0]))
       // Su examen, para quien busca «el examen de <tema>».
       const conExamen = t.formatos.find(f => f.game && EXAMS[f.game])
-      const examen = conExamen ? rutaDirecta(conExamen) : null
+      const examen = conExamen ? rutaDirecta(m, t, conExamen) : null
       const palabras = PALABRAS_TEMA[`${m.id}/${t.id}`] ?? ''
       // Si no tiene página y lleva a un juego, que se vea a cuál
       const elJuego = Object.values(GAMES).find(g => g.route === ruta)
@@ -208,7 +211,7 @@ function indice(lang) {
       for (const f of t.formatos) {
         const juego = GAMES[f.game?.replace(/-test$/, '')]
         if (juego?.route) apunta(slugDe(juego.route), t.label, palabras)
-        const rf = rutaDirecta(f)
+        const rf = rutaDirecta(m, t, f)
         if (!rf || !f.label || (f.game && GAMES[f.game] && !disponibleEn(f.game, lang))) continue
         mete({ tipo: 'tema', formato: true, label: f.label, sub: `${m.label} · ${t.label}`, emoji: f.emoji || m.emoji, ruta: rf })
       }

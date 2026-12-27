@@ -1,18 +1,18 @@
 // «Jugar con la clase» en dos pasos (20-nov-2026, idea del usuario: «que sea
 // como entrar y jugar»): 1) eliges el juego en una cuadrícula con su dibujo;
 // 2) «📺 Empezar en directo» abre la pizarra con el código, o «🏠 Mandarlo
-// para casa» lo deja de deberes. Clase, nivel, preguntas y segundos vienen
-// puestos (la última clase, medio, 10, 30 s) y se cambian en «Ajustes».
+// para casa» lo deja de deberes. La clase (la última) y el nivel vienen puestos
+// y a la vista; las preguntas y los segundos (10 y 30 s) se cambian en «Ajustes».
 // El formulario completo (ranking libre, nota, nombre…) sigue en RetosPanel,
 // plegado en «Más opciones».
 import { useEffect, useMemo, useState } from 'react'
-import { NivelBarras } from '../IntroJuego'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../context/LangContext'
 import { EXAMS, examLabel } from '../../lib/exams'
 import { RETOS_EXAMENES, RETOS_TEST, sinColetilla } from '../../data/retosExamenes'
+import { NIVELES_RETO } from '../../data/nivelesRetos'
 import { SEGUNDOS, N_PREGUNTAS } from '../../lib/apodo'
-import { crearReto } from '../../lib/rankingClase'
+import { crearReto, nivelInicial } from '../../lib/rankingClase'
 import { getTeacherClasses } from '../../lib/classes'
 import { SUBJECT_DEFS } from '../../lib/statsAggregation'
 import { MAS_JUGADOS } from '../../data/destacados'
@@ -21,12 +21,8 @@ import { ARTE_JUEGOS, ArteJuego } from '../arte'
 import { IconoMateria } from '../IconosMateria'
 import { trackEvent } from '../../lib/analytics'
 import ChipsPlegables from '../ChipsPlegables'
+import ElegirNivel from './ElegirNivel'
 
-const NIVELES = [
-  { emoji: '💚', label: { es: 'Fácil', en: 'Easy', ca: 'Fàcil' } },
-  { emoji: '💛', label: { es: 'Medio', en: 'Medium', ca: 'Mitjà' } },
-  { emoji: '🔴', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' } },
-]
 const CATALOGO = Object.fromEntries(GAMES.filter(g => g.path).map(g => [g.path.replace(/^\/juegos\//, ''), g]))
 const sinTildes = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const chip = on => `rounded-xl border px-3 py-1.5 text-sm font-bold ${on ? 'border-teal-400 bg-teal-500/20 text-white' : 'border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'}`
@@ -59,10 +55,12 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
   const { juegos, tests } = useOpciones(lang, lt)
   const todos = useMemo(() => [...juegos, ...tests], [juegos, tests])
   const [elegido, setElegido] = useState(() => todos.find(x => x.id === examenInicial) ?? null)
+  const [nivelElegido, setNivel] = useState(null) // null: el que sale puesto
+  const nivel = nivelElegido ?? nivelInicial(NIVELES_RETO[elegido?.id])
+  const elige = x => { setElegido(x); setNivel(null) }
   const [busca, setBusca] = useState('')
   const [materia, setMateria] = useState('')
   const [conTests, setConTests] = useState(false)
-  const [nivel, setNivel] = useState(1)
   const [nPreguntas, setNPreguntas] = useState(10)
   const [segundos, setSegundos] = useState(30)
   const [clases, setClases] = useState(null)
@@ -117,7 +115,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
               : <span className="absolute inset-0 grid place-items-center text-7xl">{elegido.emoji}</span>}
           </div>
           <div className="p-5 flex flex-col gap-3">
-            <button type="button" onClick={() => setElegido(null)} className="self-start text-white/50 hover:text-white text-xs font-bold">← {tr({ es: 'Elegir otro juego', en: 'Choose another game', ca: 'Triar un altre joc' })}</button>
+            <button type="button" onClick={() => elige(null)} className="self-start text-white/50 hover:text-white text-xs font-bold">← {tr({ es: 'Elegir otro juego', en: 'Choose another game', ca: 'Triar un altre joc' })}</button>
             <h3 className="text-white font-black text-2xl leading-tight">{elegido.titulo}</h3>
             {!claseFija && clases && clases.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
@@ -125,6 +123,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
                 <button type="button" onClick={() => setClaseElegida('')} className={chip(!claseElegida)}>{tr({ es: 'Sin clase', en: 'No class', ca: 'Sense classe' })}</button>
               </div>
             )}
+            <ElegirNivel examen={elegido.id} nivel={nivel} onElige={setNivel} claseChip={chip} />
             <button type="button" disabled={!!creando} onClick={() => empieza('directo')}
               className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-lg py-3.5 disabled:opacity-50">
               {creando === 'directo' ? '…' : `📺 ${tr({ es: 'Empezar en directo', en: 'Start live', ca: 'Començar en directe' })}`}
@@ -136,9 +135,8 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
             </button>
             {error && <p className="text-red-300 text-sm">{error}</p>}
             <details className="text-sm">
-              <summary className="cursor-pointer text-white/50 hover:text-white/80 font-bold">⚙️ {tr({ es: 'Ajustes', en: 'Settings', ca: 'Ajustos' })} · {NIVELES[nivel].emoji} {tr(NIVELES[nivel].label)} · {nPreguntas} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })} · {segundos} s</summary>
+              <summary className="cursor-pointer text-white/50 hover:text-white/80 font-bold">⚙️ {tr({ es: 'Ajustes', en: 'Settings', ca: 'Ajustos' })} · {nPreguntas} {tr({ es: 'preguntas', en: 'questions', ca: 'preguntes' })} · {segundos} s</summary>
               <div className="mt-3 space-y-3">
-                <div className="flex flex-wrap gap-1.5">{NIVELES.map((n, i) => <button key={i} type="button" onClick={() => setNivel(i)} className={chip(nivel === i)}><NivelBarras i={i} className="w-4 h-4 inline -mt-0.5 mr-1" />{tr(n.label)}</button>)}</div>
                 <div className="flex flex-wrap gap-1.5 items-center"><span className="text-white/45 text-xs">{tr({ es: 'Preguntas', en: 'Questions', ca: 'Preguntes' })}</span>{N_PREGUNTAS.map(n => <button key={n} type="button" onClick={() => setNPreguntas(n)} className={chip(nPreguntas === n)}>{n}</button>)}</div>
                 <div className="flex flex-wrap gap-1.5 items-center"><span className="text-white/45 text-xs">{tr({ es: 'Segundos (en directo)', en: 'Seconds (live)', ca: 'Segons (en directe)' })}</span>{SEGUNDOS.map(n => <button key={n} type="button" onClick={() => setSegundos(n)} className={chip(segundos === n)}>{n}</button>)}</div>
               </div>
@@ -163,7 +161,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-1">
         {listaJuegos.map(x => (
-          <button key={x.id} type="button" onClick={() => setElegido(x)}
+          <button key={x.id} type="button" onClick={() => elige(x)}
             className="group text-left rounded-xl overflow-hidden bg-[#141b2e] border border-white/[0.08] hover:border-teal-400/60 transition-colors">
             <span className="block aspect-video bg-black/20 relative">
               {x.slug ? <ArteJuego slug={x.slug} className="absolute inset-0 w-full h-full p-1.5" /> : <span className="absolute inset-0 grid place-items-center text-4xl">{x.emoji}</span>}
@@ -181,7 +179,7 @@ export default function JugarConClase({ uid, classId: claseFija, nombreClase: no
           {(conTests || busca.trim()) && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-1 mt-2">
               {listaTests.map(x => (
-                <button key={x.id} type="button" onClick={() => setElegido(x)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.08]">
+                <button key={x.id} type="button" onClick={() => elige(x)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.08]">
                   <span className="text-lg shrink-0">{x.emoji}</span><span className="truncate">{x.titulo}</span>
                 </button>
               ))}
