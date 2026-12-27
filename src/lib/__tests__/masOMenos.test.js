@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { CATEGORIAS, NIVELES, item, genRonda, esCorrecta, explicacion, schemaQuestion, valor } from '../masOMenos'
+import { buscaPais } from '../nombresPaises'
+import { FICHAS_ES } from '../../data/infoJuegosFichas'
 
 describe('¿Más o Menos?', () => {
   it('cada lugar tiene nombre en los tres idiomas, valor positivo e id único dentro de su magnitud', () => {
@@ -44,7 +46,18 @@ describe('¿Más o Menos?', () => {
     }
   })
 
+  it('un país tiene los mismos habitantes y la misma superficie aquí que en GeoRush', () => {
+    for (const [cat, campo] of [['poblacion', 'poblacion'], ['superficie', 'area']]) {
+      const paises = CATEGORIAS[cat].items.filter(x => !x.esp).map(x => [x, buscaPais(x.nombre.es)])
+      expect(paises.filter(([, p]) => p).length, cat).toBeGreaterThan(25)
+      for (const [x, p] of paises) if (p) expect(Math.abs(x.v / p[campo] - 1), `${cat}: ${x.nombre.es}, ${x.v} aquí y ${p[campo]} en paises.js`).toBeLessThan(0.02)
+    }
+  })
+
   it('los ejemplos de la ficha y de la página son ciertos', () => {
+    const cita = id => valor('poblacion', item('poblacion', id).v, 'es').replace(' de habitantes', '')
+    expect(FICHAS_ES['mas-o-menos'].ejemplo).toContain(cita('c-cataluna'))
+    expect(FICHAS_ES['mas-o-menos'].ejemplo).toContain(cita('portugal'))
     const p = id => item('poblacion', id).v
     expect(p('c-madrid')).toBeGreaterThan(p('irlanda') * 1.25)
     expect(p('c-madrid')).toBeGreaterThan(p('noruega') * 1.25)

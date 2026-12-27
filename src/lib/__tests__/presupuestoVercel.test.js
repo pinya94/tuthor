@@ -4,11 +4,12 @@ import { resolve } from 'node:path'
 import process from 'node:process'
 
 // Vercel (plan Hobby) corta cualquier build a los 45 minutos, y lo que más tarda es
-// pintar una a una las páginas del sitemap. Medido el 12-dic-2026: 2110 páginas en
-// 1123 s (0,53 s por página) más 1 minuto de vite. Ver «Límites de Vercel» en CLAUDE.md.
-const SEG_POR_PAGINA = 0.53
-const SEG_FIJOS = 60
-const AVISO_MIN = 30
+// pintar una a una las páginas del sitemap. Cuánto, depende de la máquina que toque:
+// aquí va la más lenta, 2036 páginas en 1529 s (26-dic-2026; el 12-dic, 2110 en 1123).
+// Ver «Límites de Vercel» en CLAUDE.md.
+const SEG_POR_PAGINA = 0.75
+const SEG_FIJOS = 90 // instalar, vite y subirlo
+const AVISO_MIN = 38
 
 describe('presupuesto de build en Vercel', () => {
   it(`las páginas del sitemap caben en un build de ${AVISO_MIN} minutos (el tope es 45)`, () => {

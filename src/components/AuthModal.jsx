@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { authErrorKey, TEXTO_ERROR } from '../lib/authErrors'
@@ -29,8 +30,10 @@ import CajaDibujo from './caja/CajaDibujo'
 // la cuenta se le abre su caja (components/caja) al terminar. Sin ninguno —un
 // profesor, un código de clase, un pago— no se le corta lo que estaba haciendo:
 // la caja le espera en la tienda.
+// Se dibuja fuera de la página que la abre: dentro, el menú le tapaba el borde
+// de arriba en un móvil pequeño.
 export default function AuthModal(props) {
-  return estaInsertado() ? <EntrarEnTuthor onClose={props.onClose} /> : <Ventana {...props} />
+  return createPortal(estaInsertado() ? <EntrarEnTuthor onClose={props.onClose} /> : <Ventana {...props} />, document.body)
 }
 
 // Con el juego dentro de otra web (aula virtual, blog), el navegador no deja

@@ -52,7 +52,7 @@ export const CAPTURAS = {
   'funciones-grafica': {"es":[560,"Caza la Función","Juego de Funciones y Gráficas (rectas y parábolas)"],"en":[560,"Function Hunt","Functions & Graphs Game (lines and parabolas)"],"ca":[560,"Caça la Funció","Joc de Funcions i Gràfiques (rectes i paràboles)"]},
   'genetica': {"es":[402,"Genética","Juego de Cuadro de Punnett y Herencia Mendeliana"],"en":[402,"Genetics","Punnett Square & Mendelian Inheritance Game"],"ca":[382,"Genètica","Joc de Quadre de Punnett i Herència Mendeliana"]},
   'geomapa': {"es":[537,"GeoMapa","Juego de Reconocimiento Geográfico en el Mapa"],"en":[537,"GeoMapa","Map-based Country Recognition Game"],"ca":[537,"GeoMapa","Joc de Reconeixement Geogràfic al Mapa"]},
-  'georush': {"es":[518,"GeoRush","Geografía y Deducción por Pistas"],"en":[560,"GeoRush","Geography & Deduction by Clues"],"ca":[560,"GeoRush","Geografia i Deducció per Pistes"]},
+  'georush': {"es":[517,"GeoRush","Geografía y Deducción por Pistas"],"en":[517,"GeoRush","Geography & Deduction by Clues"],"ca":[517,"GeoRush","Geografia i Deducció per Pistes"]},
   'intruso': {"es":[350,"El Intruso","Juego de Vocabulario y Gramática a Contrarreloj"],"en":[350,"Odd One Out","Vocabulary & Grammar Game Against the Clock"],"ca":[350,"L'Intrús","Joc de Vocabulari i Gramàtica a Contrarellotge"]},
   'la-biblioteca': {"es":[412,"La Biblioteca","Juego de literatura española: obras, autores, géneros y épocas"]},
   'la-fiesta': {"es":[521,"La Fiesta","Juego de proporcionalidad directa e inversa (regla de tres)"],"en":[559,"Party Planner","Direct and inverse proportion game"],"ca":[559,"La Festa","Joc de proporcionalitat directa i inversa (regla de tres)"]},

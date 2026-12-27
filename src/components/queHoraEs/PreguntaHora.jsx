@@ -8,8 +8,8 @@ import { useState } from 'react'
 import { ComposableMap, Geographies, Geography, Marker, Line } from 'react-simple-maps'
 import { useLang } from '../../context/LangContext'
 import { ciudad, tx, hhmm, diaDe, husoDe, relojInicial, respuesta, enunciado, explicacion } from '../../lib/queHoraEs'
+import { MUNDO } from '../../lib/atlas'
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const W = 800, H = 330
 const X = lon => W / 2 + lon * (W / 360)
 const HUSOS = Array.from({ length: 25 }, (_, i) => i - 12)
@@ -29,7 +29,7 @@ function Mapa({ r, revelado, elegido, onHuso, l }) {
   return (
     <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733]">
       <ComposableMap projection="geoEquirectangular" projectionConfig={{ scale: W / (2 * Math.PI), center: [0, 11] }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-        <Geographies geography={GEO_URL}>
+        <Geographies geography={MUNDO}>
           {({ geographies }) => geographies.map(geo => (
             <Geography key={geo.rsmKey} geography={geo} fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}
               style={{ default: { outline: 'none', pointerEvents: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />

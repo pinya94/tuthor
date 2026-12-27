@@ -43,11 +43,13 @@ async function una(l, slug) {
     }
     await p.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); document.body.scrollTop = 0 })
     await p.waitForTimeout(150)
-    // Hasta donde llega el juego, sin el hueco vacío de abajo
+    // Desde debajo del menú (en el móvil se esconde al jugar) hasta donde llega
+    // el juego, sin el hueco vacío de abajo
+    const cab = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll('nav, header')].map(e => e.getBoundingClientRect()).filter(r => r.height && r.top <= 0 && r.width > innerWidth * 0.9).map(r => Math.round(r.bottom))))
     const fin = await p.evaluate(CABECERA => Math.max(...[...document.querySelectorAll('button, p, span, svg, img, input, label, h2')].filter(e => !e.closest('footer, header, nav, [role=dialog]'))
-      .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.top > CABECERA && r.top < innerHeight).map(r => r.bottom)), CAB)
-    const alto = Math.max(330, Math.min(H, Math.ceil(fin) - CAB + 16))
-    const png = await p.screenshot({ clip: { x: 0, y: CAB, width: W, height: alto } })
+      .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.top > CABECERA && r.top < innerHeight).map(r => r.bottom)), cab)
+    const alto = Math.max(330, Math.min(H, Math.ceil(fin) - cab + 16))
+    const png = await p.screenshot({ clip: { x: 0, y: cab, width: W, height: alto } })
     fs.mkdirSync(`public/capturas/${l}`, { recursive: true })
     await sharp(png).webp({ quality: 72 }).toFile(`public/capturas/${l}/juego-${slug}.webp`)
   } catch (e) { fallos.push(`${l}/${slug}: ${e.message.split('\n')[0]}`) }

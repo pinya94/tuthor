@@ -6,7 +6,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { MODOS } from '../lib/mathEngine'
+import { MODOS, GRADOS } from '../lib/mathEngine'
+import { generateBoard, tableroExamen } from '../lib/numpath'
 import { temaPedido } from '../lib/topicCatalog'
 import GameEndScreen from '../components/GameEndScreen'
 import ResultadoExamen from '../components/ResultadoExamen'
@@ -25,26 +26,6 @@ const DIFS = {
   medio:   { label: 'Medio', labelEn: 'Medium', labelCa: 'Mitjà',   emoji: '💛', size: 5, time: 60,  bonus: 10, ops: ['+','-','×'],   goalsNeeded: 1 },
   dificil: { label: 'Difícil', labelEn: 'Hard', labelCa: 'Difícil', emoji: '🔴', size: 5, time: 45,  bonus: 10, ops: ['+','-','×','÷'], goalsNeeded: 2 },
 }
-
-const OP_POOL = {
-  '+': [
-    { label: '+1', fn: s => s + 1 }, { label: '+2', fn: s => s + 2 },
-    { label: '+3', fn: s => s + 3 }, { label: '+5', fn: s => s + 5 },
-    { label: '+7', fn: s => s + 7 }, { label: '+10', fn: s => s + 10 },
-  ],
-  '-': [
-    { label: '-1', fn: s => s - 1 }, { label: '-2', fn: s => s - 2 },
-    { label: '-3', fn: s => s - 3 }, { label: '-5', fn: s => s - 5 },
-  ],
-  '×': [
-    { label: '×2', fn: s => s * 2 }, { label: '×3', fn: s => s * 3 },
-  ],
-  '÷': [
-    { label: '÷2', fn: s => Math.floor(s / 2) }, { label: '÷3', fn: s => Math.floor(s / 3) },
-  ],
-}
-
-const GOALS_COUNT = 3
 
 const UI = {
   es: {
@@ -100,55 +81,6 @@ const UI = {
   },
 }
 
-function rng(min, max) { return min + Math.floor(Math.random() * (max - min + 1)) }
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)] }
-
-function buildOps(allowedTypes) {
-  const pool = []
-  for (const t of allowedTypes) pool.push(...(OP_POOL[t] || []))
-  return pool
-}
-
-function generateBoard(size, allowedOps, startScore) {
-  const ops = buildOps(allowedOps)
-  const grid = Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => {
-      const op = pick(ops)
-      return { op, label: op.label, used: false }
-    })
-  )
-  grid[0][0] = { op: null, label: '', used: true, isStart: true }
-
-  // Place 3 goals at random positions (not start)
-  const goals = []
-  while (goals.length < GOALS_COUNT) {
-    const r = rng(1, size - 1), c = rng(0, size - 1)
-    if (goals.some(g => g.r === r && g.c === c)) continue
-    goals.push({ r, c })
-  }
-
-  // For each goal, simulate a random walk from (0,0) to compute a reachable target
-  goals.forEach(g => {
-    let score = startScore
-    let cr = 0, cc = 0
-    // Random-ish path: go right then down, with some variation
-    const steps = []
-    while (cr !== g.r || cc !== g.c) {
-      if (cr < g.r && (cc >= g.c || Math.random() > 0.5)) { cr++; steps.push([cr, cc]) }
-      else if (cc < g.c) { cc++; steps.push([cr, cc]) }
-      else if (cr > g.r) { cr--; steps.push([cr, cc]) }
-      else break
-    }
-    for (const [sr, sc] of steps) {
-      const cell = grid[sr][sc]
-      if (cell.op && !cell.isGoal) score = cell.op.fn(score)
-    }
-    grid[g.r][g.c] = { op: null, label: '', used: false, isGoal: true, target: score }
-  })
-
-  return grid
-}
-
 const EXAM_TOTAL = 10
 
 const EXTRA_MAX = 60
@@ -164,9 +96,11 @@ export default function NumPath() {
 
   // Con un tema en la dirección (?tema=restas: desde Matemáticas, una tarea o el
   // enlace de un profe) es el examen: 10 tableros con sus operaciones, sin reloj
-  const { tema: examTema } = temaPedido(location.search, 'matematicas', 'numpath')
+  const { tema: examTema, nivel: examNivel } = temaPedido(location.search, 'matematicas', 'numpath')
   const modoExamen = !!examTema
-  const examOps = MODOS[examTema]?.ops
+  const modo = MODOS[examTema], grado = GRADOS[examNivel]
+  const examOps = modo?.ops
+  const examTitulo = modoExamen && `NumPath · ${tr({ es: modo.titulo, en: modo.tituloEn, ca: modo.tituloCa })} · ${tr({ es: grado.label, en: grado.labelEn, ca: grado.labelCa })}`
   const examBackPath = location.state?.backPath ?? `/estudiar/matematicas/${examTema}`
 
   // Daily mode
@@ -203,10 +137,9 @@ export default function NumPath() {
   const { espera, olvida } = useEsperas()
 
   function initBoard(d) {
-    const dd = d || dif
-    const ops = examOps || dd.ops
-    const ss = rng(1, 20)
-    const g = generateBoard(dd.size, ops, ss)
+    let ss = 1 + Math.floor(Math.random() * 20), g
+    if (modoExamen) ({ grid: g, salida: ss } = tableroExamen(examOps, examNivel))
+    else g = generateBoard((d || dif).size, (d || dif).ops, ss)
     setGrid(g.map(row => row.map(c => ({ ...c }))))
     setOrigGrid(g.map(row => row.map(c => ({ ...c }))))
     setPos({ r: 0, c: 0 })
@@ -470,7 +403,7 @@ export default function NumPath() {
 
     const volver = localPath(examBackPath)
     return acabado && (
-      <ResultadoExamen id="numpath" titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} resultados={exHistorial.map(h => h.passed)} actividad={acabado}
+      <ResultadoExamen id="numpath" titulo={examTitulo} resultados={exHistorial.map(h => h.passed)} actividad={acabado}
         dibujo={<ArteJuego slug="numpath" className="w-full aspect-video block" />} onRepetir={() => startGame(difId)} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />
     )
   }
@@ -514,7 +447,7 @@ export default function NumPath() {
           restante={timeLeft} total={dif.time} onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
       )}
       {modoExamen && (
-        <HudExamen titulo={tr({ es: 'Examen NumPath', en: 'NumPath exam', ca: 'Examen NumPath' })} i={exRonda - 1} total={EXAM_TOTAL} resultados={exHistorial.map(h => h.passed)} reserva={0}
+        <HudExamen titulo={examTitulo} i={exRonda - 1} total={EXAM_TOTAL} resultados={exHistorial.map(h => h.passed)} reserva={0}
           salir={{ to: localPath(examBackPath) }} />
       )}
       {modoDaily && (
@@ -551,11 +484,9 @@ export default function NumPath() {
       </div>
 
       {/* Se entra jugando, sin pasar por la presentación: la regla va aquí */}
-      {!modoExamen && (
-        <p className="text-white/60 text-xs text-center px-2 mb-1">
-          {tr({ es: 'Toca una casilla vecina: su operación cambia tu puntuación. Llega a una meta con su número exacto.', en: 'Tap a neighbouring square: its operation changes your score. Reach a goal with its exact number.', ca: 'Toca una casella veïna: la seva operació canvia la teva puntuació. Arriba a una meta amb el seu nombre exacte.' })}
-        </p>
-      )}
+      <p className="text-white/60 text-xs text-center px-2 mb-1">
+        {tr({ es: 'Toca una casilla vecina: su operación cambia tu puntuación. Llega a una meta con su número exacto.', en: 'Tap a neighbouring square: its operation changes your score. Reach a goal with its exact number.', ca: 'Toca una casella veïna: la seva operació canvia la teva puntuació. Arriba a una meta amb el seu nombre exacte.' })}
+      </p>
       {(examOps ?? dif.ops).includes('÷') && <p className="text-amber-200/80 text-xs text-center px-2 mb-1">{u.division}</p>}
 
       <div className="flex-1 flex items-center justify-center">

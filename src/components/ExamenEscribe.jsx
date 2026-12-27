@@ -3,10 +3,11 @@
 // cada fallo, se ve algo más. La página pone los datos y lo que se enseña.
 import { useMemo, useState } from 'react'
 import { useLang } from '../context/LangContext'
+import { llano } from '../lib/llano'
 import { useExamen } from '../lib/useExamen'
 import ArteExamen from './ArteExamen'
 import EnviarClase from './EnviarClase'
-import EscribeNombre, { llano } from './EscribeNombre'
+import EscribeNombre from './EscribeNombre'
 import { HudExamen, SiguienteExamen } from './HudExamen'
 import RespuestaExamen from './RespuestaExamen'
 import ResultadoExamen from './ResultadoExamen'

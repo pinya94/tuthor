@@ -16,6 +16,8 @@ import mundo from 'world-atlas/countries-110m.json'
 import { PAISES } from '../data/paises'
 import { PAISES_COORDS } from '../data/coordenadasPaises'
 import { A3_TO_NUM } from '../data/isoNumerico'
+import { llano } from './llano'
+import { capitalDe, nombrePais as nombreDe, nombresPais } from './nombresPaises'
 
 const RAD = Math.PI / 180
 
@@ -37,33 +39,20 @@ export const PAISES_GLOBO = feature(mundo, mundo.objects.countries).features.map
   }
 })
 
-export const CONTINENTES = {
-  'América': { es: 'América', en: 'America', ca: 'Amèrica' },
-  'Asia': { es: 'Asia', en: 'Asia', ca: 'Àsia' },
-  'Europa': { es: 'Europa', en: 'Europe', ca: 'Europa' },
-  'Europa/Asia': { es: 'Europa y Asia', en: 'Europe and Asia', ca: 'Europa i Àsia' },
-  'Oceanía': { es: 'Oceanía', en: 'Oceania', ca: 'Oceania' },
-  'África': { es: 'África', en: 'Africa', ca: 'Àfrica' },
-}
-
-// Los datos de Tuthor llevan el nombre en los tres idiomas (nombreEn y nombreCa,
-// solo si cambian)
-const enIdioma = (p, campo, l) => p[campo + { es: '', en: 'En', ca: 'Ca' }[l]] ?? p[campo]
-export const nombrePais = (g, l = 'es') => (g.pais ? enIdioma(g.pais, 'nombre', l) : g.nombreMapa)
-export const capitalPais = (g, l = 'es') => (g.pais ? enIdioma(g.pais, 'capital', l) : null)
+// El nombre y la capital de un país del globo, en el idioma de la página
+export const nombrePais = (g, l = 'es') => (g.pais ? nombreDe(g.pais, l) : g.nombreMapa)
+export const capitalPais = (g, l = 'es') => (g.pais ? capitalDe(g.pais, l) : null)
 
 // Qué país hay en un punto [lon, lat], o null si es mar.
 export const paisEn = (lon, lat) => PAISES_GLOBO.find(g => geoContains(g.feature, [lon, lat])) ?? null
 
-const sinTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-// Búsqueda por nombre sin tildes, en cualquiera de los tres idiomas: primero los que
-// empiezan por lo escrito, luego los que lo contienen.
+// Búsqueda por nombre sin tildes, en los tres idiomas: primero los que empiezan
+// por lo escrito, luego los que lo contienen.
 export function buscarPaises(texto, max = 6) {
-  const t = sinTildes(String(texto ?? '').trim())
+  const t = llano(texto)
   if (!t) return []
   const puntos = g => {
-    const nombres = [g.pais?.nombre, g.pais?.nombreEn, g.pais?.nombreCa, g.nombreMapa].filter(Boolean).map(sinTildes)
+    const nombres = [...(g.pais ? nombresPais(g.pais) : []), g.nombreMapa].map(llano)
     if (nombres.some(n => n.startsWith(t))) return 2
     if (nombres.some(n => n.includes(t))) return 1
     return 0

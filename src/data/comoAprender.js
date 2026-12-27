@@ -191,9 +191,9 @@ export const COMO_APRENDER = {
           'A fact on its own gets lost; several together help each other. Athens, the Greek language and the islands all lead to Greece.',
           'Una dada sola es perd; unes quantes juntes s’ajuden. Atenes, el grec i les illes porten totes tres a Grècia.'),
         practica: { juego: 'georush', hace: T(
-          'adivinas un país a partir de pistas como el idioma, la moneda o la superficie.',
-          'you guess a country from clues such as its language, currency or size.',
-          'endevines un país a partir de pistes com l’idioma, la moneda o la superfície.') } },
+          'adivinas un país a partir de pistas como el idioma, la población o la superficie.',
+          'you guess a country from clues such as its language, population or size.',
+          'endevines un país a partir de pistes com l’idioma, la població o la superfície.') } },
       { titulo: T('No confundas Europa con la Unión Europea', 'Do not confuse Europe with the European Union', 'No confonguis Europa amb la Unió Europea'),
         texto: T(
           'Noruega y Suiza están en Europa, pero no en la Unión Europea. Y estar en la Unión no obliga a usar el euro: Dinamarca y Suecia tienen su propia moneda.',

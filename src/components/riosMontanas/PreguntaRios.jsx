@@ -8,15 +8,16 @@
 import { memo, useState } from 'react'
 import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps'
 import { useLang } from '../../context/LangContext'
+import { MUNDO, MUNDO_DETALLE } from '../../lib/atlas'
 import { enunciado, explicacion, textoRespuesta, esCorrecta, delNivel, elemento, nombre, tx, medio, regionDe } from '../../lib/riosMontanas'
 
 const AZUL = '#38BDF8', MARRON = '#B45309', VERDE = '#22C55E', ROJO = '#EF4444', AMBAR = '#F59E0B'
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 
 // La tierra de la región en gris claro y el resto más oscuro (en el mundo, toda igual)
-const Base = memo(function Base({ atlas, tierras }) {
+const Base = memo(function Base({ detalle, tierras }) {
   return (
-    <Geographies geography={atlas}>
+    <Geographies geography={detalle ? MUNDO_DETALLE : MUNDO}>
       {({ geographies }) => geographies.map(geo => (
         <Geography key={geo.rsmKey} geography={geo} fill={tierras ? tierras[Number(geo.id)] ?? '#1F2937' : '#334155'} stroke="#0F172A" strokeWidth={0.8}
           style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
@@ -37,11 +38,11 @@ function Trazo({ e, color, ancho, opacidad = 1, onToca }) {
 }
 
 function Mapa({ r, children, bajo = false }) {
-  const { center, scale, atlas, tierras } = regionDe(r).mapa
+  const { center, scale, detalle, tierras } = regionDe(r).mapa
   return (
     <div className={`w-full aspect-[5/4] rounded-xl overflow-hidden bg-[#0e2a47] ${bajo ? 'lg:aspect-[3/2]' : 'lg:aspect-[4/3]'}`}>
       <ComposableMap projection="geoMercator" projectionConfig={{ center, scale }} width={800} height={640} style={{ width: '100%', height: '100%' }}>
-        <Base atlas={atlas} tierras={tierras} />
+        <Base detalle={detalle} tierras={tierras} />
         {children}
       </ComposableMap>
     </div>

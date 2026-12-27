@@ -4,9 +4,10 @@ import { useLang } from '../context/LangContext'
 import SEOEstatico from '../components/SEOEstatico'
 import GloboTerraqueo from '../components/GloboTerraqueo'
 import {
-  PAISES_GLOBO, CONTINENTES, INCLINACION_EJE, nombrePais, capitalPais, paisEn, buscarPaises,
+  PAISES_GLOBO, INCLINACION_EJE, nombrePais, capitalPais, paisEn, buscarPaises,
   puntoSubsolar, coordTexto, rotacionHacia,
 } from '../lib/globo'
+import { CONTINENTES, enIdioma, idiomasDe, montanaDe } from '../lib/pistasPaises'
 
 // /recursos/globo-terraqueo — la Tierra en 3D. Toda la geografía está en
 // lib/globo.js; esta página guarda la vista, busca países y explica lo que se
@@ -46,9 +47,9 @@ const TX = {
   poblacion: { es: 'Población', en: 'Population', ca: 'Població' },
   superficie: { es: 'Superficie', en: 'Area', ca: 'Superfície' },
   hemisferio: { es: 'Hemisferio', en: 'Hemisphere', ca: 'Hemisferi' },
-  idioma: { es: 'Idioma', en: 'Language', ca: 'Idioma' },
-  rio: { es: 'Río principal', en: 'Main river', ca: 'Riu principal' },
-  montana: { es: 'Montaña más alta', en: 'Highest mountain', ca: 'Muntanya més alta' },
+  idioma: { es: 'Se habla', en: 'Spoken there', ca: 'S’hi parla' },
+  rio: { es: 'Un río', en: 'A river', ca: 'Un riu' },
+  montana: { es: 'Punto más alto', en: 'Highest point', ca: 'Punt més alt' },
   sinFicha: { es: 'Tuthor todavía no tiene ficha de este país.', en: 'Tuthor does not have facts for this country yet.', ca: "Tuthor encara no té fitxa d'aquest país." },
   tocaUno: { es: 'Toca un país del globo para ver su ficha.', en: 'Tap a country on the globe to see its facts.', ca: 'Toca un país del globus per veure la seva fitxa.' },
   queVes: { es: '¿Qué estás viendo?', en: 'What are you looking at?', ca: 'Què estàs veient?' },
@@ -151,10 +152,7 @@ export default function RecursoGlobo() {
     [TX.poblacion, n(p.poblacion)],
     [TX.superficie, `${n(p.area)} km²`],
     [TX.hemisferio, tr(HEMISFERIO[p.hemisferio] ?? { es: p.hemisferio })],
-    // Idioma, río y montaña vienen escritos en castellano en data/paises.js
-    // ("Francés", "Loira"): en la interfaz inglesa no se enseñan antes que
-    // enseñarlos a medio traducir.
-    ...(lang === 'en' ? [] : [[TX.idioma, p.idioma], [TX.rio, p.rio], [TX.montana, p.montana]]),
+    [TX.idioma, idiomasDe(p, lang)], [TX.rio, enIdioma(p.rio, lang)], [TX.montana, montanaDe(p, lang)],
   ].filter(([, v]) => v) : []
 
   return (

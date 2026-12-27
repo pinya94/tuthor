@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import DondeVuelve from '../components/DondeVuelve'
 import ExamenEscribe, { TarjetaMapa } from '../components/ExamenEscribe'
-import USAMap from '../components/USAMap'
+import MapaRegiones from '../components/MapaRegiones'
 import { ESTADOS } from '../data/eeuuStates'
 import PageMeta from '../components/PageMeta'
 
@@ -43,7 +43,7 @@ function Examen({ onRepetir }) {
       dato={e => e.capital}
       pinta={({ elemento, errores }) => (
         <TarjetaMapa pregunta={tr({ es: '¿Qué estado es?', en: 'Which state is it?', ca: 'Quin estat és?' })} ayudas={errores > 0 && <span>🏛️ {elemento.capital}</span>}>
-          <USAMap highlight={elemento.nombre} />
+          <MapaRegiones mapa="estados-unidos" destaca={p => p.nombre === elemento.nombre} />
         </TarjetaMapa>
       )}
       salir={{ to: volver }} onRepetir={onRepetir} acciones={[{ label: <DondeVuelve to={volver} />, to: volver }]} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../context/LangContext'
 import MechanicExam from '../components/MechanicExam'
 import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto } from '../lib/romanos'
 
@@ -17,6 +18,7 @@ const LEVELS = [
 const SIMBOLOS = simbolosDe('dificil') // todos
 
 function RomanosPregunta({ round, phase, onAnswer, l }) {
+  const { tr } = useLang()
   const [construido, setConstruido] = useState('')
   const revelado = phase === 'result'
   const won = revelado && esCorrecto(round, construido)
@@ -39,7 +41,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
         <p className="text-center font-black mb-3 text-red-400">❌ {round} = {aRomano(round)}</p>
       )}
       {revelado && won && (
-        <p className="text-center font-black mb-3 text-green-400">🎉 {{ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }[l]}</p>
+        <p className="text-center font-black mb-3 text-green-400">🎉 {tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}</p>
       )}
 
       {!revelado && (
@@ -54,7 +56,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
           </div>
           <button onClick={() => onAnswer(construido)} disabled={!construido}
             className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
-            {l === 'en' ? 'Confirm →' : 'Confirmar →'}
+            {tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirma →' })}
           </button>
         </>
       )}

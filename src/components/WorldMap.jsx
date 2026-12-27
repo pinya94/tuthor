@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
 import { A3_TO_NUM } from '../data/isoNumerico'
+import { MUNDO } from '../lib/atlas'
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
 
 export const REGION_VIEW = {
@@ -47,7 +47,7 @@ function WorldMap({ highlight, highlightColor = '#EDAE49', baseColor = '#c8ced8'
         style={{ width: '100%', height: '100%' }}
       >
         <ZoomableGroup center={view?.center || [0, 20]} zoom={view?.zoom || 1} minZoom={view?.zoom || 1} maxZoom={view?.zoom || 1} filterZoomEvent={() => false} onMoveStart={() => {}} onMoveEnd={() => {}}>
-          <Geographies geography={GEO_URL}>
+          <Geographies geography={MUNDO}>
             {({ geographies }) =>
               geographies.map(geo => {
                 const isHighlighted = numId ? geo.id === numId : false

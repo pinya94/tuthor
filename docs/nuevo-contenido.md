@@ -298,6 +298,14 @@ Si una página necesita solo un dato de un archivo grande (cuántos países, cu�
 calcula en `src/data/textosPorPagina.js` y viaja con el tema. `textosPorPagina.test.js` falla si
 alguien importa el archivo entero.
 
+## Mapas, países y nombres que se escriben
+
+- Mapa del mundo: `MUNDO` (o `MUNDO_DETALLE`, para encuadrar un país) de `src/lib/atlas.js`. España y Estados Unidos por regiones: `<MapaRegiones>`. Nunca una dirección de fuera: recibe la IP de quien juega y hay colegios que la tienen cerrada (`atlas.test.js`).
+- Los datos de los 112 países, en `src/data/paises.js` (sus reglas, al principio del archivo). Un dato que se discute no se pregunta.
+- Enseñar, reconocer y sugerir un país, siempre con `src/lib/nombresPaises.js`: tres idiomas, nombres antiguos y siglas. Las pistas, en `src/lib/pistasPaises.js`.
+- Para comparar cualquier otra cosa escrita con el teclado, `llano()` de `src/lib/llano.js` (tildes, mayúsculas, apóstrofos y guiones).
+- El texto de «Compartir resultado» (`shareText`) va en los tres idiomas y con la dirección sin idioma: `<ShareButton>` pone el de la partida.
+
 ## Juegos en las páginas de estudio
 
 Cada página de tema ofrece TODOS los juegos que lo trabajan, el mejor primero (`src/lib/juegosDelTema.js`). Los del catálogo salen solos; el orden y los juegos de otro tema que también sirven se apuntan en `src/data/juegosDeTema.js`. Juego nuevo: mirar si sirve para más páginas que la suya.

@@ -15,6 +15,7 @@ import {
   ciudad, utcTexto,
   postal, postalesFallos,
 } from '../../data/escape/tallerCongelado'
+import { MUNDO } from '../../lib/atlas'
 
 export const NOCHE = 'bg-[#0f1d3d] border border-sky-300/20'
 export const BOTON_N = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black px-5 py-3 text-base sm:text-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
@@ -264,7 +265,6 @@ export function Copo({ nivel, d, tr, pistasUsadas, onResuelta, onFallo }) {
 }
 
 // ── 5. La sala de mapas ─────────────────────────────────────────────────────
-const MUNDO = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const MapaMundo = memo(function MapaMundo() {
   return (
     <Geographies geography={MUNDO}>

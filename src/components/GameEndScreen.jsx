@@ -123,7 +123,7 @@ export default function GameEndScreen({
               {playAgainLabel ?? L.playAgain[lang] ?? L.playAgain.es}
             </button>
           )}
-          {shareText && <ShareButton text={shareText} lang={lang} />}
+          {shareText && <ShareButton text={shareText} />}
           {secondaryActions.map(a => (
             <button key={a.label} onClick={a.onClick}
               className="w-full text-white/50 hover:text-white/80 text-sm py-2 transition">

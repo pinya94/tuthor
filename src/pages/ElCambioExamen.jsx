@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../context/LangContext'
 import MechanicExam from '../components/MechanicExam'
 import { nuevaRonda, denomsDe, formatoEuro, esCorrecta } from '../lib/dinero'
 
@@ -23,6 +24,7 @@ function Ficha({ d, onClick, disabled }) {
 }
 
 function CambioPregunta({ round, phase, onAnswer, l }) {
+  const { tr } = useLang()
   const [bandeja, setBandeja] = useState([])
   const revelado = phase === 'result'
   const total = bandeja.reduce((a, v) => a + v, 0)
@@ -60,7 +62,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
 
       {revelado && (
         <p className={`text-center font-black mb-3 ${won ? 'text-green-400' : 'text-red-400'}`}>
-          {won ? { es: '🎉 ¡Correcto!', en: '🎉 Correct!', ca: '🎉 Correcte!' }[l] : `❌ ${{ es: 'Era', en: 'It was', ca: 'Era' }[l]} ${formatoEuro(round.objetivo, l)}`}
+          {won ? `🎉 ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${formatoEuro(round.objetivo, l)}`}
         </p>
       )}
 
@@ -71,7 +73,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
           </div>
           <button onClick={() => onAnswer(total)} disabled={total === 0}
             className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
-            {l === 'en' ? 'Confirm →' : 'Confirmar →'}
+            {tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirma →' })}
           </button>
         </>
       )}

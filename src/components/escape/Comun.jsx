@@ -87,7 +87,7 @@ export function Barra({ restante, sinReloj, epocas, recuperadas, onCuaderno, avi
 export function Cuaderno({ sospechosos, tachados, onTacha, pistas, paginas, onCerrar }) {
   return (
     <div className="fixed inset-0 z-[55] bg-black/70 flex items-start sm:items-center justify-center p-3 overflow-y-auto" onClick={onCerrar}>
-      <div className={`${PERGAMINO} w-full max-w-4xl rounded-2xl p-4 sm:p-6 shadow-2xl my-6`} onClick={e => e.stopPropagation()}>
+      <div className={`${PERGAMINO} w-full max-w-4xl rounded-2xl p-4 sm:p-6 shadow-2xl mt-16 mb-6 sm:mt-6`} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-2xl sm:text-3xl font-black">📒 Cuaderno del archivero</h2>
           <button type="button" onClick={onCerrar} className="rounded-lg bg-[#3b2a1a] text-[#f1e2bd] font-bold px-3 py-1.5">Cerrar ✕</button>

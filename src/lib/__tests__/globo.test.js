@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest'
 import { geoContains } from 'd3-geo'
 import {
-  PAISES_GLOBO, paisEn, buscarPaises, puntoSubsolar, zonaNoche, coordTexto, nombrePais, INCLINACION_EJE,
+  PAISES_GLOBO, paisEn, buscarPaises, puntoSubsolar, zonaNoche, coordTexto, nombrePais, capitalPais, INCLINACION_EJE,
 } from '../globo'
 import { PAISES } from '../../data/paises'
 import { PAISES_COORDS } from '../../data/coordenadasPaises'
@@ -49,10 +49,12 @@ describe('mapa y fichas', () => {
     expect(lon).toBeLessThan(3)
   })
 
-  it('se busca sin tildes y en castellano o en inglés', () => {
+  it('se busca sin tildes y en los tres idiomas', () => {
     expect(nombrePais(buscarPaises('espa')[0])).toBe('España')
     expect(nombrePais(buscarPaises('japon')[0])).toBe('Japón')
     expect(nombrePais(buscarPaises('germany')[0])).toBe('Alemania')
+    expect(nombrePais(buscarPaises('alemanya')[0], 'ca')).toBe('Alemanya')
+    expect(capitalPais(buscarPaises('xina')[0], 'ca')).toBe('Pequín')
     expect(buscarPaises('')).toEqual([])
   })
 })

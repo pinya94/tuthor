@@ -11,8 +11,8 @@
 import { useRef, useMemo } from 'react'
 import { geoEqualEarth } from 'd3-geo'
 import { ComposableMap, Geographies, Geography, Graticule, Marker, Line } from 'react-simple-maps'
+import { MUNDO } from '../lib/atlas'
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const MAP_W = 800
 const MAP_H = 400
 const MAP_SCALE = 140
@@ -71,7 +71,7 @@ export default function MapaCoordenadas({ guessLat, guessLon, real, revelado, on
     >
       <ComposableMap projectionConfig={{ scale: MAP_SCALE }} width={MAP_W} height={MAP_H} style={{ width: '100%', height: '100%' }}>
         <Graticule stroke="#ffffff14" step={[30, 30]} />
-        <Geographies geography={GEO_URL}>
+        <Geographies geography={MUNDO}>
           {({ geographies }) => geographies.map(geo => (
             <Geography key={geo.rsmKey} geography={geo}
               fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}

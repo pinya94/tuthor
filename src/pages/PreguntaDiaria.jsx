@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getDailyStatus, saveDailyChallenge } from '../lib/activity'
 import { getDesafioDeHoy } from '../data/preguntasDiarias'
-import { PAISES } from '../data/paises'
+import { buscaPais, nombrePais, sugierePaises } from '../lib/nombresPaises'
+import { pistasDelDia } from '../lib/pistasPaises'
 import AuthModal from '../components/AuthModal'
 import JuegoDelDia from '../components/JuegoDelDia'
 import CombinaNumeros from '../components/CombinaNumeros'
@@ -25,18 +26,12 @@ import SentenceBoard from '../components/SentenceBoard'
 import { genRound as genFrase, sameSet } from '../lib/analizaFrases'
 
 function GeoInput({ value, onChange, onSubmit, disabled }) {
-  const { lt, tr } = useLang()
   const [focused, setFocused] = useState(false)
   const [hlIdx, setHlIdx]     = useState(-1)
   const ref = useRef(null)
-  const lista = PAISES.map(p => lt(p, 'nombre'))
+  const { lang, tr } = useLang()
 
-  function normalize(s) {
-    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-  }
-
-  const norm = normalize(value ?? '')
-  const filtered = norm ? lista.filter(n => normalize(n).includes(norm)).slice(0, 5) : []
+  const filtered = useMemo(() => sugierePaises(value, lang, 5), [value, lang])
 
   function select(name) {
     onChange(name); setFocused(false); setHlIdx(-1)
@@ -135,19 +130,7 @@ export default function PreguntaDiaria({ embedded = false }) {
   const [geoPistaIdx, setGeoPistaIdx] = useState(0)
   const [geoFeedback, setGeoFeedback] = useState(null)
 
-  const geoPistas = useMemo(() => {
-    if (!paisHoy) return []
-    const continentes = paisHoy.continente.split('/')
-    const continenteTexto = continentes.length > 1 ? continentes.join(' y ') : paisHoy.continente
-    const t3 = (caText, enText, esText) => lang === 'ca' ? caText : lang === 'en' ? enText : esText
-    return [
-      { texto: t3(`Està a l'hemisferi ${paisHoy.hemisferio === 'ambos' ? 'nord i sud' : paisHoy.hemisferio}`, `It's in the ${paisHoy.hemisferio === 'ambos' ? 'northern and southern' : paisHoy.hemisferio} hemisphere`, `Está en el hemisferio ${paisHoy.hemisferio === 'ambos' ? 'norte y sur' : paisHoy.hemisferio}`), tipo: 'obligatoria' },
-      { texto: t3(`La seva muntanya més alta és ${lt(paisHoy, 'montana')}`, `Its highest mountain is ${lt(paisHoy, 'montana')}`, `Su montaña más alta es ${lt(paisHoy, 'montana')}`), tipo: 'regalo' },
-      { texto: t3(`Està a ${continenteTexto}`, `It's in ${continenteTexto}`, `Está en ${continenteTexto}`), tipo: 'obligatoria' },
-      { texto: t3(`S'hi parla ${lt(paisHoy, 'idioma')}`, `They speak ${lt(paisHoy, 'idioma')}`, `Se habla ${lt(paisHoy, 'idioma')}`), tipo: 'regalo' },
-      { texto: t3(`Un famós d'allà: ${lt(paisHoy, 'famoso')}`, `A famous person from there: ${lt(paisHoy, 'famoso')}`, `Un famoso de allí: ${lt(paisHoy, 'famoso')}`), tipo: 'regalo' },
-    ]
-  }, [paisHoy])
+  const geoPistas = useMemo(() => (paisHoy ? pistasDelDia(paisHoy, lang) : []), [paisHoy, lang])
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
@@ -275,10 +258,6 @@ export default function PreguntaDiaria({ embedded = false }) {
     saveDaily(false)
   }
 
-  function normalize(s) {
-    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-  }
-
   async function confirmarFrase() {
     if (answered || fraseSel.length === 0) return
     setAnswered(true)
@@ -288,34 +267,38 @@ export default function PreguntaDiaria({ embedded = false }) {
     }
   }
 
+  const bien = n => tr({ es: `¡${n}!`, en: `${n}!`, ca: `${n}!` })
+  const noEs = n => tr({ es: `No es ${n}`, en: `Not ${n}`, ca: `No és ${n}` })
+  const era = n => tr({ es: `Era ${n}`, en: `It was ${n}`, ca: `Era ${n}` })
+
   async function handleGeoSubmit(val) {
     const nombreInput = val || geoInput
     if (answered) return
-    const paisResp = PAISES.find(p => lt(p, 'nombre') === nombreInput)
+    const paisResp = buscaPais(nombreInput)
     if (!paisResp) {
-      setGeoFeedback({ ok: false, msg: ca ? 'País no reconegut' : en ? 'Country not recognised' : 'País no reconocido' })
+      setGeoFeedback({ ok: false, msg: tr({ es: 'País no reconocido', en: 'Country not recognised', ca: 'País no reconegut' }) })
       setTimeout(() => setGeoFeedback(null), 1200)
       return
     }
     if (paisResp.nombre === paisHoy.nombre) {
       setAnswered(true)
-      setGeoFeedback({ ok: true, msg: `🎉 ${tr({ es: '¡', en: '', ca: '' })}${lt(paisHoy, 'nombre')}!` })
+      setGeoFeedback({ ok: true, msg: `🎉 ${bien(nombrePais(paisHoy, lang))}` })
       if (user) {
         const saved = await saveDailyChallenge(user.uid, true)
         if (saved) { setStreak(s => s + 1); triggerCoins() }
       }
       return
     }
-    // Advance to next clue
+    // Sale la pista siguiente
     setGeoInput('')
-    setGeoFeedback({ ok: false, msg: ca ? `No és ${nombreInput}` : en ? `Not ${nombreInput}` : `No es ${nombreInput}` })
+    setGeoFeedback({ ok: false, msg: noEs(nombrePais(paisResp, lang)) })
     setTimeout(() => {
       setGeoFeedback(null)
       if (geoPistaIdx + 1 < geoPistas.length) {
         setGeoPistaIdx(i => i + 1)
       } else {
         setAnswered(true)
-        setGeoFeedback({ ok: false, msg: `${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${lt(paisHoy, 'nombre')}` })
+        setGeoFeedback({ ok: false, msg: era(nombrePais(paisHoy, lang)) })
         if (user) saveDailyChallenge(user.uid, false)
       }
     }, 1000)
@@ -324,16 +307,15 @@ export default function PreguntaDiaria({ embedded = false }) {
   async function handleGeoMapaSubmit(val) {
     const nombreInput = val || geoInput
     if (answered) return
-    const getName = p => lt(p, 'nombre')
-    const paisResp = PAISES.find(p => getName(p) === nombreInput)
+    const paisResp = buscaPais(nombreInput)
     if (!paisResp) {
-      setGeoFeedback({ ok: false, msg: ca ? 'País no reconegut' : en ? 'Country not recognised' : 'País no reconocido' })
+      setGeoFeedback({ ok: false, msg: tr({ es: 'País no reconocido', en: 'Country not recognised', ca: 'País no reconegut' }) })
       setTimeout(() => setGeoFeedback(null), 1200)
       return
     }
     if (paisResp.nombre === paisHoy.nombre) {
       setAnswered(true)
-      setGeoFeedback({ ok: true, msg: `🎉 ${getName(paisHoy)}!` })
+      setGeoFeedback({ ok: true, msg: `🎉 ${bien(nombrePais(paisHoy, lang))}` })
       if (user) {
         const saved = await saveDailyChallenge(user.uid, true)
         if (saved) { setStreak(s => s + 1); triggerCoins() }
@@ -341,14 +323,14 @@ export default function PreguntaDiaria({ embedded = false }) {
       return
     }
     setGeoInput('')
-    setGeoFeedback({ ok: false, msg: ca ? `No és ${nombreInput}` : en ? `Not ${nombreInput}` : `No es ${nombreInput}` })
+    setGeoFeedback({ ok: false, msg: noEs(nombrePais(paisResp, lang)) })
     setTimeout(() => {
       setGeoFeedback(null)
       if (geoPistaIdx < 2) {
         setGeoPistaIdx(i => i + 1)
       } else {
         setAnswered(true)
-        setGeoFeedback({ ok: false, msg: ca ? `Era ${getName(paisHoy)}` : en ? `It was ${getName(paisHoy)}` : `Era ${getName(paisHoy)}` })
+        setGeoFeedback({ ok: false, msg: era(nombrePais(paisHoy, lang)) })
         if (user) saveDailyChallenge(user.uid, false)
       }
     }, 1000)
@@ -593,13 +575,13 @@ export default function PreguntaDiaria({ embedded = false }) {
                       ? 'bg-[#EDAE49]/15 border border-[#EDAE49]/40 text-white'
                       : 'bg-white/5 border border-white/10 text-white/50'
                   }`}>
-                    <span className="text-xs">{p.tipo === 'regalo' ? '🎁' : '🔒'}</span>
+                    <span className="text-xs">{p.regalo ? '🎁' : '🔒'}</span>
                     <span>{p.texto}</span>
                   </div>
                 ))}
-                {!answered && geoPistas.slice(geoPistaIdx + 1).map((_, i) => (
+                {!answered && geoPistas.slice(geoPistaIdx + 1).map((p, i) => (
                   <div key={`l-${i}`} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-white/3 border border-white/5 text-white/15">
-                    <span className="text-xs opacity-40">{geoPistas[geoPistaIdx + 1 + i]?.tipo === 'regalo' ? '🎁' : '🔒'}</span>
+                    <span className="text-xs opacity-40">{p.regalo ? '🎁' : '🔒'}</span>
                     <span>{ca ? 'Pista oculta' : en ? 'Hidden clue' : 'Pista oculta'}</span>
                   </div>
                 ))}

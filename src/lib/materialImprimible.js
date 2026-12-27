@@ -185,7 +185,7 @@ export const IMPRIMIBLES = {
         .map(p => ({
           frente: `${p.bandera} ${enIdioma(p, 'nombre', lang)}`,
           pista: null,
-          dorso: p.capital,
+          dorso: enIdioma(p, 'capital', lang),
         }))
     },
   },

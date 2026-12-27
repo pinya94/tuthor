@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useLang } from '../context/LangContext'
+import { enlazaEnSuIdioma } from '../lib/compartir'
 import { Enlace } from './Iconos'
 
-export default function ShareButton({ text, lang }) {
+export default function ShareButton({ text }) {
+  const { tr, localPath } = useLang()
   const [open, setOpen] = useState(false)
-  const [value, setValue] = useState(text)
+  const [value, setValue] = useState(() => enlazaEnSuIdioma(text, localPath))
   const [copied, setCopied] = useState(false)
 
   async function handleCopy() {
@@ -12,10 +15,9 @@ export default function ShareButton({ text, lang }) {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const btnLabel = { es: 'Compartir resultado', en: 'Share result', ca: 'Compartir resultat' }[lang] ?? 'Compartir resultado'
   const copyLabel = copied
-    ? (lang === 'en' ? '✓ Copied!' : lang === 'ca' ? '✓ Copiat!' : '✓ ¡Copiado!')
-    : (lang === 'en' ? 'Copy' : 'Copiar')
+    ? tr({ es: '✓ ¡Copiado!', en: '✓ Copied!', ca: '✓ Copiat!' })
+    : tr({ es: 'Copiar', en: 'Copy', ca: 'Copia' })
 
   return (
     <div className="w-full">
@@ -24,7 +26,7 @@ export default function ShareButton({ text, lang }) {
         className="w-full flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white/70 hover:text-white font-semibold py-3 rounded-xl transition-all text-sm"
       >
         <Enlace className="w-4 h-4" />
-        {btnLabel}
+        {tr({ es: 'Compartir resultado', en: 'Share result', ca: 'Compartir resultat' })}
       </button>
       {open && (
         <div className="mt-2 space-y-2">

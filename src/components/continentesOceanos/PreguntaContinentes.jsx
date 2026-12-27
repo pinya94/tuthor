@@ -9,8 +9,8 @@ import {
   CONTINENTES, OCEANOS, MARES, SIN_CONTINENTE, tx, lugar, continentesDe, tocaContinente,
   enContinente, enOceano, esCorrecta, enunciado, explicacion,
 } from '../../lib/continentesOceanos'
+import { MUNDO } from '../../lib/atlas'
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const W = 800, H = 400
 const K = W / 360 // px por grado
 const aLonLat = (x, y) => [(x - W / 2) / K, (H / 2 - y) / K]
@@ -89,7 +89,7 @@ export default function PreguntaContinentes({ ronda: r, revelado, onResponder })
       <p className="text-white font-bold text-center mb-3 leading-snug">{enunciado(r, l)}</p>
       <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733] mb-3">
         <ComposableMap projection="geoEquirectangular" projectionConfig={{ scale: W / (2 * Math.PI), center: [0, 0] }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-          <Geographies geography={GEO_URL}>
+          <Geographies geography={MUNDO}>
             {({ geographies }) => geographies.map(geo => {
               const nombre = geo.properties.name
               const tocable = conPaises && !SIN_CONTINENTE.includes(nombre)

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { PAISES } from '../data/paises'
+import { nombresPais } from '../lib/nombresPaises'
 import { conTema } from '../lib/temaEnDireccion'
 import { temaPedido } from '../lib/topicCatalog'
 import DondeVuelve from '../components/DondeVuelve'
@@ -88,7 +89,7 @@ function GeoMapaPartida({ region, onRepetir }) {
   const { pathname, state } = useLocation()
   const backPath = state?.backPath
   const [preguntas] = useState(() => shuffle(paisesDe(region)).slice(0, TOTAL))
-  const nombres = useCallback(p => [lt(p, 'nombre'), p.nombre, p.nombreEn].filter(Boolean), [lt])
+  const nombres = useCallback(p => nombresPais(p, lang), [lang])
   const otroContinente = () => navigate(pathname, { state })
   const volver = localPath(backPath ?? `/estudiar/geografia/${region}`)
   const lugar = tr(REGIONES.find(r => r.id === region).label)
