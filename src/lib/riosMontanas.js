@@ -13,6 +13,8 @@
 // salen juntos ríos que nacen casi en el mismo sitio (Tajo, Júcar y Turia nacen
 // todos en los Montes Universales).
 
+import { MUNDO, MUNDO_DETALLE } from './atlas'
+
 export const T = (es, en, ca) => ({ es, en, ca })
 export const tx = (o, l) => (o == null ? '' : typeof o === 'string' ? o : o[l] ?? o.es)
 const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
@@ -383,7 +385,7 @@ export const REGIONES = {
   espana: {
     id: 'espana',
     nombre: T('España', 'Spain', 'Espanya'),
-    mapa: { center: [-3.3, 40.0], scale: 3000, atlas: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json', tierras: { 724: '#334155', 620: '#2B3648' } },
+    mapa: { center: [-3.3, 40.0], scale: 3000, atlas: MUNDO_DETALLE, tierras: { 724: '#334155', 620: '#2B3648' } },
     sepNumeros: 1.8, sepPuntos: 0.9,
     vertientes: VERTIENTES,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su vertiente', 'Which sea does each river flow into? Tap a river, then its drainage basin', 'A quin mar va cada riu? Toca un riu i després el seu vessant'),
@@ -398,7 +400,7 @@ export const REGIONES = {
   mundo: {
     id: 'mundo',
     nombre: T('el mundo', 'the world', 'el món'),
-    mapa: { center: [15, 18], scale: 125, atlas: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json', tierras: null },
+    mapa: { center: [15, 18], scale: 125, atlas: MUNDO, tierras: null },
     sepNumeros: 28, sepPuntos: 14,
     vertientes: OCEANOS,
     pregunta: T('¿A qué océano va cada río? Toca un río y luego su océano', 'Which ocean does each river flow into? Tap a river, then its ocean', 'A quin oceà va cada riu? Toca un riu i després el seu oceà'),
@@ -413,7 +415,7 @@ export const REGIONES = {
   eeuu: {
     id: 'eeuu',
     nombre: T('Estados Unidos', 'the United States', 'els Estats Units'),
-    mapa: { center: [-96.5, 38.5], scale: 760, atlas: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json', tierras: { 840: '#334155' } },
+    mapa: { center: [-96.5, 38.5], scale: 760, atlas: MUNDO_DETALLE, tierras: { 840: '#334155' } },
     sepNumeros: 5, sepPuntos: 2.5,
     vertientes: MARES_EEUU,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su mar', 'Which sea does each river flow into? Tap a river, then its sea', 'A quin mar va cada riu? Toca un riu i després el seu mar'),
@@ -428,7 +430,7 @@ export const REGIONES = {
   europa: {
     id: 'europa',
     nombre: T('Europa', 'Europe', 'Europa'),
-    mapa: { center: [20, 53], scale: 520, atlas: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json', tierras: null },
+    mapa: { center: [20, 53], scale: 520, atlas: MUNDO_DETALLE, tierras: null },
     sepNumeros: 7, sepPuntos: 3.5,
     vertientes: VERTIENTES_EUROPA,
     pregunta: T('¿A qué vertiente va cada río? Toca un río y luego su vertiente', 'Which drainage basin does each river belong to? Tap a river, then its basin', 'A quin vessant va cada riu? Toca un riu i després el seu vessant'),
@@ -443,7 +445,7 @@ export const REGIONES = {
   'reino-unido': {
     id: 'reino-unido',
     nombre: T('el Reino Unido', 'the United Kingdom', 'el Regne Unit'),
-    mapa: { center: [-3.3, 54.5], scale: 2350, atlas: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json', tierras: { 826: '#334155' } },
+    mapa: { center: [-3.3, 54.5], scale: 2350, atlas: MUNDO_DETALLE, tierras: { 826: '#334155' } },
     sepNumeros: 1.3, sepPuntos: 0.6,
     vertientes: MARES_UK,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su mar', 'Which sea does each river flow into? Tap a river, then its sea', 'A quin mar va cada riu? Toca un riu i després el seu mar'),

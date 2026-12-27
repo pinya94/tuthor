@@ -7,9 +7,8 @@ import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simpl
 import { useLang } from '../../context/LangContext'
 import { NIVELES, esCorrecta, explicacion, etiqueta, nombre, fmtKm } from '../../lib/masLejos'
 import { W, H, coord, encuadre, colocaRotulos } from '../../lib/masLejosMapa'
+import { MUNDO, MUNDO_DETALLE } from '../../lib/atlas'
 
-const GEO_110 = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
-const GEO_50 = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'
 const GRIS = '#94a3b8', AMBAR = '#fbbf24'
 
 function Extremo({ id, color, l, sitio }) {
@@ -52,7 +51,7 @@ export default function PreguntaDistancia({ ronda: r, revelado, onResponder }) {
 
       <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733] mb-3">
         <ComposableMap key={r.id} projection="geoEquirectangular" projectionConfig={{ rotate: enc.rotate, center: enc.center, scale: enc.scale }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-          <Geographies geography={enc.detalle ? GEO_50 : GEO_110}>
+          <Geographies geography={enc.detalle ? MUNDO_DETALLE : MUNDO}>
             {({ geographies }) => geographies.map(geo => (
               <Geography key={geo.rsmKey} geography={geo} fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}
                 style={{ default: { outline: 'none', pointerEvents: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />

@@ -6,9 +6,9 @@ const T = (es, en, ca) => ({ es, en, ca })
 
 export const SOBRE_EXAMEN = {
   '/examen/geomapa-espana': [
-    T('En el mapa de España se marca una comunidad autónoma y hay que escribir cuál es. Si fallas, puedes ver su capital como pista. Entran las quince comunidades de la Península, en orden aleatorio, así que cada intento es distinto.',
-      'A Spanish autonomous community is highlighted on the map and you type which one it is. If you miss, you can see its capital as a hint. The fifteen communities on the mainland come up in random order, so every attempt is different.',
-      'Al mapa d’Espanya es marca una comunitat autònoma i cal escriure quina és. Si falles, pots veure’n la capital com a pista. Hi entren les quinze comunitats de la Península, en ordre aleatori, així que cada intent és diferent.'),
+    T('En el mapa de España se marca una comunidad autónoma y hay que escribir cuál es. Si fallas, ves su capital como pista. Entran las diecisiete, también Baleares y Canarias, y en cada intento salen diez al azar.',
+      'A Spanish autonomous community is highlighted on the map and you type which one it is. If you miss, you see its capital as a hint. All seventeen are in, the Balearic and Canary Islands too, and each attempt draws ten at random.',
+      'Al mapa d’Espanya es marca una comunitat autònoma i cal escriure quina és. Si falles, en veus la capital com a pista. Hi entren totes disset, també les Balears i les Canàries, i a cada intent en surten deu a l’atzar.'),
     T('Es el contenido de Ciencias Sociales de Primaria que más se pregunta: situar cada comunidad, saber cuáles son vecinas y relacionarlas con su capital. Se aprende mucho más rápido señalando que leyendo una lista.',
       'It is the most-asked topic of primary-school social studies in Spain: placing each community, knowing which are neighbours and linking them to their capital. You learn it much faster by pointing than by reading a list.',
       'És el contingut de Ciències Socials de Primària que més es pregunta: situar cada comunitat, saber quines són veïnes i relacionar-les amb la seva capital. S’aprèn molt més de pressa assenyalant que llegint una llista.'),

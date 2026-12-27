@@ -12,8 +12,8 @@ import { A3_TO_NUM } from '../../data/isoNumerico'
 import {
   explicacion, enunciado, pais, tx, PAISES, INSTITUCIONES, CIUDADES, COORD_CIUDAD, tiene, nombrePais, textoAnyo,
 } from '../../lib/europa27'
+import { MUNDO } from '../../lib/atlas'
 
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 const NUM_A3 = Object.fromEntries(Object.entries(A3_TO_NUM).map(([a, n]) => [n, a]))
 const UE = new Set(PAISES.filter(p => p.entrada).map(p => p.iso))
 const AMBAR = '#F59E0B', VERDE = '#22C55E', AZUL = '#3B82F6', ROJO = '#EF4444', GRIS = '#334155'
@@ -25,7 +25,7 @@ const Mapa = memo(function Mapa({ colores, bordes = {}, onPais, tocables, proyec
   return (
     <div className="w-full aspect-[10/9] rounded-xl overflow-hidden bg-[#0e2a47]">
       <ComposableMap projection="geoMercator" projectionConfig={proyeccion} width={800} height={720} style={{ width: '100%', height: '100%' }}>
-        <Geographies geography={GEO_URL}>
+        <Geographies geography={MUNDO}>
           {({ geographies }) => geographies.map(geo => {
             const iso = NUM_A3[geo.id]
             const tocable = onPais && (!tocables || tocables.includes(iso))
