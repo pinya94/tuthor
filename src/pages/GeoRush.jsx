@@ -10,10 +10,9 @@ import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { HudPartida } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
-import { useEsperas } from '../lib/esperas'
 import { miles } from '../lib/numeros'
 import { pistasDePartida } from '../lib/pistasPaises'
 
@@ -23,7 +22,7 @@ const DIFS = {
   dificil: { label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' }, tiempoInicio: 60, obligatorio: true },
 }
 
-function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
+function AutocompleteInput({ value, onChange, onSubmit, focusKey }) {
   const { lang, tr } = useLang()
   const [focused, setFocused] = useState(false)
   const [highlightIdx, setHighlightIdx] = useState(-1)
@@ -32,8 +31,8 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
   // Al empezar no se mueve la página: arriba están el nivel y el tiempo
   const primera = useRef(true)
   useEffect(() => {
-    if (!disabled) inputRef.current?.focus({ preventScroll: primera.current })
-  }, [focusKey, disabled])
+    inputRef.current?.focus({ preventScroll: primera.current })
+  }, [focusKey])
 
   // Al enfocar en móvil, sube el input a la vista: el teclado no debe taparlo
   function traerAVista() {
@@ -72,9 +71,8 @@ function AutocompleteInput({ value, onChange, onSubmit, disabled, focusKey }) {
         onFocus={traerAVista}
         onBlur={() => setTimeout(() => setFocused(false), 150)}
         onKeyDown={handleKey}
-        disabled={disabled}
         placeholder={tr({ es: 'Escribe un país…', en: 'Type a country…', ca: 'Escriu un país…' })}
-        className="w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-3 text-white text-lg placeholder:text-white/25 outline-none transition-colors disabled:opacity-40"
+        className="w-full bg-white/10 border-2 border-white/20 focus:border-[#EDAE49] rounded-xl px-4 py-3 text-white text-lg placeholder:text-white/25 outline-none transition-colors"
         autoComplete="off"
       />
       {focused && filtered.length > 0 && (
@@ -110,8 +108,7 @@ const UI = {
     paisMisterioso: 'País misterioso', pistaOculta: 'Pista oculta',
     obligatoria: 'Escribe un país que cumpla', regalo: 'Pista regalo — responde lo que quieras',
     intentaResponder: 'Intenta responder (si fallas, avanzamos):',
-    noReconocido: 'País no reconocido', noCumple: 'no cumple esta pista', noCumpleAvanzamos: 'no cumple, pero avanzamos',
-    cumple: 'cumple', dudoso: 'caso dudoso, te vale', siguientePista: 'No es',
+    noReconocido: 'País no reconocido', noCumple: 'no cumple esta pista', dudoso: 'dudoso', noEs: 'No es',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Elige recompensa',
     tiempoAgotado: '¡Tiempo agotado!', puntuacion: 'Puntuación', paises: 'Países', mejorRacha: 'Mejor racha',
     compartir: '🔗 Compartir resultado', reintentar: 'Intentarlo de nuevo', cambiarDif: 'Cambiar dificultad',
@@ -133,8 +130,7 @@ const UI = {
     paisMisterioso: 'Mystery country', pistaOculta: 'Hidden clue',
     obligatoria: 'Type a country that matches', regalo: 'Gift clue — type anything',
     intentaResponder: 'Try to answer (if wrong, we move on):',
-    noReconocido: 'Country not recognised', noCumple: "doesn't match this clue", noCumpleAvanzamos: "doesn't match, but we move on",
-    cumple: 'matches', dudoso: 'debatable, we’ll take it', siguientePista: "It's not",
+    noReconocido: 'Country not recognised', noCumple: "doesn't match this clue", dudoso: 'debatable', noEs: 'Not',
     saltarPais: 'Skip country (−10s)', eligeRecompensa: 'Choose reward',
     tiempoAgotado: 'Time is up!', puntuacion: 'Score', paises: 'Countries', mejorRacha: 'Best streak',
     compartir: '🔗 Share result', reintentar: 'Try again', cambiarDif: 'Change difficulty',
@@ -156,8 +152,7 @@ const UI = {
     paisMisterioso: 'País misteriós', pistaOculta: 'Pista oculta',
     obligatoria: 'Escriu un país que compleixi', regalo: 'Pista regal — respon el que vulguis',
     intentaResponder: 'Intenta respondre (si falles, avancem):',
-    noReconocido: 'País no reconegut', noCumple: 'no compleix aquesta pista', noCumpleAvanzamos: 'no compleix, però avancem',
-    cumple: 'compleix', dudoso: 'cas dubtós, et val', siguientePista: 'No és',
+    noReconocido: 'País no reconegut', noCumple: 'no compleix aquesta pista', dudoso: 'dubtós', noEs: 'No és',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Tria la recompensa',
     tiempoAgotado: 'S\'ha acabat el temps!', puntuacion: 'Puntuació', paises: 'Països', mejorRacha: 'Millor ratxa',
     compartir: '🔗 Compartir resultat', reintentar: 'Tornar-ho a provar', cambiarDif: 'Canviar dificultat',
@@ -182,8 +177,10 @@ export default function GeoRush() {
   const [pistaIdx, setPistaIdx]           = useState(0)
   const [saltarGratis, setSaltarGratis]   = useState(0)
   const [inputVal, setInputVal]           = useState('')
+  const [dichos, setDichos]               = useState([]) // lo contestado en cada pista pasada
   const [feedback, setFeedback]           = useState(null)
-  const [faseRonda, setFaseRonda]         = useState('pista') // 'pista' | 'recompensa'
+  const [faseRonda, setFaseRonda]         = useState('pista') // 'pista' | 'recompensa' | 'solucion'
+  const [quitado, setQuitado]             = useState(0) // segundos que ha costado no acertarlo
   const [paisesUsados, setPaisesUsados]   = useState([])
   const [combo, setCombo]                 = useState(0)
   const [maxCombo, setMaxCombo]           = useState(0)
@@ -193,7 +190,6 @@ export default function GeoRush() {
   const tiempoRef = useRef(60)
 
   const dif = DIFS[difId]
-  const { espera, olvida } = useEsperas()
 
   useEffect(() => {
     if (fase !== 'fin' || puntos <= 0 || saved || !user) return
@@ -210,7 +206,7 @@ export default function GeoRush() {
 
   useEffect(() => {
     if (fase !== 'jugando') return
-    if (faseRonda === 'recompensa') return
+    if (faseRonda !== 'pista') return // al elegir premio y al ver cuál era, parado
 
     timerRef.current = setInterval(() => {
       tiempoRef.current -= 1
@@ -224,7 +220,6 @@ export default function GeoRush() {
   }, [fase, levelKey, faseRonda])
 
   function iniciar(selectedDif) {
-    olvida()
     const d = DIFS[selectedDif]
     setDifId(selectedDif)
     setTimeLeft(d.tiempoInicio)
@@ -249,6 +244,7 @@ export default function GeoRush() {
     setPaisActual(pais)
     setPistas(pistasDePartida(pais, lang, { regalos }))
     setPistaIdx(0)
+    setDichos([])
     setInputVal('')
     setFeedback(null)
     setFaseRonda('pista')
@@ -259,8 +255,7 @@ export default function GeoRush() {
   function handleRespuesta(val) {
     const paisResp = buscaPais(val || inputVal)
     if (!paisResp) {
-      setFeedback({ ok: false, msg: u.noReconocido })
-      espera(() => setFeedback(null), 1200)
+      setFeedback(u.noReconocido)
       return
     }
 
@@ -274,33 +269,33 @@ export default function GeoRush() {
     if (!pista) return
 
     const vale = pista.regalo || pista.vale(paisResp)
-    if (vale) {
-      const dudoso = vale === 'dudoso'
-      setFeedback({ ok: true, msg: pista.regalo ? `→ ${u.siguientePista} ${nombre}` : dudoso ? `✓ ${nombre}: ${u.dudoso}` : `✓ ${nombre} ${u.cumple}` })
-      setInputVal('')
-      espera(() => { setFeedback(null); avanzar() }, dudoso ? 1200 : 700)
-    } else if (!dif.obligatorio) {
-      setFeedback({ ok: 'neutral', msg: `${nombre} ${u.noCumpleAvanzamos}` })
-      setInputVal('')
-      espera(() => { setFeedback(null); avanzar() }, 1000)
-    } else {
-      setFeedback({ ok: false, msg: `✗ ${nombre} ${u.noCumple}` })
-      setInputVal('')
-      espera(() => setFeedback(null), 1200)
+    setInputVal('')
+    if (!vale && dif.obligatorio) {
+      setFeedback(`✗ ${nombre} ${u.noCumple}`)
+      return
     }
+    // Lo contestado se queda escrito en su pista, y se pasa a la siguiente
+    setFeedback(null)
+    setDichos(d => [...d, pista.regalo ? { texto: `${u.noEs} ${nombre}` }
+      : { ok: !!vale, texto: `${vale ? '✓' : '✗'} ${nombre}${vale === 'dudoso' ? ` (${u.dudoso})` : ''}` }])
+    if (pistaIdx + 1 < pistas.length) setPistaIdx(pistaIdx + 1)
+    else ensenaCual(5)
   }
 
-  function avanzar() {
-    if (pistaIdx + 1 < pistas.length) {
-      setPistaIdx(i => i + 1)
-    } else {
-      setCombo(0)
-      tiempoRef.current = Math.max(0, tiempoRef.current - 5)
-      setTimeLeft(tiempoRef.current)
-      setFeedback({ ok: false, msg: `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${nombrePais(paisActual, lang)} · −5s` })
-      if (tiempoRef.current <= 0) { setFase('fin'); return }
-      espera(() => { setFeedback(null); siguientePais(paisesUsados) }, 2000)
-    }
+  // Se acaba el país sin acertarlo: con el reloj parado se ve cuál era, con todas
+  // sus pistas, hasta que se pulsa «Seguir».
+  function ensenaCual(segundos) {
+    setCombo(0)
+    tiempoRef.current = Math.max(0, tiempoRef.current - segundos)
+    setTimeLeft(tiempoRef.current)
+    setQuitado(segundos)
+    setFeedback(null)
+    setFaseRonda('solucion')
+  }
+
+  function seguir() {
+    if (tiempoRef.current <= 0) setFase('fin')
+    else siguientePais(paisesUsados)
   }
 
   function acertarPais() {
@@ -316,7 +311,7 @@ export default function GeoRush() {
     setPaisesAcertados(n => n + 1)
     setCombo(nuevoCombo)
     const nombre = nombrePais(paisActual, lang)
-    setFeedback({ ok: true, msg: `${tr({ es: `¡${nombre}!`, en: `${nombre}!`, ca: `${nombre}!` })} +${pts} pts · +20s` })
+    setFeedback(`${tr({ es: `¡${nombre}!`, en: `${nombre}!`, ca: `${nombre}!` })} +${pts} pts · +20s`)
     setFaseRonda('recompensa')
   }
 
@@ -335,16 +330,7 @@ export default function GeoRush() {
 
   function usarSaltarGratis() {
     setSaltarGratis(n => n - 1)
-    setCombo(0)
-    siguientePais(paisesUsados)
-  }
-
-  function saltarPais() {
-    setCombo(0)
-    tiempoRef.current = Math.max(0, tiempoRef.current - 10)
-    setTimeLeft(tiempoRef.current)
-    if (tiempoRef.current <= 0) { setFase('fin'); return }
-    siguientePais(paisesUsados)
+    ensenaCual(0)
   }
 
   useArranqueDirecto(() => iniciar(difId))
@@ -486,7 +472,8 @@ export default function GeoRush() {
 
       <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={iniciar} puntos={puntos} racha={combo}
         extra={saltarGratis > 0 && <span className="text-emerald-400 text-sm font-bold">⏭️ {saltarGratis}</span>}
-        restante={timeLeft} total={dif.tiempoInicio} onTerminar={() => { olvida(); setFase('fin') }} />
+        restante={timeLeft} total={dif.tiempoInicio} onTerminar={() => setFase('fin')}
+        fase={{ recompensa: 'acierto', solucion: 'fallo' }[faseRonda]} />
 
       <div className="flex-1 flex flex-col md:grid md:grid-cols-[1fr_320px] md:gap-8 md:items-start">
 
@@ -500,10 +487,10 @@ export default function GeoRush() {
 
             <div className="space-y-2">
               {pistas.map((p, i) => {
-                const revelada = i < pistaIdx
+                const dicho = dichos[i]
                 const activa   = i === pistaIdx && faseRonda === 'pista'
-                const bloqueada = i > pistaIdx
-                const icono = p.regalo ? '🎁' : '🔒'
+                const bloqueada = i > pistaIdx && faseRonda !== 'solucion'
+                const icono = p.regalo ? '🎁' : bloqueada || activa ? '🔒' : '🔎'
 
                 if (bloqueada) return (
                   <div key={i} className="flex items-center gap-3 px-4 py-1.5 md:py-3 rounded-xl text-sm bg-white/3 border border-white/5 text-white/25">
@@ -518,8 +505,9 @@ export default function GeoRush() {
                       ? 'bg-[#EDAE49]/15 border border-[#EDAE49]/40 text-white'
                       : 'bg-white/5 border border-white/10 text-white/50'
                   }`}>
-                    <span className="text-base">{revelada ? '✅' : icono}</span>
+                    <span className="text-base">{icono}</span>
                     <span>{p.texto}</span>
+                    {dicho && <span className={`ml-auto shrink-0 max-w-[45%] text-right text-xs font-semibold ${dicho.ok ? 'text-green-400' : dicho.ok === false ? 'text-red-300' : 'text-white/45'}`}>{dicho.texto}</span>}
                   </div>
                 )
               })}
@@ -541,17 +529,9 @@ export default function GeoRush() {
                 </div>
                 <p className="text-white font-bold text-sm">{pistaActual.texto}</p>
               </div>
-              <AutocompleteInput value={inputVal} onChange={setInputVal} onSubmit={handleRespuesta}
-                disabled={!!feedback} focusKey={pistaIdx} />
-              {feedback && (
-                <div className={`text-center py-2 rounded-xl font-bold text-sm ${
-                  feedback.ok === true ? 'bg-green-500/20 text-green-400'
-                    : feedback.ok === 'neutral' ? 'bg-white/10 text-white/60'
-                    : 'bg-red-500/20 text-red-400'
-                }`}>
-                  {feedback.msg}
-                </div>
-              )}
+              <AutocompleteInput value={inputVal} onChange={v => { setInputVal(v); setFeedback(null) }} onSubmit={handleRespuesta}
+                focusKey={`${levelKey}-${pistaIdx}`} />
+              {feedback && <div role="alert" className="text-center py-2 rounded-xl font-bold text-sm bg-red-500/20 text-red-400">{feedback}</div>}
               <div className="flex gap-2">
                 {saltarGratis > 0 && (
                   <button onClick={usarSaltarGratis}
@@ -559,7 +539,7 @@ export default function GeoRush() {
                     ⏭️ {u.saltarGratis} ({saltarGratis})
                   </button>
                 )}
-                <button onClick={saltarPais}
+                <button onClick={() => ensenaCual(10)}
                   className={`${saltarGratis > 0 ? 'flex-1' : 'w-full'} py-2 text-white/30 hover:text-white/50 text-sm transition-colors`}>
                   {u.saltarPais}
                 </button>
@@ -567,11 +547,19 @@ export default function GeoRush() {
             </>
           )}
 
+          {faseRonda === 'solucion' && (
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
+              <p className="text-white/40 text-xs uppercase tracking-widest font-semibold">{tr({ es: 'Era', en: 'It was', ca: 'Era' })}</p>
+              <p className="text-white font-black text-2xl">{nombrePais(paisActual, lang)}</p>
+              <PanelRespuesta fase="fallo" delta={-quitado} onSeguir={seguir} />
+            </div>
+          )}
+
           {faseRonda === 'recompensa' && (
             <>
               <div className="bg-green-900/30 border border-green-500/30 rounded-2xl p-4 text-center">
                 <div className="text-4xl mb-2">🎉</div>
-                <p className="text-green-400 font-black text-xl">{feedback?.msg}</p>
+                <p className="text-green-400 font-black text-xl">{feedback}</p>
               </div>
               <p className="text-white/30 text-xs uppercase tracking-widest text-center font-semibold">{u.eligeRecompensa}</p>
               {recompensaOpciones.map(r => (
