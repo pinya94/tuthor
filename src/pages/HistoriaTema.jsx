@@ -169,7 +169,7 @@ export default function HistoriaTema() {
     disponible('portadas') && {
       id: 'portadas',
       titulo: ca ? 'Portades' : en ? 'Headlines' : 'Portadas',
-      descripcion: ca ? 'Llegeix titulars reals de diaris històrics i decideix si són veritat o mentida. 10 portades, nota al final.' : en ? 'Read real historical newspaper headlines and decide if they are true or false. 10 headlines, graded.' : 'Lee titulares reales de periódicos históricos y decide si son verdad o mentira. 10 portadas, nota al final.',
+      descripcion: tr({ es: 'Lee portadas recreadas de grandes momentos de la historia y decide si dicen la verdad. 10 portadas, nota al final.', en: 'Read recreated front pages of great moments in history and decide if they tell the truth. 10 front pages, graded.', ca: 'Llegeix portades recreades de grans moments de la història i decideix si diuen la veritat. 10 portades, nota al final.' }),
       emoji: '📰',
       detalles: [`${(datos?.portadas ?? 0)} ${ca ? 'titulars' : en ? 'headlines' : 'titulares'}`, `10 ${ca ? 'per examen' : en ? 'per exam' : 'por examen'}`, ca ? 'Veritat o mentida' : en ? 'True or false' : 'Verdad o mentira'],
       to: localPath(conTema('/examen/portadas', categoria)), state: { backPath: `/estudiar/historia/${categoria}` },

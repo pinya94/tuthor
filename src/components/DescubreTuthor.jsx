@@ -25,7 +25,7 @@ export default function DescubreTuthor({ id, tema, className = 'mt-8', conClase 
   const pagina = id ?? idDeRuta(pathname)
   const deEste = tema ?? new URLSearchParams(search).get('tema')
   const rel = useMemo(() => relacionados(pagina, lang, deEste), [pagina, lang, deEste])
-  const cifras = useMemo(() => cifrasTuthor(), [])
+  const cifras = useMemo(() => cifrasTuthor(lang), [lang])
   const visitante = user === null
   const hayRel = !!rel && rel.items.length > 0
   const aviso = examenDeReto(pagina)

@@ -7,7 +7,7 @@
 // módulo contesta las dos preguntas con los registros, sin listas a mano:
 //
 //   · relacionados(id)  → ¿de qué tema es esta página y qué más hay de él?
-//   · cifrasTuthor()    → ¿cuánto hay en Tuthor? (juegos, exámenes, materias)
+//   · cifrasTuthor(lang) → ¿cuánto hay en Tuthor en ese idioma?
 //   · buscarEnTuthor(q) → el buscador: temas y juegos por nombre, por lo que
 //     tratan y por como se piden (data/palabrasBuscador.js)
 //
@@ -168,15 +168,16 @@ export function idDeRuta(pathname) {
   return m ? m[1] : null
 }
 
-export function cifrasTuthor() {
+export function cifrasTuthor(lang = 'es') {
   return {
     // Juegos DISTINTOS del catálogo, no ids de stats: Acércate o Tuthor Time
     // guardan un id por modo y Cálculo Mental no es un juego de /juegos, así
     // que contar GAMES inflaba la cifra. Es el mismo total que «juegos
     // descubiertos» del perfil.
-    juegos: juegosDelDiaPosibles('es').length,
-    examenes: Object.values(EXAMS).filter(e => !e.retired).length,
-    materias: temario('es').length,
+    // Y los de ese idioma: en inglés no están los que son solo en castellano.
+    juegos: juegosDelDiaPosibles(lang).length,
+    examenes: Object.keys(EXAMS).filter(id => !EXAMS[id].retired && disponibleEn(id, lang)).length,
+    materias: temario(lang).length,
   }
 }
 

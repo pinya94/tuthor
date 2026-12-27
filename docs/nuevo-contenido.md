@@ -29,7 +29,8 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
    → `<GameEndScreen>` (nunca pantalla final a mano). La fórmula de monedas
    vive SOLO en games.js — la página no la duplica.
    Desde la lista se entra JUGANDO, en fácil: `useArranqueDirecto(startGame)`
-   antes del primer return. Y el nivel se ve y se cambia arriba durante la
+   antes del primer return (cinco antiguos arrancan en medio: los decide el
+   usuario con datos, no es un fallo). Y el nivel se ve y se cambia arriba durante la
    partida: `<HudPartida>` ya lo lleva. Al reempezar, limpiar los
    temporizadores pendientes del nivel anterior. Lo vigila
    `entrarJugando.test.js`; con enlace directo o desde Google sigue saliendo

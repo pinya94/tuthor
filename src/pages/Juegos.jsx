@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BuscadorTuthor from '../components/BuscadorTuthor'
 import CatalogoJuegos from '../components/CatalogoJuegos'
 import { useLang } from '../context/LangContext'
 import SEOHead from '../components/SEOHead'
@@ -21,6 +22,7 @@ export default function Juegos() {
         <h1 className="text-2xl sm:text-3xl font-black text-white">{t('juegos.titulo', 'Aprende sin darte cuenta')}</h1>
         <p className="text-white/40 mt-1 text-sm">{t('juegos.subtitulo', 'Juegos educativos para repasar mientras te diviertes')}</p>
       </div>
+      <BuscadorTuthor className="max-w-2xl mx-auto w-full mb-5" />
 
       {/* Por curso: enlaces reales a las páginas de entrada (data/landingsCurso.js),
           que agrupan los juegos por asignatura de ese curso. */}

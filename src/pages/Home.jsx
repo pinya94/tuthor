@@ -10,7 +10,7 @@
 // se queda 5-10 min. El texto de abajo sigue ahí para Google/AdSense: toda
 // página necesita contenido propio en el HTML prerenderizado.
 import { IconoMenu } from '../components/IconosMenu'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import JuegoDestacado from '../components/JuegoDestacado'
 import CatalogoJuegos from '../components/CatalogoJuegos'
@@ -22,8 +22,6 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getStats } from '../lib/activity'
 import { rachaVigente } from '../lib/statsAggregation'
-
-const cifras = cifrasTuthor()
 
 // Igual que STATIC_META['/'] en lib/staticMeta.js (la que ve el prerender).
 const SEO = {
@@ -55,6 +53,7 @@ export default function Home() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
   const seo = SEO[lang] || SEO.es
+  const cifras = useMemo(() => cifrasTuthor(lang), [lang])
 
   return (
     <div className="relative z-10 px-4 sm:px-6 lg:px-8">

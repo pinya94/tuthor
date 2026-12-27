@@ -70,7 +70,7 @@ const TUI = {
   },
   en: {
     titulo: 'Tuthor Time', desc: 'Travel through time by sending agents to the correct year',
-    empezar: 'Start run!', clasico: 'Prefer classic mode? →',
+    empezar: 'Start run!',
     agentes: 'Agents', tiempoPorEvento: 'Time per event', recuperacion: 'Recovery',
     si: 'Yes', no: 'No', puntuacion: 'Score',
     puntosDesc: 'Accuracy × remaining time', mejoras: 'Upgrades', mejorasDesc: 'Every 3 levels pick an upgrade',
@@ -89,7 +89,7 @@ const TUI = {
   },
   ca: {
     titulo: 'Tuthor Time', desc: 'Viatja en el temps enviant agents a l\'any correcte',
-    empezar: 'Començar run!', clasico: 'Prefereixes el mode clàssic? →',
+    empezar: 'Començar run!',
     agentes: 'Agents', tiempoPorEvento: 'Temps per esdeveniment', recuperacion: 'Recuperació',
     si: 'Sí', no: 'No', puntuacion: 'Puntuació',
     puntosDesc: 'Precisió × temps restant', mejoras: 'Millores', mejorasDesc: 'Cada 3 nivells tria una millora',
@@ -547,10 +547,12 @@ export default function TuthorTimeRoguelike() {
             </div>
           </div>
           </ComoSeJuega>
-          <Link to={localPath('/juegos/tuthor-time/clasico')}
-            className="block text-center w-full py-3 mt-3 text-white/30 hover:text-white/60 text-sm transition-colors">
-            {tu.clasico}
-          </Link>
+          {lang === 'es' && ( // el modo clásico está solo en castellano
+            <Link to="/juegos/tuthor-time/clasico"
+              className="block text-center w-full py-3 mt-3 text-white/30 hover:text-white/60 text-sm transition-colors">
+              {tu.clasico}
+            </Link>
+          )}
         </div>
       </div>
     )
@@ -750,7 +752,7 @@ export default function TuthorTimeRoguelike() {
         playAgainLabel={tu.nuevaRun}
         secondaryActions={[
           { label: lang === 'ca' ? 'Canviar dificultat' : lang === 'en' ? 'Change difficulty' : 'Cambiar dificultad', onClick: () => setFase('intro') },
-          { label: lang === 'ca' ? 'Prefereixes entrenar sense pressió? → Mode clàssic' : lang === 'en' ? 'Prefer to practise without pressure? → Classic mode' : '¿Prefieres entrenar sin presión? → Modo clásico', onClick: () => navigate(localPath('/juegos/tuthor-time/clasico')) },
+          ...(lang === 'es' ? [{ label: '¿Prefieres entrenar sin presión? → Modo clásico', onClick: () => navigate('/juegos/tuthor-time/clasico') }] : []),
         ]}
         user={user} lang={lang}
       />

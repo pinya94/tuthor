@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { getDailyStatus, saveDailyChallenge } from '../lib/activity'
 import { getDesafioDeHoy } from '../data/preguntasDiarias'
+import { fechaPortada, lugarPortada } from '../data/portadas'
 import { buscaPais, nombrePais, sugierePaises } from '../lib/nombresPaises'
 import { pistasDelDia } from '../lib/pistasPaises'
 import AuthModal from '../components/AuthModal'
@@ -415,7 +416,7 @@ export default function PreguntaDiaria({ embedded = false }) {
               >
                 <div className="h-2 bg-gray-900" />
                 <div className="px-4 pt-2 pb-2 border-b-2 border-gray-800 text-center">
-                  <p className="text-[9px] uppercase tracking-widest text-gray-500">{portadaHoy.lugar} · {portadaHoy.mes}</p>
+                  <p className="text-[9px] uppercase tracking-widest text-gray-500">{lugarPortada(portadaHoy, lang)} · {fechaPortada(portadaHoy, lang)}</p>
                   <h2 className="text-base font-black uppercase tracking-wide text-gray-900 leading-tight">{portadaHoy.periodico}</h2>
                 </div>
                 <div className="px-4 py-3">
