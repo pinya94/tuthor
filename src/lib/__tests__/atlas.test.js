@@ -26,9 +26,11 @@ describe('mapas', () => {
   it('todos los mapas del mundo pasan por lib/atlas.js', () => {
     const sueltos = ficheros(src).filter(f => {
       const t = readFileSync(f, 'utf8')
-      return [...t.matchAll(/<Geographies geography=\{([^}]+)\}/g)].some(([, g]) => !/^(MUNDO|MUNDO_DETALLE|atlas|enc\.detalle \? MUNDO_DETALLE : MUNDO)$/.test(g))
+      return [...t.matchAll(/<Geographies geography=\{([^}]+)\}/g)].some(([, g]) => !/^(MUNDO|MUNDO_DETALLE|(enc\.)?detalle \? MUNDO_DETALLE : MUNDO)$/.test(g))
     })
     expect(sueltos).toEqual([])
+    // El prerender lee lib y data con node, que no entiende `?url`
+    expect([...ficheros(join(src, 'lib')), ...ficheros(join(src, 'data'))].filter(f => /from '[./]*(lib\/)?atlas(\.js)?'/.test(readFileSync(f, 'utf8')))).toEqual([])
   })
 
   it('las 17 comunidades y los 50 estados de los exámenes tienen su pieza', () => {

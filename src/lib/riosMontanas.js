@@ -13,8 +13,6 @@
 // salen juntos ríos que nacen casi en el mismo sitio (Tajo, Júcar y Turia nacen
 // todos en los Montes Universales).
 
-import { MUNDO, MUNDO_DETALLE } from './atlas'
-
 export const T = (es, en, ca) => ({ es, en, ca })
 export const tx = (o, l) => (o == null ? '' : typeof o === 'string' ? o : o[l] ?? o.es)
 const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
@@ -378,14 +376,14 @@ const MONTES_UK = [
 // ── Regiones ──────────────────────────────────────────────────────────────
 // Cada mapa con sus ríos, sus sistemas y sus «vertientes» (a qué mar o
 // océano va cada río). El juego las mezcla; cada examen es de una sola.
-//   mapa        encuadre (Mercator), atlas y color de la tierra que se estudia
+//   mapa        encuadre (Mercator), si la costa va con detalle y color de la tierra que se estudia
 //   sepNumeros  separación mínima (en grados) entre los números de «etiqueta»
 //   sepPuntos   ídem entre los cuatro puntos de «extremos»
 export const REGIONES = {
   espana: {
     id: 'espana',
     nombre: T('España', 'Spain', 'Espanya'),
-    mapa: { center: [-3.3, 40.0], scale: 3000, atlas: MUNDO_DETALLE, tierras: { 724: '#334155', 620: '#2B3648' } },
+    mapa: { center: [-3.3, 40.0], scale: 3000, detalle: true, tierras: { 724: '#334155', 620: '#2B3648' } },
     sepNumeros: 1.8, sepPuntos: 0.9,
     vertientes: VERTIENTES,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su vertiente', 'Which sea does each river flow into? Tap a river, then its drainage basin', 'A quin mar va cada riu? Toca un riu i després el seu vessant'),
@@ -400,7 +398,7 @@ export const REGIONES = {
   mundo: {
     id: 'mundo',
     nombre: T('el mundo', 'the world', 'el món'),
-    mapa: { center: [15, 18], scale: 125, atlas: MUNDO, tierras: null },
+    mapa: { center: [15, 18], scale: 125, detalle: false, tierras: null },
     sepNumeros: 28, sepPuntos: 14,
     vertientes: OCEANOS,
     pregunta: T('¿A qué océano va cada río? Toca un río y luego su océano', 'Which ocean does each river flow into? Tap a river, then its ocean', 'A quin oceà va cada riu? Toca un riu i després el seu oceà'),
@@ -415,7 +413,7 @@ export const REGIONES = {
   eeuu: {
     id: 'eeuu',
     nombre: T('Estados Unidos', 'the United States', 'els Estats Units'),
-    mapa: { center: [-96.5, 38.5], scale: 760, atlas: MUNDO_DETALLE, tierras: { 840: '#334155' } },
+    mapa: { center: [-96.5, 38.5], scale: 760, detalle: true, tierras: { 840: '#334155' } },
     sepNumeros: 5, sepPuntos: 2.5,
     vertientes: MARES_EEUU,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su mar', 'Which sea does each river flow into? Tap a river, then its sea', 'A quin mar va cada riu? Toca un riu i després el seu mar'),
@@ -430,7 +428,7 @@ export const REGIONES = {
   europa: {
     id: 'europa',
     nombre: T('Europa', 'Europe', 'Europa'),
-    mapa: { center: [20, 53], scale: 520, atlas: MUNDO_DETALLE, tierras: null },
+    mapa: { center: [20, 53], scale: 520, detalle: true, tierras: null },
     sepNumeros: 7, sepPuntos: 3.5,
     vertientes: VERTIENTES_EUROPA,
     pregunta: T('¿A qué vertiente va cada río? Toca un río y luego su vertiente', 'Which drainage basin does each river belong to? Tap a river, then its basin', 'A quin vessant va cada riu? Toca un riu i després el seu vessant'),
@@ -445,7 +443,7 @@ export const REGIONES = {
   'reino-unido': {
     id: 'reino-unido',
     nombre: T('el Reino Unido', 'the United Kingdom', 'el Regne Unit'),
-    mapa: { center: [-3.3, 54.5], scale: 2350, atlas: MUNDO_DETALLE, tierras: { 826: '#334155' } },
+    mapa: { center: [-3.3, 54.5], scale: 2350, detalle: true, tierras: { 826: '#334155' } },
     sepNumeros: 1.3, sepPuntos: 0.6,
     vertientes: MARES_UK,
     pregunta: T('¿A qué mar va cada río? Toca un río y luego su mar', 'Which sea does each river flow into? Tap a river, then its sea', 'A quin mar va cada riu? Toca un riu i després el seu mar'),
