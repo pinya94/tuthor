@@ -25,9 +25,12 @@ const RELLENO = new Set(('de del la el los las lo y o en un una con para por sob
 // Cómo lo escribe un alumno → cómo se llama aquí.
 const ABREVIADO = { mates: 'matematicas', mate: 'matematicas', math: 'maths', cono: 'conocimiento', fyq: 'fisica', bio: 'biologia', geo: 'geografia', segundo: '2', primer: '1', primero: '1', tercer: '3', segon: '2' }
 
+// Se busca a cada letra que se escribe: lo que sale de una palabra se calcula una vez
+const recuerda = f => { const m = new Map(); return w => { if (!m.has(w)) m.set(w, f(w)); return m.get(w) } }
+
 // La palabra y sus posibles singulares: ecuaciones, ecuacione, ecuacion. Se
 // prueban todos porque «gases» es de gas y «angles», de angle.
-const singulares = p => [p, ...(p.length < 4 ? [] : [/s$/, /es$/].filter(x => x.test(p)).map(x => p.replace(x, ''))), ...(/ces$/.test(p) ? [p.replace(/ces$/, 'z')] : [])]
+const singulares = recuerda(p => [p, ...(p.length < 4 ? [] : [/s$/, /es$/].filter(x => x.test(p)).map(x => p.replace(x, ''))), ...(/ces$/.test(p) ? [p.replace(/ces$/, 'z')] : [])])
 export const mismaPalabra = (a, b) => a === b || singulares(a).some(x => x.length > 2 && singulares(b).includes(x))
 
 // ¿Casan dos palabras? 2, son la misma; 1, una empieza por la otra; 0, no.
@@ -35,7 +38,7 @@ const casa = (escrita, palabra) => (mismaPalabra(escrita, palabra) ? 2 : escrita
 
 // Una sola letra de más, de menos, cambiada o bailada. La primera no se falla
 // («fraciones» no es «oraciones»), salvo por como suena: ueso, vanderas, jeografía.
-const suena = w => w.replace(/^h/, '').replace(/v/g, 'b').replace(/j/g, 'g')
+const suena = recuerda(w => w.replace(/^h/, '').replace(/v/g, 'b').replace(/j/g, 'g'))
 export function casiIgual(una, otra) {
   const a = suena(una), b = suena(otra)
   if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false
