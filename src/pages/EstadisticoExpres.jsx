@@ -15,6 +15,7 @@ import BarChart from '../components/BarChart'
 import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
+import { BOTON } from '../lib/nombresBoton'
 
 // ── Estadístico Exprés ───────────────────────────────────────────────────
 // Deliberadamente NO es una ruleta ni nada con pinta de azar/apuesta: se
@@ -256,7 +257,7 @@ export default function EstadisticoExpres() {
               ritmo.fase === 'acierto' ? 'border-green-400 text-green-400' : ritmo.fase === 'fallo' ? 'border-red-400 text-red-300 line-through' : 'border-white/20 text-white'
             }`}
           />
-          <button onClick={resolver} disabled={corregida || inputVal === ''}
+          <button aria-label={tr(BOTON.comprobar)} onClick={resolver} disabled={corregida || inputVal === ''}
             className="px-5 py-3 bg-[#EDAE49] hover:bg-amber-300 disabled:opacity-30 text-black font-black rounded-xl transition-all">
             ✓
           </button>

@@ -8,6 +8,7 @@ import { guardarImagen } from '../../lib/examenesProfesor'
 import { comprimirImagen } from '../../lib/imagenes'
 import ImagenExamen from './ImagenExamen'
 import Pizarra from './Pizarra'
+import { BOTON } from '../../lib/nombresBoton'
 
 export const NOMBRE_TIPO = {
   test: { es: 'Test (una correcta)', en: 'Multiple choice (one answer)', ca: 'Test (una correcta)' },
@@ -111,7 +112,7 @@ export default function PreguntaEditor({ p, n, total, uid, onChange, onMover, on
                 <input value={o} maxLength={300} onChange={e => set({ opciones: opciones.map((x, k) => (k === j ? e.target.value : x)) })}
                   placeholder={tr({ es: `Opción ${j + 1}`, en: `Option ${j + 1}`, ca: `Opció ${j + 1}` })} className={`${input} flex-1`} />
                 {opciones.length > MIN_OPCIONES && (
-                  <button type="button" className="text-white/25 hover:text-red-400 text-[12px] px-1"
+                  <button aria-label={tr(BOTON.quitar)} type="button" className="text-white/25 hover:text-red-400 text-[12px] px-1"
                     onClick={() => set({
                       opciones: opciones.filter((_, k) => k !== j),
                       correctas: p.correctas.filter(x => x !== j).map(x => (x > j ? x - 1 : x)),
@@ -161,7 +162,7 @@ export default function PreguntaEditor({ p, n, total, uid, onChange, onMover, on
             <div key={j} className="flex items-center gap-2">
               <input value={a} maxLength={120} onChange={e => set({ aceptadas: aceptadas.map((x, k) => (k === j ? e.target.value : x)) })}
                 placeholder={tr({ es: 'Respuesta aceptada', en: 'Accepted answer', ca: 'Resposta acceptada' })} className={`${input} flex-1`} />
-              {aceptadas.length > 1 && <button type="button" className="text-white/25 hover:text-red-400 text-[12px] px-1" onClick={() => set({ aceptadas: aceptadas.filter((_, k) => k !== j) })}>✕</button>}
+              {aceptadas.length > 1 && <button aria-label={tr(BOTON.quitar)} type="button" className="text-white/25 hover:text-red-400 text-[12px] px-1" onClick={() => set({ aceptadas: aceptadas.filter((_, k) => k !== j) })}>✕</button>}
             </div>
           ))}
           {aceptadas.length < 8 && <button type="button" onClick={() => set({ aceptadas: [...aceptadas, ''] })} className="text-teal-400/80 hover:text-teal-400 text-[12px] font-bold">+ {tr({ es: 'Otra respuesta válida', en: 'Another valid answer', ca: 'Una altra resposta vàlida' })}</button>}

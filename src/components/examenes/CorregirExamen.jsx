@@ -10,6 +10,7 @@ import { corregirExamen, esManual } from '../../lib/examenModelo'
 import { guardarCorreccion } from '../../lib/examenesProfesor'
 import { useSinGuardar } from '../../lib/useSinGuardar'
 import PreguntaAlumno from './PreguntaAlumno'
+import { BOTON } from '../../lib/nombresBoton'
 
 export default function CorregirExamen({ task, preguntas, alumnos, inicial, nombreDe, onCerrar, onGuardado }) {
   const { tr } = useLang()
@@ -61,7 +62,7 @@ export default function CorregirExamen({ task, preguntas, alumnos, inicial, nomb
     <div className="fixed inset-0 z-[70] bg-black/80 overflow-y-auto" onClick={cerrar}>
       <div className="max-w-2xl mx-auto my-4 sm:my-8 rounded-2xl bg-[#0f1527] border border-white/10" onClick={e => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-[#0f1527]/95 backdrop-blur rounded-t-2xl">
-          <button type="button" disabled={idx <= 0} onClick={() => siSePuede(() => irA(alumnos[idx - 1]))} className="px-2 py-1 rounded-lg border border-white/10 text-white/60 disabled:opacity-30">‹</button>
+          <button aria-label={tr(BOTON.anterior)} type="button" disabled={idx <= 0} onClick={() => siSePuede(() => irA(alumnos[idx - 1]))} className="px-2 py-1 rounded-lg border border-white/10 text-white/60 disabled:opacity-30">‹</button>
           <div className="flex-1 min-w-0">
             <p className="text-white font-black truncate">{nombreDe(uid)}</p>
             <p className="text-white/40 text-[11.5px]">{task.title} · {idx + 1}/{alumnos.length}</p>
@@ -70,8 +71,8 @@ export default function CorregirExamen({ task, preguntas, alumnos, inicial, nomb
             <p className="text-white text-xl font-black tabular-nums">{String(c.nota).replace('.', ',')}<span className="text-white/40 text-sm">/10</span></p>
             <p className={`text-[11px] ${c.pendientes ? 'text-amber-300' : 'text-green-400'}`}>{c.pendientes ? tr({ es: `${c.pendientes} sin puntuar`, en: `${c.pendientes} unmarked`, ca: `${c.pendientes} sense puntuar` }) : `${c.obtenidos}/${c.max} pt`}</p>
           </div>
-          <button type="button" disabled={idx >= alumnos.length - 1} onClick={() => siSePuede(() => irA(alumnos[idx + 1]))} className="px-2 py-1 rounded-lg border border-white/10 text-white/60 disabled:opacity-30">›</button>
-          <button type="button" onClick={cerrar} className="ml-1 text-white/40 hover:text-white text-lg">✕</button>
+          <button aria-label={tr(BOTON.siguiente)} type="button" disabled={idx >= alumnos.length - 1} onClick={() => siSePuede(() => irA(alumnos[idx + 1]))} className="px-2 py-1 rounded-lg border border-white/10 text-white/60 disabled:opacity-30">›</button>
+          <button aria-label={tr(BOTON.cerrar)} type="button" onClick={cerrar} className="ml-1 text-white/40 hover:text-white text-lg">✕</button>
         </div>
 
         <div className="p-4 space-y-4">

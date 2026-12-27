@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import Pentagrama, { Mini } from './Pentagrama'
 import { deClave, nombreFigura, enunciado, explicacion, esCorrecta, paleta, MAX_HUECO } from '../../lib/compasCompleto'
+import { BOTON } from '../../lib/nombresBoton'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const comprobar = { es: 'Comprobar', en: 'Check', ca: 'Comprovar' }
@@ -107,7 +108,7 @@ function Construye({ r, nivel, revelado, elegida, onResponder, l, tr }) {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button className="py-3 rounded-2xl bg-white/10 text-white font-bold disabled:opacity-30" disabled={!puestas.length} onClick={() => setPuestas(p => p.slice(0, -1))}>⌫</button>
+            <button aria-label={tr(BOTON.borrar)} className="py-3 rounded-2xl bg-white/10 text-white font-bold disabled:opacity-30" disabled={!puestas.length} onClick={() => setPuestas(p => p.slice(0, -1))}>⌫</button>
             <button className={boton} disabled={!puestas.length} onClick={() => onResponder(puestas.join('+'))}>{tr(comprobar)}</button>
           </div>
         </>

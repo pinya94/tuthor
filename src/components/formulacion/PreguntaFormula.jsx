@@ -6,6 +6,7 @@
 // números y sale Fe₂O₃. La usan el juego y el examen.
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
+import { BOTON } from '../../lib/nombresBoton'
 import {
   ANIONES, METALES, TIPOS, ROMANOS, tiposDelNivel, esPoli, enunciado, explicacion, dato, esCorrecta, respuestaBuena,
   escribe, escribeAcido, nombreMontado, nombrePrefijosDe, nombreAcidoMontado, ACIDOS,
@@ -50,13 +51,15 @@ function CruceValencias({ c }) {
 // Un número con − y +, debajo de su elemento. Empieza vacío («?», valor 0):
 // si empezara en 1, en NaCl o en NO la respuesta ya saldría puesta.
 function Paso({ etiqueta, valor, min = 1, max = 7, onCambia, desactivado }) {
+  const { tr } = useLang()
+  const de = typeof etiqueta === 'string' ? `${etiqueta}: ` : ''
   return (
     <div className="flex flex-col items-center gap-1">
       <span className="text-white/60 text-xs font-bold font-mono">{etiqueta}</span>
       <div className="flex items-center gap-1.5">
-        <button disabled={desactivado || valor <= min} onClick={() => onCambia(valor - 1)} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black disabled:opacity-25 active:scale-95">−</button>
+        <button aria-label={de + tr(BOTON.menos)} disabled={desactivado || valor <= min} onClick={() => onCambia(valor - 1)} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black disabled:opacity-25 active:scale-95">−</button>
         <span className="w-7 text-center text-amber-300 font-black text-xl tabular-nums">{valor || '?'}</span>
-        <button disabled={desactivado || valor >= max} onClick={() => onCambia(Math.max(min, valor + 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black disabled:opacity-25 active:scale-95">+</button>
+        <button aria-label={de + tr(BOTON.mas)} disabled={desactivado || valor >= max} onClick={() => onCambia(Math.max(min, valor + 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black disabled:opacity-25 active:scale-95">+</button>
       </div>
     </div>
   )

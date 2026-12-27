@@ -284,7 +284,7 @@ export default function DiloEnIngles() {
             {resultado.faltan?.length > 0 && <ul className="mt-2 space-y-1">{resultado.faltan.map((t, k) => <li key={k}>• {t}</li>)}</ul>}
             {(resultado.nivel !== 'verde' && resultado.final) && (
               <p className="mt-2 font-bold">Una forma de decirlo: <span className="text-white">{turno.modelo}</span>
-                <button type="button" onClick={() => hablar(turno.modelo.split(' / ')[0])} className="ml-2 text-sm underline">🔊</button></p>
+                <button type="button" aria-label="Escuchar" onClick={() => hablar(turno.modelo.split(' / ')[0])} className="ml-2 text-sm underline">🔊</button></p>
             )}
             <div className="mt-3">
               {resultado.final

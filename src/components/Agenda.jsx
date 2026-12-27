@@ -5,6 +5,7 @@ import {
   getClassEvents, createEvent, updateEvent, deleteEvent,
 } from '../lib/agenda'
 import { getAllAttendance } from '../lib/attendance'
+import { BOTON } from '../lib/nombresBoton'
 
 // El calendario del aula: el mes en una rejilla y, debajo, el día que se toque
 // con todo lo que hay en él.
@@ -144,7 +145,7 @@ export default function Agenda({ classId, assignments = [], etiquetaDeTarea, lan
   return (
     <section className="mb-8 rounded-2xl border border-white/10 p-4" style={{ background: 'rgba(17,20,29,0.86)' }}>
       <div className="flex items-center justify-between gap-3 mb-3">
-        <button type="button" onClick={() => setMes(mesAnterior)}
+        <button aria-label={tr(BOTON.anterior)} type="button" onClick={() => setMes(mesAnterior)}
           className="px-3 py-1.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-white/30 text-[13px] font-bold transition-colors">
           ←
         </button>
@@ -154,7 +155,7 @@ export default function Agenda({ classId, assignments = [], etiquetaDeTarea, lan
             className="px-3 py-1.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-white/30 text-[12px] font-bold transition-colors">
             {tr({ es: 'Hoy', en: 'Today', ca: 'Avui' })}
           </button>
-          <button type="button" onClick={() => setMes(mesSiguiente)}
+          <button aria-label={tr(BOTON.siguiente)} type="button" onClick={() => setMes(mesSiguiente)}
             className="px-3 py-1.5 rounded-lg border border-white/10 text-white/50 hover:text-white hover:border-white/30 text-[13px] font-bold transition-colors">
             →
           </button>

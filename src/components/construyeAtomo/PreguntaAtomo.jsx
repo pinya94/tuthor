@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import ConIndices from '../ConIndices'
+import { BOTON } from '../../lib/nombresBoton'
 import {
   el, nombre, simbolo, Z_MAX, SUBNIVELES, ORDEN_CAPAS, idx, configDe, porCapa,
   cargaTexto, enunciado, explicacion, pistaFallo, respuestaAtomo, respuestaConfig, leeAtomo, leeConfig, esCorrecta,
@@ -88,6 +89,7 @@ function Dibujo({ p, n, e }) {
 }
 
 function Contador({ etiqueta, color, v, set, max, revelado, bueno }) {
+  const { tr } = useLang()
   const mueve = d => { if (!revelado) set(x => Math.max(0, Math.min(max, x + d))) }
   const b = 'rounded-lg bg-white/10 hover:bg-white/15 active:bg-white/20 disabled:opacity-30 w-10 py-2 text-white font-black text-sm'
   const ok = revelado && v === bueno
@@ -97,9 +99,9 @@ function Contador({ etiqueta, color, v, set, max, revelado, bueno }) {
         <span className="w-3 h-3 rounded-full shrink-0" style={{ background: color }} />{etiqueta}
       </span>
       <button type="button" className={b} disabled={revelado || v === 0} onClick={() => mueve(-5)}>−5</button>
-      <button type="button" className={b} disabled={revelado || v === 0} onClick={() => mueve(-1)}>−</button>
+      <button aria-label={`${etiqueta}: ${tr(BOTON.menos)}`} type="button" className={b} disabled={revelado || v === 0} onClick={() => mueve(-1)}>−</button>
       <span className={`w-10 text-center text-xl font-black tabular-nums ${revelado ? (ok ? 'text-green-400' : 'text-red-400') : 'text-white'}`}>{v}</span>
-      <button type="button" className={b} disabled={revelado || v >= max} onClick={() => mueve(1)}>+</button>
+      <button aria-label={`${etiqueta}: ${tr(BOTON.mas)}`} type="button" className={b} disabled={revelado || v >= max} onClick={() => mueve(1)}>+</button>
       <button type="button" className={b} disabled={revelado || v >= max} onClick={() => mueve(5)}>+5</button>
       {revelado && !ok && <span className="text-green-400 text-sm font-black ml-1">✓ {bueno}</span>}
     </div>
@@ -190,8 +192,8 @@ function Config({ r, revelado, elegida, onResponder, tr, l }) {
               </button>
               {!revelado && (
                 <>
-                  <button type="button" className={b} disabled={c[i] === 0} onClick={() => mueve(i, -1)}>−</button>
-                  <button type="button" className={b} disabled={c[i] === sn.cap} onClick={() => mueve(i, 1)}>+</button>
+                  <button aria-label={`${id}: ${tr(BOTON.menos)}`} type="button" className={b} disabled={c[i] === 0} onClick={() => mueve(i, -1)}>−</button>
+                  <button aria-label={`${id}: ${tr(BOTON.mas)}`} type="button" className={b} disabled={c[i] === sn.cap} onClick={() => mueve(i, 1)}>+</button>
                 </>
               )}
             </div>

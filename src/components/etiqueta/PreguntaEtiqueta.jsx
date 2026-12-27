@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, producto, esCorrecta, enRacion, leeGramos, NOMBRE_NUTRIENTE, TERRON } from '../../lib/etiqueta'
 import Etiqueta from './Etiqueta'
+import { BOTON } from '../../lib/nombresBoton'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const tecla = 'rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white text-lg font-black py-2.5'
@@ -95,7 +96,7 @@ export default function PreguntaEtiqueta({ ronda, revelado, elegida, onResponder
       <>
         {etiquetas()}
         <div className="flex items-end justify-center gap-4 mb-3">
-          <button disabled={revelado} onClick={() => setTerrones(x => Math.max(0, x - 1))} className="w-11 h-11 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30">−</button>
+          <button aria-label={tr(BOTON.menos)} disabled={revelado} onClick={() => setTerrones(x => Math.max(0, x - 1))} className="w-11 h-11 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30">−</button>
           <div className="w-36 min-h-[6rem] rounded-b-3xl rounded-t-md border-2 border-white/30 border-t-0 bg-white/[0.04] p-1.5 flex flex-wrap-reverse content-start justify-center gap-0.5">
             {Array.from({ length: puestos }, (_, i) => <Terron key={i} className="w-6 h-6" />)}
           </div>

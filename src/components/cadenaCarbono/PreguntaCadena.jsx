@@ -7,6 +7,7 @@
 //   hidrogenos           tocar cada carbono para cambiar sus H
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
+import { BOTON } from '../../lib/nombresBoton'
 import {
   carbonos, molecula, nombre, enunciado, explicacion, sub, atomos, formulaClave, verFormula, deClave,
   PIEZAS, DONDE, MAX_C, deConstruida, claveConstruida,
@@ -170,12 +171,12 @@ function Constructor({ r, revelado, elegida, onResponder, l, tr }) {
         <>
           <div className="flex items-center justify-center gap-3 mb-2">
             <span className="text-white/50 text-xs uppercase tracking-widest">{tr({ es: 'Carbonos', en: 'Carbons', ca: 'Carbonis' })}</span>
-            <button onClick={() => cambiaN(-1)} disabled={est.n <= 1} className="w-10 h-10 rounded-xl bg-white/10 text-white text-xl font-black disabled:opacity-30">−</button>
+            <button aria-label={tr(BOTON.menos)} onClick={() => cambiaN(-1)} disabled={est.n <= 1} className="w-10 h-10 rounded-xl bg-white/10 text-white text-xl font-black disabled:opacity-30">−</button>
             <span className="text-white font-black text-xl w-6 text-center">{est.n}</span>
-            <button onClick={() => cambiaN(1)} disabled={est.n >= MAX_C} className="w-10 h-10 rounded-xl bg-white/10 text-white text-xl font-black disabled:opacity-30">+</button>
+            <button aria-label={tr(BOTON.mas)} onClick={() => cambiaN(1)} disabled={est.n >= MAX_C} className="w-10 h-10 rounded-xl bg-white/10 text-white text-xl font-black disabled:opacity-30">+</button>
           </div>
           <div className="grid grid-cols-5 gap-1.5 mb-1">
-            <button onClick={() => { setEst({ ...est, extra: null }); setPieza(null) }} className="py-2 rounded-lg border border-white/15 bg-white/[0.03] text-white/70 text-[12px] font-bold">✕</button>
+            <button aria-label={tr(BOTON.quitar)} onClick={() => { setEst({ ...est, extra: null }); setPieza(null) }} className="py-2 rounded-lg border border-white/15 bg-white/[0.03] text-white/70 text-[12px] font-bold">✕</button>
             {PIEZAS.map(t => (
               <button key={t} onClick={() => elige(t)}
                 className={`py-2 rounded-lg border text-[12.5px] font-black transition-all ${pieza === t ? 'bg-amber-300/30 border-amber-300 text-white' : est.extra?.t === t ? 'bg-white/15 border-white/30 text-white' : 'bg-white/[0.06] border-white/15 text-white/85'}`}>

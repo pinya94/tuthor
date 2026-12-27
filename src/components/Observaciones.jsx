@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TAGS, TAG_META, TEXTO_MAX, textoValido, porAlumno, masRecientes, getClassObservations, addObservation, deleteObservation, setObservationVisibility } from '../lib/observations'
 import { Ojo, Candado } from './IconosProfesor'
+import { BOTON } from '../lib/nombresBoton'
 
 // El cuaderno de observaciones. Dos vistas sobre los mismos datos:
 //   · "Recientes" — lo último de toda la clase, para abrir el módulo y ver de
@@ -27,7 +28,7 @@ function Nota({ o, nombre, lang, tr, onBorrar, onToggleVisible }) {
         <p className="text-[13px] leading-snug whitespace-pre-wrap break-words flex-1">
           <span className="mr-1">{m.emoji}</span>{o.text}
         </p>
-        <button type="button" onClick={() => onBorrar(o.id)}
+        <button aria-label={tr(BOTON.quitar)} type="button" onClick={() => onBorrar(o.id)}
           className="shrink-0 text-current opacity-40 hover:opacity-90 transition-opacity px-1">✕</button>
       </div>
       <div className="flex items-center justify-between gap-2 mt-1">

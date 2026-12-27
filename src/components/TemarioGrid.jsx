@@ -4,6 +4,7 @@ import { useLang } from '../context/LangContext'
 import NivelPicker from './NivelPicker'
 import { useNivel, coincideNivel } from '../lib/nivel'
 import { ARTE_TEMAS } from './arte/temas'
+import { BOTON } from '../lib/nombresBoton'
 
 // El filtro por nivel ya NO es estado local de esta rejilla. Antes cada hub
 // tenía el suyo, arrancaba en "Todas" y se olvidaba al navegar: el alumno
@@ -135,7 +136,7 @@ export default function TemarioGrid({ items, onSelect, hrefDe = null, placeholde
             className="w-full bg-white/5 border border-white/10 focus:border-amber-500/60 rounded-xl pl-11 pr-4 py-3 text-white placeholder:text-white/25 outline-none transition-colors"
           />
           {query && (
-            <button
+            <button aria-label={tr(BOTON.quitar)}
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors px-1"
             >

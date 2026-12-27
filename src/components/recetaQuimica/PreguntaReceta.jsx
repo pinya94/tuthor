@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, textoOpcion, explicacion, reaccion, COMPUESTOS, MASA_ATOMICA, num, esCorrecta, leeNumero, unidad, sobra } from '../../lib/recetaQuimica'
+import { BOTON } from '../../lib/nombresBoton'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const tecla = 'rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white text-lg font-black py-2.5'
@@ -123,9 +124,9 @@ function Cientifica({ r, revelado, elegida, onResponder, l, tr }) {
         <>
           <div className="flex items-center justify-center gap-2 mb-2">
             <span className="text-white/60 text-xs font-bold">{tr({ es: 'Exponente', en: 'Exponent', ca: 'Exponent' })}</span>
-            <button onClick={() => setE(x => Math.max(20, x - 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black active:scale-95">−</button>
+            <button aria-label={tr(BOTON.menos)} onClick={() => setE(x => Math.max(20, x - 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black active:scale-95">−</button>
             <span className="w-8 text-center text-amber-300 font-black text-xl">{e}</span>
-            <button onClick={() => setE(x => Math.min(26, x + 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black active:scale-95">+</button>
+            <button aria-label={tr(BOTON.mas)} onClick={() => setE(x => Math.min(26, x + 1))} className="w-9 h-9 rounded-lg bg-white/10 text-white text-xl font-black active:scale-95">+</button>
           </div>
           <Teclado setV={setV} l={l} max={6} />
           <button className={boton} disabled={leeNumero(v) == null} onClick={() => onResponder(`${v}|${e}`)}>{tr(comprobar)}</button>

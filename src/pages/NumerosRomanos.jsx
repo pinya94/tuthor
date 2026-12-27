@@ -12,6 +12,7 @@ import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { BOTON } from '../lib/nombresBoton'
 
 // Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
 // la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
@@ -199,7 +200,7 @@ export default function NumerosRomanos() {
               {s}
             </button>
           ))}
-          <button onClick={borrar} disabled={!construido}
+          <button aria-label={tr(BOTON.borrar)} onClick={borrar} disabled={!construido}
             className="w-12 h-12 rounded-xl bg-white/5 border border-white/15 text-white/70 text-lg hover:bg-white/15 disabled:opacity-30 active:scale-90 transition">⌫</button>
         </div>
       )}

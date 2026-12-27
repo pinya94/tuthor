@@ -12,6 +12,7 @@ import { useLang } from '../../context/LangContext'
 import { ArteJuego } from '../arte'
 import { juegosDelCatalogo } from '../CatalogoJuegos'
 import VideoRetos from '../VideoRetos'
+import { BOTON } from '../../lib/nombresBoton'
 
 // La página /profesores también sale en inglés; las de herramienta, no
 const CLASE = { es: '3.º ESO A', en: 'Class 9A', ca: '3r ESO A' }
@@ -143,9 +144,9 @@ function DemoNotas() {
             <span key={c} className="text-center">
               <span className={i === 2 ? 'text-teal-300' : ''}>{c}</span>
               <span className="flex items-center justify-center gap-1 mt-1 normal-case">
-                <button type="button" onClick={() => cambia(i, -10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">−</button>
+                <button aria-label={tr(BOTON.menos)} type="button" onClick={() => cambia(i, -10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">−</button>
                 <span className="text-white tabular-nums">{pesos[i]}%</span>
-                <button type="button" onClick={() => cambia(i, 10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">+</button>
+                <button aria-label={tr(BOTON.mas)} type="button" onClick={() => cambia(i, 10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">+</button>
               </span>
             </span>
           ))}

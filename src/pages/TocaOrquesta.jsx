@@ -18,6 +18,7 @@ import PantallaPartida from '../components/PantallaPartida'
 import OpinionBeta from '../components/OpinionBeta'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
+import { BOTON } from '../lib/nombresBoton'
 
 const SLUG = 'toca-con-la-orquesta'
 const DIFS = {
@@ -254,9 +255,9 @@ export default function TocaOrquesta() {
               <label className="flex items-center justify-between gap-2 text-white/80 text-sm">
                 <span>{tr({ es: 'Semitonos que se escribe por encima de lo que suena', en: 'Semitones written above concert pitch', ca: 'Semitons que s’escriu per sobre del que sona' })}</span>
                 <span className="flex items-center gap-1">
-                  <button type="button" onClick={() => setSemitonos(s => Math.max(-12, s - 1))} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">−</button>
+                  <button aria-label={tr(BOTON.menos)} type="button" onClick={() => setSemitonos(s => Math.max(-12, s - 1))} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">−</button>
                   <span className="w-8 text-center text-white font-black">{semitonos > 0 ? `+${semitonos}` : semitonos}</span>
-                  <button type="button" onClick={() => setSemitonos(s => Math.min(12, s + 1))} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">+</button>
+                  <button aria-label={tr(BOTON.mas)} type="button" onClick={() => setSemitonos(s => Math.min(12, s + 1))} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">+</button>
                 </span>
               </label>
               <p className="text-white/40 text-xs">{tr({ es: 'En Do: 0 · en Si♭: +2 · en Mi♭ (alto): +9 · en Fa: +7', en: 'In C: 0 · in B♭: +2 · in E♭ (alto): +9 · in F: +7', ca: 'En Do: 0 · en Si♭: +2 · en Mi♭ (alt): +9 · en Fa: +7' })}</p>

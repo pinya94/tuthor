@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, columnas, colorPrimo, factoriza, escribe, num, esCorrecta, esPrimo, NIVELES } from '../../lib/bloquesPrimos'
+import { BOTON } from '../../lib/nombresBoton'
 
 function Bloque({ p, apagado, marcado }) {
   return (
@@ -142,9 +143,9 @@ function Construye({ r, revelado, elegida, onResponder, tr, l, sigla }) {
           <div className="flex flex-wrap justify-center gap-2">
             {primos.map(p => (
               <span key={p} className="flex items-center gap-1 rounded-xl bg-white/[0.06] px-1.5 py-1">
-                <button onClick={() => cambia(p, -1)} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">−</button>
+                <button aria-label={`${p}: ${tr(BOTON.menos)}`} onClick={() => cambia(p, -1)} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">−</button>
                 <span className="w-8 h-8 rounded-md flex items-center justify-center text-white font-black" style={{ background: colorPrimo(p) }}>{p}</span>
-                <button onClick={() => cambia(p, 1)} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">+</button>
+                <button aria-label={`${p}: ${tr(BOTON.mas)}`} onClick={() => cambia(p, 1)} className="w-8 h-8 rounded-lg bg-white/10 text-white font-black">+</button>
               </span>
             ))}
           </div>
