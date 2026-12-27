@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto } from '../lib/romanos'
+import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto, explicacion } from '../lib/romanos'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -212,6 +213,7 @@ export default function NumerosRomanos() {
               className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
           : <>
               {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {numero} = {aRomano(numero)}</p>}
+              {ritmo.fase === 'fallo' && <Explicacion>{explicacion(numero, l)}</Explicacion>}
               <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
             </>}
       </div>

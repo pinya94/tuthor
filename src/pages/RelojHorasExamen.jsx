@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useLang } from '../context/LangContext'
 import MechanicExam from '../components/MechanicExam'
+import Explicacion from '../components/Explicacion'
 import RelojAnalogico from '../components/RelojAnalogico'
-import { nuevaHora, formatoDigital, enPalabras, esCorrecta } from '../lib/reloj'
+import { nuevaHora, formatoDigital, enPalabras, esCorrecta, explicacion } from '../lib/reloj'
 
 // Examen con la mecánica del juego: se da una hora y el alumno pone las
 // manecillas, sin reloj de partida y con nota final. Niveles: en punto/media
@@ -31,7 +32,7 @@ function RelojPregunta({ round, phase, onAnswer, l }) {
     <>
       <div className="text-center mb-2">
         <p className="text-white/40 text-xs uppercase tracking-widest">
-          {l === 'en' ? 'Set this time' : l === 'ca' ? 'Posa aquesta hora' : 'Pon esta hora'}
+          {tr({ es: 'Pon esta hora', en: 'Set this time', ca: 'Posa aquesta hora' })}
         </p>
         <p className="text-white font-black text-3xl tabular-nums leading-tight">{formatoDigital(round.hora, round.minuto)}</p>
         <p className="text-[#EDAE49] font-semibold text-sm">{enPalabras(round.hora, round.minuto, l)}</p>
@@ -45,6 +46,7 @@ function RelojPregunta({ round, phase, onAnswer, l }) {
           {won ? `🎉 ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${formatoDigital(round.hora, round.minuto)}`}
         </p>
       )}
+      {revelado && <Explicacion>{explicacion(round, l)}</Explicacion>}
       {!revelado && (
         <button onClick={() => onAnswer(puesta)}
           className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">

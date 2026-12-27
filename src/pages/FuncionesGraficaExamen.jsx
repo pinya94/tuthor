@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import MechanicExam from '../components/MechanicExam'
 import AjustaGrafica from '../components/AjustaGrafica'
-import { genRound, isCorrectParams, fnText } from '../lib/funciones'
+import Explicacion from '../components/Explicacion'
+import { genRound, isCorrectParams, fnParts, explicacion } from '../lib/funciones'
 
 // Examen con la mecánica del juego: lees la gráfica objetivo y ajustas los
 // parámetros hasta que tu curva encaja. 10 preguntas, sin tiempo, con la
@@ -41,12 +42,15 @@ function Question({ round, phase, onAnswer, l }) {
     <>
       <AjustaGrafica round={round} params={params} onStep={step} reveal={reveal} l={l} />
       {reveal ? (
+        <>
         <div className={`mt-3 rounded-xl px-3 py-2 text-center ${won ? 'bg-green-500/10 border border-green-500/30' : 'bg-red-500/10 border border-red-500/30'}`}>
           <p className={`font-black ${won ? 'text-green-400' : 'text-red-400'}`}>
             {won ? `📈 ${caught}` : notYet}
           </p>
-          {!won && <p className="text-white/60 text-xs font-mono mt-0.5">{wasAns} {fnText(round.kind, round.target)}</p>}
+          {!won && <p className="text-white/60 text-xs font-mono mt-0.5">{wasAns} {fnParts(round.kind, round.target).map((s, i) => <span key={i}>{s.text}{s.sup && <sup>{s.sup}</sup>}</span>)}</p>}
         </div>
+        <Explicacion className="mt-2">{explicacion(round, l)}</Explicacion>
+        </>
       ) : (
         <button onClick={() => onAnswer(params)}
           className="mt-3 w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">

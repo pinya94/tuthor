@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, applyOp, isSolved } from '../lib/algebra'
+import { genRound, applyOp, isSolved, pasos } from '../lib/algebra'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import BalanzaAlgebraicaBoard from '../components/BalanzaAlgebraica'
 import SEOHead from '../components/SEOHead'
@@ -102,7 +103,7 @@ function DifficultyScreen({ onSelect, l }) {
 }
 
 export default function BalanzaAlgebraica() {
-  const { lang } = useLang()
+  const { lang, tr } = useLang()
   const { user } = useAuth()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
 
@@ -235,6 +236,7 @@ export default function BalanzaAlgebraica() {
               {won ? `⚖️ ${T('solved', l)}` : T('failed', l)}
             </p>
           </div>
+          {ritmo.fase === 'fallo' && <Explicacion className="">{tr({ es: 'Paso a paso', en: 'Step by step', ca: 'Pas a pas' })}: {pasos(round).join(' → ')}</Explicacion>}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       ) : (

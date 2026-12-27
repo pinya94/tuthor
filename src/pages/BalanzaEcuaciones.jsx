@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, isCorrectCoefs, isBalanced } from '../lib/ecuaciones'
+import { genRound, isCorrectCoefs, isBalanced, ecuacionAjustada } from '../lib/ecuaciones'
 import GameEndScreen from '../components/GameEndScreen'
 import EcuacionBalanza from '../components/EcuacionBalanza'
 import SEOHead from '../components/SEOHead'
@@ -227,7 +227,7 @@ export default function BalanzaEcuaciones() {
             <p className={`font-black ${won ? 'text-green-400' : 'text-red-400'}`}>
               {won ? `⚖️ ${T('balanced', l)}` : (isBalanced(round, coefs) ? T('notMin', l) : T('notYet', l))}
             </p>
-            {!won && <p className="text-xs font-bold mt-0.5 text-red-400">{T('wasAns', l)} {round.answer.join('·')}</p>}
+            {!won && <p className="text-xs font-bold mt-0.5 text-red-400">{T('wasAns', l)} {ecuacionAjustada(round)}</p>}
           </div>
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>

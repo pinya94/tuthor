@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import MechanicExam from '../components/MechanicExam'
 import EcuacionBalanza from '../components/EcuacionBalanza'
-import { genRound, isCorrectCoefs, isBalanced } from '../lib/ecuaciones'
+import { genRound, isCorrectCoefs, isBalanced, ecuacionAjustada } from '../lib/ecuaciones'
 
 // Examen con la mecánica del juego: ajustas los coeficientes hasta equilibrar la
 // ecuación. 10 preguntas, sin tiempo, con el marcador por elemento y la solución
@@ -43,7 +43,7 @@ function Question({ round, phase, onAnswer, l }) {
           <p className={`font-black ${won ? 'text-green-400' : 'text-red-400'}`}>
             {won ? `⚖️ ${balanced}` : (isBalanced(round, coefs) ? notMin : notYet)}
           </p>
-          {!won && <p className="text-white/60 text-xs font-mono mt-0.5">{wasAns} {round.answer.join(' · ')}</p>}
+          {!won && <p className="text-white/75 text-sm mt-0.5">{wasAns} <b className="text-white">{ecuacionAjustada(round)}</b></p>}
         </div>
       ) : (
         <button onClick={() => onAnswer(coefs)}

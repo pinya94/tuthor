@@ -4,8 +4,9 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaHora, formatoDigital, enPalabras, esCorrecta } from '../lib/reloj'
+import { nuevaHora, formatoDigital, enPalabras, esCorrecta, explicacion } from '../lib/reloj'
 import RelojAnalogico from '../components/RelojAnalogico'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -192,6 +193,7 @@ export default function RelojHoras() {
           ? <button onClick={confirmar} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
           : <>
               {ritmo.fase === 'fallo' && <p className="text-center font-black text-lg text-red-400">❌ {tr({ es: 'Era', en: 'It was', ca: 'Era' }, l)} {formatoDigital(objetivo.hora, objetivo.minuto)}</p>}
+              {ritmo.fase === 'fallo' && <Explicacion>{explicacion(objetivo, l)}</Explicacion>}
               <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
             </>}
       </div>

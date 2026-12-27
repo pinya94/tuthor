@@ -59,3 +59,16 @@ export function nuevoNumero(difId = 'facil', rand = Math.random) {
 export function esCorrecto(numero, construido) {
   return construido === aRomano(numero)
 }
+
+// 247 = 200 + 40 + 7 → CC + XL + VII, y por qué en XL la pequeña resta.
+const VALE = Object.fromEntries(SIMBOLOS.map(({ s, v }) => [s, v]))
+export function explicacion(n, l = 'es') {
+  const partes = [1000, 100, 10, 1].map(u => (Math.floor(n / u) % 10) * u).filter(Boolean)
+  const rom = partes.map(aRomano)
+  const restas = rom.filter(r => /^(IV|IX|XL|XC|CD|CM)$/.test(r)).map(r => `${r} = ${VALE[r[1]]} − ${VALE[r[0]]}`)
+  const cuenta = partes.length > 1 ? `${n} = ${partes.join(' + ')} → ${rom.join(' + ')}.`
+    : restas.length || rom[0].length === 1 ? `${n} → ${rom[0]}.` : `${n} = ${[...rom[0]].map(s => VALE[s]).join(' + ')} → ${rom[0]}.`
+  if (!restas.length) return cuenta
+  const regla = { en: 'A smaller letter before a bigger one is subtracted', ca: 'Una lletra petita davant d’una de més gran resta' }[l] ?? 'Una letra pequeña delante de una mayor resta'
+  return `${cuenta} ${regla}: ${restas.join(', ')}.`
+}

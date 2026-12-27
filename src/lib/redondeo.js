@@ -78,3 +78,19 @@ export function formatNum(n, l = 'es', decimales) {
   if (s.includes('e') || s.includes('E')) s = Number(n).toFixed(12).replace(/0+$/, '').replace(/\.$/, '')
   return l === 'en' ? s : s.replace('.', ',')
 }
+
+// La cifra que decide es la que va justo detrás de la que se redondea.
+const CIFRAS = {
+  '-2': { es: 'las centésimas', en: 'hundredths', ca: 'les centèsimes' },
+  '-1': { es: 'las décimas', en: 'tenths', ca: 'les dècimes' },
+  '0': { es: 'las unidades', en: 'ones', ca: 'les unitats' },
+  '1': { es: 'las decenas', en: 'tens', ca: 'les desenes' },
+  '2': { es: 'las centenas', en: 'hundreds', ca: 'les centenes' },
+}
+export function explicacion({ valor, p, objetivo, decimales }, l = 'es') {
+  const cifra = Math.floor(Math.round(valor * 100) / 10 ** (p + 1)) % 10 // en centésimas, sin decimales que bailen
+  const lugar = CIFRAS[p - 1], baja = cifra < 5, res = formatNum(objetivo, l, decimales)
+  if (l === 'en') return `Look at the ${lugar.en} digit: ${cifra}. ${baja ? 'Less than 5 rounds down' : '5 or more rounds up'}: ${res}.`
+  if (l === 'ca') return `Mira la xifra de ${lugar.ca}: ${cifra}. ${baja ? 'Amb menys de 5 s’arrodoneix cap avall' : 'Amb 5 o més s’arrodoneix cap amunt'}: ${res}.`
+  return `Mira la cifra de ${lugar.es}: ${cifra}. ${baja ? 'Con menos de 5 se redondea hacia abajo' : 'Con 5 o más se redondea hacia arriba'}: ${res}.`
+}

@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, isCorrectParams } from '../lib/funciones'
+import { genRound, isCorrectParams, explicacion } from '../lib/funciones'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import AjustaGrafica from '../components/AjustaGrafica'
 import SEOHead from '../components/SEOHead'
@@ -230,6 +231,7 @@ export default function FuncionesGrafica() {
               {won ? `📈 ${T('caught', l)}` : T('notYet', l)}
             </p>
           </div>
+          {ritmo.fase === 'fallo' && <Explicacion className="">{explicacion(round, l)}</Explicacion>}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}

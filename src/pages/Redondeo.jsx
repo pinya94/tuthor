@@ -4,8 +4,9 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaRonda, esCorrecta, formatNum, placeFrase } from '../lib/redondeo'
+import { nuevaRonda, esCorrecta, formatNum, placeFrase, explicacion } from '../lib/redondeo'
 import { RectaRedondeo } from '../components/RectaRedondeo'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -202,6 +203,7 @@ export default function Redondeo() {
 
       <div className="w-full max-w-[420px]">
         {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {formatNum(ronda.objetivo, l, ronda.decimales)}</p>}
+        {ritmo.fase === 'fallo' && <Explicacion>{explicacion(ronda, l)}</Explicacion>}
         <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>

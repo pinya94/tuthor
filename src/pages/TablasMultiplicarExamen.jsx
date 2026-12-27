@@ -1,5 +1,6 @@
+import Explicacion from '../components/Explicacion'
 import MechanicExam from '../components/MechanicExam'
-import { nuevaPregunta, esCorrecta } from '../lib/tablas'
+import { nuevaPregunta, esCorrecta, explicacion } from '../lib/tablas'
 
 const LEVELS = [
   { key: 'facil', emoji: '💚', difficulty: 'facil',
@@ -13,12 +14,13 @@ const LEVELS = [
     hint: { es: 'Multiplicar y dividir', en: 'Multiply and divide', ca: 'Multiplicar i dividir' } },
 ]
 
-function TablasPregunta({ round, phase, onAnswer, l }) {
+function TablasPregunta({ round, phase, answer, onAnswer, l }) {
   const revelado = phase === 'result'
 
   function optClass(v) {
     if (!revelado) return 'bg-white/10 border-white/20 text-white hover:bg-white/20 active:scale-95'
     if (v === round.resultado) return 'bg-green-500/25 border-green-400 text-green-200'
+    if (v === answer) return 'bg-red-500/20 border-red-400 text-red-300'
     return 'bg-white/5 border-white/10 text-white/40'
   }
 
@@ -29,12 +31,6 @@ function TablasPregunta({ round, phase, onAnswer, l }) {
         <span className="text-white/30 font-black text-5xl"> = ?</span>
       </div>
 
-      {revelado && (
-        <p className="text-center font-black mb-3 text-green-400">
-          {round.texto} = {round.resultado}
-        </p>
-      )}
-
       <div className="grid grid-cols-2 gap-3">
         {round.opciones.map(v => (
           <button key={v} onClick={() => !revelado && onAnswer(v)} disabled={revelado}
@@ -43,12 +39,13 @@ function TablasPregunta({ round, phase, onAnswer, l }) {
           </button>
         ))}
       </div>
+      {revelado && <Explicacion className="mt-3">{explicacion(round, l)}</Explicacion>}
     </>
   )
 }
 
-function renderQuestion({ round, phase, onAnswer, l, qIndex }) {
-  return <TablasPregunta key={qIndex} round={round} phase={phase} onAnswer={onAnswer} l={l} />
+function renderQuestion({ round, phase, answer, onAnswer, l, qIndex }) {
+  return <TablasPregunta key={qIndex} round={round} phase={phase} answer={answer} onAnswer={onAnswer} l={l} />
 }
 
 export default function TablasMultiplicarExamen() {

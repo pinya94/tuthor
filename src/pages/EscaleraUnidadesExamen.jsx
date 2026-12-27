@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useLang } from '../context/LangContext'
+import Explicacion from '../components/Explicacion'
 import MechanicExam from '../components/MechanicExam'
-import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES } from '../lib/escalera'
+import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES, explicacion } from '../lib/escalera'
 import { EscaleraSVG, Teclado } from '../components/EscaleraUnidades'
 
 const LEVELS = [
@@ -49,7 +50,7 @@ function EscaleraPregunta({ round, phase, onAnswer, l }) {
         <span className={`font-black text-2xl tabular-nums ${revelado ? (won ? 'text-green-400' : 'text-red-400') : 'text-white'}`}>
           {entrada
             ? <>{entrada.replace('.', dot)} <span className="text-white/40 text-lg">{aU}</span></>
-            : <span className="text-white/25 text-base">{l === 'en' ? 'type the result…' : l === 'ca' ? 'escriu el resultat…' : 'escribe el resultado…'}</span>}
+            : <span className="text-white/25 text-base">{tr({ es: 'escribe el resultado…', en: 'type the result…', ca: 'escriu el resultat…' })}</span>}
         </span>
       </div>
 
@@ -59,6 +60,7 @@ function EscaleraPregunta({ round, phase, onAnswer, l }) {
       {revelado && won && (
         <p className="text-center font-black mb-3 text-green-400">🎉 {tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}</p>
       )}
+      {revelado && <Explicacion>{explicacion(round, l)}</Explicacion>}
 
       {!revelado && (
         <div className="flex flex-col items-center gap-2">

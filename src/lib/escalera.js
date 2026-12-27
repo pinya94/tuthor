@@ -91,3 +91,12 @@ export function formatNum(n, l = 'es') {
   }
   return l === 'en' ? s : s.replace('.', ',')
 }
+
+// Cuántos escalones hay y qué hace cada uno, con la cuenta.
+export function explicacion(conv, l = 'es') {
+  const de = conv.unidades[conv.deIdx], a = conv.unidades[conv.aIdx], n = conv.pasos
+  const cuenta = `${formatNum(conv.valor, l)} ${conv.abajo ? '×' : '÷'} ${10 ** n} = ${formatNum(conv.objetivo, l)} ${a}.`
+  if (l === 'en') return `From ${de} to ${a} you go ${conv.abajo ? 'down' : 'up'} ${n === 1 ? '1 step, which' : `${n} steps, and each one`} ${conv.abajo ? 'multiplies' : 'divides'} by 10: ${cuenta}`
+  if (l === 'ca') return `De ${de} a ${a} ${n === 1 ? `es ${conv.abajo ? 'baixa' : 'puja'} 1 esglaó, que` : `es ${conv.abajo ? 'baixen' : 'pugen'} ${n} esglaons, i cadascun`} ${conv.abajo ? 'multiplica' : 'divideix'} per 10: ${cuenta}`
+  return `De ${de} a ${a} se ${conv.abajo ? 'baja' : 'sube'}${n === 1 ? ' 1 escalón, que' : `n ${n} escalones, y cada uno`} ${conv.abajo ? 'multiplica por' : 'divide entre'} 10: ${cuenta}`
+}

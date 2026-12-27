@@ -906,7 +906,7 @@ export const COMPETICIONES = {
     aFavor: { es: 'Goles a favor', en: 'Goals for', ca: 'Gols a favor' },
     enContra: { es: 'Goles en contra', en: 'Goals against', ca: 'Gols en contra' },
     diferencia: { es: 'diferencia de goles', en: 'goal difference', ca: 'diferència de gols' },
-    nombres: { es: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'] },
+    nombres: { es: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'], en: ['The Wolves', 'The Eagles', 'The Harbour', 'The Quarry', 'High River'], ca: ['Els Llops', 'Les Àligues', 'El Port', 'La Pedrera', 'Riu Alt'] },
   },
   torneo: {
     id: 'torneo', emoji: '🏫',

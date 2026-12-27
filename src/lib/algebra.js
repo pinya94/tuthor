@@ -16,9 +16,12 @@ const nz = (a, b, rand) => { let v; do { v = rnd(a, b, rand) } while (v === 0); 
 // ── Estado de la ecuación ──────────────────────────────────────────────────────
 // { L:{m,k}, R:{m,k} }  →  m·x + k en cada lado.
 
+// Con el signo menos de verdad, como en el resto de la ecuación
+export const num = n => (n < 0 ? `−${-n}` : String(n))
+
 // Texto de un lado: 2x + 3, −x, 5, 3x − 4 …
 export function sideText({ m, k }) {
-  if (m === 0) return String(k)
+  if (m === 0) return num(k)
   const mx = m === 1 ? 'x' : m === -1 ? '−x' : `${m < 0 ? '−' : ''}${Math.abs(m)}x`
   if (k === 0) return mx
   return `${mx} ${k < 0 ? '−' : '+'} ${Math.abs(k)}`
@@ -58,7 +61,7 @@ export function divide(state) {
   const M = coefToDivide(state)
   if (!M) return { state, label: '' }
   const div = s => ({ m: s.m / M, k: s.k / M })
-  return { state: { ...state, L: div(state.L), R: div(state.R) }, label: `÷ ${M} (a los dos lados)` }
+  return { state: { ...state, L: div(state.L), R: div(state.R) }, label: `÷ ${num(M)}` }
 }
 
 // Resuelta: un lado es exactamente x (m=1, k=0) y el otro una constante.
@@ -88,9 +91,9 @@ function opText(op) {
   const n = Math.abs(op.amount)
   const t = op.isX ? (n === 1 ? 'x' : `${n}x`) : `${n}`
   if (op.op === 'div') return {
-    es: `Dividir entre ${op.amount} los dos lados`,
-    en: `Divide both sides by ${op.amount}`,
-    ca: `Dividir entre ${op.amount} els dos costats`,
+    es: `Dividir entre ${num(op.amount)} los dos lados`,
+    en: `Divide both sides by ${num(op.amount)}`,
+    ca: `Dividir entre ${num(op.amount)} els dos costats`,
   }
   if (op.op === 'sub') return {
     es: `Restar ${t} a los dos lados`,
@@ -156,7 +159,20 @@ export function applyOp(state, op) {
   const d = op.op === 'sub' ? -op.amount : op.amount
   const nl = { ...L }, nr = { ...R }
   if (op.isX) { nl.m += d; nr.m += d } else { nl.k += d; nr.k += d }
-  return { state: { ...state, L: nl, R: nr }, label: `${op.op === 'sub' ? '−' : '+'} ${op.amount}${op.isX ? 'x' : ''} (a los dos lados)` }
+  return { state: { ...state, L: nl, R: nr }, label: `${op.op === 'sub' ? '−' : '+'} ${op.isX && op.amount === 1 ? '' : op.amount}${op.isX ? 'x' : ''}` }
+}
+
+// La ecuación paso a paso hasta x = n: las x al lado donde hay más, los números
+// al otro y, al final, la división.
+export function pasos({ start, solution }) {
+  const [M, m] = start.L.m > start.R.m ? [start.L, start.R] : [start.R, start.L]
+  const igual = (a, b) => `${sideText(a)} = ${sideText(b)}`
+  const out = [igual(start.L, start.R)]
+  const x = M.m - m.m
+  if (m.m !== 0) out.push(igual({ m: x, k: M.k }, { m: 0, k: m.k }))
+  if (M.k !== 0) out.push(igual({ m: x, k: 0 }, { m: 0, k: m.k - M.k }))
+  if (x !== 1) out.push(`x = ${num(solution)}`)
+  return out
 }
 
 // ── Generador ─────────────────────────────────────────────────────────────────

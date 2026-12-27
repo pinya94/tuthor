@@ -93,7 +93,7 @@ export default function AjustaGrafica({ round, params, onStep, reveal, l = 'es' 
           <div key={c.key} className="flex flex-col items-center">
             <span className={`text-[10px] uppercase tracking-widest font-semibold mb-0.5 ${
               reveal ? (matches[i].ok ? 'text-green-400/70' : 'text-red-400/70') : 'text-white/40'}`}>
-              {c.label[l] ?? c.label.es}{reveal && !matches[i].ok ? ` · ✓ ${round.target[c.key]}` : ''}
+              {c.label[l] ?? c.label.es}{reveal && !matches[i].ok ? ` · ✓ ${String(round.target[c.key]).replace('-', '−')}` : ''}
             </span>
             <Stepper value={params[c.key]} min={c.min} max={c.max} color={COL.player}
               onStep={(d) => onStep(c.key, d)} disabled={reveal} />
