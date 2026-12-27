@@ -28,7 +28,7 @@ const PREGUNTAS = [
   ),
   q('fr-04','primaria',
     { es:'¿Cuánto es 1/3 + 1/4? (denominadores distintos)', en:'What is 1/3 + 1/4? (different denominators)', ca:'Quant és 1/3 + 1/4? (denominadors diferents)' },
-    { es:['2/7','2/12','7/12','1/6'], en:['2/7','2/12','7/12','1/6'], ca:['2/7','2/12','7/12','1/6'] },
+    { es: ['2/7', '2/12', '7/12', '1/12'], en: ['2/7', '2/12', '7/12', '1/12'], ca: ['2/7', '2/12', '7/12', '1/12'] },
     { es:'7/12', en:'7/12', ca:'7/12' },
     '🧮',
     { es:'mcm(3,4) = 12. Convertimos: 1/3 = 4/12 y 1/4 = 3/12. Sumamos: 4/12 + 3/12 = 7/12. Pasos: (1) hallar el mcm de los denominadores, (2) convertir cada fracción al denominador común, (3) sumar los numeradores, (4) simplificar si es posible.', en:'LCM(3,4) = 12. Convert: 1/3 = 4/12 and 1/4 = 3/12. Add: 4/12 + 3/12 = 7/12. Steps: (1) find the LCM of denominators, (2) convert each fraction to the common denominator, (3) add numerators, (4) simplify if possible.', ca:'mcm(3,4) = 12. Convertim: 1/3 = 4/12 i 1/4 = 3/12. Sumem: 4/12 + 3/12 = 7/12. Passos: (1) trobar el mcm dels denominadors, (2) convertir cada fracció al denominador comú, (3) sumar els numeradors, (4) simplificar si és possible.' },
@@ -243,7 +243,7 @@ const PREGUNTAS = [
 
   q('fr-35', 'primaria',
     { es: '¿Cuánto es 1/2 − 1/4?', en: 'What is 1/2 − 1/4?', ca: 'Quant és 1/2 − 1/4?' },
-    { es: ['1/4', '1/2', '2/4', '1/6'], en: ['1/4', '1/2', '2/4', '1/6'], ca: ['1/4', '1/2', '2/4', '1/6'] },
+    { es: ['1/4', '1/2', '3/4', '1/6'], en: ['1/4', '1/2', '3/4', '1/6'], ca: ['1/4', '1/2', '3/4', '1/6'] },
     { es: '1/4', en: '1/4', ca: '1/4' },
     '➖',
     { es: 'Hay que igualar los denominadores antes de restar: 1/2 es lo mismo que 2/4, así que 2/4 − 1/4 = 1/4. Nunca se restan los denominadores entre sí, solo los numeradores una vez igualados.', en: 'You must match the denominators before subtracting: 1/2 is the same as 2/4, so 2/4 − 1/4 = 1/4. You never subtract denominators from each other, only the numerators once they match.', ca: 'Cal igualar els denominadors abans de restar: 1/2 és el mateix que 2/4, així que 2/4 − 1/4 = 1/4.' }),

@@ -240,7 +240,7 @@ const PREGUNTAS = [
 
   q('es-42', 'primaria',
     { es: 'Al lanzar un dado de 6 caras, ¿qué probabilidad hay de sacar un número par?', en: 'Throwing a 6-sided die, what is the probability of getting an even number?', ca: 'En llançar un dau de 6 cares, quina probabilitat hi ha de treure un nombre parell?' },
-    { es: ['1/2', '1/3', '1/6', '2/6'], en: ['1/2', '1/3', '1/6', '2/6'], ca: ['1/2', '1/3', '1/6', '2/6'] },
+    { es: ['1/2', '1/3', '1/6', '2/3'], en: ['1/2', '1/3', '1/6', '2/3'], ca: ['1/2', '1/3', '1/6', '2/3'] },
     { es: '1/2', en: '1/2', ca: '1/2' },
     '🎲',
     { es: 'Los pares son 2, 4 y 6: tres casos favorables de seis posibles, o sea 3/6 = 1/2. Conviene simplificar siempre al final, porque 3/6 y 1/2 son lo mismo pero la segunda forma se entiende de un vistazo.', en: 'The evens are 2, 4 and 6: three favourable cases out of six, that is 3/6 = 1/2. Always simplify at the end, because 3/6 and 1/2 are the same but the second is grasped at a glance.', ca: 'Els parells són 2, 4 i 6: tres casos favorables de sis possibles, és a dir 3/6 = 1/2.' }),
