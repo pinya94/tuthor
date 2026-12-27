@@ -1,5 +1,5 @@
 // ¿Más o Menos?: racha de comparaciones de geografía. Sale un dato conocido
-// (Cataluña: 8,0 millones de habitantes) y otro lugar: ¿más o menos? Al
+// (Cataluña: 8,2 millones de habitantes) y otro lugar: ¿más o menos? Al
 // responder, el nuevo pasa a ser el que hay que superar. Cada pocas rondas
 // cambia la magnitud: población, superficie, altura de montañas y longitud
 // de ríos.
@@ -12,8 +12,9 @@
 //   · ríos, sin el Misisipi (con o sin el Misuri);
 //   · margen mínimo entre los dos datos según lo fiable que es la magnitud
 //     (MARGEN): una altura apenas varía entre fuentes; un río, hasta un 10 %.
-// Datos aproximados de 2024 (población: ONU e INE; superficies y alturas
-// oficiales; ríos, valores habituales en los libros de texto).
+// Datos aproximados (población de los países: la misma que en paises.js, Banco
+// Mundial 2025; comunidades: INE, 1 de enero de 2026; superficies y alturas oficiales; ríos,
+// valores habituales en los libros de texto).
 
 const T = (es, en, ca) => ({ es, en, ca })
 const I = (id, nombre, v, extra = {}) => ({ id, nombre, v, ...extra })
@@ -24,31 +25,31 @@ export const CATEGORIAS = {
     mas: T('Más habitantes', 'More people', 'Més habitants'), menos: T('Menos habitantes', 'Fewer people', 'Menys habitants'),
     pregunta: T('¿Tiene más o menos habitantes?', 'Does it have more or fewer people?', 'Té més o menys habitants?'),
     items: [
-      I('china', T('China', 'China', 'Xina'), 1410e6), I('eeuu', T('EE. UU.', 'USA', 'EUA'), 335e6),
-      I('indonesia', T('Indonesia', 'Indonesia', 'Indonèsia'), 278e6), I('brasil', T('Brasil', 'Brazil', 'Brasil'), 216e6),
-      I('rusia', T('Rusia', 'Russia', 'Rússia'), 144e6), I('mexico', T('México', 'Mexico', 'Mèxic'), 129e6),
-      I('japon', T('Japón', 'Japan', 'Japó'), 124e6), I('egipto', T('Egipto', 'Egypt', 'Egipte'), 112e6),
-      I('turquia', T('Turquía', 'Turkey', 'Turquia'), 85e6), I('alemania', T('Alemania', 'Germany', 'Alemanya'), 84e6),
-      I('francia', T('Francia', 'France', 'França'), 68e6), I('reino-unido', T('Reino Unido', 'United Kingdom', 'Regne Unit'), 68e6),
-      I('italia', T('Italia', 'Italy', 'Itàlia'), 59e6), I('kenia', T('Kenia', 'Kenya', 'Kenya'), 55e6),
-      I('corea-sur', T('Corea del Sur', 'South Korea', 'Corea del Sud'), 51.7e6), I('espana', T('España', 'Spain', 'Espanya'), 48.6e6),
-      I('argentina', T('Argentina', 'Argentina', 'Argentina'), 46e6), I('canada', T('Canadá', 'Canada', 'Canadà'), 40e6),
-      I('marruecos', T('Marruecos', 'Morocco', 'el Marroc'), 37e6), I('australia', T('Australia', 'Australia', 'Austràlia'), 27e6),
-      I('chile', T('Chile', 'Chile', 'Xile'), 19.6e6), I('paises-bajos', T('Países Bajos', 'Netherlands', 'Països Baixos'), 17.9e6),
-      I('belgica', T('Bélgica', 'Belgium', 'Bèlgica'), 11.8e6), I('portugal', T('Portugal', 'Portugal', 'Portugal'), 10.6e6),
-      I('suecia', T('Suecia', 'Sweden', 'Suècia'), 10.5e6), I('suiza', T('Suiza', 'Switzerland', 'Suïssa'), 8.9e6),
-      I('noruega', T('Noruega', 'Norway', 'Noruega'), 5.5e6), I('irlanda', T('Irlanda', 'Ireland', 'Irlanda'), 5.3e6),
-      I('nueva-zelanda', T('Nueva Zelanda', 'New Zealand', 'Nova Zelanda'), 5.2e6), I('islandia', T('Islandia', 'Iceland', 'Islàndia'), 390e3),
-      I('andorra', T('Andorra', 'Andorra', 'Andorra'), 80e3),
-      // Comunidades autónomas (INE 2024)
-      I('c-andalucia', T('Andalucía', 'Andalusia', 'Andalusia'), 8.6e6, { esp: true }), I('c-cataluna', T('Cataluña', 'Catalonia', 'Catalunya'), 8.0e6, { esp: true }),
-      I('c-madrid', T('Comunidad de Madrid', 'Madrid region', 'Comunitat de Madrid'), 7.0e6, { esp: true }), I('c-valencia', T('Comunidad Valenciana', 'Valencian Community', 'Comunitat Valenciana'), 5.3e6, { esp: true }),
-      I('c-galicia', T('Galicia', 'Galicia', 'Galícia'), 2.7e6, { esp: true }), I('c-cyl', T('Castilla y León', 'Castile and León', 'Castella i Lleó'), 2.4e6, { esp: true }),
-      I('c-pais-vasco', T('País Vasco', 'Basque Country', 'País Basc'), 2.2e6, { esp: true }), I('c-canarias', T('Canarias', 'Canary Islands', 'Canàries'), 2.2e6, { esp: true }),
-      I('c-murcia', T('Región de Murcia', 'Murcia', 'Regió de Múrcia'), 1.55e6, { esp: true }), I('c-aragon', T('Aragón', 'Aragon', 'Aragó'), 1.35e6, { esp: true }),
-      I('c-baleares', T('Baleares', 'Balearic Islands', 'Balears'), 1.2e6, { esp: true }), I('c-extremadura', T('Extremadura', 'Extremadura', 'Extremadura'), 1.05e6, { esp: true }),
-      I('c-asturias', T('Asturias', 'Asturias', 'Astúries'), 1.0e6, { esp: true }), I('c-navarra', T('Navarra', 'Navarre', 'Navarra'), 680e3, { esp: true }),
-      I('c-cantabria', T('Cantabria', 'Cantabria', 'Cantàbria'), 590e3, { esp: true }), I('c-rioja', T('La Rioja', 'La Rioja', 'La Rioja'), 320e3, { esp: true }),
+      I('china', T('China', 'China', 'Xina'), 1410e6), I('eeuu', T('EE. UU.', 'USA', 'EUA'), 342e6),
+      I('indonesia', T('Indonesia', 'Indonesia', 'Indonèsia'), 286e6), I('brasil', T('Brasil', 'Brazil', 'Brasil'), 213e6),
+      I('rusia', T('Rusia', 'Russia', 'Rússia'), 144e6), I('mexico', T('México', 'Mexico', 'Mèxic'), 132e6),
+      I('japon', T('Japón', 'Japan', 'Japó'), 123e6), I('egipto', T('Egipto', 'Egypt', 'Egipte'), 118e6),
+      I('turquia', T('Turquía', 'Turkey', 'Turquia'), 85.9e6), I('alemania', T('Alemania', 'Germany', 'Alemanya'), 83.5e6),
+      I('francia', T('Francia', 'France', 'França'), 69e6), I('reino-unido', T('Reino Unido', 'United Kingdom', 'Regne Unit'), 69.5e6),
+      I('italia', T('Italia', 'Italy', 'Itàlia'), 58.9e6), I('kenia', T('Kenia', 'Kenya', 'Kenya'), 57.5e6),
+      I('corea-sur', T('Corea del Sur', 'South Korea', 'Corea del Sud'), 51.7e6), I('espana', T('España', 'Spain', 'Espanya'), 49.4e6),
+      I('argentina', T('Argentina', 'Argentina', 'Argentina'), 45.9e6), I('canada', T('Canadá', 'Canada', 'Canadà'), 41.7e6),
+      I('marruecos', T('Marruecos', 'Morocco', 'el Marroc'), 38.4e6), I('australia', T('Australia', 'Australia', 'Austràlia'), 27.6e6),
+      I('chile', T('Chile', 'Chile', 'Xile'), 19.9e6), I('paises-bajos', T('Países Bajos', 'Netherlands', 'Països Baixos'), 18.1e6),
+      I('belgica', T('Bélgica', 'Belgium', 'Bèlgica'), 11.9e6), I('portugal', T('Portugal', 'Portugal', 'Portugal'), 11.4e6),
+      I('suecia', T('Suecia', 'Sweden', 'Suècia'), 10.6e6), I('suiza', T('Suiza', 'Switzerland', 'Suïssa'), 9.1e6),
+      I('noruega', T('Noruega', 'Norway', 'Noruega'), 5.6e6), I('irlanda', T('Irlanda', 'Ireland', 'Irlanda'), 5.5e6),
+      I('nueva-zelanda', T('Nueva Zelanda', 'New Zealand', 'Nova Zelanda'), 5.3e6), I('islandia', T('Islandia', 'Iceland', 'Islàndia'), 392e3),
+      I('andorra', T('Andorra', 'Andorra', 'Andorra'), 83e3),
+      // Comunidades autónomas (INE, 1 de enero de 2026)
+      I('c-andalucia', T('Andalucía', 'Andalusia', 'Andalusia'), 8.76e6, { esp: true }), I('c-cataluna', T('Cataluña', 'Catalonia', 'Catalunya'), 8.21e6, { esp: true }),
+      I('c-madrid', T('Comunidad de Madrid', 'Madrid region', 'Comunitat de Madrid'), 7.16e6, { esp: true }), I('c-valencia', T('Comunidad Valenciana', 'Valencian Community', 'Comunitat Valenciana'), 5.53e6, { esp: true }),
+      I('c-galicia', T('Galicia', 'Galicia', 'Galícia'), 2.73e6, { esp: true }), I('c-cyl', T('Castilla y León', 'Castile and León', 'Castella i Lleó'), 2.42e6, { esp: true }),
+      I('c-pais-vasco', T('País Vasco', 'Basque Country', 'País Basc'), 2.25e6, { esp: true }), I('c-canarias', T('Canarias', 'Canary Islands', 'Canàries'), 2.28e6, { esp: true }),
+      I('c-murcia', T('Región de Murcia', 'Murcia', 'Regió de Múrcia'), 1.61e6, { esp: true }), I('c-aragon', T('Aragón', 'Aragon', 'Aragó'), 1.38e6, { esp: true }),
+      I('c-baleares', T('Baleares', 'Balearic Islands', 'Balears'), 1.26e6, { esp: true }), I('c-extremadura', T('Extremadura', 'Extremadura', 'Extremadura'), 1.06e6, { esp: true }),
+      I('c-asturias', T('Asturias', 'Asturias', 'Astúries'), 1.02e6, { esp: true }), I('c-navarra', T('Navarra', 'Navarre', 'Navarra'), 690e3, { esp: true }),
+      I('c-cantabria', T('Cantabria', 'Cantabria', 'Cantàbria'), 597e3, { esp: true }), I('c-rioja', T('La Rioja', 'La Rioja', 'La Rioja'), 330e3, { esp: true }),
     ],
   },
   superficie: {
@@ -91,7 +92,7 @@ export const CATEGORIAS = {
       I('everest', T('Everest (Asia)', 'Everest (Asia)', 'Everest (Àsia)'), 8849), I('k2', T('K2 (Asia)', 'K2 (Asia)', 'K2 (Àsia)'), 8611),
       I('aconcagua', T('Aconcagua (América)', 'Aconcagua (South America)', 'Aconcagua (Amèrica)'), 6961), I('denali', T('Denali (América)', 'Denali (North America)', 'Denali (Amèrica)'), 6190),
       I('kilimanjaro', T('Kilimanjaro (África)', 'Kilimanjaro (Africa)', 'Kilimanjaro (Àfrica)'), 5895), I('elbrus', T('Elbrús (Europa)', 'Elbrus (Europe)', 'Elbrus (Europa)'), 5642),
-      I('mont-blanc', T('Mont Blanc (Alpes)', 'Mont Blanc (Alps)', 'Mont Blanc (Alps)'), 4806), I('cervino', T('Cervino (Alpes)', 'Matterhorn (Alps)', 'Cerví (Alps)'), 4478),
+      I('mont-blanc', T('Mont Blanc (Alpes)', 'Mont Blanc (Alps)', 'Mont Blanc (Alps)'), 4807), I('cervino', T('Cervino (Alpes)', 'Matterhorn (Alps)', 'Cerví (Alps)'), 4478),
       I('fuji', T('Monte Fuji (Japón)', 'Mount Fuji (Japan)', 'Mont Fuji (Japó)'), 3776), I('teide', T('Teide (Canarias)', 'Teide (Canary Islands)', 'Teide (Canàries)'), 3715),
       I('mulhacen', T('Mulhacén (Sierra Nevada)', 'Mulhacén (Sierra Nevada)', 'Mulhacén (Sierra Nevada)'), 3479), I('aneto', T('Aneto (Pirineos)', 'Aneto (Pyrenees)', 'Aneto (Pirineus)'), 3404),
       I('olimpo', T('Olimpo (Grecia)', 'Mount Olympus (Greece)', 'Olimp (Grècia)'), 2918), I('naranjo', T('Naranjo de Bulnes (Picos de Europa)', 'Naranjo de Bulnes (Picos de Europa)', 'Naranjo de Bulnes (Picos d’Europa)'), 2519),
@@ -177,7 +178,9 @@ export function explicacion(r, l) {
   const veces = c >= 2 ? s(l, ` (unas ${Math.round(c)} veces)`, ` (about ${Math.round(c)} times)`, ` (unes ${Math.round(c)} vegades)`) : ''
   const C = CATEGORIAS[r.cat]
   const comp = (r.respuesta === 'mas' ? C.mas : C.menos)[l].toLowerCase()
-  const nota = s(l, ' Datos aproximados de 2024.', ' Approximate 2024 figures.', ' Dades aproximades del 2024.')
+  const nota = r.cat === 'poblacion'
+    ? s(l, ' Datos aproximados del Banco Mundial y el INE.', ' Approximate World Bank and INE figures.', ' Dades aproximades del Banc Mundial i l’INE.')
+    : s(l, ' Datos aproximados.', ' Approximate figures.', ' Dades aproximades.')
   // verbo: «tiene» en población y superficie, «es» en altura y ríos; en inglés, has/is
   const tiene = r.cat === 'poblacion' || r.cat === 'superficie'
   const verbo = l === 'en' ? (r.cat === 'poblacion' ? 'has' : 'is') : tiene ? s(l, 'tiene', 'has', 'té') : s(l, 'es', 'is', 'és')

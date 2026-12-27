@@ -1195,13 +1195,13 @@ export const FICHAS_ES = {
     titulo: '¿Más o Menos?',
     subtitulo: 'Juego de geografía: población, superficie, montañas y ríos',
     emoji: '🆚', gradient: 'from-emerald-500 to-amber-600', path: '/juegos/mas-o-menos',
-    intro: 'Un juego de geografía para hacerse una idea de las magnitudes del mundo. Sale un dato conocido, por ejemplo Cataluña: 8,0 millones de habitantes, y otro lugar: ¿Portugal tiene más o menos? Al responder se ve su dato con una barra para comparar, y pasa a ser el que hay que superar. Cada pocas rondas cambia lo que se compara: población, superficie, altura de montañas o longitud de ríos, mezclando España y el mundo.',
+    intro: 'Un juego de geografía para hacerse una idea de las magnitudes del mundo. Sale un dato conocido, por ejemplo Cataluña: 8,2 millones de habitantes, y otro lugar: ¿Portugal tiene más o menos? Al responder se ve su dato con una barra para comparar, y pasa a ser el que hay que superar. Cada pocas rondas cambia lo que se compara: población, superficie, altura de montañas o longitud de ríos, mezclando España y el mundo.',
     beneficios: [
       { titulo: 'España en el mundo', texto: 'Comparar comunidades con países ayuda a situarlas en el mundo: la Comunidad de Madrid tiene más habitantes que Irlanda o Noruega, y Andalucía tiene casi tantos como Suiza.' },
       { titulo: 'Datos del temario', texto: 'Población, superficie, relieve y ríos son contenidos de Geografía de Primaria y ESO. Aquí se aprenden a base de comparar, que es como de verdad se recuerdan.' },
       { titulo: 'Sin trampas en los datos', texto: 'Solo se comparan lugares con suficiente diferencia para que ninguna fuente le dé la vuelta, y se dejan fuera los casos discutidos (ciudades, países con territorios de ultramar, el Misisipi).' },
     ],
-    ejemplo: 'Sale Cataluña: 8,0 millones de habitantes. Después, Portugal. El alumno pulsa «Más habitantes» y acierta: Portugal tiene 10,6 millones. Ahora Portugal es el que hay que superar.',
+    ejemplo: 'Sale Cataluña: 8,2 millones de habitantes. Después, Portugal. El alumno pulsa «Más habitantes» y acierta: Portugal tiene 11,4 millones. Ahora Portugal es el que hay que superar.',
     enPapel: {
       titulo: 'Más o menos en clase',
       pasos: [
@@ -4363,13 +4363,13 @@ export const FICHAS_EN = {
     titulo: 'More or Less?',
     subtitulo: 'Geography game: population, area, mountains and rivers',
     emoji: '🆚', gradient: 'from-emerald-500 to-amber-600', path: '/juegos/mas-o-menos',
-    intro: 'A geography game for getting a feel for the size of things. A known figure appears, for example Catalonia: 8.0 million people, and then another place: does Portugal have more or fewer? When you answer you see its figure with a bar to compare, and it becomes the one to beat. Every few rounds the measure changes: population, area, mountain height or river length, mixing Spain and the world.',
+    intro: 'A geography game for getting a feel for the size of things. A known figure appears, for example Catalonia: 8.2 million people, and then another place: does Portugal have more or fewer? When you answer you see its figure with a bar to compare, and it becomes the one to beat. Every few rounds the measure changes: population, area, mountain height or river length, mixing Spain and the world.',
     beneficios: [
       { titulo: 'Spain in the world', texto: 'Comparing Spanish regions with countries helps to place them in the world: the Madrid region has more people than Ireland or Norway, and Andalusia has almost as many as Switzerland.' },
       { titulo: 'Curriculum facts', texto: 'Population, area, landscape and rivers are part of geography in primary and secondary school. Here they are learnt by comparing, which is how they really stick.' },
       { titulo: 'No tricks in the data', texto: 'Only places with a clear enough difference are compared, so no source could flip the answer, and disputed cases are left out (cities, countries with overseas territories, the Mississippi).' },
     ],
-    ejemplo: 'Catalonia: 8.0 million people appears. Then Portugal. The student taps «More people» and is right: Portugal has 10.6 million. Now Portugal is the one to beat.',
+    ejemplo: 'Catalonia: 8.2 million people appears. Then Portugal. The student taps «More people» and is right: Portugal has 11.4 million. Now Portugal is the one to beat.',
     enPapel: {
       titulo: 'More or less in class',
       pasos: [
@@ -7230,13 +7230,13 @@ export const FICHAS_CA = {
     titulo: 'Més o Menys?',
     subtitulo: 'Joc de geografia: població, superfície, muntanyes i rius',
     emoji: '🆚', gradient: 'from-emerald-500 to-amber-600', path: '/juegos/mas-o-menos',
-    intro: 'Un joc de geografia per fer-se una idea de les magnituds del món. Surt una dada coneguda, per exemple Catalunya: 8,0 milions d’habitants, i un altre lloc: Portugal en té més o menys? En respondre es veu la seva dada amb una barra per comparar, i passa a ser el que cal superar. Cada poques rondes canvia el que es compara: població, superfície, altura de muntanyes o longitud de rius, barrejant Espanya i el món.',
+    intro: 'Un joc de geografia per fer-se una idea de les magnituds del món. Surt una dada coneguda, per exemple Catalunya: 8,2 milions d’habitants, i un altre lloc: Portugal en té més o menys? En respondre es veu la seva dada amb una barra per comparar, i passa a ser el que cal superar. Cada poques rondes canvia el que es compara: població, superfície, altura de muntanyes o longitud de rius, barrejant Espanya i el món.',
     beneficios: [
       { titulo: 'Espanya al món', texto: 'Comparar comunitats amb països ajuda a situar-les al món: la Comunitat de Madrid té més habitants que Irlanda o Noruega, i Andalusia en té gairebé tants com Suïssa.' },
       { titulo: 'Dades del temari', texto: 'Població, superfície, relleu i rius són continguts de Geografia de Primària i ESO. Aquí s’aprenen comparant, que és com de debò es recorden.' },
       { titulo: 'Sense paranys a les dades', texto: 'Només es comparen llocs amb prou diferència perquè cap font no hi doni la volta, i es deixen fora els casos discutits (ciutats, països amb territoris d’ultramar, el Mississipí).' },
     ],
-    ejemplo: 'Surt Catalunya: 8,0 milions d’habitants. Després, Portugal. L’alumne prem «Més habitants» i encerta: Portugal en té 10,6 milions. Ara Portugal és el que cal superar.',
+    ejemplo: 'Surt Catalunya: 8,2 milions d’habitants. Després, Portugal. L’alumne prem «Més habitants» i encerta: Portugal en té 11,4 milions. Ara Portugal és el que cal superar.',
     enPapel: {
       titulo: 'Més o menys a classe',
       pasos: [
