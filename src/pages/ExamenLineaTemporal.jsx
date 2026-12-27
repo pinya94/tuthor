@@ -117,16 +117,21 @@ function Examen({ categoria, nivel, backPath }) {
 
   const [vez, setVez] = useState(0) // 0, la portada; luego, cada intento
 
+  const titulo = tr({ es: 'Examen Línea del Tiempo — Historia', en: 'Timeline Exam — History', ca: 'Examen Línia del Temps — Història' })
   const pageMeta = <PageMeta
-    title={en ? 'Timeline Exam — History' : 'Examen Línea del Tiempo — Historia'}
-    description={en ? 'Sort historical events chronologically. Interactive timeline exam on Tuthor.' : 'Ordena los eventos históricos cronológicamente. Examen de línea del tiempo interactivo en Tuthor.'}
+    title={titulo}
+    description={tr({
+      es: 'Ordena los eventos históricos cronológicamente. Examen de línea del tiempo interactivo en Tuthor.',
+      en: 'Sort historical events chronologically. Interactive timeline exam on Tuthor.',
+      ca: 'Ordena els fets històrics cronològicament. Examen de línia del temps interactiu a Tuthor.',
+    })}
     path="/examen/linea-temporal" lang={lang} />
   const quizSchema = <QuizSchema
     teaches={skillsFor('linea-temporal', lang)}
-    name={en ? 'Timeline Exam — History' : 'Examen Línea del Tiempo — Historia'}
-    description={en ? 'Sort historical events chronologically. Interactive timeline exam.' : 'Ordena los eventos históricos cronológicamente. Examen interactivo.'}
+    name={titulo}
+    description={tr({ es: 'Ordena los eventos históricos cronológicamente. Examen interactivo.', en: 'Sort historical events chronologically. Interactive timeline exam.', ca: 'Ordena els fets històrics cronològicament. Examen interactiu.' })}
     path="/examen/linea-temporal" lang={lang}
-    subject={en ? 'History' : 'Historia'}
+    subject={tr({ es: 'Historia', en: 'History', ca: 'Història' })}
     level="secondary" />
 
   if (!vez) return (

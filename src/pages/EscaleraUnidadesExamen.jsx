@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../context/LangContext'
 import MechanicExam from '../components/MechanicExam'
 import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES } from '../lib/escalera'
 import { EscaleraSVG, Teclado } from '../components/EscaleraUnidades'
@@ -18,6 +19,7 @@ const LEVELS = [
 const trl = (o, l) => o?.[l] ?? o?.es
 
 function EscaleraPregunta({ round, phase, onAnswer, l }) {
+  const { tr } = useLang()
   const [entrada, setEntrada] = useState('')
   const dot = l === 'en' ? '.' : ','
   const revelado = phase === 'result'
@@ -55,7 +57,7 @@ function EscaleraPregunta({ round, phase, onAnswer, l }) {
         <p className="text-center font-black mb-3 text-red-400">❌ {formatNum(round.valor, l)} {deU} = {formatNum(round.objetivo, l)} {aU}</p>
       )}
       {revelado && won && (
-        <p className="text-center font-black mb-3 text-green-400">🎉 {l === 'en' ? 'Correct!' : '¡Correcto!'}</p>
+        <p className="text-center font-black mb-3 text-green-400">🎉 {tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}</p>
       )}
 
       {!revelado && (
@@ -63,7 +65,7 @@ function EscaleraPregunta({ round, phase, onAnswer, l }) {
           <Teclado onDigit={anadir} onDot={coma} onBack={borrar} dotLabel={dot} />
           <button onClick={() => onAnswer(entrada)} disabled={!entrada}
             className="w-full max-w-[420px] py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">
-            {l === 'en' ? 'Confirm →' : 'Confirmar →'}
+            {tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirma →' })}
           </button>
         </div>
       )}

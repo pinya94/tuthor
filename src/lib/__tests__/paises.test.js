@@ -2,7 +2,7 @@
 // escribe en los exámenes de pistas y de mapas, en GeoRush, en GeoMapa y en el reto diario.
 import { describe, it, expect } from 'vitest'
 import { PAISES } from '../../data/paises'
-import { llano } from '../../components/EscribeNombre'
+import { llano } from '../llano'
 import { nombrePais, capitalPais, buscarPaises, PAISES_GLOBO } from '../globo'
 
 const nombresDe = p => [p.nombre, p.nombreEn, p.nombreCa].filter(Boolean)
@@ -14,12 +14,13 @@ describe('países', () => {
     }
   })
 
-  it('En y Ca solo donde cambian, y sin huecos', () => {
-    for (const p of PAISES) for (const campo of ['nombre', 'capital']) for (const l of ['En', 'Ca']) {
-      const v = p[campo + l]
+  // Los nombres van los tres siempre (nombresPaises.test.js); las capitales, solo si cambian
+  it('la capital, en inglés y en catalán solo donde cambia, y sin huecos', () => {
+    for (const p of PAISES) for (const l of ['En', 'Ca']) {
+      const v = p['capital' + l]
       if (v !== undefined) expect(v.trim(), p.nombre).toBe(v)
       if (v !== undefined) expect(v, p.nombre).not.toBe('')
-      if (l === 'Ca' && v !== undefined) expect(v, `${p.nombre}: sobra ${campo}Ca`).not.toBe(p[campo])
+      expect(v, `${p.nombre}: sobra capital${l}`).not.toBe(p.capital)
     }
   })
 

@@ -2,6 +2,7 @@
 // sugerirlos mientras se escribe. Lo usan GeoRush, los exámenes de países, el
 // globo y la pregunta diaria.
 import { PAISES } from '../data/paises'
+import { llano } from './llano'
 
 const CAMPO = { es: 'nombre', en: 'nombreEn', ca: 'nombreCa' }
 const CAPITAL = { en: 'capitalEn', ca: 'capitalCa' }
@@ -19,10 +20,6 @@ const OTROS = {
 }
 // Todas las formas de un país, primero la del idioma de la página
 export const nombresPais = (pais, lang = 'es') => [nombrePais(pais, lang), ...Object.values(CAMPO).map(c => pais[c]), ...(OTROS[pais.iso] ?? [])]
-
-// Sin tildes, mayúsculas, apóstrofos, puntos ni guiones: «sud africa» vale por «Sud-àfrica»
-export const llano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/[’'`´.]/g, '').replace(/[-\s]+/g, ' ').trim()
 
 const POR_NOMBRE = new Map(PAISES.flatMap(p => nombresPais(p).map(n => [llano(n), p])))
 

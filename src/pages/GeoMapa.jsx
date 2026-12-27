@@ -7,6 +7,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { buscaPais, capitalDe, nombrePais, sugierePaises } from '../lib/nombresPaises'
 import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida } from '../components/RitmoPartida'
 import WorldMap from '../components/WorldMap'
@@ -33,10 +34,6 @@ function shuffle(arr) {
     [a[i], a[j]] = [a[j], a[i]]
   }
   return a
-}
-
-function normalize(s) {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 }
 
 const UI = {
@@ -99,7 +96,7 @@ const UI = {
   },
 }
 
-function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusKey, placeholder }) {
+function AutocompleteInput({ value, onChange, onSubmit, paises, lang, disabled, focusKey, placeholder }) {
   const [focused, setFocused] = useState(true)
   const [highlightIdx, setHighlightIdx] = useState(-1)
   const inputRef = useRef(null)
@@ -111,11 +108,7 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
     }
   }, [focusKey, disabled])
 
-  const filtered = useMemo(() => {
-    if (!value || value.length < 1) return []
-    const norm = normalize(value)
-    return paises.filter(n => normalize(n).includes(norm)).slice(0, 6)
-  }, [value, paises])
+  const filtered = useMemo(() => sugierePaises(value, lang, PAISES.length).filter(n => paises.includes(n)).slice(0, 6), [value, paises, lang])
 
   function select(name) {
     onChange(name)
@@ -168,15 +161,14 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
 
 export default function GeoMapa() {
   const navigate = useNavigate()
-  const { lang, localPath, lt } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const u = UI[lang] || UI.es
-  const en = lang === 'en'
 
   // Excluir países demasiado pequeños para verse bien en el mapa 110m
   const MIN_AREA = 30000
   const paisesConIso = useMemo(() => PAISES.filter(p => p.iso && p.area >= MIN_AREA), [])
-  const getName = useCallback(p => lt(p, 'nombre'), [lt])
+  const getName = useCallback(p => nombrePais(p, lang), [lang])
   const nombresPaises = useMemo(() => paisesConIso.map(getName), [paisesConIso, getName])
 
   const [fase, setFase] = useState('intro')
@@ -250,9 +242,8 @@ export default function GeoMapa() {
   }
 
   function handleRespuesta(val) {
-    const nombre = val || inputVal
-    const paisResp = paisesConIso.find(p => getName(p) === nombre)
-    if (!paisResp) {
+    const paisResp = buscaPais(val || inputVal)
+    if (!paisesConIso.includes(paisResp)) {
       setFeedback({ ok: false, msg: u.noReconocido })
       setTimeout(() => setFeedback(null), 1000)
       return
@@ -305,7 +296,13 @@ export default function GeoMapa() {
   if (fase === 'intro') {
     return (
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-        <SEOHead title={lang==='en'?'GeoMapa — Identify Countries on the Map':lang==='ca'?'GeoMapa — Identifica Països al Mapa':'GeoMapa — Identifica Países en el Mapa'} description={lang==='en'?'Identify highlighted countries on a world map. Get progressive hints — flag then capital — if you miss. Free geography game.':lang==='ca'?'Identifica països al mapa mundial interactiu amb pistes progressives: bandera i capital.':'Identifica países iluminados en el mapa mundial. Pistas progresivas si fallas: bandera y capital. Juego de geografía gratuito.'} path={lang==='en'?'/en/juegos/geomapa':lang==='ca'?'/ca/juegos/geomapa':'/juegos/geomapa'} lang={lang} />
+        <SEOHead path="/juegos/geomapa"
+          title={tr({ es: 'GeoMapa — Identifica Países en el Mapa', en: 'GeoMapa — Identify Countries on the Map', ca: 'GeoMapa — Identifica Països al Mapa' })}
+          description={tr({
+            es: 'Identifica países iluminados en el mapa mundial. Pistas progresivas si fallas: bandera y capital. Juego de geografía gratuito.',
+            en: 'Identify highlighted countries on a world map. Get progressive hints — flag then capital — if you miss. Free geography game.',
+            ca: 'Identifica països al mapa mundial interactiu amb pistes progressives: bandera i capital.',
+          })} />
         <div className="max-w-xl w-full">
           <Link to={localPath('/juegos')}
             className="text-center text-white/30 hover:text-white/60 text-sm mb-6 flex items-center gap-1 transition-colors">
@@ -363,7 +360,12 @@ export default function GeoMapa() {
 
   // ── FIN ────────────────────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const shareText = `He conseguido ${puntos.toLocaleString()} pts en GeoMapa 🗺️ — ¿puedes superarme? https://tuthor.es/juegos/geomapa`
+    const pts = puntos.toLocaleString(), enlace = 'https://www.tuthor.es/juegos/geomapa'
+    const shareText = tr({
+      es: `He conseguido ${pts} pts en GeoMapa 🗺️ — ¿puedes superarme? ${enlace}`,
+      en: `I scored ${pts} pts in GeoMap 🗺️ — can you beat me? ${enlace}`,
+      ca: `He aconseguit ${pts} pts a GeoMapa 🗺️ — em pots superar? ${enlace}`,
+    })
     return (
       <GameEndScreen
         game="geomapa"
@@ -425,7 +427,7 @@ export default function GeoMapa() {
             : 'bg-white/5 border-white/10 text-white/20'
         }`}>
           {intento >= 2 ? (
-            <><span className="text-xl block mb-1">🏛️</span><span className="text-sm font-bold text-white">{lt(paisActual, 'capital')}</span></>
+            <><span className="text-xl block mb-1">🏛️</span><span className="text-sm font-bold text-white">{capitalDe(paisActual, lang)}</span></>
           ) : (
             <><span className="text-xl block mb-1 opacity-30">🏛️</span><span className="text-xs">{u.pistaCapital}</span></>
           )}
@@ -438,6 +440,7 @@ export default function GeoMapa() {
           onChange={setInputVal}
           onSubmit={handleRespuesta}
           paises={nombresPaises}
+          lang={lang}
           disabled={!!feedback?.freeze}
           focusKey={`${levelKey}-${intento}`}
           placeholder={u.escribePais}

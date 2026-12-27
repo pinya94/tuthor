@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../context/LangContext'
 import MechanicExam from '../components/MechanicExam'
 import RelojAnalogico from '../components/RelojAnalogico'
 import { nuevaHora, formatoDigital, enPalabras, esCorrecta } from '../lib/reloj'
@@ -21,6 +22,7 @@ const LEVELS = [
 // Componente propio: la pregunta necesita su estado (qué hora ha puesto el
 // alumno). key={qIndex} lo reinicia en cada ronda.
 function RelojPregunta({ round, phase, onAnswer, l }) {
+  const { tr } = useLang()
   const [puesta, setPuesta] = useState({ minuto: 0, horaAng: 0 })
   const revelado = phase === 'result'
   const won = revelado && esCorrecta(round, puesta)
@@ -40,13 +42,13 @@ function RelojPregunta({ round, phase, onAnswer, l }) {
       </div>
       {revelado && (
         <p className={`text-center font-black mb-3 ${won ? 'text-green-400' : 'text-red-400'}`}>
-          {won ? (l === 'en' ? '🎉 Correct!' : '🎉 ¡Correcto!') : `❌ ${l === 'en' ? 'It was' : l === 'ca' ? 'Era' : 'Era'} ${formatoDigital(round.hora, round.minuto)}`}
+          {won ? `🎉 ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${formatoDigital(round.hora, round.minuto)}`}
         </p>
       )}
       {!revelado && (
         <button onClick={() => onAnswer(puesta)}
           className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">
-          {l === 'en' ? 'Confirm →' : 'Confirmar →'}
+          {tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirma →' })}
         </button>
       )}
     </>

@@ -4,9 +4,7 @@
 //   nombres   los que se sugieren (en el idioma de la página)
 //   onEnviar  (texto) lo elegido o lo que haya escrito
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-
-// Sin tildes ni mayúsculas, y con el apóstrofo del teclado (Costa d'Ivori)
-export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, '\'').toLowerCase().trim()
+import { llano } from '../lib/llano'
 
 export default function EscribeNombre({ nombres, onEnviar, placeholder }) {
   const id = useId()

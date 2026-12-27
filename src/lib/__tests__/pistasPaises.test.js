@@ -2,7 +2,8 @@
 // traducida o que el propio país no cumple no se ve hasta que alguien juega.
 import { describe, it, expect } from 'vitest'
 import { PAISES } from '../../data/paises'
-import { nombrePais, llano } from '../nombresPaises'
+import { nombrePais } from '../nombresPaises'
+import { llano } from '../llano'
 import { IDIOMAS, CONTINENTES, idiomasDe, montanaDe, pistasDePensar, pistasDeRegalo, pistasDePartida, pistasDelDia } from '../pistasPaises'
 
 const LANGS = ['es', 'en', 'ca']

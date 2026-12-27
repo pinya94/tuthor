@@ -2,7 +2,8 @@
 // uno de sus tres nombres no se puede acertar en ese idioma.
 import { describe, it, expect } from 'vitest'
 import { PAISES } from '../../data/paises'
-import { nombrePais, nombresPais, capitalDe, buscaPais, sugierePaises, llano } from '../nombresPaises'
+import { nombrePais, nombresPais, capitalDe, buscaPais, sugierePaises } from '../nombresPaises'
+import { llano } from '../llano'
 
 const CAMPOS = { es: 'nombre', en: 'nombreEn', ca: 'nombreCa' }
 const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

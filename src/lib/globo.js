@@ -16,7 +16,8 @@ import mundo from 'world-atlas/countries-110m.json'
 import { PAISES } from '../data/paises'
 import { PAISES_COORDS } from '../data/coordenadasPaises'
 import { A3_TO_NUM } from '../data/isoNumerico'
-import { capitalDe, llano, nombrePais as nombreDe, nombresPais } from './nombresPaises'
+import { llano } from './llano'
+import { capitalDe, nombrePais as nombreDe, nombresPais } from './nombresPaises'
 
 const RAD = Math.PI / 180
 

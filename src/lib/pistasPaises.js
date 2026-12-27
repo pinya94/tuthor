@@ -2,7 +2,8 @@
 // de GeoRush, de su examen y de la pregunta diaria, y la ficha del globo.
 // Una pista dice algo cierto y sin discusión: si un dato no lo es, la ficha del
 // país no lo lleva y esa pista no sale.
-import { llano, nombrePais } from './nombresPaises'
+import { llano } from './llano'
+import { nombrePais } from './nombresPaises'
 import { miles } from './numeros'
 import { barajar } from './bolsaMecanicas'
 
