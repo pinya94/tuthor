@@ -43,6 +43,32 @@ export function nuevaCuenta(modo, nivel, rand = Math.random) {
 
 export const esCorrecta = (c, res, resto = '0') => Number(res) === c.res && String(res).trim() !== '' && (c.op !== '÷' || Number(resto || 0) === c.resto)
 
+// ── El examen de práctica de cada operación ──────────────────────────────────
+// Entre qué números salen las cuentas en cada nivel. En ÷ son el divisor y el
+// resultado: siempre da exacta.
+export const NUMEROS_EXAMEN = {
+  primaria:     { '+': [[1, 10], [1, 10]],       '-': [[2, 10], [1, 10]],       '×': [[2, 10], [2, 10]],  '÷': [[2, 10], [2, 10]] },
+  eso:          { '+': [[12, 99], [12, 99]],     '-': [[21, 99], [12, 99]],     '×': [[12, 99], [3, 9]],  '÷': [[3, 9], [12, 99]] },
+  bachillerato: { '+': [[112, 989], [112, 989]], '-': [[212, 989], [112, 989]], '×': [[12, 99], [12, 39]], '÷': [[12, 39], [12, 99]] },
+}
+
+export function cuentaExamen(op, nivel, rand = Math.random) {
+  const [[a1, a2], [b1, b2]] = NUMEROS_EXAMEN[nivel][op]
+  const x = entre(rand, a1, a2), y = entre(rand, b1, op === '-' ? Math.min(b2, x) : b2)
+  if (op === '÷') return { op, a: x * y, b: x, resp: y }
+  return { op, a: x, b: y, resp: op === '+' ? x + y : op === '-' ? x - y : x * y }
+}
+
+// Las cuentas de un examen: ninguna repetida
+export function examenCuentas(ops, nivel, total, rand = Math.random) {
+  const cuentas = new Map()
+  while (cuentas.size < total) {
+    const c = cuentaExamen(ops[entre(rand, 0, ops.length - 1)], nivel, rand)
+    cuentas.set(c.a + c.op + c.b, c)
+  }
+  return [...cuentas.values()]
+}
+
 // ── Los pasos, columna a columna ─────────────────────────────────────────────
 export function pasosSuma(a, b) {
   const x = cifras(a).reverse(), y = cifras(b).reverse(), pasos = []
