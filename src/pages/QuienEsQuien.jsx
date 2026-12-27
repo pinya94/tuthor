@@ -1,12 +1,15 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { PERSONAJES_TODOS, PERSONAJES_GCE, PERSONAJES_WWII, PERSONAJES_USA, PERSONAJES_GLOBAL, PERSONAJES_FRANQUISMO, PERSONAJES_EDADMEDIA, PERSONAJES_EDADMODERNA, PERSONAJES_CIENCIA, montarTablero, generarPistas } from '../data/personajes'
+import { PERSONAJES_TODOS, PERSONAJES_GCE, PERSONAJES_WWII, PERSONAJES_USA, PERSONAJES_GLOBAL, PERSONAJES_FRANQUISMO, PERSONAJES_EDADMEDIA, PERSONAJES_EDADMODERNA, PERSONAJES_CIENCIA, montarTablero, nombreDe, generarPistas } from '../data/personajes'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
+import { useEsperas } from '../lib/esperas'
 import GameEndScreen from '../components/GameEndScreen'
-import { HudPartida, Vidas } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta, Vidas } from '../components/RitmoPartida'
 import { ComoSeJuega } from '../components/IntroJuego'
 import SEOHead from '../components/SEOHead'
 import { ArteJuego } from '../components/arte'
@@ -15,6 +18,9 @@ import { useArranqueDirecto } from '../lib/arranqueDirecto'
 
 const BOARD_SIZE = 12
 const MAX_FALLOS = 2
+// Descartar lleva su tiempo: cada personaje da 15 s, con un tope para que la
+// partida se acabe siempre.
+const PERFIL = { base: 60, porAcierto: 15, porAccion: 0, porFallo: 10, bonusMax: 90, revelarOkMs: 1200, autoSeguirMs: null }
 const POOL_LABEL = {
   es: {
     gce: 'Guerra Civil Española', wwii: 'Segunda Guerra Mundial',
@@ -77,7 +83,7 @@ function fondoRetrato(hex) {
 }
 
 // ── AVATAR ────────────────────────────────────────────────────────────────────
-function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
+function Avatar({ p, nombre, tachado, modoAdivinar, resultado, onClick }) {
   // resultado: null | 'correcto' | 'incorrecto' | 'revelado'
   const cursor = tachado ? 'cursor-default' : 'cursor-pointer'
 
@@ -118,22 +124,23 @@ function Avatar({ p, tachado, modoAdivinar, esSecreto, resultado, onClick }) {
       onClick={onClick}
     >
       <div className="absolute inset-0 rounded-xl overflow-hidden flex flex-col border border-white/10 bg-[#141b2e]">
-        {resultado === 'correcto' && <span className="text-2xl text-center">✓</span>}
-        {resultado === 'revelado' && <span className="text-2xl text-center">★</span>}
-        {resultado !== 'correcto' && resultado !== 'revelado' && (
-          <>
+        <>
             {/* El retrato ocupa la tarjeta: la cara es lo que se mira al jugar */}
             <div className="flex-1 min-h-0" style={{ backgroundColor: fondoRetrato(p.color) }}>
               <Retrato p={p} className="w-full h-full block" />
             </div>
             {/* Con una palabra larga (Montgomery, Eisenhower) la letra baja un
                 poco para que no se parta por la mitad */}
-            <p className="shrink-0 min-h-[26px] sm:min-h-[34px] px-0.5 py-0.5 flex items-center justify-center text-white font-bold text-center leading-[1.1]" style={{ fontSize: Math.max(...p.nombre.split(' ').map(w => w.length)) >= 10 ? 'clamp(9px, 2.45vw, 12px)' : 'clamp(10px, 2.7vw, 13px)', wordBreak: 'break-word', hyphens: 'auto' }}>
-              {p.nombre}
+            <p className="shrink-0 min-h-[26px] sm:min-h-[34px] px-0.5 py-0.5 flex items-center justify-center text-white font-bold text-center leading-[1.1]" style={{ fontSize: Math.max(...nombre.split(' ').map(w => w.length)) >= 10 ? 'clamp(9px, 2.45vw, 12px)' : 'clamp(10px, 2.7vw, 13px)', wordBreak: 'break-word', hyphens: 'auto' }}>
+              {nombre}
             </p>
-          </>
-        )}
+        </>
       </div>
+      {(resultado === 'correcto' || resultado === 'revelado') && (
+        <span className={`absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-black font-black text-sm ${resultado === 'correcto' ? 'bg-green-400' : 'bg-amber-400'}`}>
+          {resultado === 'correcto' ? '✓' : '★'}
+        </span>
+      )}
       {overlay}
     </div>
   )
@@ -198,47 +205,6 @@ function Intro({ pool, onStart, lang }) {
   )
 }
 
-// ── RESULTADO ─────────────────────────────────────────────────────────────────
-function Resultado({ ganó, secreto, pistaIdx, onRepetir, onSalir, lang }) {
-  const en = lang === 'en'
-  return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-8">
-      <div className="max-w-sm w-full text-center">
-        <span className="text-6xl block mb-4">{ganó ? '🎉' : '💀'}</span>
-        <h2 className="text-2xl font-black text-white mb-1">{ganó ? '¡Correcto!' : 'Sin más intentos'}</h2>
-        <p className="text-white/50 text-sm mb-6">
-          El personaje era <span className="text-white font-bold">{secreto.nombre}</span>
-        </p>
-        <div
-          className="w-20 h-20 rounded-2xl flex items-center justify-center text-white font-black text-2xl mx-auto mb-3 shadow-xl"
-          style={{ backgroundColor: secreto.color }}
-        >
-          {secreto.iniciales}
-        </div>
-        <p className="text-white/40 text-xs italic px-4 mb-6">"{(lang === 'en' && secreto.pistaUnicaEn) || secreto.pistaUnica}"</p>
-        {ganó && (
-          <div className="rounded-2xl px-6 py-4 mb-6 border border-white/10" style={{ backgroundColor: '#EDAE4920', borderColor: '#EDAE4940' }}>
-            <p className="text-3xl font-black" style={{ color: '#EDAE49' }}>
-              {pistaIdx + 1} {pistaIdx === 0 ? 'pista' : 'pistas'}
-            </p>
-            <p className="text-white/40 text-xs mt-1">
-              {pistaIdx === 0 ? '¡A la primera!' : pistaIdx === 1 ? 'Muy bien' : 'Lo conseguiste'}
-            </p>
-          </div>
-        )}
-        <div className="flex gap-3">
-          <button onClick={onRepetir} className="flex-1 bg-[#EDAE49] hover:bg-amber-300 text-black font-bold py-3 rounded-xl transition-all">
-            {lang === 'ca' ? 'Nova partida' : en ? 'New game' : 'Otra partida'}
-          </button>
-          <button onClick={onSalir} className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 font-bold py-3 rounded-xl transition-all">
-            {lang === 'ca' ? 'Sortir' : en ? 'Exit' : 'Salir'}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ── JUEGO ─────────────────────────────────────────────────────────────────────
 export default function QuienEsQuien() {
   const navigate  = useNavigate()
@@ -247,7 +213,6 @@ export default function QuienEsQuien() {
   const en = lang === 'en'
   const q = QUI[lang] || QUI.es
   const { user }  = useAuth()
-  const startRef  = useRef(Date.now())
 
   // Si venimos desde /estudiar/historia/gce usamos solo el pool GCE
   const poolKey  = location.state?.pool ?? 'global'
@@ -262,10 +227,6 @@ export default function QuienEsQuien() {
              : poolKey === 'primaria'     ? PERSONAJES_GLOBAL
              : PERSONAJES_TODOS
 
-  const TIME_START = 60
-  const TIME_CORRECT = 15
-  const TIME_FAIL = -10
-
   const [fase, setFase]         = useState('intro')
   const [tablero, setTablero]   = useState([])
   const [secreto, setSecreto]   = useState(null)
@@ -274,58 +235,40 @@ export default function QuienEsQuien() {
   const [tachados, setTachados] = useState(new Set())
   const [modoAdivinar, setModoAdivinar] = useState(false)
   const [fallos, setFallos]     = useState(0)
-  const [ganó, setGanó]         = useState(false)
   const [resultados, setResultados] = useState({})
   const [animFallo, setAnimFallo]   = useState(false)
   const [popupFallo, setPopupFallo] = useState(null)
   const [popupConfirm, setPopupConfirm] = useState(null)
 
-  // Timer & score state
-  const [timeLeft, setTimeLeft]     = useState(TIME_START)
   const [puntos, setPuntos]         = useState(0)
+  const [ganado, setGanado]         = useState(0) // puntos del último acierto
   const [rondas, setRondas]         = useState(0)
   const [combo, setCombo]           = useState(0)
-  const [levelKey, setLevelKey]     = useState(0)
-  const timerRef = useRef(null)
-  const guardadoRef = useRef(false)
-  const timeRef  = useRef(TIME_START)
+  const [mejorCombo, setMejorCombo] = useState(0)
 
-  // Timer
-  useEffect(() => {
-    if (fase !== 'jugando') return
-    timerRef.current = setInterval(() => {
-      timeRef.current -= 1
-      setTimeLeft(timeRef.current)
-      if (timeRef.current <= 0) {
-        clearInterval(timerRef.current)
-        setFase('fin')
-      }
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [fase, levelKey])
-
-  // Al llegar al final, sea por el reloj, por fallos o con «Terminar». Aquí
-  // `puntos` está al día: dentro del intervalo valía siempre 0 y no se guardaba.
-  useEffect(() => {
-    if (fase !== 'fin' || puntos <= 0 || !user || guardadoRef.current) return
-    guardadoRef.current = true
-    saveActivity(user.uid, {
-      type: 'juego', game: 'quien-es-quien', category: poolKey, score: puntos, passed: rondas > 0, timeSpent: 0,
-      coinsEarned: computeCoins('quien-es-quien', { score: puntos }),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }, [fase]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { espera, olvida } = useEsperas()
+  const ritmo = useRitmoPartida(PERFIL, {
+    onSiguiente: nuevaRonda,
+    onFin: ({ jugadoSeg }) => {
+      setFase('fin')
+      if (!user || puntos <= 0) return
+      saveActivity(user.uid, {
+        type: 'juego', game: 'quien-es-quien', category: poolKey, score: puntos, passed: rondas > 0, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('quien-es-quien', { score: puntos }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
 
   function startGame() {
-    guardadoRef.current = false
-    timeRef.current = TIME_START
-    setTimeLeft(TIME_START)
+    olvida()
     setPuntos(0)
     setRondas(0)
     setCombo(0)
+    setMejorCombo(0)
     nuevaRonda()
     setFase('jugando')
-    setLevelKey(k => k + 1)
+    ritmo.empezar()
   }
 
   function nuevaRonda() {
@@ -338,19 +281,14 @@ export default function QuienEsQuien() {
     setTachados(new Set())
     setModoAdivinar(false)
     setFallos(0)
-    setGanó(false)
     setResultados({})
     setAnimFallo(false)
     setPopupFallo(null)
     setPopupConfirm(null)
   }
 
-  // Legacy compat
-  function iniciarPartida() { startGame() }
-
   function toggleTachado(p) {
-    if (modoAdivinar) return
-    if (resultados[p.id]) return
+    if (modoAdivinar || resultados[p.id] || ritmo.fase !== 'jugando') return
     setTachados(prev => {
       const next = new Set(prev)
       if (next.has(p.id)) next.delete(p.id)
@@ -360,7 +298,7 @@ export default function QuienEsQuien() {
   }
 
   function adivinar(p) {
-    if (resultados[p.id]) return // ya tiene resultado, ignorar
+    if (resultados[p.id] || ritmo.fase !== 'jugando') return // ya tiene resultado, ignorar
 
     // Si estaba tachado, lo destachamos antes de adivinar
     if (tachados.has(p.id)) {
@@ -368,18 +306,16 @@ export default function QuienEsQuien() {
     }
 
     if (p.id === secreto.id) {
-      setGanó(true)
       setModoAdivinar(false)
       setResultados(prev => ({ ...prev, [p.id]: 'correcto' }))
       // Points: fewer clues = more points
       const pts = Math.max(50, 300 - pistaIdx * 50) + combo * 25
       setPuntos(prev => prev + pts)
+      setGanado(pts)
       setRondas(r => r + 1)
-      setCombo(c => c + 1)
-      // Add time
-      timeRef.current = Math.max(0, timeRef.current + TIME_CORRECT)
-      setTimeLeft(timeRef.current)
-      setTimeout(() => nuevaRonda(), 1200)
+      setCombo(combo + 1)
+      setMejorCombo(m => Math.max(m, combo + 1))
+      ritmo.responder(true)
     } else {
       const nuevosFallos = fallos + 1
       setFallos(nuevosFallos)
@@ -387,26 +323,20 @@ export default function QuienEsQuien() {
       setAnimFallo(true)
       setTimeout(() => setAnimFallo(false), 600)
 
-      setTimeout(() => {
+      // Último intento: se para el reloj, se dice quién era y por qué
+      if (nuevosFallos >= MAX_FALLOS) {
+        setModoAdivinar(false)
+        setResultados({ [secreto.id]: 'revelado' })
+        setTachados(prev => new Set(prev).add(p.id))
+        setCombo(0)
+        ritmo.responder(false)
+        return
+      }
+      espera(() => {
         setResultados(prev => { const n = { ...prev }; delete n[p.id]; return n })
         setTachados(prev => { const n = new Set(prev); n.add(p.id); return n })
-
-        if (nuevosFallos >= MAX_FALLOS) {
-          setModoAdivinar(false)
-          setResultados(prev => ({ ...prev, [secreto.id]: 'revelado' }))
-          setCombo(0)
-          timeRef.current = Math.max(0, timeRef.current + TIME_FAIL)
-          setTimeLeft(timeRef.current)
-          if (timeRef.current <= 0) {
-            clearInterval(timerRef.current)
-            setTimeout(() => setFase('fin'), 1200)
-          } else {
-            setTimeout(() => nuevaRonda(), 1500)
-          }
-        } else {
-          // Tras fallo: mostrar popup para que elija otra
-          setPopupFallo({ fallosRestantes: MAX_FALLOS - nuevosFallos })
-        }
+        // Mostrar popup para que elija otra
+        setPopupFallo({ fallosRestantes: MAX_FALLOS - nuevosFallos })
       }, 800)
     }
   }
@@ -422,7 +352,11 @@ export default function QuienEsQuien() {
 
   if (fase === 'intro') return <><SEOHead title={lang==='en'?'Who is Who? — Historical Figures Deduction Game':lang==='ca'?'Qui és Qui? — Joc de Deducció de Personatges Històrics':'¿Quién es Quién? — Juego de Deducción con Personajes Históricos'} description={lang==='en'?'Guess the secret historical figure using logical clues. Cross out candidates and prove your knowledge in this free history game.':lang==='ca'?'Endevina el personatge històric secret amb pistes lògiques. Descarta candidats i demostra el teu coneixement.':'Adivina el personaje histórico secreto usando pistas lógicas. Tacha candidatos y demuestra tu conocimiento de la historia.'} path="/juegos/quien-es-quien" /><Intro pool={poolKey} onStart={startGame} lang={lang} /></>
   if (fase === 'fin') {
-    const shareText = `He conseguido ${puntos.toLocaleString()} pts en ¿Quién es Quién? 🕵️ — ¿puedes superarme? https://tuthor.es/juegos/quien-es-quien`
+    const shareText = tr({
+      es: `He conseguido ${miles(puntos, 'es')} pts en ¿Quién es Quién? 🕵️ — ¿puedes superarme? https://tuthor.es/juegos/quien-es-quien`,
+      en: `I scored ${miles(puntos, 'en')} pts in Who is Who? 🕵️ — can you beat me? https://tuthor.es/en/juegos/quien-es-quien`,
+      ca: `He aconseguit ${miles(puntos, 'ca')} pts a Qui és qui? 🕵️ — em pots superar? https://tuthor.es/ca/juegos/quien-es-quien`,
+    })
     return (
       <GameEndScreen
         game="quien-es-quien"
@@ -431,7 +365,7 @@ export default function QuienEsQuien() {
         score={puntos}
         stats={[
           { label: lang === 'ca' ? 'Rondes' : en ? 'Rounds' : 'Rondas', value: rondas },
-          { label: lang === 'ca' ? 'Millor ratxa' : en ? 'Best streak' : 'Mejor racha', value: combo },
+          { label: lang === 'ca' ? 'Millor ratxa' : en ? 'Best streak' : 'Mejor racha', value: mejorCombo },
         ]}
         shareText={shareText}
         onPlayAgain={startGame}
@@ -447,6 +381,7 @@ export default function QuienEsQuien() {
 
   const activosCount = tablero.filter(p => !tachados.has(p.id) && !resultados[p.id]).length
   const hayMasPistas = pistaIdx < pistas.length - 1
+  const corregida = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   return (
     <div className={`relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-2 sm:px-6 py-3 transition-[filter] ${animFallo ? 'brightness-50' : ''}`}>
@@ -460,7 +395,7 @@ export default function QuienEsQuien() {
             <div className="w-24 h-24 rounded-full overflow-hidden mx-auto my-3 shadow-lg" style={{ backgroundColor: fondoRetrato(popupConfirm.color) }}>
               <Retrato p={popupConfirm} className="w-full h-full" />
             </div>
-            <p className="text-white font-bold text-lg mb-1">{popupConfirm.nombre}</p>
+            <p className="text-white font-bold text-lg mb-1">{nombreDe(popupConfirm, lang)}</p>
             <p className="text-white/40 text-sm mb-5">{tr({ es: '¿Quieres comprobarlo?', en: 'Want to check?', ca: 'Ho vols comprovar?' })}</p>
             <div className="flex gap-3">
               <button
@@ -508,7 +443,7 @@ export default function QuienEsQuien() {
       )}
 
       <HudPartida puntos={puntos} racha={combo} extra={<Vidas quedan={MAX_FALLOS - fallos} de={MAX_FALLOS} />}
-        restante={timeLeft} total={TIME_START} onTerminar={() => setFase('fin')} />
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       {/* La regla, hasta que se tacha al primero; luego, cuántos quedan */}
       <p className="w-full max-w-[900px] text-center text-xs mb-2">
@@ -531,9 +466,9 @@ export default function QuienEsQuien() {
             <Avatar
               key={p.id}
               p={p}
+              nombre={nombreDe(p, lang)}
               tachado={tachados.has(p.id)}
               modoAdivinar={modoAdivinar && !resultados[p.id]}
-              esSecreto={p.id === secreto?.id}
               resultado={resultados[p.id] ?? null}
               onClick={() => {
                 if (resultados[p.id]) return
@@ -547,8 +482,15 @@ export default function QuienEsQuien() {
         {/* Pista y acciones: fijas abajo, para que en un móvil bajo no se
             queden fuera de la pantalla */}
         <div className="sticky bottom-0 -mx-3 sm:mx-0 px-3 sm:px-0 pt-2 pb-2 sm:pb-0 flex flex-col gap-3 bg-[#0b1020]/95 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-0 rounded-b-2xl z-10">
+        {ritmo.fase === 'fallo' && (
+          <div className="rounded-xl px-4 py-3 border border-amber-500/40 bg-amber-600/20 text-white text-sm sm:text-base leading-snug">
+            <p className="font-black">{tr({ es: 'Era', en: 'It was', ca: 'Era' })} {nombreDe(secreto, lang)}</p>
+            <p>{pistas.find(c => c.attr === 'única')?.texto}</p>
+          </div>
+        )}
+        {corregida && <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={combo} onSeguir={ritmo.seguir} />}
         {/* Pista actual */}
-        {pistas[pistaIdx] && (
+        {!corregida && pistas[pistaIdx] && (
           <div className={`flex items-start gap-3 rounded-xl px-4 py-3 border text-white text-sm sm:text-base ${
             pistas[pistaIdx].negativa
               ? 'border-red-500/40 bg-red-900/20'
@@ -560,7 +502,7 @@ export default function QuienEsQuien() {
             <span className="leading-relaxed">{pistas[pistaIdx].texto}</span>
           </div>
         )}
-        {pistaIdx > 0 && (
+        {!corregida && pistaIdx > 0 && (
           <p className="text-white/25 text-xs text-center -mt-1">
             {lang === 'ca' ? `${pistaIdx} pista${pistaIdx > 1 ? 'es' : ''} anterior${pistaIdx > 1 ? 's' : ''} — recorda-les!` : en ? `${pistaIdx} previous clue${pistaIdx > 1 ? 's' : ''} — remember them!` : `${pistaIdx} pista${pistaIdx > 1 ? 's' : ''} anterior${pistaIdx > 1 ? 'es' : ''} — ¡recuérdalas!`}
           </p>
@@ -569,7 +511,7 @@ export default function QuienEsQuien() {
         {/* Acciones */}
         <div className="flex gap-2">
           {(() => {
-            if (ganó) return null
+            if (corregida) return null
             const unicoRestante = activosCount === 1
               ? tablero.find(p => !tachados.has(p.id) && !resultados[p.id])
               : null
@@ -581,7 +523,7 @@ export default function QuienEsQuien() {
                 className="flex-1 font-black py-3 sm:py-4 rounded-xl transition-all text-black text-base"
                 style={{ backgroundColor: '#EDAE49' }}
               >
-                {lang === 'ca' ? `És ${unicoRestante.nombre}?` : en ? `Is it ${unicoRestante.nombre}?` : `¿Es ${unicoRestante.nombre}?`}
+                {tr({ es: `¿Es ${nombreDe(unicoRestante, lang)}?`, en: `Is it ${nombreDe(unicoRestante, lang)}?`, ca: `És ${nombreDe(unicoRestante, lang)}?` })}
               </button>
             )
 

@@ -768,6 +768,29 @@ export function generarPistas(secreto, tablero, lang = 'es') {
   return seleccionadas
 }
 
+// Los que en inglés o en catalán se llaman de otra forma
+const NOMBRES = {
+  en: {
+    stalin: 'Joseph Stalin', napoleon: 'Napoleon Bonaparte', cesar: 'Julius Caesar', alejandro: 'Alexander the Great', lenin: 'Vladimir Lenin',
+    lafayette: 'Marquis de Lafayette', cid: 'El Cid', carlomagno_qq: 'Charlemagne', alfonso_x: 'Alfonso X the Wise', leonor_aquitania: 'Eleanor of Aquitaine',
+    ricardo_leon: 'Richard the Lionheart', guillermo_conq: 'William the Conqueror', juana_arco: 'Joan of Arc', tomas_aquino: 'Thomas Aquinas',
+    godofredo: 'Godfrey of Bouillon', barbarroja: 'Frederick Barbarossa', pedro_cruel: 'Peter I "the Cruel"', colon: 'Christopher Columbus',
+    isabel_catolica: 'Isabella I of Castile', lutero: 'Martin Luther', carlos_i: 'Charles I of Spain', felipe_ii: 'Philip II of Spain',
+    isabel_inglat: 'Elizabeth I of England', magallanes: 'Ferdinand Magellan', luis_xiv: 'Louis XIV of France', ana_bolena: 'Anne Boleyn',
+    hipatia: 'Hypatia of Alexandria', arquimedes: 'Archimedes', copernico: 'Nicolaus Copernicus', mendeleiev: 'Dmitri Mendeleev',
+  },
+  ca: {
+    stalin: 'Ióssif Stalin', napoleon: 'Napoleó Bonaparte', cesar: 'Juli Cèsar', cleopatra: 'Cleòpatra VII', alejandro: 'Alexandre el Gran',
+    lafayette: 'Marquès de Lafayette', carlomagno_qq: 'Carlemany', alfonso_x: 'Alfons X el Savi', leonor_aquitania: "Elionor d'Aquitània",
+    ricardo_leon: 'Ricard Cor de Lleó', guillermo_conq: 'Guillem el Conqueridor', juana_arco: "Joana d'Arc", tomas_aquino: "Tomàs d'Aquino",
+    godofredo: 'Godofreu de Bouillon', barbarroja: 'Frederic Barba-roja', pedro_cruel: 'Pere I "el Cruel"', colon: 'Cristòfor Colom',
+    isabel_catolica: 'Isabel la Catòlica', lutero: 'Martí Luter', carlos_i: "Carles I d'Espanya", felipe_ii: 'Felip II',
+    isabel_inglat: "Elisabet I d'Anglaterra", galileo: 'Galileu Galilei', magallanes: 'Ferran de Magallanes', luis_xiv: 'Lluís XIV de França',
+    ana_bolena: 'Anna Bolena', hipatia: "Hipàtia d'Alexandria", arquimedes: 'Arquimedes', copernico: 'Nicolau Copèrnic', mendeleiev: 'Dmitri Mendeléiev',
+  },
+}
+export const nombreDe = (p, lang = 'es') => NOMBRES[lang]?.[p.id] ?? p.nombre
+
 export function montarTablero(pool, n = 12) {
   return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(n, pool.length))
 }

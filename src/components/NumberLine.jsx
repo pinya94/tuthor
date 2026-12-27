@@ -1,3 +1,5 @@
+import { conSigno } from '../lib/saltaRectaEngine'
+
 // Recta numérica con marcas de referencia, la posición de salida y una rana
 // que salta a la posición actual. La comparten el juego Salta la Recta y su
 // examen — mismo aspecto en los dos.
@@ -23,7 +25,8 @@ function Rana({ className }) {
   )
 }
 
-export default function NumberLine({ min, max, S, marker, marcados, onTap, disabled }) {
+//   buena, elegida   al corregir: el botón acertado y el que se tocó
+export default function NumberLine({ min, max, S, marker, marcados, onTap, disabled, buena, elegida }) {
   const pct = n => ((n - min) / (max - min)) * 100
   const refStep = max - min > 15 ? 5 : 2
   const refTicks = []
@@ -50,7 +53,7 @@ export default function NumberLine({ min, max, S, marker, marcados, onTap, disab
       {refTicks.map(n => (
         <div key={n} className="absolute top-1/2 -translate-x-1/2 flex flex-col items-center" style={{ left: `${pct(n)}%`, marginTop: -8 }}>
           <div className={`w-0.5 h-4 ${n === 0 ? 'bg-white/70' : 'bg-white/40'}`} />
-          <span className={`text-xs mt-1 tabular-nums font-bold ${n === 0 ? 'text-white/80' : 'text-white/45'}`}>{n}</span>
+          <span className={`text-xs mt-1 tabular-nums font-bold ${n === 0 ? 'text-white/80' : 'text-white/45'}`}>{conSigno(n)}</span>
         </div>
       ))}
       <div className="absolute -translate-x-1/2 transition-all duration-500 ease-out" style={{ left: `${pct(marker)}%`, top: '14%' }}>
@@ -59,7 +62,7 @@ export default function NumberLine({ min, max, S, marker, marcados, onTap, disab
       {S !== null && (
         <div className="absolute -translate-x-1/2 flex flex-col items-center text-xs font-black text-lime-400" style={{ left: `${pct(S)}%`, top: '76%' }}>
           <div className="w-2 h-2 rounded-full bg-lime-400 mb-0.5" />
-          {S}
+          {conSigno(S)}
         </div>
       )}
       {/* Candidatos: un punto en la recta... */}
@@ -74,8 +77,12 @@ export default function NumberLine({ min, max, S, marker, marcados, onTap, disab
       <div className="flex justify-center gap-2 mb-2">
         {[...marcados].sort((x, y) => x - y).map(n => (
           <button key={n} disabled={disabled} onClick={() => onTap(n)}
-            className="flex-1 max-w-[5rem] py-3 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-lime-400/40 text-white text-lg font-black tabular-nums transition-all active:scale-95">
-            {n}
+            className={`flex-1 max-w-[5rem] py-3 rounded-xl border text-lg font-black tabular-nums transition-all active:scale-95 ${
+              n === buena ? 'bg-green-500/20 border-green-400 text-green-400'
+              : n === elegida ? 'bg-red-500/20 border-red-400 text-red-300'
+              : 'bg-white/10 hover:bg-white/20 disabled:opacity-40 border-lime-400/40 text-white'
+            }`}>
+            {n === buena ? '✓' : n === elegida ? '✗' : ''}{conSigno(n)}
           </button>
         ))}
       </div>

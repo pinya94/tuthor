@@ -31,6 +31,16 @@ describe('¿Quién es Quién? · personajes y retratos', () => {
     }
   })
 
+  it('en inglés y en catalán, cada uno con su nombre', () => {
+    const nombre = (id, l) => P.nombreDe(P.PERSONAJES_TODOS.find(p => p.id === id), l)
+    expect([nombre('juana_arco', 'es'), nombre('juana_arco', 'en'), nombre('juana_arco', 'ca')]).toEqual(['Juana de Arco', 'Joan of Arc', "Joana d'Arc"])
+    expect(nombre('lorca', 'en')).toBe('Federico García Lorca')
+    for (const p of P.PERSONAJES_TODOS) {
+      // Títulos y apodos en castellano que no se han traducido
+      for (const l of ['en', 'ca']) expect(P.nombreDe(p, l), p.id).not.toMatch(/ (el|la) (Sabio|Católica|Conquistador|Grande|Magno)|Corazón|Magno$|^(Julio|Juana|Ana|Isabel I|Luis XIV|Carlos|Felipe|Martín) | de (Alejandría|Inglaterra|Francia|Aquitania)$/)
+    }
+  })
+
   it('las pistas de lo que NO es nunca niegan algo que sí fue', () => {
     const de = nombre => P.PERSONAJES_TODOS.find(p => p.nombre === nombre)
     const negadas = p => {

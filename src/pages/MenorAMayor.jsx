@@ -37,7 +37,7 @@ export default function MenorAMayor() {
   const { user } = useAuth()
 
   const [fase, setFase]       = useState('intro') // intro | jugando | fin
-  const [difId, setDifId]     = useState('medio')
+  const [difId, setDifId]     = useState('facil')
   const [recta, setRecta]     = useState([])
   const [pending, setPending] = useState([])
   const [current, setCurrent] = useState(null)
@@ -50,6 +50,7 @@ export default function MenorAMayor() {
   const [wasCorrect, setWasCorrect]   = useState(null)
   const [saved, setSaved]     = useState(false)
   const startRef = useRef(null)
+  const seguirRef = useRef(null) // lo que hace «Seguir» tras un fallo
   const { espera, olvida } = useEsperas()
 
   function empezar(selected) {
@@ -88,23 +89,24 @@ export default function MenorAMayor() {
     const ok = slot === correct
     setWasCorrect(ok)
 
-    let nuevaRecta = recta, vidasR = vidas, scoreN = score, colN = colocadas
+    let vidasR = vidas, scoreN = score, colN = colocadas
     if (ok) {
-      nuevaRecta = [...recta]; nuevaRecta.splice(slot, 0, current)
-      setRecta(nuevaRecta)
+      setRecta([...recta.slice(0, slot), current, ...recta.slice(slot)])
       scoreN = score + Math.max(20, 50 - recta.length * 2); setScore(scoreN)
       colN = colocadas + 1; setColocadas(colN)
     } else {
       vidasR = vidas - 1; setVidas(vidasR)
     }
 
-    espera(() => {
+    const sigue = () => {
       if (vidasR <= 0 || pending.length === 0) {
         terminar(scoreN, colN); return
       }
       setCurrent(pending[0]); setPending(p => p.slice(1))
       setPhase('placing'); setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
-    }, 1700)
+    }
+    if (ok) espera(sigue, 1700)
+    else seguirRef.current = sigue
   }
 
   const seo = {
@@ -208,7 +210,7 @@ export default function MenorAMayor() {
 
       <TimelineBoard
         current={current} timeline={recta} phase={phase} wasCorrect={wasCorrect}
-        chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={colocar}
+        chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={colocar} onSeguir={() => seguirRef.current?.()}
         lang={lang} accent="sky"
         tuLineaLabel={{ es: 'Tu recta, de menor a mayor', en: 'Your line, least to greatest', ca: 'La teva recta, de menor a major' }}
         getName={it => escrito(it.expr, lang)}

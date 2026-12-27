@@ -69,6 +69,13 @@ export const PERFILES = {
   },
 }
 
+// Los juegos con un tiempo para cada nivel ({ time, bonus }): un fallo no quita
+// segundos, y el bonus tiene el mismo tope que los demás.
+export const EXTRA_MAX = 30
+export const perfilNivel = ({ time, bonus }) => ({
+  base: time, porAcierto: bonus, porAccion: 0, porFallo: 0, bonusMax: EXTRA_MAX, revelarOkMs: 1100, autoSeguirMs: null,
+})
+
 export function perfil(p) {
   if (typeof p === 'string') {
     if (!PERFILES[p]) throw new Error(`[ritmoPartida] perfil desconocido: ${p}`)

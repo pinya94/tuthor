@@ -1,6 +1,6 @@
 import MechanicExam from '../components/MechanicExam'
 import NumberLine from '../components/NumberLine'
-import { RANGOS, generarRonda } from '../lib/saltaRectaEngine'
+import { RANGOS, generarRonda, explicacion, conSigno } from '../lib/saltaRectaEngine'
 
 // Examen con la mecánica del juego: 10 preguntas, sin tiempo. Misma
 // generación de rondas que el juego (lib/saltaRectaEngine) — "salta" y
@@ -21,14 +21,6 @@ function isCorrect(round, answer) {
   return round.tipo === 'salta' ? answer === round.E : answer === round.d
 }
 
-function explicacion(round, l) {
-  return {
-    es: `${round.S} ${round.opTexto ?? (round.d >= 0 ? `+${round.d}` : `−${Math.abs(round.d)}`)} = ${round.E}`,
-    en: `${round.S} ${round.opTexto ?? (round.d >= 0 ? `+${round.d}` : `−${Math.abs(round.d)}`)} = ${round.E}`,
-    ca: `${round.S} ${round.opTexto ?? (round.d >= 0 ? `+${round.d}` : `−${Math.abs(round.d)}`)} = ${round.E}`,
-  }[l]
-}
-
 function Pregunta({ round, phase, answer, onAnswer, l }) {
   const resuelto = phase === 'result'
   const marker = resuelto ? round.E : round.S
@@ -40,7 +32,7 @@ function Pregunta({ round, phase, answer, onAnswer, l }) {
           {{ es: '¿Dónde cae?', en: 'Where does it land?', ca: 'On cau?' }[l]}
         </p>
         <p className="text-white text-center text-sm">
-          {{ es: `Empieza en ${round.S} y salta`, en: `Starts at ${round.S} and jumps`, ca: `Comença a ${round.S} i salta` }[l]}
+          {{ es: `Empieza en ${conSigno(round.S)} y salta`, en: `Starts at ${conSigno(round.S)} and jumps`, ca: `Comença a ${conSigno(round.S)} i salta` }[l]}
         </p>
         <p className="text-white font-black text-2xl text-center tabular-nums">{round.opTexto}</p>
         <NumberLine min={round.min} max={round.max} S={round.S} marker={marker} marcados={resuelto ? null : round.candidatos}
@@ -56,7 +48,7 @@ function Pregunta({ round, phase, answer, onAnswer, l }) {
         {{ es: '¿Qué operación fue?', en: 'Which operation was it?', ca: 'Quina operació va ser?' }[l]}
       </p>
       <p className="text-white text-center text-sm">
-        {{ es: `De ${round.S} a ${round.E}`, en: `From ${round.S} to ${round.E}`, ca: `De ${round.S} a ${round.E}` }[l]}
+        {{ es: `De ${conSigno(round.S)} a ${conSigno(round.E)}`, en: `From ${conSigno(round.S)} to ${conSigno(round.E)}`, ca: `De ${conSigno(round.S)} a ${conSigno(round.E)}` }[l]}
       </p>
       <NumberLine min={round.min} max={round.max} S={round.S} marker={marker} marcados={null} onTap={() => {}} disabled />
       <div className="grid grid-cols-2 gap-2 mt-3">

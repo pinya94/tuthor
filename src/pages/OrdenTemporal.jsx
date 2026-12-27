@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
 import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida, Vidas } from '../components/RitmoPartida'
 import PantallaPartida from '../components/PantallaPartida'
@@ -62,6 +63,7 @@ function Intro({ onStart, lang }) {
 
 // ── GAME OVER ──────────────────────────────────────────────────────────────────
 function GameOver({ score, placed, onRepetir, onSalir, lang, user }) {
+  const { tr } = useLang()
   const en = lang === 'en'
   let nota
   if (placed >= 20)      nota = lang === 'ca' ? 'HISTORIADOR EXPERT' : en ? 'EXPERT HISTORIAN' : 'HISTORIADOR EXPERTO'
@@ -69,7 +71,11 @@ function GameOver({ score, placed, onRepetir, onSalir, lang, user }) {
   else if (placed >= 6)  nota = lang === 'ca' ? 'EN PROGRÉS' : en ? 'IN PROGRESS' : 'EN PROGRESO'
   else                   nota = lang === 'ca' ? 'CONTINUA PRACTICANT' : en ? 'KEEP PRACTISING' : 'SIGUE PRACTICANDO'
 
-  const shareText = `He conseguido ${score.toLocaleString()} pts en Línea Temporal 📜 — ¿puedes superarme? https://tuthor.es/juegos/linea-temporal`
+  const shareText = tr({
+    es: `He conseguido ${miles(score, 'es')} pts en Línea Temporal 📜 — ¿puedes superarme? https://tuthor.es/juegos/linea-temporal`,
+    en: `I scored ${miles(score, 'en')} pts in Timeline 📜 — can you beat me? https://tuthor.es/en/juegos/linea-temporal`,
+    ca: `He aconseguit ${miles(score, 'ca')} pts a Línia Temporal 📜 — em pots superar? https://tuthor.es/ca/juegos/linea-temporal`,
+  })
 
   return (
     <GameEndScreen
@@ -105,6 +111,7 @@ export default function OrdenTemporal() {
   const [wasCorrect, setWasCorrect] = useState(null)
   const startRef   = useRef(null)
   const esperaRef  = useRef(null)
+  const seguirRef  = useRef(null) // lo que hace «Seguir» tras un fallo
 
   function startGame() {
     const all = getEventosLineaTemporal()
@@ -140,13 +147,15 @@ export default function OrdenTemporal() {
       newLives = lives - 1; setLives(newLives)
     }
 
-    esperaRef.current = setTimeout(() => {
+    const sigue = () => {
       if (newLives <= 0 || pending.length === 0) {
         acabar(newScore, newTimeline.length); return
       }
       setCurrent(pending[0]); setPending(p => p.slice(1))
       setPhase('placing'); setChosenSlot(null); setCorrectSlot(null); setWasCorrect(null)
-    }, 2000)
+    }
+    if (ok) esperaRef.current = setTimeout(sigue, 2000)
+    else seguirRef.current = sigue
   }
 
   // Desde la lista se juega directamente
@@ -166,7 +175,7 @@ export default function OrdenTemporal() {
 
       <TimelineBoard
         current={current} timeline={timeline} phase={phase} wasCorrect={wasCorrect}
-        chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={placeCard}
+        chosenSlot={chosenSlot} correctSlot={correctSlot} onPlace={placeCard} onSeguir={() => seguirRef.current?.()}
         lt={lt} lang={lang} accent="amber"
       />
     </PantallaPartida>
