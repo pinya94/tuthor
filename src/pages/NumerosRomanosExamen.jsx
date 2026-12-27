@@ -39,7 +39,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
         <p className="text-center font-black mb-3 text-red-400">❌ {round} = {aRomano(round)}</p>
       )}
       {revelado && won && (
-        <p className="text-center font-black mb-3 text-green-400">🎉 {l === 'en' ? 'Correct!' : '¡Correcto!'}</p>
+        <p className="text-center font-black mb-3 text-green-400">🎉 {{ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' }[l]}</p>
       )}
 
       {!revelado && (

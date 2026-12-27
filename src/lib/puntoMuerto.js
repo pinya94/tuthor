@@ -180,7 +180,7 @@ export function datos(r, l) {
 }
 
 function schemaVieja(r, l) {
-  const d = datos(r, l).map(([k, v]) => `${k} = ${v}`).join(', ') + '. '
+  const d = datos(r, l).map(([k, v]) => `${k} = ${v}`).join(', ').replace(/\.$/, '') + '. '
   return {
     question: `${d}${enunciadoViejo(r, l)}`,
     correctAnswer: textoOpcion(r.bueno, r, l),

@@ -60,7 +60,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
 
       {revelado && (
         <p className={`text-center font-black mb-3 ${won ? 'text-green-400' : 'text-red-400'}`}>
-          {won ? (l === 'en' ? '🎉 Correct!' : '🎉 ¡Correcto!') : `❌ ${l === 'en' ? 'It was' : 'Era'} ${formatoEuro(round.objetivo, l)}`}
+          {won ? { es: '🎉 ¡Correcto!', en: '🎉 Correct!', ca: '🎉 Correcte!' }[l] : `❌ ${{ es: 'Era', en: 'It was', ca: 'Era' }[l]} ${formatoEuro(round.objetivo, l)}`}
         </p>
       )}
 

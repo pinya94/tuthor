@@ -16,10 +16,11 @@ export function placeNoun(p, l) { const o = PLACES[String(p)]; return o?.noun?.[
 
 const P10 = p => Number(Math.pow(10, p).toPrecision(12))
 
-// Redondeo al múltiplo de 10^p más cercano (medio hacia arriba)
+// Redondeo al múltiplo de 10^p más cercano (medio hacia arriba). El 1e-9: para
+// el ordenador 1,15 ÷ 0,1 es 11,499999999999998, y salía 1,1 en vez de 1,2.
 export function roundToPow(n, p) {
   const f = P10(p)
-  return Number((Math.round(n / f) * f).toPrecision(12))
+  return Number((Math.round(n / f + 1e-9) * f).toPrecision(12))
 }
 
 function pick(arr, rand) { return arr[Math.floor(rand() * arr.length)] }

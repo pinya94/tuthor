@@ -25,6 +25,8 @@ describe('alternativas de las fichas', () => {
   it('un examen nombrado lleva al examen, no a un juego del tema', () => {
     expect(rutaDeAlternativa('El examen de Finanzas Personales', 'es')).toBe('/examen/finanzas-personales')
     expect(rutaDeAlternativa("L'examen de Primers Auxilis", 'ca')).toBe('/examen/primeros-auxilios')
+    expect(rutaDeAlternativa('El examen de La Fiesta', 'es')).toBe('/examen/la-fiesta-test')
+    expect(rutaDeAlternativa('El examen de El Mensajero', 'es')).toBe('/examen/el-mensajero-test')
   })
 
   it('las actividades en papel no se enlazan', () => {

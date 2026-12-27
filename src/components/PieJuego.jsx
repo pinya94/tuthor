@@ -13,8 +13,10 @@ import EnviarClase from './EnviarClase'
 import { RETOS_EXAMENES, examenDeReto } from '../data/retosExamenes'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examRoute } from '../lib/exams'
+import { porCurso } from '../lib/siguienteJuego'
 
-// Otros juegos de la misma materia (uno por ruta, con dibujo y en este idioma).
+// Otros juegos de la misma materia (uno por ruta, con dibujo y en este idioma),
+// los de su mismo curso primero.
 export function similares(slug, lang) {
   const actual = Object.values(GAMES).find(g => slugDeRuta(g.route) === slug)
   if (!actual) return []
@@ -26,7 +28,7 @@ export function similares(slug, lang) {
     vistos.add(s)
     out.push({ slug: s, label: g.label[lang] ?? g.label.es, route: g.route })
   }
-  return out
+  return porCurso(slug, out)
 }
 
 // El examen de este juego, si se puede jugar en directo con amigos (su

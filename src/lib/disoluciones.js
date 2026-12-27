@@ -82,10 +82,10 @@ export const SOLUTOS_MOL = {
 
 // Solubilidad aproximada a 20 °C, en g por 100 g de agua.
 export const SOLUBLES = {
-  sal: { s: 36, n: T('sal (cloruro de sodio)', 'salt (sodium chloride)', 'sal (clorur de sodi)') },
-  azucar: { s: 200, n: T('azúcar', 'sugar', 'sucre') },
-  nitrato: { s: 32, n: T('nitrato de potasio', 'potassium nitrate', 'nitrat de potassi') },
-  sulfato: { s: 20, n: T('sulfato de cobre', 'copper sulfate', 'sulfat de coure') },
+  sal: { s: 36, n: T('sal (cloruro de sodio)', 'salt (sodium chloride)', 'sal (clorur de sodi)'), de: T('de la', '', 'de la') },
+  azucar: { s: 200, n: T('azúcar', 'sugar', 'sucre'), de: T('del', '', 'del') },
+  nitrato: { s: 32, n: T('nitrato de potasio', 'potassium nitrate', 'nitrat de potassi'), de: T('del', '', 'del') },
+  sulfato: { s: 20, n: T('sulfato de cobre', 'copper sulfate', 'sulfat de coure'), de: T('del', '', 'del') },
 }
 
 // ── Generador ─────────────────────────────────────────────────────────────
@@ -234,9 +234,9 @@ function enunciadoViejo(r, l) {
     case 'solubilidad': {
       const S = SOLUBLES[r.soluble]
       return s(l,
-        `La solubilidad de la ${S.n.es} es ${S.s} g por cada 100 g de agua. Echas ${num(r.echas, l)} g en ${r.agua} g de agua y remueves. ¿Cuánto queda sin disolver en el fondo?`,
+        `La solubilidad ${S.de.es} ${S.n.es} es ${S.s} g por cada 100 g de agua. Echas ${num(r.echas, l)} g en ${r.agua} g de agua y remueves. ¿Cuánto queda sin disolver en el fondo?`,
         `The solubility of ${S.n.en} is ${S.s} g per 100 g of water. You add ${num(r.echas, l)} g to ${r.agua} g of water and stir. How much is left undissolved at the bottom?`,
-        `La solubilitat de la ${S.n.ca} és ${S.s} g per cada 100 g d’aigua. Hi tires ${num(r.echas, l)} g en ${r.agua} g d’aigua i remenes. Quant en queda sense dissoldre al fons?`)
+        `La solubilitat ${S.de.ca} ${S.n.ca} és ${S.s} g per cada 100 g d’aigua. Hi tires ${num(r.echas, l)} g en ${r.agua} g d’aigua i remenes. Quant en queda sense dissoldre al fons?`)
     }
     case 'diluir': return s(l, `Tienes ${r.v1} mL de una disolución a ${r.c1} g/L y añades agua hasta ${num(r.v2, l)} mL. ¿Qué concentración tiene ahora?`, `You have ${r.v1} mL of a solution at ${r.c1} g/L and add water up to ${num(r.v2, l)} mL. What is its concentration now?`, `Tens ${r.v1} mL d’una dissolució a ${r.c1} g/L i hi afegeixes aigua fins a ${num(r.v2, l)} mL. Quina concentració té ara?`)
     default: {

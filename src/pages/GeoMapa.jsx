@@ -7,6 +7,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
 import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida } from '../components/RitmoPartida'
 import WorldMap from '../components/WorldMap'
@@ -168,7 +169,7 @@ function AutocompleteInput({ value, onChange, onSubmit, paises, disabled, focusK
 
 export default function GeoMapa() {
   const navigate = useNavigate()
-  const { lang, localPath, lt } = useLang()
+  const { lang, localPath, lt, tr } = useLang()
   const { user } = useAuth()
   const u = UI[lang] || UI.es
   const en = lang === 'en'
@@ -363,7 +364,11 @@ export default function GeoMapa() {
 
   // ── FIN ────────────────────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const shareText = `He conseguido ${puntos.toLocaleString()} pts en GeoMapa 🗺️ — ¿puedes superarme? https://tuthor.es/juegos/geomapa`
+    const shareText = tr({
+      es: `He conseguido ${miles(puntos, 'es')} pts en GeoMapa 🗺️ — ¿puedes superarme? https://tuthor.es/juegos/geomapa`,
+      en: `I scored ${miles(puntos, 'en')} pts in GeoMap 🗺️ — can you beat me? https://tuthor.es/en/juegos/geomapa`,
+      ca: `He aconseguit ${miles(puntos, 'ca')} pts a GeoMapa 🗺️ — em pots superar? https://tuthor.es/ca/juegos/geomapa`,
+    })
     return (
       <GameEndScreen
         game="geomapa"

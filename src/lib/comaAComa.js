@@ -212,5 +212,6 @@ export function explicacion(r) {
 }
 
 export function schemaQuestion(r) {
-  return schemaVieja(r)
+  const q = schemaVieja(r)
+  return q && { ...q, question: q.question.replace(/ {2,}/g, ' ').trim() }
 }

@@ -74,7 +74,7 @@ export const PALABRAS = [
   W('casita', 'Casa pequeña', null, 'cas', '-ita', 1),
   W('perrito', 'Perro pequeño', null, 'perr', '-ito', 1),
   W('florero', 'Recipiente para poner flores', null, 'flor', '-ero', 1),
-  W('dentista', 'Médico que cuida los dientes', null, 'dent', '-ista', 1),
+  W('dentista', 'Especialista que cuida los dientes', null, 'dent', '-ista', 1),
   W('pianista', 'Persona que toca el piano', null, 'pian', '-ista', 1),
   W('nadador', 'Persona que nada', null, 'nad', '-ador', 1),
   W('pintor', 'Persona que pinta', null, 'pint', '-or', 1),

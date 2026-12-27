@@ -1,20 +1,20 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
-import { bonusConTope } from '../lib/ritmoPartida'
+import { EXTRA_MAX, perfilNivel } from '../lib/ritmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { RANGOS, generarRonda } from '../lib/saltaRectaEngine'
+import { RANGOS, generarRonda, explicacion, conSigno } from '../lib/saltaRectaEngine'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import NumberLine from '../components/NumberLine'
 import { CabeceraJuego, NivelBarras, IconoIntro, ComoSeJuega } from '../components/IntroJuego'
-import { HudPartida } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
-import { useEsperas } from '../lib/esperas'
 
 // ── Salta la Recta ───────────────────────────────────────────────────────
 // Enteros y su regla de signos (ESO), con una recta numérica y una rana que
@@ -47,122 +47,69 @@ const DIF_LABEL = {
   dificil: { es: 'Difícil', en: 'Hard', ca: 'Difícil' },
 }
 
-const EXTRA_MAX = 30
-
 export default function SaltaRecta() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
 
   const [fase, setFase] = useState('intro') // intro | jugando | fin
-  const [difId, setDifId] = useState('medio')
+  const [difId, setDifId] = useState('facil')
   const [ronda, setRonda] = useState(null)
-  const [marker, setMarker] = useState(0)
-  const [timeLeft, setTimeLeft] = useState(70)
+  const [elegida, setElegida] = useState(null)
   const [score, setScore] = useState(0)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
   const [aciertos, setAciertos] = useState(0)
   const [rondasJugadas, setRondasJugadas] = useState(0)
   const [racha, setRacha] = useState(0)
   const [mejorRacha, setMejorRacha] = useState(0)
-  const [feedback, setFeedback] = useState(null)
-  const [bloqueado, setBloqueado] = useState(false)
-
-  const timerRef = useRef(null)
-  const timeRef = useRef(70)
-  const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
-  const scoreRef = useRef(0)
-  const aciertosRef = useRef(0)
-  const rondasRef = useRef(0)
-  const mejorRachaRef = useRef(0)
 
   const dif = DIFS[difId]
-  const { espera, olvida } = useEsperas()
+
+  const ritmo = useRitmoPartida(perfilNivel(dif), {
+    onSiguiente: () => nuevaRonda(dif),
+    onFin: ({ jugadoSeg }) => {
+      setFase('fin')
+      if (!user || score <= 0) return
+      saveActivity(user.uid, {
+        type: 'juego', game: 'salta-recta', score, passed: true, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('salta-recta', { score }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
 
   function nuevaRonda(d) {
-    const r = generarRonda(d || dif)
-    setRonda(r)
-    setMarker(r.S)
-    setFeedback(null)
-    setBloqueado(false)
+    setRonda(generarRonda(d))
+    setElegida(null)
   }
 
-  function startGame(selectedDif) {
-    olvida()
-    const id = selectedDif || difId
-    const d = DIFS[id]
+  function startGame(id = difId) {
     setDifId(id)
-    timeRef.current = d.time
-    extraRef.current = 0
-    setTimeLeft(d.time)
-    setScore(0); scoreRef.current = 0
-    setAciertos(0); aciertosRef.current = 0
-    setRondasJugadas(0); rondasRef.current = 0
-    setRacha(0)
-    setMejorRacha(0); mejorRachaRef.current = 0
-    nuevaRonda(d)
+    setScore(0); setAciertos(0); setRondasJugadas(0); setRacha(0); setMejorRacha(0)
+    nuevaRonda(DIFS[id])
     setFase('jugando')
+    ritmo.empezar(perfilNivel(DIFS[id]))
   }
 
-  useEffect(() => {
-    if (fase !== 'jugando') return
-    timerRef.current = setInterval(() => {
-      timeRef.current -= 1
-      setTimeLeft(timeRef.current)
-      if (timeRef.current <= 0) {
-        clearInterval(timerRef.current)
-        saveOnEnd()
-        setFase('fin')
-      }
-    }, 1000)
-    return () => clearInterval(timerRef.current)
-  }, [fase, difId])
+  const corregida = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
+  const buena = ronda?.tipo === 'salta' ? ronda.E : ronda?.d
 
-  function resolver(acierto, posicionFinal) {
-    if (bloqueado) return
-    setBloqueado(true)
-    setFeedback(acierto ? 'correct' : 'wrong')
-    setMarker(posicionFinal)
-    rondasRef.current += 1
-    setRondasJugadas(rondasRef.current)
-
-    if (acierto) {
-      const nuevaRachaVal = racha + 1
-      setRacha(nuevaRachaVal)
-      if (nuevaRachaVal > mejorRachaRef.current) { mejorRachaRef.current = nuevaRachaVal; setMejorRacha(nuevaRachaVal) }
-      const puntos = 100 + Math.min(nuevaRachaVal * 20, 200)
-      scoreRef.current += puntos
-      setScore(scoreRef.current)
-      aciertosRef.current += 1
-      setAciertos(aciertosRef.current)
-      const extra = bonusConTope(dif.bonus, extraRef.current, EXTRA_MAX)
-      extraRef.current += extra
-      timeRef.current += extra
-      setTimeLeft(timeRef.current)
+  function resolver(respuesta) {
+    if (ritmo.fase !== 'jugando') return
+    const bien = respuesta === buena
+    setElegida(respuesta)
+    setRondasJugadas(n => n + 1)
+    if (bien) {
+      const seguidas = racha + 1
+      const puntos = 100 + Math.min(seguidas * 20, 200)
+      setRacha(seguidas)
+      setMejorRacha(m => Math.max(m, seguidas))
+      setGanado(puntos)
+      setScore(s => s + puntos)
+      setAciertos(n => n + 1)
     } else {
       setRacha(0)
     }
-
-    espera(() => nuevaRonda(), 900)
-  }
-
-  function tapSalta(n) {
-    if (bloqueado || ronda.tipo !== 'salta') return
-    resolver(n === ronda.E, n)
-  }
-
-  function tapAdivina(valor) {
-    if (bloqueado || ronda.tipo !== 'adivina') return
-    resolver(valor === ronda.d, ronda.E)
-  }
-
-  function saveOnEnd() {
-    if (!user) return
-    const finalScore = scoreRef.current
-    if (finalScore <= 0) return
-    saveActivity(user.uid, {
-      type: 'juego', game: 'salta-recta', score: finalScore, passed: true, timeSpent: dif.time,
-      coinsEarned: computeCoins('salta-recta', { score: finalScore }),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
+    ritmo.responder(bien)
   }
 
   const seoTitle = tr({ es: 'Salta la Recta — Enteros y negativos', en: 'Jump the Number Line — Integers', ca: 'Salta la Recta — Enters i negatius' })
@@ -212,6 +159,7 @@ export default function SaltaRecta() {
             {[
               ['⏱️', tr({ es: 'Tiempo inicial', en: 'Starting time', ca: 'Temps inicial' }), `${d.time}s`],
               ['🎁', tr({ es: 'Por acierto', en: 'Per correct answer', ca: 'Per encert' }), `+${d.bonus}s (${tr({ es: 'hasta', en: 'up to', ca: 'fins a' })} ${EXTRA_MAX}s)`],
+              ['💡', tr({ es: 'Si fallas', en: 'If you miss', ca: 'Si falles' }), tr({ es: 'el reloj se para y ves por qué', en: 'the clock stops and you see why', ca: "el rellotge s'atura i veus per què" })],
               ['🔥', tr({ es: 'Racha', en: 'Streak', ca: 'Ratxa' }), tr({ es: 'más puntos por acierto seguido', en: 'more points for consecutive hits', ca: 'més punts per encert seguit' })],
             ].map(([e, k, v]) => (
               <div key={k} className="flex items-start justify-between gap-2">
@@ -266,48 +214,53 @@ export default function SaltaRecta() {
 
   if (!ronda) return <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-4rem)]"><p className="text-white/30">...</p></div>
 
-  const cardBorder = feedback === 'correct' ? 'border-green-400 bg-green-500/10' : feedback === 'wrong' ? 'border-red-400 bg-red-500/10' : 'border-white/10 bg-white/5'
+  const cardBorder = ritmo.fase === 'acierto' ? 'border-green-400 bg-green-500/10' : ritmo.fase === 'fallo' ? 'border-red-400 bg-red-500/10' : 'border-white/10 bg-white/5'
+  // Al corregir, la rana salta a donde caía: ver el salto es lo que enseña
+  const marker = corregida ? ronda.E : ronda.S
 
   return (
     <div className="relative z-10 flex flex-col min-h-[calc(100vh-4rem)] px-3 py-3 max-w-lg mx-auto w-full">
       <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={score} racha={racha}
-        restante={timeLeft} total={dif.time} onTerminar={() => { olvida(); saveOnEnd(); setFase('fin') }} />
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
 
       <div className={`flex-1 flex flex-col justify-center rounded-2xl border-2 p-5 transition-all duration-200 ${cardBorder}`}>
         {ronda.tipo === 'salta' ? (
           <>
             <p className="text-lime-400 text-xs font-black uppercase tracking-widest text-center mb-3">{tr({ es: '¿Dónde cae?', en: 'Where does it land?', ca: 'On cau?' })}</p>
             <p className="text-white text-center text-sm leading-relaxed">
-              {tr({ es: `Empieza en ${ronda.S} y salta`, en: `Starts at ${ronda.S} and jumps`, ca: `Comença a ${ronda.S} i salta` })}
+              {tr({ es: `Empieza en ${conSigno(ronda.S)} y salta`, en: `Starts at ${conSigno(ronda.S)} and jumps`, ca: `Comença a ${conSigno(ronda.S)} i salta` })}
             </p>
             <p className="text-white font-black text-3xl text-center tabular-nums">{ronda.opTexto}</p>
-            <NumberLine min={ronda.min} max={ronda.max} S={ronda.S} marker={marker} marcados={ronda.candidatos} onTap={tapSalta} disabled={bloqueado} />
-            {bloqueado && (
-              <p className="text-white/50 text-sm text-center">
-                {tr({ es: `${ronda.S} ${ronda.opTexto} = ${ronda.E}`, en: `${ronda.S} ${ronda.opTexto} = ${ronda.E}`, ca: `${ronda.S} ${ronda.opTexto} = ${ronda.E}` })}
-              </p>
-            )}
+            <NumberLine min={ronda.min} max={ronda.max} S={ronda.S} marker={marker} marcados={ronda.candidatos} onTap={resolver} disabled={corregida}
+              buena={corregida ? buena : undefined} elegida={corregida ? elegida : undefined} />
           </>
         ) : (
           <>
             <p className="text-lime-400 text-xs font-black uppercase tracking-widest text-center mb-3">{tr({ es: '¿Qué operación fue?', en: 'Which operation was it?', ca: 'Quina operació va ser?' })}</p>
             <p className="text-white text-center text-sm">
-              {tr({ es: `De ${ronda.S} a ${ronda.E}`, en: `From ${ronda.S} to ${ronda.E}`, ca: `De ${ronda.S} a ${ronda.E}` })}
+              {tr({ es: `De ${conSigno(ronda.S)} a ${conSigno(ronda.E)}`, en: `From ${conSigno(ronda.S)} to ${conSigno(ronda.E)}`, ca: `De ${conSigno(ronda.S)} a ${conSigno(ronda.E)}` })}
             </p>
             <NumberLine min={ronda.min} max={ronda.max} S={ronda.S} marker={marker} marcados={null} onTap={() => {}} disabled />
             <div className="grid grid-cols-2 gap-2 mt-3">
               {ronda.opciones.map(op => (
-                <button key={op.texto} disabled={bloqueado} onClick={() => tapAdivina(op.valor)}
+                <button key={op.texto} disabled={corregida} onClick={() => resolver(op.valor)}
                   className={`py-3 px-2 border text-lg font-black rounded-xl tabular-nums transition-all ${
-                    bloqueado
-                      ? op.valor === ronda.d ? 'bg-green-500/20 border-green-400 text-green-400' : 'bg-white/5 border-white/10 text-white/30'
-                      : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+                    !corregida ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+                    : op.valor === buena ? 'bg-green-500/20 border-green-400 text-green-400'
+                    : op.valor === elegida ? 'bg-red-500/20 border-red-400 text-red-300'
+                    : 'bg-white/5 border-white/10 text-white/30'
                   }`}>
-                  {op.texto}
+                  {corregida && (op.valor === buena ? '✓ ' : op.valor === elegida ? '✗ ' : '')}{op.texto}
                 </button>
               ))}
             </div>
           </>
+        )}
+        {corregida && (
+          <div className="mt-1">
+            {ritmo.fase === 'fallo' && <p className="text-white text-sm leading-snug text-center">{explicacion(ronda, lang)}</p>}
+            <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={racha} onSeguir={ritmo.seguir} />
+          </div>
         )}
       </div>
     </div>

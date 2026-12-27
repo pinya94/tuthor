@@ -23,23 +23,24 @@ export const RASGOS = [
   {
     id: 'guisante', alelo: 'A', org: '🌱',
     especie: { es: 'planta de guisante', en: 'pea plant', ca: 'planta de pèsol' },
-    cria:    { es: 'planta', en: 'plant', ca: 'planta' },
+    cria:    { es: 'una planta', en: 'a plant', ca: 'una planta' },
     dom: { emoji: '💜', label: { es: 'flor púrpura', en: 'purple flower', ca: 'flor porpra' } },
     rec: { emoji: '⚪', label: { es: 'flor blanca', en: 'white flower', ca: 'flor blanca' } },
   },
   {
     id: 'perro', alelo: 'N', org: '🐶',
     especie: { es: 'perro', en: 'dog', ca: 'gos' },
-    cria:    { es: 'cachorro', en: 'puppy', ca: 'cadell' },
+    cria:    { es: 'un cachorro', en: 'a puppy', ca: 'un cadell' },
     dom: { emoji: '⚫', label: { es: 'pelo negro', en: 'black coat', ca: 'pèl negre' } },
     rec: { emoji: '🌰', label: { es: 'pelo marrón', en: 'brown coat', ca: 'pèl marró' } },
   },
   {
     id: 'ojos', alelo: 'M', org: '👁️',
     especie: { es: 'persona', en: 'person', ca: 'persona' },
-    cria:    { es: 'hijo', en: 'child', ca: 'fill' },
+    cria:    { es: 'un hijo', en: 'a child', ca: 'un fill' },
     dom: { emoji: '🌰', label: { es: 'ojos marrones', en: 'brown eyes', ca: 'ulls marrons' } },
     rec: { emoji: '🔵', label: { es: 'ojos azules', en: 'blue eyes', ca: 'ulls blaus' } },
+    nota: { es: ' En la realidad, en el color de los ojos influyen varios genes: esto es el modelo sencillo.', en: ' In real life, several genes affect eye colour: this is the simple model.', ca: ' A la realitat, en el color dels ulls hi influeixen diversos gens: això és el model senzill.' },
   },
 ]
 
@@ -47,10 +48,10 @@ export const RASGOS = [
 export const RASGO_INCOMPLETO = {
   id: 'dondiego', alelo: 'R', org: '🌷',
   especie: { es: 'dondiego de noche', en: 'four o’clock flower', ca: 'dondiego de nit' },
-  cria:    { es: 'flor', en: 'flower', ca: 'flor' },
-  hom: { emoji: '🔴', label: { es: 'roja', en: 'red', ca: 'vermella' } },
-  het: { emoji: '🌸', label: { es: 'rosa', en: 'pink', ca: 'rosa' } },
-  rec: { emoji: '⚪', label: { es: 'blanca', en: 'white', ca: 'blanca' } },
+  // `flores`: cómo entra en «¿cuántos tendrán…?»
+  hom: { emoji: '🔴', label: { es: 'roja', en: 'red', ca: 'vermella' }, flores: { es: 'flores rojas', en: 'red flowers', ca: 'flors vermelles' } },
+  het: { emoji: '🌸', label: { es: 'rosa', en: 'pink', ca: 'rosa' }, flores: { es: 'flores rosas', en: 'pink flowers', ca: 'flors roses' } },
+  rec: { emoji: '⚪', label: { es: 'blanca', en: 'white', ca: 'blanca' }, flores: { es: 'flores blancas', en: 'white flowers', ca: 'flors blanques' } },
 }
 
 // ── Genotipos y cuadro de Punnett ─────────────────────────────────────────────
@@ -116,9 +117,9 @@ function predice(rand, { soloRecesivo = false } = {}) {
     opciones: [0, 1, 2, 3, 4].map(n => ({ id: String(n), label: String(n) })),
     correcta: String(correcta),
     explicacion: {
-      es: `${p1} × ${p2} da ${cuadro.join(', ')}. ${correcta} de 4 muestran ${fen.label.es}.`,
-      en: `${p1} × ${p2} gives ${cuadro.join(', ')}. ${correcta} out of 4 show ${fen.label.en}.`,
-      ca: `${p1} × ${p2} dona ${cuadro.join(', ')}. ${correcta} de 4 mostren ${fen.label.ca}.`,
+      es: `${p1} × ${p2} da ${cuadro.join(', ')}. ${correcta} de 4 muestran ${fen.label.es}.${rasgo.nota?.es ?? ''}`,
+      en: `${p1} × ${p2} gives ${cuadro.join(', ')}. ${correcta} out of 4 show ${fen.label.en}.${rasgo.nota?.en ?? ''}`,
+      ca: `${p1} × ${p2} dona ${cuadro.join(', ')}. ${correcta} de 4 mostren ${fen.label.ca}.${rasgo.nota?.ca ?? ''}`,
     },
   }
 }
@@ -148,18 +149,18 @@ function deduce(rand) {
     .sort((x, y) => x.id.localeCompare(y.id))
 
   const pregunta = {
-    es: `Un progenitor con ${rasgo.dom.label.es} y otro con ${fenP2.label.es} tienen una cría con ${rasgo.rec.label.es}. ¿Qué genotipos tienen los padres?`,
-    en: `One parent with ${rasgo.dom.label.en} and another with ${fenP2.label.en} have offspring with ${rasgo.rec.label.en}. What are the parents’ genotypes?`,
-    ca: `Un progenitor amb ${rasgo.dom.label.ca} i un altre amb ${fenP2.label.ca} tenen una cria amb ${rasgo.rec.label.ca}. Quins genotips tenen els pares?`,
+    es: `Un progenitor con ${rasgo.dom.label.es} y otro con ${fenP2.label.es} tienen ${rasgo.cria.es} con ${rasgo.rec.label.es}. ¿Qué genotipos tienen los padres?`,
+    en: `One parent with ${rasgo.dom.label.en} and another with ${fenP2.label.en} have ${rasgo.cria.en} with ${rasgo.rec.label.en}. What are the parents’ genotypes?`,
+    ca: `Un progenitor amb ${rasgo.dom.label.ca} i un altre amb ${fenP2.label.ca} tenen ${rasgo.cria.ca} amb ${rasgo.rec.label.ca}. Quins genotips tenen els pares?`,
   }
 
   return {
     tipo: 'deduce', rasgo, padres: [p1, p2], cuadro: punnett(p1, p2),
     pregunta, opciones, correcta,
     explicacion: {
-      es: `Para que salga ${a}${a}, cada progenitor tiene que aportar un alelo ${a}. El que muestra ${rasgo.dom.label.es} es ${A}${a}: es portador sin que se le note.`,
-      en: `To get ${a}${a}, each parent must contribute one ${a} allele. The one showing ${rasgo.dom.label.en} is ${A}${a}: a carrier without showing it.`,
-      ca: `Perquè surti ${a}${a}, cada progenitor ha d’aportar un al·lel ${a}. El que mostra ${rasgo.dom.label.ca} és ${A}${a}: és portador sense que se li noti.`,
+      es: `Para que salga ${a}${a}, cada progenitor tiene que aportar un alelo ${a}. El que muestra ${rasgo.dom.label.es} es ${A}${a}: es portador sin que se le note.${rasgo.nota?.es ?? ''}`,
+      en: `To get ${a}${a}, each parent must contribute one ${a} allele. The one showing ${rasgo.dom.label.en} is ${A}${a}: a carrier without showing it.${rasgo.nota?.en ?? ''}`,
+      ca: `Perquè surti ${a}${a}, cada progenitor ha d’aportar un al·lel ${a}. El que mostra ${rasgo.dom.label.ca} és ${A}${a}: és portador sense que se li noti.${rasgo.nota?.ca ?? ''}`,
     },
   }
 }
@@ -186,7 +187,7 @@ function incompleta(rand) {
   return {
     tipo: 'incompleta', rasgo: r, padres: p, cuadro,
     pregunta: {
-      es: L.deCada4.es(0, fen.label.es), en: L.deCada4.en(0, fen.label.en), ca: L.deCada4.ca(0, fen.label.ca),
+      es: L.deCada4.es(0, fen.flores.es), en: L.deCada4.en(0, fen.flores.en), ca: L.deCada4.ca(0, fen.flores.ca),
     },
     fenotipoPreguntado: fen,
     opciones: [0, 1, 2, 3, 4].map(n => ({ id: String(n), label: String(n) })),

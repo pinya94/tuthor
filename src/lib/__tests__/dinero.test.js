@@ -7,6 +7,8 @@ describe('dinero', () => {
     expect(formatoEuro(340)).toBe('3,40 €')
     expect(formatoEuro(2000)).toBe('20,00 €')
     expect(formatoEuro(5)).toBe('0,05 €')
+    expect(formatoEuro(150, 'ca')).toBe('1,50 €')
+    expect(formatoEuro(150, 'en')).toBe('€1.50')
   })
 
   it('esCorrecta compara la suma con lo pedido (en céntimos)', () => {

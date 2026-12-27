@@ -30,11 +30,17 @@ describe('reloj', () => {
     expect(enPalabras(12, 45, 'en')).toBe('quarter to 1')
   })
 
-  it('enPalabras (ca): en punt, i quart/mitja, menys quart', () => {
+  it('enPalabras (ca): los quarts de la hora que viene y la forma internacional', () => {
     expect(enPalabras(3, 0, 'ca')).toBe('les 3 en punt')
-    expect(enPalabras(3, 15, 'ca')).toBe('les 3 i quart')
-    expect(enPalabras(3, 30, 'ca')).toBe('les 3 i mitja')
-    expect(enPalabras(3, 45, 'ca')).toBe('les 4 menys quart')
+    expect(enPalabras(3, 10, 'ca')).toBe('les 3 i 10')
+    expect(enPalabras(3, 15, 'ca')).toBe('un quart de quatre · les 3 i quart')
+    expect(enPalabras(3, 30, 'ca')).toBe('dos quarts de quatre · les 3 i mitja')
+    expect(enPalabras(3, 45, 'ca')).toBe('tres quarts de quatre · les 4 menys quart')
+    expect(enPalabras(3, 20, 'ca')).toBe('un quart i cinc de quatre · les 3 i 20')
+    expect(enPalabras(3, 55, 'ca')).toBe('tres quarts i deu de quatre · les 4 menys 5')
+    expect(enPalabras(12, 30, 'ca')).toBe('dos quarts d’una · les 12 i mitja')
+    expect(enPalabras(10, 15, 'ca')).toBe('un quart d’onze · les 10 i quart')
+    expect(enPalabras(1, 45, 'ca')).toBe('tres quarts de dues · les 2 menys quart')
     expect(enPalabras(1, 0, 'ca')).toBe('la una en punt')
   })
 

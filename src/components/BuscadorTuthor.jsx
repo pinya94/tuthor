@@ -2,24 +2,18 @@
 //
 // La forma más corta de decir «aquí tienes de todo» es dejar escribir el tema
 // y llevar directo a él: trigonometría, la célula, los verbos, la Guerra
-// Fría… Busca materias, temas y juegos en los registros (lib/descubre.js),
-// sin nada escrito a mano. Intro abre el primer resultado.
+// Fría… Busca materias, temas y juegos en los registros (lib/descubre.js) y
+// perdona una letra mal puesta. Intro abre el primer resultado.
 import { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { buscarEnTuthor } from '../lib/descubre'
 
-const TIPO = {
-  materia: { es: 'Materia', en: 'Subject', ca: 'Matèria' },
-  tema: { es: 'Tema', en: 'Topic', ca: 'Tema' },
-  juego: { es: 'Juego', en: 'Game', ca: 'Joc' },
-}
-
 export default function BuscadorTuthor({ className = '' }) {
   const { tr, lang, localPath } = useLang()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
-  const resultados = useMemo(() => buscarEnTuthor(q, lang), [q, lang])
+  const resultados = useMemo(() => buscarEnTuthor(q, lang, 8, { flexible: true }), [q, lang])
   const escrito = q.trim().length > 1
 
   return (
@@ -43,7 +37,7 @@ export default function BuscadorTuthor({ className = '' }) {
               <span className="text-xl shrink-0" aria-hidden="true">{r.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-white font-bold text-sm truncate">{r.label}</span>
-                <span className="block text-white/40 text-xs truncate">{TIPO[r.tipo] && r.tipo !== 'tema' ? tr(TIPO[r.tipo]) : r.sub}</span>
+                <span className="block text-white/40 text-xs truncate">{r.sub}</span>
               </span>
               <span className="text-white/30 text-sm" aria-hidden="true">→</span>
             </Link>

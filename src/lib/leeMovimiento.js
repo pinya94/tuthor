@@ -236,7 +236,9 @@ function explicacionVieja(ronda, l) {
 }
 
 // JSON-LD: la gráfica descrita con sus puntos.
-function schemaVieja(ronda, l) {
+function schemaVieja(r, l) {
+  // Etiquetar los tres tramos, como pregunta de texto: qué hace en el B.
+  const ronda = r.mecanica === 'etiqueta' ? { ...r, tramo: 1, bueno: queHace(r, 1) } : r
   const eje = ronda.eje === 'x' ? 'x (m)' : 'v (m/s)'
   const pts = ronda.pts.map(([t, y]) => `(${num(t, l)} s, ${num(y, l)})`).join(' → ')
   const datos = tx(T(`Gráfica ${eje} frente a t, tramos A, B y C entre los puntos ${pts}.`, `Graph of ${eje} against t, stretches A, B and C between the points ${pts}.`, `Gràfica ${eje} respecte de t, trams A, B i C entre els punts ${pts}.`), l)

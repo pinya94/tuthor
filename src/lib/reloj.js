@@ -35,6 +35,19 @@ function horaPalabra(h, lang) {
   return lang === 'ca' ? `les ${h}` : `las ${h}`
 }
 
+// El sistema tradicional catalán cuenta los cuartos de la hora que VIENE: las
+// 3:30 son «dos quarts de quatre». Es el que se enseña en Cataluña; el otro
+// («les 3 i mitja») es el de Baleares y la Comunidad Valenciana. Se dan los dos.
+const HORAS_CA = ['una', 'dues', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu', 'onze', 'dotze']
+function quartsCa(hora, minuto) {
+  const quarts = Math.floor(minuto / 15)
+  if (!quarts) return null
+  const cual = ['un quart', 'dos quarts', 'tres quarts'][quarts - 1]
+  const resto = { 5: ' i cinc', 10: ' i deu' }[minuto % 15] ?? ''
+  const h = HORAS_CA[siguiente(hora) - 1]
+  return `${cual}${resto} ${/^[uo]/.test(h) ? 'd’' : 'de '}${h}`
+}
+
 // La hora en palabras. El digital se muestra siempre como ancla, así que esto
 // refuerza el vocabulario (y cuarto / y media / menos cuarto…).
 export function enPalabras(hora, minuto, lang = 'es') {
@@ -53,11 +66,12 @@ export function enPalabras(hora, minuto, lang = 'es') {
   }
   if (lang === 'ca') {
     if (minuto === 0) return `${H} en punt`
-    if (minuto === 15) return `${H} i quart`
-    if (minuto === 30) return `${H} i mitja`
-    if (minuto === 45) return `${Hsig} menys quart`
-    if (minuto < 30) return `${H} i ${minuto}`
-    return `${Hsig} menys ${resto}`
+    if (minuto < 15) return `${H} i ${minuto}`
+    const internacional = minuto === 15 ? `${H} i quart`
+      : minuto === 30 ? `${H} i mitja`
+      : minuto === 45 ? `${Hsig} menys quart`
+      : minuto < 30 ? `${H} i ${minuto}` : `${Hsig} menys ${resto}`
+    return `${quartsCa(hora, minuto)} · ${internacional}`
   }
   // es
   if (minuto === 0) return `${H} en punto`

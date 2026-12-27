@@ -35,12 +35,29 @@ describe('¿Cuánto Cabe?', () => {
     }
   })
 
-  it('con 3,14 se acepta en todos los cuerpos redondos', () => {
+  it('el π de la calculadora se acepta en todos los cuerpos redondos', () => {
     for (let i = 0; i < 300; i++) {
       const r = genRonda(i % 2 ? 'medio' : 'dificil')
       if (!usaPi(r)) continue
-      const con314 = r.exacto * 3.14 / Math.PI
-      expect(esCorrecta(r, String(Math.round(con314))), r.id).toBe(true)
+      const conPi = r.exacto * Math.PI / 3.14
+      expect(esCorrecta(r, String(Math.round(conPi))), r.id).toBe(true)
+    }
+  })
+
+  it('la solución que se enseña sale de la cuenta que se enseña, con 3,14', () => {
+    // Decía «(4/3) · 3,14 · 5³ ≈ 524» y con 3,14 da 523
+    const cuentas = {
+      'cilindro:V': m => 3.14 * m.r ** 2 * m.h,
+      'cono:V': m => (3.14 * m.r ** 2 * m.h) / 3,
+      'cilindro:A': m => 2 * 3.14 * m.r ** 2 + 2 * 3.14 * m.r * m.h,
+      'esfera:V': m => (4 / 3) * 3.14 * m.r ** 3,
+      'cono:AL': m => 3.14 * m.r * m.g,
+    }
+    for (let i = 0; i < 600; i++) {
+      const r = genRonda(i % 2 ? 'medio' : 'dificil')
+      if (!usaPi(r)) continue
+      const n = Math.round(cuentas[`${r.cuerpo}:${r.magnitud}`](r.m) + 1e-9)
+      expect(explicacion(r, 'es'), r.id).toContain(`≈ ${n} cm`)
     }
   })
 })

@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest'
 import { NOMBRES, ADJETIVOS, ADVERBIOS, TRANSITIVOS, DITRANSITIVOS, INTRANSITIVOS, COPULATIVOS } from '../../data/frasesLexico'
 import { makeTemplates, encaja, claseSujeto, contract, elide } from '../grammarGen'
 import { genRound } from '../analizaFrases'
+import { FIJAS } from '../../data/frasesFijas'
 
 const LANGS = ['es', 'ca', 'en']
 const byId = list => Object.fromEntries(list.map(x => [x.id, x]))
@@ -123,6 +124,30 @@ describe('léxico de Analiza la Frase', () => {
       const txt = contract(elide(units, 'ca'), 'ca').map(u => u.text).join(' ')
       expect(txt).not.toMatch(/\b(a el|a els|per el|per els)\b/)
       expect(txt).not.toMatch(/\b[Ll]a [aeiouàèéíòóú]/)
+    }
+  })
+
+  it('«en singular / en plural»: en castellano y catalán cuenta también el verbo; en inglés, solo nombres y pronombres', () => {
+    const rand = semilla(7)
+    for (const lang of LANGS) for (const find of ['singular', 'plural']) for (let i = 0; i < 150; i++) {
+      const r = genRound({ lang, level: 'bach', filter: [find] }, rand)
+      if (r.find !== find) continue
+      const frase = r.tokens.join(' ')
+      expect(r.label.es, frase).toMatch(lang === 'en' ? /nombres y pronombres/ : /también el verbo/)
+      if (lang === 'en') for (const i of r.indices) expect(r.tokens[i], frase).not.toMatch(/^(the|a|an)$/i)
+    }
+    // Todos los verbos de las frases en castellano y catalán llevan su número
+    for (const lang of ['es', 'ca']) {
+      const unidades = [...frases(lang, 100).map(f => f.units), ...FIJAS[lang].map(f => f.units)]
+      for (const units of unidades) for (const u of units) if (u.classes.includes('verbo')) expect(u.num, units.map(x => x.text).join(' ')).toMatch(/^(sg|pl)$/)
+    }
+  })
+
+  it('la subordinada que va delante lleva su coma', () => {
+    for (const lang of LANGS) for (const { units } of FIJAS[lang]) {
+      const txt = units.map(u => u.text).join(' ')
+      if (/^(Cuando|Aunque|Si|Quan|Encara|When|Although|If) /.test(txt)) expect(txt).toMatch(/,/)
+      else expect(txt).not.toMatch(/,/)
     }
   })
 

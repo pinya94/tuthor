@@ -233,6 +233,11 @@ export function explicacion(r, cells, l = 'es') {
 export function schemaQuestion(r, l = 'es') {
   const A = area(r.ejemplo), P = perimetro(r.ejemplo)
   const q = enunciado(r)[l]
+  if (r.tipo === 'otra') return null // compara con una muestra dibujada
   const f = (a, p) => T(`Área ${a}, perímetro ${p}`, `Area ${a}, perimeter ${p}`, `Àrea ${a}, perímetre ${p}`)[l]
-  return { question: q, correctAnswer: f(A, P), wrongAnswers: [f(A, P + 2), f(A + 1, P), f(A - 1, P + 2)] }
+  // Si solo se pide el área, otro perímetro con esa área también vale; y al revés.
+  const malas = r.tipo === 'area' || r.tipo === 'rect' ? [f(A + 1, P), f(A - 1, P), f(A + 2, P + 2)]
+    : r.tipo === 'rectP' ? [f(A, P + 2), f(A, P - 2), f(A + 1, P + 4)]
+    : [f(A, P + 2), f(A + 1, P), f(A - 1, P + 2)]
+  return { question: q, correctAnswer: f(A, P), wrongAnswers: malas }
 }

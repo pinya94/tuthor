@@ -191,9 +191,10 @@ function enunciadoViejo(r, l) {
       const prod = id => reaccion(r).p.some(([, x]) => x === id)
       const cant = r.tipo === 'masa' ? `${num(r.gA, l)} g` : `${num(r.nA, l)} mol`
       const que = r.tipo === 'masa' ? s(l, 'gramos', 'grams', 'grams') : s(l, 'moles', 'moles', 'mols')
+      const uno = r.tipo !== 'masa' && r.nA === 1
       const dato = prod(r.dato)
-        ? s(l, `Se forman ${cant} de ${f(r.dato)}.`, `${cant} of ${f(r.dato)} are formed.`, `Es formen ${cant} de ${f(r.dato)}.`)
-        : s(l, `Reaccionan ${cant} de ${f(r.dato)}.`, `${cant} of ${f(r.dato)} react.`, `Reaccionen ${cant} de ${f(r.dato)}.`)
+        ? s(l, `Se ${uno ? 'forma' : 'forman'} ${cant} de ${f(r.dato)}.`, `${cant} of ${f(r.dato)} ${uno ? 'is' : 'are'} formed.`, `Es ${uno ? 'forma' : 'formen'} ${cant} de ${f(r.dato)}.`)
+        : s(l, `${uno ? 'Reacciona' : 'Reaccionan'} ${cant} de ${f(r.dato)}.`, `${cant} of ${f(r.dato)} ${uno ? 'reacts' : 'react'}.`, `${uno ? 'Reacciona' : 'Reaccionen'} ${cant} de ${f(r.dato)}.`)
       const pide = prod(r.pide)
         ? s(l, `¿Cuántos ${que} de ${f(r.pide)} se forman?`, `How many ${que} of ${f(r.pide)} are formed?`, `Quants ${que} de ${f(r.pide)} es formen?`)
         : s(l, `¿Cuántos ${que} de ${f(r.pide)} hacen falta?`, `How many ${que} of ${f(r.pide)} are needed?`, `Quants ${que} de ${f(r.pide)} calen?`)
@@ -216,7 +217,7 @@ function explicacionVieja(r, l) {
       const rx = reaccion(r)
       const ca = especies(rx).find(([, id]) => id === r.dato)[0], cb = especies(rx).find(([, id]) => id === r.pide)[0]
       const nB = (r.nA * cb) / ca
-      const paso = s(l, `Los coeficientes dicen que ${ca} mol de ${f(r.dato)} van con ${cb} mol de ${f(r.pide)}: ${num(r.nA, l)} · ${cb} ÷ ${ca} = ${num(nB, l)} mol.`, `The coefficients say ${ca} mol of ${f(r.dato)} go with ${cb} mol of ${f(r.pide)}: ${num(r.nA, l)} × ${cb} ÷ ${ca} = ${num(nB, l)} mol.`, `Els coeficients diuen que ${ca} mol de ${f(r.dato)} van amb ${cb} mol de ${f(r.pide)}: ${num(r.nA, l)} · ${cb} ÷ ${ca} = ${num(nB, l)} mol.`)
+      const paso = s(l, `Los coeficientes dicen que ${ca} mol de ${f(r.dato)} ${ca === 1 ? 'va' : 'van'} con ${cb} mol de ${f(r.pide)}: ${num(r.nA, l)} · ${cb} ÷ ${ca} = ${num(nB, l)} mol.`, `The coefficients say ${ca} mol of ${f(r.dato)} ${ca === 1 ? 'goes' : 'go'} with ${cb} mol of ${f(r.pide)}: ${num(r.nA, l)} × ${cb} ÷ ${ca} = ${num(nB, l)} mol.`, `Els coeficients diuen que ${ca} mol de ${f(r.dato)} ${ca === 1 ? 'va' : 'van'} amb ${cb} mol de ${f(r.pide)}: ${num(r.nA, l)} · ${cb} ÷ ${ca} = ${num(nB, l)} mol.`)
       if (r.tipo === 'proporcion') return paso
       return s(l,
         `Primero a moles: ${num(r.gA, l)} g ÷ ${masaMolar(r.dato)} g/mol = ${num(r.nA, l)} mol de ${f(r.dato)}. ${paso} Y a gramos: ${num(nB, l)} · ${masaMolar(r.pide)} = ${num(r.bueno / 100, l)} g. Los gramos no se conservan sustancia a sustancia: lo que manda son los moles.`,

@@ -318,13 +318,38 @@ function explicacionVieja(r, l) {
   }
 }
 
+// El triángulo no se ve: sus datos van en la frase.
+function preguntaSinDibujo(r, l) {
+  const { tri } = r
+  if (r.tipo === 'razon') {
+    const R = roles(tri.vertice), v = k => num(tri[R[k]], l)
+    return s(l, `En un triángulo rectángulo, el cateto opuesto a α mide ${v('opuesto')}, el contiguo ${v('contiguo')} y la hipotenusa ${v('hip')}. ¿Cuánto vale ${abrev(r.f, l)} α?`,
+      `In a right-angled triangle, the side opposite α is ${v('opuesto')}, the adjacent side is ${v('contiguo')} and the hypotenuse is ${v('hip')}. What is ${abrev(r.f, l)} α?`,
+      `En un triangle rectangle, el catet oposat a α fa ${v('opuesto')}, el contigu ${v('contiguo')} i la hipotenusa ${v('hip')}. Quant val ${abrev(r.f, l)} α?`)
+  }
+  if (r.tipo === 'pitagoras') {
+    const { base: b, alto: a, hip: h, [r.falta]: x } = tri
+    return r.falta === 'hip'
+      ? s(l, `Un triángulo rectángulo tiene catetos de ${b} y ${a}. ¿Cuánto mide la hipotenusa?`, `A right-angled triangle has legs of ${b} and ${a}. How long is the hypotenuse?`, `Un triangle rectangle té catets de ${b} i ${a}. Quant fa la hipotenusa?`)
+      : s(l, `Un triángulo rectángulo tiene un cateto de ${x === b ? a : b} y la hipotenusa de ${h}. ¿Cuánto mide el otro cateto?`, `A right-angled triangle has one leg of ${x === b ? a : b} and a hypotenuse of ${h}. How long is the other leg?`, `Un triangle rectangle té un catet de ${x === b ? a : b} i la hipotenusa de ${h}. Quant fa l’altre catet?`)
+  }
+  if (r.tipo === 'cual') return s(l, `En un triángulo rectángulo conoces ${conArt(r.conocido, l)} y quieres hallar ${conArt(r.pedido, l)}, respecto del ángulo α. ¿Qué razón de α usas?`,
+    `In a right-angled triangle you know ${conArt(r.conocido, l)} and want ${conArt(r.pedido, l)}, relative to angle α. Which ratio of α do you use?`,
+    `En un triangle rectangle coneixes ${conArt(r.conocido, l)} i vols trobar ${conArt(r.pedido, l)}, respecte de l’angle α. Quina raó d’α fas servir?`)
+  if (r.tipo === 'lado') return s(l, `En un triángulo rectángulo, α = ${tri.angulo}° y ${conArt(r.conocido, l)} mide ${r.valor}. ¿Cuánto mide ${conArt(r.pedido, l)}? (redondea a una décima)`,
+    `In a right-angled triangle, α = ${tri.angulo}° and ${conArt(r.conocido, l)} is ${r.valor}. How long is ${conArt(r.pedido, l)}? (round to one decimal place)`,
+    `En un triangle rectangle, α = ${tri.angulo}° i ${conArt(r.conocido, l)} fa ${r.valor}. Quant fa ${conArt(r.pedido, l)}? (arrodoneix a una dècima)`)
+  if (r.tipo === 'angulo') {
+    const [x, y] = r.roles2
+    return s(l, `En un triángulo rectángulo, ${conArt(x, l)} mide ${r.vals[x]} y ${conArt(y, l)}, ${r.vals[y]}, respecto del ángulo α. ¿Cuánto mide α? (redondea a grados)`,
+      `In a right-angled triangle, relative to angle α, ${conArt(x, l)} is ${r.vals[x]} and ${conArt(y, l)} is ${r.vals[y]}. What is α? (round to the nearest degree)`,
+      `En un triangle rectangle, ${conArt(x, l)} fa ${r.vals[x]} i ${conArt(y, l)}, ${r.vals[y]}, respecte de l’angle α. Quant fa α? (arrodoneix a graus)`)
+  }
+  return enunciadoViejo(r, l)
+}
 function schemaVieja(r, l) {
-  const { base: b, alto: a, hip: h } = r.tri
-  const lados = r.tipo === 'razon' || r.tipo === 'pitagoras'
-    ? s(l, ` Catetos ${num(b, l)} y ${num(a, l)}, hipotenusa ${num(h, l)}.`, ` Legs ${num(b, l)} and ${num(a, l)}, hypotenuse ${num(h, l)}.`, ` Catets ${num(b, l)} i ${num(a, l)}, hipotenusa ${num(h, l)}.`)
-    : ''
   return {
-    question: enunciadoViejo(r, l) + (r.tipo === 'pitagoras' || r.tipo === 'problema' || r.tipo === 'notable' ? '' : lados),
+    question: preguntaSinDibujo(r, l),
     correctAnswer: textoOpcion(r.bueno, r, l),
     wrongAnswers: r.opciones.filter(o => o !== r.bueno).map(o => textoOpcion(o, r, l)),
   }

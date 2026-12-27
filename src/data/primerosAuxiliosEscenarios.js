@@ -447,9 +447,9 @@ export const SCENARIOS = [
       {
         id: 'p4', tipo: 'orden', posicionCorrecta: 6,
         texto: {
-          es: 'Eleva ligeramente sus piernas, unos 30 centímetros, mientras se recupera',
-          en: 'Slightly raise their legs, about 30 centimetres, while they recover',
-          ca: 'Eleva lleugerament les seves cames, uns 30 centímetres, mentre es recupera',
+          es: 'Abrígalo y quédate a su lado, vigilando que sigue respirando con normalidad',
+          en: 'Keep them warm and stay by their side, checking that they are still breathing normally',
+          ca: 'Abriga\'l i queda\'t al seu costat, vigilant que continua respirant amb normalitat',
         },
       },
       {
@@ -584,12 +584,12 @@ export const SCENARIOS = [
             },
           },
           {
-            texto: { es: 'Ponerle un torniquete en el brazo de inmediato', en: 'Put a tourniquet on the arm right away', ca: 'Posar-li un torniquet al braç de seguida' },
+            texto: { es: 'Ponerle un torniquete sin llamar a nadie', en: 'Put a tourniquet on without calling anyone', ca: 'Posar-li un torniquet sense trucar a ningú' },
             esCorrecta: false, esPeligrosa: false,
             explicacion: {
-              es: 'El torniquete es el último recurso, cuando la presión directa ya ha fallado del todo: antes de eso, se sigue presionando y se pide ayuda.',
-              en: 'A tourniquet is the last resort, once direct pressure has completely failed: before that, keep pressing and call for help.',
-              ca: 'El torniquet és l\'últim recurs, quan la pressió directa ja ha fallat del tot: abans d\'això, se segueix pressionant i es demana ajuda.',
+              es: 'Si la presión no basta, lo primero es pedir ayuda: el 112 te dirá si hace falta un torniquete y cómo ponerlo.',
+              en: 'If pressure isn\'t enough, the first thing is to get help: emergency services will tell you whether a tourniquet is needed and how to put it on.',
+              ca: 'Si la pressió no n\'hi ha prou, el primer és demanar ajuda: el 112 et dirà si cal un torniquet i com posar-lo.',
             },
           },
           {
@@ -606,9 +606,9 @@ export const SCENARIOS = [
       {
         id: 'p4', tipo: 'orden', posicionCorrecta: 6,
         texto: {
-          es: 'Cuando el sangrado esté controlado, cubre la herida con un vendaje sin apretar en exceso',
-          en: 'Once the bleeding is under control, cover the wound with a bandage without wrapping too tightly',
-          ca: 'Quan el sagnat estigui controlat, cobreix la ferida amb un embenat sense estrènyer en excés',
+          es: 'Sujeta las gasas con un vendaje firme, sin dejar de presionar',
+          en: 'Hold the gauze in place with a firm bandage, without letting go of the pressure',
+          ca: 'Subjecta les gases amb un embenat ferm, sense deixar de prémer',
         },
       },
       {
@@ -620,12 +620,12 @@ export const SCENARIOS = [
         },
         opciones: [
           {
-            texto: { es: 'Aplicar ahora sí un torniquete por encima de la herida, anotar la hora y llamar al 112', en: 'Now apply a tourniquet above the wound, note the time, and call emergency services', ca: 'Aplicar ara sí un torniquet per sobre la ferida, anotar l\'hora i trucar al 112' },
+            texto: { es: 'Ponerle un torniquete por encima de la herida y anotar la hora, siguiendo lo que diga el 112', en: 'Put a tourniquet above the wound and note the time, following the instructions of emergency services', ca: 'Posar-li un torniquet per sobre de la ferida i anotar l\'hora, seguint el que digui el 112' },
             esCorrecta: true, esPeligrosa: false,
             explicacion: {
-              es: 'Con una hemorragia grave que no cede y signos de mareo y palidez, el torniquete ya está justificado como último recurso.',
-              en: 'With severe bleeding that won\'t stop and signs of dizziness and paleness, a tourniquet is now justified as a last resort.',
-              ca: 'Amb una hemorràgia greu que no cedeix i signes de marejament i pal·lidesa, el torniquet ja està justificat com a últim recurs.',
+              es: 'Para esto es el torniquete: una hemorragia grave en un brazo o una pierna que no para apretando.',
+              en: 'This is what a tourniquet is for: severe bleeding from an arm or a leg that pressure won\'t stop.',
+              ca: 'Per a això és el torniquet: una hemorràgia greu en un braç o una cama que no s\'atura prement.',
             },
           },
           {
@@ -657,9 +657,9 @@ export const SCENARIOS = [
     emoji: '🐝',
     situacionInicial: {
       texto: {
-        es: 'En un picnic, a alguien le pica una avispa en el brazo. Poco después, empieza a notar la garganta rara y le cuesta respirar.',
-        en: 'At a picnic, a wasp stings someone\'s arm. Shortly after, their throat starts feeling odd and they struggle to breathe.',
-        ca: 'En un pícnic, a algú li pica una vespa al braç. Poc després, comença a notar la gola estranya i li costa respirar.',
+        es: 'En un picnic, a alguien le pica una abeja en el brazo. Poco después, empieza a notar la garganta rara y le cuesta respirar.',
+        en: 'At a picnic, a bee stings someone\'s arm. Shortly after, their throat starts feeling odd and they struggle to breathe.',
+        ca: 'En un pícnic, a algú li pica una abella al braç. Poc després, comença a notar la gola estranya i li costa respirar.',
       },
       icono: '🐝',
     },

@@ -8,6 +8,7 @@ import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida, Vidas } from '../components/RitmoPartida'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
@@ -160,7 +161,7 @@ function nuevoMazo(excludeId) {
 }
 
 export default function EpocasHistoricas() {
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
   const t = UI[lang] || UI.es
   const epocasOrden = Object.keys(EPOCAS)
@@ -405,7 +406,11 @@ export default function EpocasHistoricas() {
   // ── FIN ───────────────────────────────────────────────────────────────────
   if (fase === 'fin') {
     const emoji = rondas >= 15 ? '🏆' : rondas >= 8 ? '🏺' : rondas >= 4 ? '🤔' : '😬'
-    const shareText = `He aguantado ${rondas} rondas y ${puntos.toLocaleString()} pts en ¿Qué Época Es? 🏺 — ¿puedes superarme? https://tuthor.es/juegos/epocas-historicas`
+    const shareText = tr({
+      es: `He aguantado ${rondas} rondas y ${miles(puntos, 'es')} pts en ¿Qué Época Es? 🏺 — ¿puedes superarme? https://tuthor.es/juegos/epocas-historicas`,
+      en: `I lasted ${rondas} rounds and scored ${miles(puntos, 'en')} pts in What Era Is This? 🏺 — can you beat me? https://tuthor.es/en/juegos/epocas-historicas`,
+      ca: `He aguantat ${rondas} rondes i he fet ${miles(puntos, 'ca')} pts a Quina Època És? 🏺 — em pots superar? https://tuthor.es/ca/juegos/epocas-historicas`,
+    })
     return (
       <GameEndScreen
         game="epocas-historicas"

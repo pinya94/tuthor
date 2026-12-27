@@ -41,7 +41,8 @@ describe('Compás Completo', () => {
           expect(new Set(r.opciones.map(o => textoOpcion(o, r, l))).size).toBe(r.opciones.length)
           expect(explicacion(r, l)).not.toMatch(/undefined|NaN/)
           expect(enunciado(r, l)).toBeTruthy()
-          expect(schemaQuestion(r, l).wrongAnswers).toHaveLength(r.opciones.length - 1)
+          if (r.tipo === 'nombre') expect(schemaQuestion(r, l)).toBeNull() // sin la figura no se entiende
+          else expect(schemaQuestion(r, l).wrongAnswers).toHaveLength(r.opciones.length - 1)
         }
       }
       for (const t of NIVELES[nivel].tipos) expect(tipos.has(t), t).toBe(true)

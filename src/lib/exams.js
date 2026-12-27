@@ -353,7 +353,7 @@ export const EXAMS = {
     path: 'examen/el-mensajero-test', page: () => import('../pages/ElMensajeroExamen'),
   },
   'el-gancho-tags-test': {
-    label: { es: 'Question tags: elige la coletilla', en: 'Question tags: pick the tag', ca: 'Question tags: tria la coletilla' },
+    label: { es: 'Question tags: elige la coletilla', en: 'Question tags: pick the tag', ca: 'Question tags: tria la pregunta final' },
     emoji: '❓', subject: 'ingles',
     path: 'examen/el-gancho-tags-test', page: () => import('../pages/ElGanchoTagsExamen'),
   },

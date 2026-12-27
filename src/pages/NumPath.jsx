@@ -59,6 +59,7 @@ const UI = {
     paso2: 'Cada casilla aplica una operación a tu puntuación (un solo uso)',
     paso3: 'Llega a CUALQUIER meta con la puntuación exacta',
     paso4: 'Puedes reiniciar el tablero si te atascas (mismas casillas)',
+    division: 'Al dividir se redondea hacia abajo: 7 ÷ 2 = 3',
     tiempoInicial: 'Tiempo inicial', bonusPorTablero: 'Al completar',
     metasDisponibles: 'Metas', soloUna: 'alcanza solo 1 de 3',
     operaciones: 'Operaciones',
@@ -75,6 +76,7 @@ const UI = {
     paso2: 'Each cell applies a maths operation to your score (single use)',
     paso3: 'Reach ANY goal with the exact score',
     paso4: 'You can reset the board if you get stuck (same cells)',
+    division: 'Divisions round down: 7 ÷ 2 = 3',
     tiempoInicial: 'Starting time', bonusPorTablero: 'On completion',
     metasDisponibles: 'Goals', soloUna: 'reach just 1 of 3',
     operaciones: 'Operations',
@@ -91,6 +93,7 @@ const UI = {
     paso2: 'Cada casella aplica una operació a la teva puntuació (un sol ús)',
     paso3: 'Arriba a QUALSEVOL meta amb la puntuació exacta',
     paso4: 'Pots reiniciar el tauler si et quedes encallat (mateixes caselles)',
+    division: "En dividir s'arrodoneix cap avall: 7 ÷ 2 = 3",
     tiempoInicial: 'Temps inicial', bonusPorTablero: 'En completar',
     metasDisponibles: 'Metes', soloUna: 'arriba només a 1 de 3',
     operaciones: 'Operacions',
@@ -399,7 +402,7 @@ export default function NumPath() {
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest">{u.reglas}</p>
             {[
               ['⏱️', u.tiempoInicial, `${d.time}s`],
-              ['🎁', u.bonusPorTablero, `+${d.bonus}s (máx. ${EXTRA_MAX}s)`],
+              ['🎁', u.bonusPorTablero, `+${d.bonus}s (${tr({ es: 'máx.', en: 'max.', ca: 'màx.' })} ${EXTRA_MAX}s)`],
               ['🎯', u.metasDisponibles, d.goalsNeeded === 1 ? `3 — ${u.soloUna}` : `3 — ${lang === 'ca' ? `arriba a ${d.goalsNeeded}` : lang === 'en' ? `reach ${d.goalsNeeded}` : `alcanza ${d.goalsNeeded}`}`],
               ['🔢', u.operaciones, d.ops.join(' ')],
               ['📐', 'Grid', `${d.size}×${d.size}`],
@@ -413,7 +416,7 @@ export default function NumPath() {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-7">
             <p className="text-white/40 text-xs font-semibold uppercase tracking-widest mb-3">{u.comoFunciona}</p>
             <div className="space-y-2">
-              {[['🎮', u.paso1], ['🔢', u.paso2], ['🎯', u.paso3], ['♻️', u.paso4]].map(([e, t]) => (
+              {[['🎮', u.paso1], ['🔢', u.paso2], d.ops.includes('÷') && ['➗', u.division], ['🎯', u.paso3], ['♻️', u.paso4]].filter(Boolean).map(([e, t]) => (
                 <div key={t} className="flex items-start gap-3 text-sm text-white/50">
                   <IconoIntro emoji={e} />
                   <span>{t}</span>
@@ -474,7 +477,11 @@ export default function NumPath() {
 
   // ── FIN (free play) ──────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const shareText = `He completado ${boards} tableros en NumPath 🧮 — ¿puedes superarme? https://tuthor.es/juegos/numpath`
+    const shareText = tr({
+      es: `He completado ${boards} ${boards === 1 ? 'tablero' : 'tableros'} en NumPath 🧮 — ¿puedes superarme? https://tuthor.es/juegos/numpath`,
+      en: `I cleared ${boards} ${boards === 1 ? 'board' : 'boards'} in NumPath 🧮 — can you beat me? https://tuthor.es/en/juegos/numpath`,
+      ca: `He completat ${boards} ${boards === 1 ? 'tauler' : 'taulers'} a NumPath 🧮 — em pots superar? https://tuthor.es/ca/juegos/numpath`,
+    })
     return (
       <GameEndScreen
         game="numpath"
@@ -549,6 +556,7 @@ export default function NumPath() {
           {tr({ es: 'Toca una casilla vecina: su operación cambia tu puntuación. Llega a una meta con su número exacto.', en: 'Tap a neighbouring square: its operation changes your score. Reach a goal with its exact number.', ca: 'Toca una casella veïna: la seva operació canvia la teva puntuació. Arriba a una meta amb el seu nombre exacte.' })}
         </p>
       )}
+      {(examOps ?? dif.ops).includes('÷') && <p className="text-amber-200/80 text-xs text-center px-2 mb-1">{u.division}</p>}
 
       <div className="flex-1 flex items-center justify-center">
         <div className="grid gap-1 w-full" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>

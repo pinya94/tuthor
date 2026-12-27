@@ -665,9 +665,9 @@ export const CASOS = [
     },
     opciones: [
       {
-        texto: { es: 'Ponerlo en posición lateral de seguridad, vigilarlo sin dejarlo solo y llamar al 112 si empeora', en: 'Put him in the recovery position, watch him without leaving him alone, and call emergency services if he worsens', ca: 'Posar-lo en posició lateral de seguretat, vigilar-lo sense deixar-lo sol i trucar al 112 si empitjora' },
+        texto: { es: 'Llamar al 112, ponerlo de lado (posición lateral de seguridad) y no dejarlo solo', en: 'Call emergency services, put him on his side (recovery position) and don\'t leave him alone', ca: 'Trucar al 112, posar-lo de costat (posició lateral de seguretat) i no deixar-lo sol' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Muchas muertes por intoxicación etílica son por ahogamiento con el propio vómito: la posición lateral de seguridad y no dejarlo solo son claves.', en: 'Many alcohol-poisoning deaths happen from choking on one\'s own vomit: the recovery position and not leaving him alone are key.', ca: 'Moltes morts per intoxicació etílica són per ofegament amb el propi vòmit: la posició lateral de seguretat i no deixar-lo sol són claus.' },
+        explicacion: { es: 'Si casi no responde, es una emergencia: puede dejar de respirar bien o ahogarse con su propio vómito. De lado y vigilado hasta que llegue la ayuda.', en: 'If he barely responds, it is an emergency: his breathing can fail or he can choke on his own vomit. On his side and watched until help arrives.', ca: 'Si gairebé no respon, és una emergència: pot deixar de respirar bé o ofegar-se amb el seu propi vòmit. De costat i vigilat fins que arribi l\'ajuda.' },
       },
       {
         texto: { es: 'Dejarlo dormir solo en una habitación para que se le pase', en: 'Let him sleep it off alone in a room', ca: 'Deixar-lo dormir sol en una habitació perquè se li passi' },
@@ -735,18 +735,18 @@ export const CASOS = [
   {
     id: 'aplastamiento-mueble',
     situacion: {
-      es: 'A un operario se le cae encima un mueble pesado y le queda atrapada una pierna. Está consciente, pero no puede moverla.',
-      en: 'A heavy piece of furniture falls on a worker, trapping his leg. He\'s conscious, but can\'t move it.',
-      ca: 'A un operari se li cau a sobre un moble pesat i li queda atrapada una cama. Està conscient, però no la pot moure.',
+      es: 'Un operario lleva casi una hora con una pierna atrapada bajo un mueble muy pesado. Está consciente, pero no puede moverla.',
+      en: 'A worker has had one leg trapped under a very heavy piece of furniture for almost an hour. He\'s conscious, but can\'t move it.',
+      ca: 'Un operari porta gairebé una hora amb una cama atrapada sota un moble molt pesat. Està conscient, però no la pot moure.',
     },
     opciones: [
       {
-        texto: { es: 'Llamar al 112 y no intentar liberarlo de golpe tú solo', en: 'Call emergency services and don\'t try to free him abruptly on your own', ca: 'Trucar al 112 i no intentar alliberar-lo de cop tu sol' },
+        texto: { es: 'Llamar al 112, seguir lo que te digan y quedarte con él', en: 'Call emergency services, follow their instructions and stay with him', ca: 'Trucar al 112, seguir el que et diguin i quedar-te amb ell' },
         esCorrecta: true, esPeligrosa: false,
         explicacion: { es: 'Liberar de golpe una extremidad atrapada mucho tiempo puede liberar sustancias tóxicas a la sangre y provocar un paro cardíaco: hace falta personal preparado.', en: 'Suddenly freeing a limb trapped for a long time can release toxic substances into the blood and cause cardiac arrest: trained personnel are needed.', ca: 'Alliberar de cop una extremitat atrapada molta estona pot alliberar substàncies tòxiques a la sang i provocar una aturada cardíaca: cal personal preparat.' },
       },
       {
-        texto: { es: 'Tirar del mueble entre varias personas para sacarlo cuanto antes', en: 'Pull the furniture off with several people to get him out as fast as possible', ca: 'Estirar el moble entre diverses persones per treure\'l com abans millor' },
+        texto: { es: 'Quitarle el mueble de golpe entre varios, sin avisar a nadie', en: 'Pull the furniture off all at once with several people, without telling anyone', ca: 'Treure-li el moble de cop entre uns quants, sense avisar ningú' },
         esCorrecta: false, esPeligrosa: true,
         explicacion: { es: 'Liberar bruscamente a alguien atrapado mucho tiempo puede ser tan peligroso como seguir atrapado: hace falta preparación médica antes de retirar el peso.', en: 'Abruptly freeing someone trapped for a long time can be as dangerous as staying trapped: medical preparation is needed before removing the weight.', ca: 'Alliberar bruscament algú atrapat molta estona pot ser tan perillós com seguir atrapat: cal preparació mèdica abans de retirar el pes.' },
       },
@@ -785,9 +785,9 @@ export const CASOS = [
   {
     id: 'fiebre-alta-bebe',
     situacion: {
-      es: 'Un bebé de 2 meses tiene 38.2°C de fiebre y está muy decaído, apenas reacciona.',
+      es: 'Un bebé de 2 meses tiene 38,2 °C de fiebre y está muy decaído, apenas reacciona.',
       en: 'A 2-month-old baby has a 38.2°C fever and is very listless, barely reacting.',
-      ca: 'Un nadó de 2 mesos té 38.2°C de febre i està molt decaigut, a penes reacciona.',
+      ca: 'Un nadó de 2 mesos té 38,2 °C de febre i està molt decaigut, a penes reacciona.',
     },
     opciones: [
       {
@@ -944,7 +944,7 @@ export const CASOS = [
       {
         texto: { es: 'Lavar la zona con agua de mar (no dulce) y aplicar frío sin frotar', en: 'Rinse the area with seawater (not fresh water) and apply cold without rubbing', ca: 'Rentar la zona amb aigua de mar (no dolça) i aplicar fred sense fregar' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'El agua dulce puede hacer que resten restos de la medusa liberen más veneno: se usa agua de mar, y luego frío sin frotar para el dolor.', en: 'Fresh water can trigger remaining jellyfish stingers to release more venom: use seawater, then cold without rubbing for the pain.', ca: 'L\'aigua dolça pot fer que les restes de la medusa alliberin més verí: es fa servir aigua de mar, i després fred sense fregar pel dolor.' },
+        explicacion: { es: 'El agua dulce puede hacer que los restos de la medusa liberen más veneno: se usa agua de mar, y luego frío sin frotar para el dolor.', en: 'Fresh water can trigger remaining jellyfish stingers to release more venom: use seawater, then cold without rubbing for the pain.', ca: 'L\'aigua dolça pot fer que les restes de la medusa alliberin més verí: es fa servir aigua de mar, i després fred sense fregar pel dolor.' },
       },
       {
         texto: { es: 'Frotar la zona con arena para quitar los restos', en: 'Rub the area with sand to remove the remains', ca: 'Fregar la zona amb sorra per treure les restes' },
@@ -1068,9 +1068,9 @@ export const CASOS = [
     },
     opciones: [
       {
-        texto: { es: 'Dejar de tomar el medicamento y contactar con un médico o farmacéutico para que valore la reacción', en: 'Stop taking the medication and contact a doctor or pharmacist to assess the reaction', ca: 'Deixar de prendre el medicament i contactar amb un metge o farmacèutic perquè valori la reacció' },
+        texto: { es: 'No tomar más y llamar al 112, aunque de momento respires bien', en: 'Stop taking it and call emergency services, even though you can breathe fine for now', ca: 'No prendre\'n més i trucar al 112, encara que de moment respiris bé' },
         esCorrecta: true, esPeligrosa: false,
-        explicacion: { es: 'Ronchas generalizadas y una sensación rara en la garganta pueden ser el inicio de una reacción alérgica: hay que dejar el medicamento y buscar valoración cuanto antes.', en: 'Widespread hives and an odd feeling in the throat can be the start of an allergic reaction: stop the medication and seek assessment as soon as possible.', ca: 'Rovellons generalitzats i una sensació estranya a la gola poden ser l\'inici d\'una reacció al·lèrgica: cal deixar el medicament i buscar valoració com abans millor.' },
+        explicacion: { es: 'Ronchas por todo el cuerpo y una sensación rara en la garganta pueden ser el principio de una reacción alérgica grave, que empeora en minutos: no se espera a que cueste respirar.', en: 'Hives all over the body and an odd feeling in the throat can be the start of a severe allergic reaction, which gets worse within minutes: you don\'t wait until breathing becomes hard.', ca: 'Rovellons per tot el cos i una sensació estranya a la gola poden ser el principi d\'una reacció al·lèrgica greu, que empitjora en minuts: no s\'espera que costi respirar.' },
       },
       {
         texto: { es: 'Tomar otra dosis por si el cuerpo se acostumbra', en: 'Take another dose in case the body gets used to it', ca: 'Prendre una altra dosi per si el cos s\'hi acostuma' },
@@ -1167,7 +1167,7 @@ export const CASOS = [
     situacion: {
       es: 'De excursión, rozas sin querer una ortiga y te queda la piel roja, con picor y pequeñas ronchas en el brazo.',
       en: 'On a hike, you accidentally brush against a nettle and your skin turns red, itchy, with small welts on your arm.',
-      ca: 'D\'excursió, freges sense voler una ortiga i et queda la pell vermella, amb picor i petits rovellons al braç.',
+      ca: 'D\'excursió, fregues sense voler una ortiga i et queda la pell vermella, amb picor i petits rovellons al braç.',
     },
     opciones: [
       {

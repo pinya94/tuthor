@@ -587,11 +587,13 @@ export function enunciado(r, l) {
       const n = nombre(r.objetivo, l)
       return r.que === 'nace'
         ? s(l, `¿Dónde nace el ${n}? Toca el punto`, `Where does the ${n} rise? Tap the point`, `On neix el ${n}? Toca el punt`)
-        : s(l, `¿Dónde desemboca el ${n}? Toca el punto`, `Where does the ${n} flow into the sea? Tap the point`, `On desemboca el ${n}? Toca el punt`)
+        : s(l, `¿Dónde desemboca el ${n}? Toca el punto`, `Where is the mouth of the ${n}? Tap the point`, `On desemboca el ${n}? Toca el punt`)
     }
   }
 }
 
+// La misma cordillera en otro mapa (alpes-europa) usa la frase de la original
+const pistaMonte = e => PISTA_MONTE[e.id] ?? PISTA_MONTE[e.id.replace(/-(europa|eeuu)$/, '')]
 function frase(e, l) {
   if (e.clase === 'monte') return tx(e.nombre, l)
   return s(l, `${tx(e.nombre, l)}: nace ${tx(e.nace, l)} y desemboca ${tx(e.desemboca, l)}.`, `${tx(e.nombre, l)}: it rises ${tx(e.nace, l)} and flows ${tx(e.desemboca, l)}.`, `${tx(e.nombre, l)}: neix ${tx(e.nace, l)} i desemboca ${tx(e.desemboca, l)}.`)
@@ -602,8 +604,7 @@ export function explicacion(r, l) {
     case 'busca': {
       const e = elemento(r.objetivo)
       if (e.clase === 'rio') return frase(e, l)
-      // la misma cordillera en otro mapa (alpes-europa) usa la frase de la original
-      const pista = PISTA_MONTE[e.id] ?? PISTA_MONTE[e.id.replace(/-(europa|eeuu)$/, '')]
+      const pista = pistaMonte(e)
       return s(l, `${tx(e.nombre, l)}: la línea marrón del mapa. ${pista?.es ?? ''}`, `${tx(e.nombre, l)}: the brown line on the map. ${pista?.en ?? ''}`, `${tx(e.nombre, l)}: la línia marró del mapa. ${pista?.ca ?? ''}`)
     }
     case 'etiqueta': return r.marcados.map((id, i) => `${i + 1} = ${nombre(id, l)}`).join(' · ')
@@ -663,13 +664,26 @@ export function textoRespuesta(r, l) {
   }
 }
 
-// Las preguntas de ejemplo del schema (sin opciones: en el juego no las hay)
+// Las preguntas de ejemplo del schema (sin opciones: en el juego no las hay).
+// Poner nombres en sus números no se entiende sin el mapa.
 export function schemaQuestion(r, l) {
-  const pregunta = r.tipo === 'vertiente'
-    ? s(l, `¿A qué vertiente pertenecen ${r.rios.map(id => nombre(id, l)).join(', ')}?`, `Which drainage basin do ${r.rios.map(id => nombre(id, l)).join(', ')} belong to?`, `A quin vessant pertanyen ${r.rios.map(id => nombre(id, l)).join(', ')}?`)
-    : r.tipo === 'etiqueta' ? s(l, `Sitúa en el mapa (${tx(regionDe(r).nombre, l)}) estos ríos y sistemas montañosos`, `Place these rivers and mountain ranges on the map (${tx(regionDe(r).nombre, l)})`, `Situa al mapa (${tx(regionDe(r).nombre, l)}) aquests rius i sistemes muntanyosos`)
-    : r.tipo === 'busca' ? s(l, `¿Dónde está ${nombre(r.objetivo, l)} en el mapa (${tx(regionDe(r).nombre, l)})?`, `Where is ${nombre(r.objetivo, l)} on the map (${tx(regionDe(r).nombre, l)})?`, `On és ${nombre(r.objetivo, l)} al mapa (${tx(regionDe(r).nombre, l)})?`)
-    : enunciado(r, l).replace(/ Toca el punto| Tap the point| Toca el punt/, '')
-  const respuesta = r.tipo === 'busca' ? explicacion(r, l) : textoRespuesta(r, l)
-  return { question: pregunta, correctAnswer: respuesta, wrongAnswers: [] }
+  if (r.tipo === 'etiqueta') return null
+  const mapa = tx(regionDe(r).nombre, l)
+  if (r.tipo === 'vertiente') {
+    const rios = r.rios.map(id => nombre(id, l)).join(', ')
+    return { question: s(l, `¿A qué vertiente pertenecen estos ríos: ${rios}?`, `Which drainage basin do these rivers belong to: ${rios}?`, `A quin vessant pertanyen aquests rius: ${rios}?`), correctAnswer: textoRespuesta(r, l), wrongAnswers: [] }
+  }
+  const e = elemento(r.objetivo), n = nombre(r.objetivo, l)
+  if (r.tipo === 'busca') return {
+    question: e.clase === 'rio'
+      ? s(l, `¿Dónde nace y dónde desemboca el río ${n}?`, `Where does the River ${n} rise, and what does it flow into?`, `On neix i on desemboca el riu ${n}?`)
+      : s(l, `Sitúa en el mapa (${mapa}): ${n}`, `Place on the map (${mapa}): ${n}`, `Situa al mapa (${mapa}): ${n}`),
+    correctAnswer: e.clase === 'rio' ? frase(e, l) : tx(pistaMonte(e), l), wrongAnswers: [],
+  }
+  return {
+    question: r.que === 'nace'
+      ? s(l, `¿Dónde nace el río ${n}?`, `Where does the River ${n} rise?`, `On neix el riu ${n}?`)
+      : s(l, `¿Dónde desemboca el río ${n}?`, `What does the River ${n} flow into?`, `On desemboca el riu ${n}?`),
+    correctAnswer: textoRespuesta(r, l), wrongAnswers: [],
+  }
 }

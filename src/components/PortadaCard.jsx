@@ -1,6 +1,7 @@
 // La portada de periódico de «Portadas históricas», en el juego y en el examen.
 // Los tamaños salen de lo ancha que sea la tarjeta (@container), no de la pantalla.
 import { useLang } from '../context/LangContext'
+import { fechaPortada, lugarPortada, categoriaPortada } from '../data/portadas'
 
 const CAT_STYLE = {
   política:   'bg-blue-500/20 text-blue-300 border-blue-500/30',
@@ -13,17 +14,17 @@ const CAT_STYLE = {
 }
 
 export default function PortadaCard({ p }) {
-  const { tr, lt } = useLang()
+  const { tr, lt, lang } = useLang()
   return (
     <div className="@container">
       <div className="bg-[#f5f0e3] rounded-2xl overflow-hidden shadow-2xl border border-[#c8b89a]" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
         <div className="h-3 @lg:h-4 bg-gray-900" />
         <div className="px-5 @lg:px-10 pt-3.5 @lg:pt-6 pb-3 @lg:pb-5 border-b-2 border-gray-800 text-center">
-          <p className="text-[10px] @lg:text-xs uppercase tracking-widest text-gray-500 mb-1">{p.lugar} · {p.mes}</p>
+          <p className="text-[10px] @lg:text-xs uppercase tracking-widest text-gray-500 mb-1">{lugarPortada(p, lang)} · {fechaPortada(p, lang)}</p>
           <h1 className="text-2xl @lg:text-4xl font-black uppercase tracking-wide text-gray-900 leading-tight">{p.periodico}</h1>
           <div className="flex items-center justify-between mt-2 @lg:mt-3 text-[9px] @lg:text-xs text-gray-400">
-            <span>{tr({ es: 'Edición especial', en: 'Special edition', ca: 'Edició especial' })}</span>
-            <span className={`font-bold uppercase px-2 py-0.5 rounded border ${CAT_STYLE[p.categoria] || 'bg-white/10 text-white/50 border-white/10'}`}>{p.categoria}</span>
+            <span>{tr({ es: 'Portada recreada', en: 'Recreated front page', ca: 'Portada recreada' })}</span>
+            <span className={`font-bold uppercase px-2 py-0.5 rounded border ${CAT_STYLE[p.categoria] || 'bg-white/10 text-white/50 border-white/10'}`}>{categoriaPortada(p, lang)}</span>
             <span>{tr({ es: 'Precio: 10 ctos.', en: 'Price: 10 cts.', ca: 'Preu: 10 cts.' })}</span>
           </div>
         </div>

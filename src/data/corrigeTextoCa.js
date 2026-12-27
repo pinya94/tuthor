@@ -228,7 +228,7 @@ export const TEXTOS = [
       ['però', 'pero', 'accent'],
       ['braços', 'brasos', 'essa'],
       ['perquè', 'perque', 'accent'],
-      ['plovia', 'ploia', 'hac'],
+      ['plovia', 'plobia', 'bv'],
     ],
   },
   {

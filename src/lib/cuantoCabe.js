@@ -6,13 +6,16 @@
 //   dificil  área total de ortoedro y cilindro, volumen de la esfera y área
 //            lateral del cono (con la generatriz)
 //
-// Con π se acepta lo mismo con 3,14 que con el π de la calculadora: la
-// respuesta vale si no se aleja del valor exacto más de 1 unidad o del 1 %
-// (lo que sea mayor), y se pide redondeada a las unidades.
+// Se pide con π ≈ 3,14 y redondeado a las unidades, y con ese π se calcula la
+// solución que se enseña. Con el π de la calculadora también vale: la respuesta
+// es buena si no se aleja más de 1 unidad o del 1 % (lo que sea mayor).
+import { sinPolvo } from './numeros'
 
 import { cuantos } from './numeros'
 
 export const NIVELES = { facil: {}, medio: {}, dificil: {} }
+
+const PI = 3.14
 
 const ent = (rand, a, b) => a + Math.floor(rand() * (b - a + 1))
 const elige = (rand, arr) => arr[Math.floor(rand() * arr.length)]
@@ -26,18 +29,18 @@ export function genRonda(nivel = 'facil', { rand = Math.random } = {}) {
   } else if (nivel === 'medio') {
     const tipo = elige(rand, ['ortoedro', 'cilindro', 'piramide', 'cono'])
     if (tipo === 'ortoedro') { const a = ent(rand, 3, 12), b = ent(rand, 2, 10), c = ent(rand, 2, 10); p = { cuerpo: tipo, m: { a, b, c }, magnitud: 'V', exacto: a * b * c } }
-    if (tipo === 'cilindro') { const r = ent(rand, 2, 8), h = ent(rand, 3, 15); p = { cuerpo: tipo, m: { r, h }, magnitud: 'V', exacto: Math.PI * r * r * h } }
+    if (tipo === 'cilindro') { const r = ent(rand, 2, 8), h = ent(rand, 3, 15); p = { cuerpo: tipo, m: { r, h }, magnitud: 'V', exacto: sinPolvo(PI * r * r * h) } }
     if (tipo === 'piramide') { const l = ent(rand, 2, 10) , h = 3 * ent(rand, 1, 5); p = { cuerpo: tipo, m: { l, h }, magnitud: 'V', exacto: (l * l * h) / 3 } }
-    if (tipo === 'cono') { const r = ent(rand, 2, 8), h = 3 * ent(rand, 1, 5); p = { cuerpo: tipo, m: { r, h }, magnitud: 'V', exacto: (Math.PI * r * r * h) / 3 } }
+    if (tipo === 'cono') { const r = ent(rand, 2, 8), h = 3 * ent(rand, 1, 5); p = { cuerpo: tipo, m: { r, h }, magnitud: 'V', exacto: sinPolvo((PI * r * r * h) / 3) } }
   } else {
     const tipo = elige(rand, ['ortoedroA', 'cilindroA', 'esfera', 'conoAL'])
     if (tipo === 'ortoedroA') { const a = ent(rand, 2, 12), b = ent(rand, 2, 10), c = ent(rand, 2, 10); p = { cuerpo: 'ortoedro', m: { a, b, c }, magnitud: 'A', exacto: 2 * (a * b + a * c + b * c) } }
-    if (tipo === 'cilindroA') { const r = ent(rand, 2, 8), h = ent(rand, 3, 15); p = { cuerpo: 'cilindro', m: { r, h }, magnitud: 'A', exacto: 2 * Math.PI * r * r + 2 * Math.PI * r * h } }
-    if (tipo === 'esfera') { const r = ent(rand, 2, 9); p = { cuerpo: 'esfera', m: { r }, magnitud: 'V', exacto: (4 / 3) * Math.PI * r ** 3 } }
+    if (tipo === 'cilindroA') { const r = ent(rand, 2, 8), h = ent(rand, 3, 15); p = { cuerpo: 'cilindro', m: { r, h }, magnitud: 'A', exacto: sinPolvo(2 * PI * r * r + 2 * PI * r * h) } }
+    if (tipo === 'esfera') { const r = ent(rand, 2, 9); p = { cuerpo: 'esfera', m: { r }, magnitud: 'V', exacto: sinPolvo((4 / 3) * PI * r ** 3) } }
     if (tipo === 'conoAL') {
       // Generatriz entera: ternas pitagóricas (r, h, g)
       const [r, h, g] = elige(rand, [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 6, 10], [4, 3, 5]])
-      p = { cuerpo: 'cono', m: { r, h, g }, magnitud: 'AL', exacto: Math.PI * r * g }
+      p = { cuerpo: 'cono', m: { r, h, g }, magnitud: 'AL', exacto: sinPolvo(PI * r * g) }
     }
   }
   return { id: `${nivel}:${p.cuerpo}:${p.magnitud}:${Object.values(p.m).join('-')}`, nivel, ...p }
@@ -95,9 +98,21 @@ export function explicacion(r, l) {
   }
 }
 
+// Sin el dibujo delante, las medidas van en la pregunta
+function medidas({ cuerpo, magnitud, m }, l) {
+  if (cuerpo === 'cubitos') return s(l, `Una caja tiene ${m.a} cubitos de largo, ${m.b} de ancho y ${m.c} de alto.`, `A box is ${m.a} cubes long, ${m.b} cubes wide and ${m.c} cubes high.`, `Una caixa té ${m.a} cubets de llarg, ${m.b} d’ample i ${m.c} d’alt.`)
+  if (cuerpo === 'ortoedro') return s(l, `Un ortoedro mide ${m.a} × ${m.b} × ${m.c} cm.`, `A cuboid measures ${m.a} × ${m.b} × ${m.c} cm.`, `Un ortoedre fa ${m.a} × ${m.b} × ${m.c} cm.`)
+  if (cuerpo === 'cilindro') return s(l, `Un cilindro tiene ${m.r} cm de radio y ${m.h} cm de altura.`, `A cylinder has a radius of ${m.r} cm and a height of ${m.h} cm.`, `Un cilindre té ${m.r} cm de radi i ${m.h} cm d’altura.`)
+  if (cuerpo === 'piramide') return s(l, `Una pirámide de base cuadrada tiene ${m.l} cm de lado y ${m.h} cm de altura.`, `A square-based pyramid has a side of ${m.l} cm and a height of ${m.h} cm.`, `Una piràmide de base quadrada té ${m.l} cm de costat i ${m.h} cm d’altura.`)
+  if (cuerpo === 'esfera') return s(l, `Una esfera tiene ${m.r} cm de radio.`, `A sphere has a radius of ${m.r} cm.`, `Una esfera té ${m.r} cm de radi.`)
+  return magnitud === 'AL'
+    ? s(l, `Un cono tiene ${m.r} cm de radio y ${m.g} cm de generatriz.`, `A cone has a radius of ${m.r} cm and a slant height of ${m.g} cm.`, `Un con té ${m.r} cm de radi i ${m.g} cm de generatriu.`)
+    : s(l, `Un cono tiene ${m.r} cm de radio y ${m.h} cm de altura.`, `A cone has a radius of ${m.r} cm and a height of ${m.h} cm.`, `Un con té ${m.r} cm de radi i ${m.h} cm d’altura.`)
+}
+
 export function schemaQuestion(r, l) {
   const bueno = Math.round(r.exacto)
   const malos = [...new Set([Math.round(r.exacto * 3), Math.round(r.exacto / 3) || bueno + 7, bueno * 2, bueno + 10])].filter(x => x !== bueno).slice(0, 3)
   const u = unidad(r)
-  return { question: enunciado(r, l), correctAnswer: `${bueno} ${u}`, wrongAnswers: malos.map(x => `${x} ${u}`) }
+  return { question: `${medidas(r, l)} ${enunciado(r, l)}`, correctAnswer: `${bueno} ${u}`, wrongAnswers: malos.map(x => `${x} ${u}`) }
 }
