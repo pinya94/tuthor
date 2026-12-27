@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
-import { NUM_JUEGOS, NUM_EXAMENES, masDe } from '../lib/cifras'
+import { masDe } from '../lib/cifras'
+import { cifrasTuthor } from '../lib/descubre'
 import { CHILD_CODE_LOGIN_ENABLED } from '../lib/childCode'
 import AuthModal from '../components/AuthModal'
 import SEOHead from '../components/SEOHead'
@@ -503,6 +504,8 @@ function ComoAyudar({ tr, localPath }) {
 
 export default function Landing() {
   const { tr, localPath, lang, switchLang } = useLang()
+  // Los de ese idioma: en inglés y catalán no están los que son solo en castellano.
+  const { juegos, examenes } = useMemo(() => cifrasTuthor(lang), [lang])
   const { user } = useAuth()
   const navigate = useNavigate()
   const [showAuth, setShowAuth] = useState(false)
@@ -548,9 +551,9 @@ export default function Landing() {
           ca: 'La mateixa classe, explicada de totes les maneres que calgui',
         })}
         description={tr({
-          es: `Plataforma educativa gratuita para Primaria, ESO y Bachillerato: ${NUM_JUEGOS} juegos y ${NUM_EXAMENES} exámenes, sin cuenta y sin plan de pago. Un equipo de profesores plantea cada concepto desde distintos puntos de vista.`,
-          en: `Free educational platform for primary and secondary school: ${NUM_JUEGOS} games and ${NUM_EXAMENES} quizzes, no account and no paid plan. A team of teachers frames each concept from different points of view.`,
-          ca: `Plataforma educativa gratuïta per a Primària, ESO i Batxillerat: ${NUM_JUEGOS} jocs i ${NUM_EXAMENES} exàmens, sense compte i sense pla de pagament. Un equip de professors planteja cada concepte des de diferents punts de vista.`,
+          es: `Plataforma educativa gratuita para Primaria, ESO y Bachillerato: ${juegos} juegos y ${examenes} exámenes, sin cuenta y sin plan de pago. Un equipo de profesores plantea cada concepto desde distintos puntos de vista.`,
+          en: `Free educational platform for primary and secondary school: ${juegos} games and ${examenes} quizzes, no account and no paid plan. A team of teachers frames each concept from different points of view.`,
+          ca: `Plataforma educativa gratuïta per a Primària, ESO i Batxillerat: ${juegos} jocs i ${examenes} exàmens, sense compte i sense pla de pagament. Un equip de professors planteja cada concepte des de diferents punts de vista.`,
         })}
       />
 
@@ -577,9 +580,9 @@ export default function Landing() {
             funciona" entera, justo debajo, y ahora se lee por elección. */}
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/65">
           {tr({
-            es: `${NUM_JUEGOS} juegos y más de ${masDe(NUM_EXAMENES)} exámenes escritos por profesores, todos gratis. Cuando un concepto no entra por un lado, se explica por otro.`,
-            en: `${NUM_JUEGOS} games and over ${masDe(NUM_EXAMENES)} quizzes written by teachers, all free. When a concept does not go in one way, it is explained another.`,
-            ca: `${NUM_JUEGOS} jocs i més de ${masDe(NUM_EXAMENES)} exàmens escrits per professors, tots gratis. Quan un concepte no entra per un costat, s'explica per un altre.`,
+            es: `${juegos} juegos y más de ${masDe(examenes)} exámenes escritos por profesores, todos gratis. Cuando un concepto no entra por un lado, se explica por otro.`,
+            en: `${juegos} games and over ${masDe(examenes)} quizzes written by teachers, all free. When a concept does not go in one way, it is explained another.`,
+            ca: `${juegos} jocs i més de ${masDe(examenes)} exàmens escrits per professors, tots gratis. Quan un concepte no entra per un costat, s'explica per un altre.`,
           })}
         </p>
 
@@ -880,9 +883,9 @@ export default function Landing() {
           </button>
           <p className="mt-4 text-sm text-white/50">
             {tr({
-              es: `${NUM_JUEGOS} juegos y ${NUM_EXAMENES} exámenes, todos gratis.`,
-              en: `${NUM_JUEGOS} games and ${NUM_EXAMENES} quizzes, all free.`,
-              ca: `${NUM_JUEGOS} jocs i ${NUM_EXAMENES} exàmens, tots gratis.`,
+              es: `${juegos} juegos y ${examenes} exámenes, todos gratis.`,
+              en: `${juegos} games and ${examenes} quizzes, all free.`,
+              ca: `${juegos} jocs i ${examenes} exàmens, tots gratis.`,
             })}
           </p>
 

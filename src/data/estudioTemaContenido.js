@@ -1969,7 +1969,7 @@ export const CONTENIDO_TEMA = {
       ],
       ca: [
         "Després de la Primera Guerra Mundial, el Tractat de Versalles (1919) va culpar Alemanya, li va treure territoris i li va imposar reparacions enormes. Els anys vint van ser de prosperitat als Estats Units, però recolzada en crèdits i especulació: l'octubre del 1929 la Borsa de Nova York es va enfonsar i va començar la Gran Depressió, amb bancs en fallida i milions d'aturats a tot el món. Roosevelt va respondre amb el New Deal, que va posar l'Estat a crear ocupació.",
-        "La crisi i la por a la revolució van ajudar que en diversos països caigués la democràcia. Mussolini va instaurar el feixisme a Itàlia (1922), Hitler va arribar al poder a Alemanya (1933) i a la URSS Stalin va imposar la seva dictadura. Aquests règims totalitaris tenien partit únic, culte al líder, propaganda i repressió. Hitler va trencar Versalles pas a pas —Renània, Àustria, els Sudets— davant la passivitat del Regne Unit i França, i la invasió de Polònia el setembre del 1939 va obrir la Segona Guerra Mundial.",
+        "La crisi i la por a la revolució van ajudar que en diversos països caigués la democràcia. Mussolini va instaurar el feixisme a Itàlia (1922), Hitler va arribar al poder a Alemanya (1933) i a l’URSS Stalin va imposar la seva dictadura. Aquests règims totalitaris tenien partit únic, culte al líder, propaganda i repressió. Hitler va trencar Versalles pas a pas —Renània, Àustria, els Sudets— davant la passivitat del Regne Unit i França, i la invasió de Polònia el setembre del 1939 va obrir la Segona Guerra Mundial.",
       ],
     },
     puntosClave: {

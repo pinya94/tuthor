@@ -18,6 +18,10 @@
 //   · EXÁMENES — las entradas vivas de lib/exams.js. Las `retired` quedan
 //     fuera: existen solo para etiquetar stats antiguas y no se pueden jugar,
 //     así que contarlas sería inflar el número.
+//
+// Esto es el total, en castellano. En inglés y catalán hay menos (los juegos y
+// exámenes que solo tienen sentido en castellano no se ofrecen): lo que lee el
+// visitante sale de cifrasTuthor(lang), en lib/descubre.js.
 
 import { GAMES as CATALOGO } from '../data/constants'
 import { EXAMS } from './exams'
