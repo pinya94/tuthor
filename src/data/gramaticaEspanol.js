@@ -4,151 +4,215 @@ function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
 
 const TODAS = [
   q('ge-01', 'primaria',
-    { es: '¿Cuál de estas palabras es un sustantivo?', en: '¿Cuál de estas palabras es un sustantivo?', ca: '¿Cuál de estas palabras es un sustantivo?' },
-    { es: ['correr', 'rápido', 'mesa', 'muy'], en: ['correr', 'rápido', 'mesa', 'muy'], ca: ['correr', 'rápido', 'mesa', 'muy'] },
+    { es: '¿Cuál de estas palabras es un sustantivo?', en: 'Which of these words is a noun?', ca: 'Quina d\'aquestes paraules és un substantiu?' },
+    { es: ['correr', 'feliz', 'mesa', 'muy'], en: ['correr', 'feliz', 'mesa', 'muy'], ca: ['correr', 'feliz', 'mesa', 'muy'] },
     2, '📚',
-    { es: 'Los sustantivos nombran personas, animales o cosas. "Mesa" es una cosa, por tanto es sustantivo.', en: 'Los sustantivos nombran personas, animales o cosas. "Mesa" es una cosa, por tanto es sustantivo.', ca: 'Los sustantivos nombran personas, animales o cosas. "Mesa" es una cosa, por tanto es sustantivo.' }
+    {
+      es: 'Los sustantivos nombran personas, animales, cosas, lugares o ideas. "Mesa" nombra una cosa: es un sustantivo.',
+      en: 'Nouns name people, animals, things, places or ideas. "Mesa" (table) names a thing, so it is a noun.',
+      ca: 'Els substantius anomenen persones, animals, coses, llocs o idees. "Mesa" anomena una cosa: és un substantiu.',
+    }
   ),
   q('ge-02', 'primaria',
-    { es: '¿Cuál de estas palabras es un adjetivo?', en: '¿Cuál de estas palabras es un adjetivo?', ca: '¿Cuál de estas palabras es un adjetivo?' },
+    { es: '¿Cuál de estas palabras es un adjetivo?', en: 'Which of these words is an adjective?', ca: 'Quina d\'aquestes paraules és un adjectiu?' },
     { es: ['saltar', 'grande', 'árbol', 'y'], en: ['saltar', 'grande', 'árbol', 'y'], ca: ['saltar', 'grande', 'árbol', 'y'] },
     1, '🎨',
-    { es: 'Los adjetivos califican o determinan al sustantivo. "Grande" describe cómo es algo.', en: 'Los adjetivos califican o determinan al sustantivo. "Grande" describe cómo es algo.', ca: 'Los adjetivos califican o determinan al sustantivo. "Grande" describe cómo es algo.' }
+    {
+      es: 'Los adjetivos dicen cómo es alguien o algo: "una casa grande". "Saltar" es un verbo, "árbol" un sustantivo e "y" una conjunción.',
+      en: 'Adjectives say what someone or something is like: "una casa grande" (a big house). "Saltar" is a verb, "árbol" a noun and "y" a conjunction.',
+      ca: 'Els adjectius diuen com és algú o alguna cosa: "una casa grande". "Saltar" és un verb, "árbol" un substantiu i "y" una conjunció.',
+    }
   ),
   q('ge-03', 'primaria',
-    { es: '¿Cuál es el plural de "pez"?', en: '¿Cuál es el plural de "pez"?', ca: '¿Cuál es el plural de "pez"?' },
+    { es: '¿Cuál es el plural de "pez"?', en: 'What is the plural of "pez" (fish)?', ca: 'Quin és el plural de "pez"?' },
     { es: ['pezs', 'peces', 'pezas', 'pezos'], en: ['pezs', 'peces', 'pezas', 'pezos'], ca: ['pezs', 'peces', 'pezas', 'pezos'] },
     1, '🐟',
-    { es: 'Las palabras terminadas en "-z" forman el plural cambiando la z por c y añadiendo -es: pez → peces.', en: 'Las palabras terminadas en "-z" forman el plural cambiando la z por c y añadiendo -es: pez → peces.', ca: 'Las palabras terminadas en "-z" forman el plural cambiando la z por c y añadiendo -es: pez → peces.' }
+    {
+      es: 'Las palabras acabadas en -z cambian la z por c y añaden -es: pez → peces, luz → luces, feliz → felices.',
+      en: 'Words ending in -z change the z to c and add -es: pez → peces, luz → luces, feliz → felices.',
+      ca: 'Les paraules acabades en -z canvien la z per c i afegeixen -es: pez → peces, luz → luces, feliz → felices.',
+    }
   ),
   q('ge-04', 'primaria',
-    { es: '¿Qué tipo de oración es "¿Tienes hambre?"?', en: '¿Qué tipo de oración es "¿Tienes hambre?"?', ca: '¿Qué tipo de oración es "¿Tienes hambre?"?' },
-    { es: ['Exclamativa', 'Enunciativa', 'Interrogativa', 'Imperativa'], en: ['Exclamativa', 'Enunciativa', 'Interrogativa', 'Imperativa'], ca: ['Exclamativa', 'Enunciativa', 'Interrogativa', 'Imperativa'] },
+    { es: '¿Qué tipo de oración es "¿Tienes hambre?"?', en: 'What kind of sentence is "¿Tienes hambre?"?', ca: 'Quin tipus d\'oració és "¿Tienes hambre?"?' },
+    { es: ['Exclamativa', 'Enunciativa', 'Interrogativa', 'Imperativa'], en: ['Exclamative', 'Declarative', 'Interrogative', 'Imperative'], ca: ['Exclamativa', 'Enunciativa', 'Interrogativa', 'Imperativa'] },
     2, '❓',
-    { es: 'Las oraciones interrogativas hacen una pregunta. Se escriben entre signos de interrogación: ¿ ?', en: 'Las oraciones interrogativas hacen una pregunta. Se escriben entre signos de interrogación: ¿ ?', ca: 'Las oraciones interrogativas hacen una pregunta. Se escriben entre signos de interrogación: ¿ ?' }
+    {
+      es: 'Es interrogativa: hace una pregunta. En español se escribe entre dos signos, uno al principio y otro al final: ¿ ?',
+      en: 'Interrogative: it asks a question (Are you hungry?). In Spanish it goes between two marks, one at the start and one at the end: ¿ ?',
+      ca: 'És interrogativa: fa una pregunta. En castellà s\'escriu entre dos signes, un al principi i un altre al final: ¿ ?',
+    }
   ),
   q('ge-05', 'primaria',
-    { es: '¿Cuál de estas palabras lleva tilde?', en: '¿Cuál de estas palabras lleva tilde?', ca: '¿Cuál de estas palabras lleva tilde?' },
-    { es: ['cafe', 'mesa', 'árbol', 'libro'], en: ['cafe', 'mesa', 'árbol', 'libro'], ca: ['cafe', 'mesa', 'árbol', 'libro'] },
+    { es: '¿A cuál de estas palabras le falta la tilde?', en: 'Which of these words is missing its written accent?', ca: 'A quina d\'aquestes paraules li falta l\'accent?' },
+    { es: ['mesa', 'libro', 'arbol', 'reloj'], en: ['mesa', 'libro', 'arbol', 'reloj'], ca: ['mesa', 'libro', 'arbol', 'reloj'] },
     2, '´',
-    { es: '"Árbol" es una palabra esdrújula (acento en la antepenúltima sílaba: ÁR-bol) y siempre lleva tilde.', en: '"Árbol" es una palabra esdrújula (acento en la antepenúltima sílaba: ÁR-bol) y siempre lleva tilde.', ca: '"Árbol" es una palabra esdrújula (acento en la antepenúltima sílaba: ÁR-bol) y siempre lleva tilde.' }
+    {
+      es: 'A "árbol": la sílaba fuerte es la penúltima (ÁR-bol) y acaba en l. Las palabras llanas llevan tilde cuando no acaban en vocal, n ni s. "Mesa" y "libro" acaban en vocal, y "reloj" es aguda acabada en j: sin tilde.',
+      en: 'It should be "árbol": the stress falls on the second-to-last syllable (ÁR-bol) and it ends in l. Words stressed there take an accent unless they end in a vowel, n or s. "Mesa" and "libro" end in a vowel, and "reloj" is stressed on the last syllable but ends in j: no accent.',
+      ca: 'A "árbol": la síl·laba forta és la penúltima (ÁR-bol) i acaba en l. En castellà, les paraules planes porten accent quan no acaben en vocal, n ni s. "Mesa" i "libro" acaben en vocal, i "reloj" és aguda acabada en j: sense accent.',
+    }
   ),
   q('ge-06', 'primaria',
-    { es: '¿Cuál de estas palabras está bien escrita?', en: '¿Cuál de estas palabras está bien escrita?', ca: '¿Cuál de estas palabras está bien escrita?' },
+    { es: '¿Cuál de estas palabras está bien escrita?', en: 'Which of these words is spelled correctly?', ca: 'Quina d\'aquestes paraules està ben escrita?' },
     { es: ['vever', 'beber', 'bever', 'veber'], en: ['vever', 'beber', 'bever', 'veber'], ca: ['vever', 'beber', 'bever', 'veber'] },
     1, '✍️',
-    { es: '"Beber" se escribe con b. Las palabras que empiezan por "bi-", "bu-", "be-" suelen escribirse con b.', en: '"Beber" se escribe con b. Las palabras que empiezan por "bi-", "bu-", "be-" suelen escribirse con b.', ca: '"Beber" se escribe con b. Las palabras que empiezan por "bi-", "bu-", "be-" suelen escribirse con b.' }
+    {
+      es: '"Beber" lleva b las dos veces, igual que su familia: bebida, bebedor, beberé. No la confundas con "vivir", que lleva v las dos veces.',
+      en: '"Beber" (to drink) has b both times, like the rest of its family: bebida, bebedor, beberé. Do not mix it up with "vivir" (to live), which has v both times.',
+      ca: '"Beber" porta b totes dues vegades, com la seva família: bebida, bebedor, beberé. No la confonguis amb "vivir", que porta v totes dues vegades.',
+    }
   ),
   q('ge-07', 'primaria',
-    { es: '¿Qué es el sujeto de una oración?', en: '¿Qué es el sujeto de una oración?', ca: '¿Qué es el sujeto de una oración?' },
+    { es: '¿Qué es el sujeto de una oración?', en: 'What is the subject of a sentence?', ca: 'Què és el subjecte d\'una oració?' },
     {
-      es: ['Lo que hace el verbo', 'De quién o de qué se habla', 'El final de la oración', 'El adjetivo principal'],
-      en: ['Lo que hace el verbo', 'De quién o de qué se habla', 'El final de la oración', 'El adjetivo principal'],
-      ca: ['Lo que hace el verbo', 'De quién o de qué se habla', 'El final de la oración', 'El adjetivo principal'],
+      es: ['La palabra que dice la acción', 'De quién o de qué se habla', 'El final de la oración', 'El adjetivo principal'],
+      en: ['The word that says the action', 'Who or what the sentence is about', 'The end of the sentence', 'The main adjective'],
+      ca: ['La paraula que diu l\'acció', 'De qui o de què es parla', 'El final de l\'oració', 'L\'adjectiu principal'],
     },
     1, '🔍',
-    { es: 'El sujeto es de quién o de qué habla la oración. En "María corre", el sujeto es "María".', en: 'El sujeto es de quién o de qué habla la oración. En "María corre", el sujeto es "María".', ca: 'El sujeto es de quién o de qué habla la oración. En "María corre", el sujeto es "María".' }
+    {
+      es: 'En "María corre", el sujeto es "María". Para encontrarlo, cambia de singular a plural: "María y Ana corren". La parte que obliga a cambiar el verbo es el sujeto.',
+      en: 'In "María corre" (María runs), the subject is "María". To find it, change singular to plural: "María y Ana corren". The part that forces the verb to change is the subject.',
+      ca: 'A "María corre", el subjecte és "María". Per trobar-lo, canvia de singular a plural: "María y Ana corren". La part que obliga a canviar el verb és el subjecte.',
+    }
   ),
   q('ge-08', 'primaria',
-    { es: 'En "Los niños juegan en el parque", ¿cuál es el verbo?', en: 'En "Los niños juegan en el parque", ¿cuál es el verbo?', ca: 'En "Los niños juegan en el parque", ¿cuál es el verbo?' },
+    { es: 'En "Los niños juegan en el parque", ¿cuál es el verbo?', en: 'In "Los niños juegan en el parque", which word is the verb?', ca: 'A "Los niños juegan en el parque", quin és el verb?' },
     { es: ['niños', 'parque', 'juegan', 'los'], en: ['niños', 'parque', 'juegan', 'los'], ca: ['niños', 'parque', 'juegan', 'los'] },
     2, '⚽',
-    { es: '"Juegan" es el verbo: expresa la acción que realiza el sujeto "los niños".', en: '"Juegan" es el verbo: expresa la acción que realiza el sujeto "los niños".', ca: '"Juegan" es el verbo: expresa la acción que realiza el sujeto "los niños".' }
+    {
+      es: '"Juegan" es el verbo: dice la acción que hacen "los niños". Además es la única palabra que cambia con el tiempo: jugaban, jugarán.',
+      en: '"Juegan" (play) is the verb: it says what "los niños" do. It is also the only word that changes with time: jugaban, jugarán.',
+      ca: '"Juegan" és el verb: diu l\'acció que fan "los niños". A més, és l\'única paraula que canvia amb el temps: jugaban, jugarán.',
+    }
   ),
   q('ge-09', 'eso',
-    { es: '¿Qué tipo de palabra es "rápidamente"?', en: '¿Qué tipo de palabra es "rápidamente"?', ca: '¿Qué tipo de palabra es "rápidamente"?' },
-    { es: ['Adjetivo', 'Verbo', 'Adverbio', 'Sustantivo'], en: ['Adjetivo', 'Verbo', 'Adverbio', 'Sustantivo'], ca: ['Adjetivo', 'Verbo', 'Adverbio', 'Sustantivo'] },
-    2, '💨',
-    { es: '"Rápidamente" es un adverbio de modo. Los adverbios modifican al verbo, al adjetivo o a otro adverbio. Muchos se forman añadiendo -mente a un adjetivo.', en: '"Rápidamente" es un adverbio de modo. Los adverbios modifican al verbo, al adjetivo o a otro adverbio. Muchos se forman añadiendo -mente a un adjetivo.', ca: '"Rápidamente" es un adverbio de modo. Los adverbios modifican al verbo, al adjetivo o a otro adverbio. Muchos se forman añadiendo -mente a un adjetivo.' }
+    { es: 'En "Llegaron bastante cansadas", ¿qué clase de palabra es "bastante"?', en: 'In "Llegaron bastante cansadas", what word class is "bastante"?', ca: 'A "Llegaron bastante cansadas", quina classe de paraula és "bastante"?' },
+    { es: ['Adjetivo', 'Determinante', 'Adverbio', 'Pronombre'], en: ['Adjective', 'Determiner', 'Adverb', 'Pronoun'], ca: ['Adjectiu', 'Determinant', 'Adverbi', 'Pronom'] },
+    2, '🎒',
+    {
+      es: 'Es un adverbio de cantidad: acompaña al adjetivo "cansadas" y no cambia aunque la frase sea femenina y plural. En "bastantes sillas" sí cambia, porque ahí acompaña a un sustantivo y es un determinante.',
+      en: 'It is an adverb of quantity: it goes with the adjective "cansadas" (tired) and does not change even though the sentence is feminine plural. In "bastantes sillas" (quite a few chairs) it does change, because there it goes with a noun and is a determiner.',
+      ca: 'És un adverbi de quantitat: acompanya l\'adjectiu "cansadas" i no canvia encara que la frase sigui femenina i plural. A "bastantes sillas" sí que canvia, perquè allà acompanya un substantiu i és un determinant.',
+    }
   ),
   q('ge-10', 'eso',
-    { es: '¿Cuál de estas oraciones tiene un complemento directo?', en: '¿Cuál de estas oraciones tiene un complemento directo?', ca: '¿Cuál de estas oraciones tiene un complemento directo?' },
+    { es: '¿Cuál de estas oraciones tiene un complemento directo?', en: 'Which of these sentences has a direct object?', ca: 'Quina d\'aquestes oracions té un complement directe?' },
     {
       es: ['Llueve mucho', 'María trabaja en Madrid', 'Pedro compró un libro', 'El niño duerme'],
       en: ['Llueve mucho', 'María trabaja en Madrid', 'Pedro compró un libro', 'El niño duerme'],
       ca: ['Llueve mucho', 'María trabaja en Madrid', 'Pedro compró un libro', 'El niño duerme'],
     },
     2, '📖',
-    { es: 'El CD es el elemento que recibe directamente la acción del verbo. En "Pedro compró un libro", "un libro" es el CD (¿qué compró? → un libro).', en: 'El CD es el elemento que recibe directamente la acción del verbo. En "Pedro compró un libro", "un libro" es el CD (¿qué compró? → un libro).', ca: 'El CD es el elemento que recibe directamente la acción del verbo. En "Pedro compró un libro", "un libro" es el CD (¿qué compró? → un libro).' }
+    {
+      es: 'El complemento directo (CD) se puede cambiar por lo, la, los o las: "Pedro compró un libro" → "Pedro lo compró". En las otras tres no hay nada que cambiar así: "en Madrid" dice dónde y "mucho" dice cuánto.',
+      en: 'The direct object can be replaced by lo, la, los or las: "Pedro compró un libro" → "Pedro lo compró". In the other three there is nothing to replace that way: "en Madrid" says where and "mucho" says how much.',
+      ca: 'El complement directe (CD) es pot canviar per lo, la, los o las: "Pedro compró un libro" → "Pedro lo compró". A les altres tres no hi ha res per canviar així: "en Madrid" diu on i "mucho" diu quant.',
+    }
   ),
   q('ge-11', 'eso',
-    { es: '¿Qué tipo de oración es "El examen fue aprobado por todos"?', en: '¿Qué tipo de oración es "El examen fue aprobado por todos"?', ca: '¿Qué tipo de oración es "El examen fue aprobado por todos"?' },
-    { es: ['Activa', 'Pasiva', 'Imperativa', 'Negativa'], en: ['Activa', 'Pasiva', 'Imperativa', 'Negativa'], ca: ['Activa', 'Pasiva', 'Imperativa', 'Negativa'] },
+    { es: '¿Qué tipo de oración es "El examen fue aprobado por todos"?', en: 'What kind of sentence is "El examen fue aprobado por todos"?', ca: 'Quin tipus d\'oració és "El examen fue aprobado por todos"?' },
+    { es: ['Activa', 'Pasiva', 'Imperativa', 'Negativa'], en: ['Active', 'Passive', 'Imperative', 'Negative'], ca: ['Activa', 'Passiva', 'Imperativa', 'Negativa'] },
     1, '🔄',
-    { es: 'Es una oración pasiva: el sujeto gramatical ("el examen") recibe la acción en lugar de realizarla. La pasiva se forma con "ser" + participio.', en: 'Es una oración pasiva: el sujeto gramatical ("el examen") recibe la acción en lugar de realizarla. La pasiva se forma con "ser" + participio.', ca: 'Es una oración pasiva: el sujeto gramatical ("el examen") recibe la acción en lugar de realizarla. La pasiva se forma con "ser" + participio.' }
+    {
+      es: 'Es pasiva: el sujeto ("el examen") recibe la acción en lugar de hacerla. Se forma con "ser" + participio (fue aprobado), y quien hace la acción va detrás con "por": "por todos".',
+      en: 'Passive: the subject ("el examen") receives the action instead of doing it. It is formed with "ser" + past participle (fue aprobado), and whoever does the action comes after "por": "por todos".',
+      ca: 'És passiva: el subjecte ("el examen") rep l\'acció en comptes de fer-la. Es forma amb "ser" + participi (fue aprobado), i qui fa l\'acció va darrere amb "por": "por todos".',
+    }
   ),
   q('ge-12', 'eso',
-    { es: '¿Cuál de estas palabras es un pronombre personal?', en: '¿Cuál de estas palabras es un pronombre personal?', ca: '¿Cuál de estas palabras es un pronombre personal?' },
+    { es: '¿Cuál de estas palabras es un pronombre personal?', en: 'Which of these words is a personal pronoun?', ca: 'Quina d\'aquestes paraules és un pronom personal?' },
     { es: ['este', 'ella', 'aquel', 'mío'], en: ['este', 'ella', 'aquel', 'mío'], ca: ['este', 'ella', 'aquel', 'mío'] },
     1, '👤',
-    { es: '"Ella" es un pronombre personal de 3ª persona del singular. Los pronombres personales son: yo, tú, él, ella, nosotros, vosotros, ellos, ellas.', en: '"Ella" es un pronombre personal de 3ª persona del singular. Los pronombres personales son: yo, tú, él, ella, nosotros, vosotros, ellos, ellas.', ca: '"Ella" es un pronombre personal de 3ª persona del singular. Los pronombres personales son: yo, tú, él, ella, nosotros, vosotros, ellos, ellas.' }
+    {
+      es: '"Ella" es un pronombre personal de tercera persona. Los que hacen de sujeto son yo, tú, él, ella, usted, nosotros, vosotros, ellos, ellas y ustedes. "Este" y "aquel" son demostrativos, y "mío", posesivo.',
+      en: '"Ella" (she) is a third-person personal pronoun. The ones used as subjects are yo, tú, él, ella, usted, nosotros, vosotros, ellos, ellas and ustedes. "Este" and "aquel" are demonstratives, and "mío" is possessive.',
+      ca: '"Ella" és un pronom personal de tercera persona. Els que fan de subjecte són yo, tú, él, ella, usted, nosotros, vosotros, ellos, ellas i ustedes. "Este" i "aquel" són demostratius, i "mío", possessiu.',
+    }
   ),
   q('ge-13', 'eso',
-    { es: '¿En qué caso se usa "hay" (haber) y no "ay" ni "ahí"?', en: '¿En qué caso se usa "hay" (haber) y no "ay" ni "ahí"?', ca: '¿En qué caso se usa "hay" (haber) y no "ay" ni "ahí"?' },
+    { es: '¿En qué frase se escribe "hay", y no "ahí" ni "ay"?', en: 'In which sentence do you write "hay", not "ahí" or "ay"?', ca: 'En quina frase s\'escriu "hay", i no "ahí" ni "ay"?' },
     {
-      es: ['Para indicar un lugar: "___ está el libro"', 'Como verbo existencial: "___ mucha gente"', 'Como interjección de dolor: "___!"', 'Para señalar: "mira ___ arriba"'],
-      en: ['Para indicar un lugar: "___ está el libro"', 'Como verbo existencial: "___ mucha gente"', 'Como interjección de dolor: "___!"', 'Para señalar: "mira ___ arriba"'],
-      ca: ['Para indicar un lugar: "___ está el libro"', 'Como verbo existencial: "___ mucha gente"', 'Como interjección de dolor: "___!"', 'Para señalar: "mira ___ arriba"'],
+      es: ['"___ está el libro"', '"___ mucha gente en la plaza"', '"¡___, me he pinchado!"', '"Deja la mochila ___"'],
+      en: ['"___ está el libro"', '"___ mucha gente en la plaza"', '"¡___, me he pinchado!"', '"Deja la mochila ___"'],
+      ca: ['"___ está el libro"', '"___ mucha gente en la plaza"', '"¡___, me he pinchado!"', '"Deja la mochila ___"'],
     },
     1, '📍',
-    { es: '"Hay" = verbo haber (existencia): "hay mucha gente". "Ahí" = lugar. "Ay" = interjección de dolor.', en: '"Hay" = verbo haber (existencia): "hay mucha gente". "Ahí" = lugar. "Ay" = interjección de dolor.', ca: '"Hay" = verbo haber (existencia): "hay mucha gente". "Ahí" = lugar. "Ay" = interjección de dolor.' }
+    {
+      es: '"Hay" es del verbo haber y dice que algo existe o está: "hay mucha gente". "Ahí" señala un lugar: "ahí está el libro", "déjala ahí". "¡Ay!" es la queja.',
+      en: '"Hay" comes from the verb haber and means "there is" or "there are": "hay mucha gente". "Ahí" points to a place: "ahí está el libro" (there is the book). "¡Ay!" is what you say when something hurts.',
+      ca: '"Hay" és del verb haber i diu que alguna cosa existeix o hi és: "hay mucha gente". "Ahí" assenyala un lloc: "ahí está el libro". "¡Ay!" és la queixa.',
+    }
   ),
   q('ge-14', 'eso',
-    { es: '¿Cuántas sílabas tiene la palabra "murciélago"?', en: '¿Cuántas sílabas tiene la palabra "murciélago"?', ca: '¿Cuántas sílabas tiene la palabra "murciélago"?' },
+    { es: '¿Cuántas sílabas tiene la palabra "murciélago"?', en: 'How many syllables does "murciélago" (bat) have?', ca: 'Quantes síl·labes té la paraula "murciélago"?' },
     { es: ['3', '4', '5', '6'], en: ['3', '4', '5', '6'], ca: ['3', '4', '5', '6'] },
-    2, '🦇',
-    { es: 'Mur-cié-la-go → 4 sílabas. Es una palabra esdrújula (acento en la antepenúltima sílaba).', en: 'Mur-cié-la-go → 4 sílabas. Es una palabra esdrújula (acento en la antepenúltima sílaba).', ca: 'Mur-cié-la-go → 4 sílabas. Es una palabra esdrújula (acento en la antepenúltima sílaba).' }
+    1, '🦇',
+    {
+      es: 'Mur-cié-la-go: cuatro sílabas. "Ié" va junto porque es un diptongo. Es esdrújula (la fuerza cae en "cié"), por eso lleva tilde.',
+      en: 'Mur-cié-la-go: four syllables. "Ié" stays together because it is a diphthong. The stress falls on "cié", third from the end, so it takes an accent.',
+      ca: 'Mur-cié-la-go: quatre síl·labes. "Ié" va junt perquè és un diftong. És esdrúixola (la força cau a "cié"), per això porta accent.',
+    }
   ),
   q('ge-15', 'eso',
-    { es: '¿Qué función sintáctica tiene "a su hermano" en "Llamé a su hermano"?', en: '¿Qué función sintáctica tiene "a su hermano" en "Llamé a su hermano"?', ca: '¿Qué función sintáctica tiene "a su hermano" en "Llamé a su hermano"?' },
-    {
-      es: ['Complemento directo', 'Complemento indirecto', 'Complemento circunstancial', 'Sujeto'],
-      en: ['Complemento directo', 'Complemento indirecto', 'Complemento circunstancial', 'Sujeto'],
-      ca: ['Complemento directo', 'Complemento indirecto', 'Complemento circunstancial', 'Sujeto'],
-    },
+    { es: '¿Qué función tiene "a su hermano" en "Llamé a su hermano"?', en: 'What is the function of "a su hermano" in "Llamé a su hermano"?', ca: 'Quina funció fa "a su hermano" a "Llamé a su hermano"?' },
+    { es: ['Complemento directo', 'Complemento indirecto', 'Complemento circunstancial', 'Sujeto'], en: ['Direct object', 'Indirect object', 'Adverbial', 'Subject'], ca: ['Complement directe', 'Complement indirecte', 'Complement circumstancial', 'Subjecte'] },
     0, '📞',
-    { es: 'Aunque lleva "a", "a su hermano" es CD porque sustituye por "lo": "Lo llamé". Si fuera CI, la sustitución sería "le".', en: 'Aunque lleva "a", "a su hermano" es CD porque sustituye por "lo": "Lo llamé". Si fuera CI, la sustitución sería "le".', ca: 'Aunque lleva "a", "a su hermano" es CD porque sustituye por "lo": "Lo llamé". Si fuera CI, la sustitución sería "le".' }
+    {
+      es: 'Es complemento directo: se cambia por "lo" ("lo llamé"). Lleva "a" porque es una persona, y eso confunde: "a" no siempre es complemento indirecto.',
+      en: 'It is a direct object: it can be replaced by "lo" ("lo llamé"). It has "a" because it is a person, and that is the trap: "a" does not always mean an indirect object.',
+      ca: 'És complement directe: es canvia per "lo" ("lo llamé"). Porta "a" perquè és una persona, i això confon: "a" no sempre és complement indirecte.',
+    }
   ),
   q('ge-16', 'eso',
-    { es: '¿Cuál de estas oraciones usa correctamente "sino" (en lugar de "si no")?', en: '¿Cuál de estas oraciones usa correctamente "sino" (en lugar de "si no")?', ca: '¿Cuál de estas oraciones usa correctamente "sino" (en lugar de "si no")?' },
+    { es: '¿Cuál de estas oraciones usa bien "sino"?', en: 'Which of these sentences uses "sino" correctly?', ca: 'Quina d\'aquestes oracions fa servir bé "sino"?' },
     {
       es: ['"No es tonto, sino listo"', '"Sino vienes, me voy"', '"Sino llueve, salimos"', '"Sino quieres, no pasa nada"'],
       en: ['"No es tonto, sino listo"', '"Sino vienes, me voy"', '"Sino llueve, salimos"', '"Sino quieres, no pasa nada"'],
       ca: ['"No es tonto, sino listo"', '"Sino vienes, me voy"', '"Sino llueve, salimos"', '"Sino quieres, no pasa nada"'],
     },
     0, '✅',
-    { es: '"Sino" (conjunción adversativa) une dos elementos contrapuestos: "No es A, sino B". "Si no" (condicional negado) introduce una condición: "Si no llueve, salimos".', en: '"Sino" (conjunción adversativa) une dos elementos contrapuestos: "No es A, sino B". "Si no" (condicional negado) introduce una condición: "Si no llueve, salimos".', ca: '"Sino" (conjunción adversativa) une dos elementos contrapuestos: "No es A, sino B". "Si no" (condicional negado) introduce una condición: "Si no llueve, salimos".' }
+    {
+      es: '"Sino" corrige lo anterior: "no es A, sino B". En las otras tres hay una condición y va separado: "si no vienes", "si no llueve", "si no quieres".',
+      en: '"Sino" corrects what came before: "no es A, sino B" (not A but B). The other three are conditions (if … not) and need two words: "si no vienes", "si no llueve", "si no quieres".',
+      ca: '"Sino" corregeix el que s\'ha dit abans: "no es A, sino B". A les altres tres hi ha una condició i va separat: "si no vienes", "si no llueve", "si no quieres".',
+    }
   ),
 
   q('ge-17', 'primaria',
     { es: "¿Qué clase de palabra es \"rápidamente\"?", en: "What word class is \"rápidamente\"?", ca: "Quina classe de paraula és \"rápidamente\"?" },
-    { es: ["Adjetivo","Adverbio","Sustantivo","Verbo"], en: ["Adjetivo","Adverbio","Sustantivo","Verbo"], ca: ["Adjetivo","Adverbio","Sustantivo","Verbo"] },
+    { es: ['Adjetivo', 'Adverbio', 'Sustantivo', 'Verbo'], en: ['Adjective', 'Adverb', 'Noun', 'Verb'], ca: ['Adjectiu', 'Adverbi', 'Substantiu', 'Verb'] },
     1, '🏃',
-    { es: "Acaba en -mente y dice cómo se hace algo: es un adverbio de modo. Además es invariable.", en: "Acaba en -mente y dice cómo se hace algo: es un adverbio de modo.", ca: "Acaba en -mente y dice cómo se hace algo: es un adverbio de modo." }),
+    { es: "Acaba en -mente y dice cómo se hace algo: es un adverbio de modo. Además es invariable.", en: 'It ends in -mente and says how something is done: it is an adverb of manner. It never changes form.', ca: 'Acaba en -mente i diu com es fa alguna cosa: és un adverbi de manera. A més, és invariable.' }),
 
   q('ge-18', 'primaria',
     { es: "En \"el gato duerme\", ¿cuál es el verbo?", en: "In \"el gato duerme\", which is the verb?", ca: "A \"el gato duerme\", quin és el verb?" },
-    { es: ["el","gato","duerme","ninguno"], en: ["el","gato","duerme","ninguno"], ca: ["el","gato","duerme","ninguno"] },
+    { es: ['el', 'gato', 'duerme', 'ninguno'], en: ['el', 'gato', 'duerme', 'none of them'], ca: ['el', 'gato', 'duerme', 'cap'] },
     2, '😴',
-    { es: "\"Duerme\" expresa la acción: es el verbo y el núcleo del predicado.", en: "\"Duerme\" expresa la acción: es el verbo y el núcleo del predicado.", ca: "\"Duerme\" expresa la acción: es el verbo y el núcleo del predicado." }),
+    { es: "\"Duerme\" expresa la acción: es el verbo y el núcleo del predicado.", en: '"Duerme" (sleeps) expresses the action: it is the verb and the head of the predicate.', ca: '"Duerme" expressa l\'acció: és el verb i el nucli del predicat.' }),
 
   q('ge-19', 'primaria',
     { es: "¿Cuántas clases de palabras hay en \"la casa grande\"?", en: "How many word classes are in \"la casa grande\"?", ca: "Quantes classes de paraules hi ha a \"la casa grande\"?" },
-    { es: ["Una","Dos","Tres","Cuatro"], en: ["Una","Dos","Tres","Cuatro"], ca: ["Una","Dos","Tres","Cuatro"] },
+    { es: ['Una', 'Dos', 'Tres', 'Cuatro'], en: ['One', 'Two', 'Three', 'Four'], ca: ['Una', 'Dues', 'Tres', 'Quatre'] },
     2, '🏠',
-    { es: "Tres: determinante (\"la\"), sustantivo (\"casa\") y adjetivo (\"grande\").", en: "Tres: determinante (\"la\"), sustantivo (\"casa\") y adjetivo (\"grande\").", ca: "Tres: determinante (\"la\"), sustantivo (\"casa\") y adjetivo (\"grande\")." }),
+    { es: "Tres: determinante (\"la\"), sustantivo (\"casa\") y adjetivo (\"grande\").", en: 'Three: determiner ("la"), noun ("casa") and adjective ("grande").', ca: 'Tres: determinant ("la"), substantiu ("casa") i adjectiu ("grande").' }),
 
   q('ge-20', 'primaria',
     { es: "¿Qué palabra es una preposición?", en: "Which word is a preposition?", ca: "Quina paraula és una preposició?" },
     { es: ["con","corre","perro","bonito"], en: ["con","corre","perro","bonito"], ca: ["con","corre","perro","bonito"] },
     0, '🔗',
-    { es: "\"Con\" relaciona palabras dentro de la oración. La lista clásica empieza: a, ante, bajo, cabe, con, contra…", en: "\"Con\" relaciona palabras dentro de la oración.", ca: "\"Con\" relaciona palabras dentro de la oración." }),
+    {
+      es: '"Con" relaciona palabras dentro de la oración: "café con leche". Otras preposiciones: a, ante, bajo, contra, de, desde, en, entre…',
+      en: '"Con" (with) links words inside the sentence: "café con leche". Other prepositions: a, ante, bajo, contra, de, desde, en, entre…',
+      ca: '"Con" relaciona paraules dins de l\'oració: "café con leche". Altres preposicions: a, ante, bajo, contra, de, desde, en, entre…',
+    }),
 
   q('ge-21', 'primaria',
     { es: "En \"ellos cantan\", ¿qué es \"ellos\"?", en: "In \"ellos cantan\", what is \"ellos\"?", ca: "A \"ellos cantan\", què és \"ellos\"?" },
-    { es: ["Un verbo","Un pronombre personal","Un adverbio","Una preposición"], en: ["Un verbo","Un pronombre personal","Un adverbio","Una preposición"], ca: ["Un verbo","Un pronombre personal","Un adverbio","Una preposición"] },
+    { es: ['Un verbo', 'Un pronombre personal', 'Un adverbio', 'Una preposición'], en: ['A verb', 'A personal pronoun', 'An adverb', 'A preposition'], ca: ['Un verb', 'Un pronom personal', 'Un adverbi', 'Una preposició'] },
     1, '👥',
-    { es: "\"Ellos\" sustituye a un sustantivo (los nombres de quienes cantan): es un pronombre personal.", en: "\"Ellos\" sustituye a un sustantivo: es un pronombre personal.", ca: "\"Ellos\" sustituye a un sustantivo: es un pronombre personal." }),
+    { es: "\"Ellos\" sustituye a un sustantivo (los nombres de quienes cantan): es un pronombre personal.", en: '"Ellos" (they) stands in for a noun, the names of those who sing: it is a personal pronoun.', ca: '"Ellos" substitueix un substantiu, els noms dels qui canten: és un pronom personal.' }),
   q('ge-30', 'primaria',
     { es: '¿Qué tipo de oración es "¡Qué frío hace!"?', en: 'What kind of sentence is "¡Qué frío hace!"?', ca: 'Quin tipus d\'oració és "¡Qué frío hace!"?' },
     { es: ['Interrogativa', 'Exclamativa', 'Enunciativa', 'Imperativa'], en: ['Interrogative', 'Exclamative', 'Declarative', 'Imperative'], ca: ['Interrogativa', 'Exclamativa', 'Enunciativa', 'Imperativa'] },

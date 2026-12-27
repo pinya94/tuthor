@@ -48,7 +48,7 @@ export const PREGUNTAS = [
     { es: ['Se separa con comas: "Marta, ven aquí"', 'No lleva nada', 'Lleva dos puntos delante', 'Lleva punto y coma'], en: ['It is set off with commas: "Marta, come here"', 'It takes nothing', 'It takes a colon before it', 'It takes a semicolon'], ca: ['Se separa amb comes: "Marta, vine aquí"', 'No porta res', 'Porta dos punts al davant', 'Porta punt i coma'] },
     { es: 'Se separa con comas: "Marta, ven aquí"', en: 'It is set off with commas: "Marta, come here"', ca: 'Se separa amb comes: "Marta, vine aquí"' },
     '🗣️',
-    { es: 'Se llama vocativo y siempre va entre comas. La diferencia es enorme: "Vamos a comer, niños" es una invitación y "Vamos a comer niños" es otra cosa muy distinta.', en: 'It is called a vocative and always goes between commas. The difference is huge: "Let\'s eat, kids" is an invitation and "Let\'s eat kids" is something else entirely.', ca: 'S\'anomena vocatiu i sempre va entre comes: "Anem a menjar, nens" no és el mateix que "Anem a menjar nens".' }),
+    { es: 'Se llama vocativo y siempre va entre comas. La diferencia es enorme: "Vamos a comer, niños" es una invitación y "Vamos a comer niños" es otra cosa muy distinta.', en: 'It is called a vocative and always goes between commas. The difference is huge: "Let\'s eat, kids" is an invitation and "Let\'s eat kids" is something else entirely.', ca: 'S\'anomena vocatiu i sempre va entre comes. La diferència és enorme: "Vamos a comer, niños" és una invitació i "Vamos a comer niños" és una cosa ben diferent.' }),
 
   q('pu-06', 'primaria',
     { es: '¿Se pone coma entre el sujeto y el verbo?', en: 'Do you put a comma between subject and verb?', ca: 'Es posa coma entre el subjecte i el verb?' },
@@ -149,11 +149,11 @@ export const PREGUNTAS = [
     { es: '"No fui porque llovía" dice el motivo de no ir. "No fui, porque llovía" explica algo que ya se sabía. La coma cambia el matiz, y por eso no hay una regla de "siempre" ni de "nunca".', en: '"I did not go because it was raining" gives the reason. "I did not go, because it was raining" explains something already known. The comma shifts the nuance, so there is no "always" or "never" rule.', ca: 'La coma canvia el matís, i per això no hi ha una regla de "sempre" ni de "mai".' }),
 
   q('pu-20', 'primaria',
-    { es: '¿Qué va después de conectores como "sin embargo", "por tanto" o "además" al principio de frase?', en: 'What follows connectors like "however" or "therefore" at the start of a sentence?', ca: 'Què va després de connectors com "tanmateix" o "per tant" al principi de frase?' },
+    { es: '¿Qué va después de conectores como "sin embargo", "por tanto" o "además" al principio de frase?', en: 'What follows connectors like "however" or "therefore" at the start of a sentence?', ca: 'Què va després de connectors com "sin embargo", "por tanto" o "además" al principi de frase?' },
     { es: ['Una coma', 'Dos puntos', 'Nada', 'Un punto y coma'], en: ['A comma', 'A colon', 'Nothing', 'A semicolon'], ca: ['Una coma', 'Dos punts', 'Res', 'Un punt i coma'] },
     { es: 'Una coma', en: 'A comma', ca: 'Una coma' },
     '🔀',
-    { es: '"Sin embargo, no vino". Es una de las pocas reglas de coma que no admite discusión, y sirve para localizar de un vistazo cómo se encadenan las ideas de un texto.', en: '"However, he did not come". It is one of the few comma rules beyond argument, and it helps you see at a glance how a text chains its ideas.', ca: '"Tanmateix, no va venir". És una de les poques regles de coma que no admet discussió.' }),
+    { es: '"Sin embargo, no vino". Es una de las pocas reglas de coma que no admite discusión, y sirve para localizar de un vistazo cómo se encadenan las ideas de un texto.', en: '"However, he did not come". It is one of the few comma rules beyond argument, and it helps you see at a glance how a text chains its ideas.', ca: '"Sin embargo, no vino". És una de les poques regles de coma que no admet discussió, i ajuda a veure d\'un cop d\'ull com s\'encadenen les idees d\'un text.' }),
 
   q('pu-21', 'primaria',
     { es: 'Después de un punto, ¿cómo se sigue escribiendo?', en: 'After a full stop, how do you continue writing?', ca: 'Després d\'un punt, com se segueix escrivint?' },
@@ -245,7 +245,7 @@ export const PREGUNTAS = [
     { es: ['Los dos puntos', 'El punto y coma', 'Los puntos suspensivos', 'El guion'], en: ['The colon', 'The semicolon', 'Ellipsis dots', 'The hyphen'], ca: ['Els dos punts', 'El punt i coma', 'Els punts suspensius', 'El guionet'] },
     { es: 'Los dos puntos', en: 'The colon', ca: 'Els dos punts' },
     '➡️',
-    { es: '"No estudió nada: suspendió". Los dos puntos hacen ellos solos el trabajo de un "por eso", y por eso una frase con dos puntos suele quedar más corta y más contundente que la misma con conector.', en: '"He did not study at all: he failed". The colon does the work of a "therefore" on its own, which is why a sentence with a colon usually ends up shorter and punchier than the same one with a connector.', ca: 'Els dos punts fan ells sols la feina d\'un "per això".' }),
+    { es: '"No estudió nada: suspendió". Los dos puntos hacen ellos solos el trabajo de un "por eso", y por eso una frase con dos puntos suele quedar más corta y más contundente que la misma con conector.', en: '"He did not study at all: he failed". The colon does the work of a "therefore" on its own, which is why a sentence with a colon usually ends up shorter and punchier than the same one with a connector.', ca: '"No estudió nada: suspendió". Els dos punts fan ells sols la feina d\'un "por eso", i la frase queda més curta i més contundent.' }),
 
 ]
 
