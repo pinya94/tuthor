@@ -37,8 +37,8 @@ export default function GraficoTablaExamen() {
       levels={LEVELS}
       genRound={genRoundEn(lang)}
       isCorrect={isCorrect}
-      renderQuestion={({ round, phase, onAnswer, l, qIndex }) => (
-        <GraficoPregunta key={qIndex} round={round} phase={phase} onAnswer={onAnswer} l={l} />
+      renderQuestion={({ round, phase, answer, onAnswer, l, qIndex }) => (
+        <GraficoPregunta key={qIndex} round={round} phase={phase} answer={answer} onAnswer={onAnswer} l={l} />
       )}
     />
   )

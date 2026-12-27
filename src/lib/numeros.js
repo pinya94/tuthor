@@ -2,9 +2,11 @@
 // catalán, 3,000 en inglés. useGrouping: en castellano, sin él, «3000» sale sin
 // punto y al lado de «35.000» parece otra cosa.
 const LOCALE = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
-export const miles = (n, lang = 'es') => Math.round(n).toLocaleString(LOCALE[lang] ?? LOCALE.es, { useGrouping: 'always' })
+const formatos = {} // hacer uno nuevo por número es cien veces más lento
+const formato = (lang, id, opciones) => formatos[lang + id] ??= new Intl.NumberFormat(LOCALE[lang] ?? LOCALE.es, opciones)
+export const miles = (n, lang = 'es') => formato(lang, 'miles', { useGrouping: 'always' }).format(Math.round(n))
 // Una nota: 7,5 en castellano y catalán, 7.5 en inglés
-export const decimal = (n, lang = 'es') => n.toLocaleString(LOCALE[lang] ?? LOCALE.es, { maximumFractionDigits: 2 })
+export const decimal = (n, lang = 'es') => formato(lang, 'decimal', { maximumFractionDigits: 2 }).format(n)
 // Una fórmula ya escrita, «f(x) = 1.5x»: con coma, salvo en inglés
 export const conComa = (texto, lang) => (lang === 'en' ? texto : texto.replace(/(\d)\.(?=\d)/g, '$1,'))
 // «1 punto», «3 puntos»

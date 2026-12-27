@@ -1,21 +1,21 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import DondeVuelve from '../components/DondeVuelve'
-import { bonusConTope } from '../lib/ritmoPartida'
+import { EXTRA_MAX, perfilNivel } from '../lib/ritmoPartida'
+import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { RANGOS, generarPregunta } from '../lib/lecturaGraficos'
+import { RANGOS, generarPregunta, explicacion } from '../lib/lecturaGraficos'
 import GraficoDatos from '../components/GraficoDatos'
 import TablaDatos from '../components/TablaDatos'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { HudPartida } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
-import { useEsperas } from '../lib/esperas'
 
 // ── Lee el Gráfico ───────────────────────────────────────────────────────────
 // Se enseña una gráfica con datos y se pregunta POR ELLA: si crece o decrece,
@@ -31,7 +31,7 @@ import { useEsperas } from '../lib/esperas'
 // quiere enseñar.
 //
 // Contrarreloj y sin penalización por fallar: el objetivo es mirar rápido y
-// decidir, no rumiar. La generación vive en lib/lecturaGraficos.js, con una
+// decidir, no rumiar. Al fallar, el reloj se para y se lee por qué. La generación vive en lib/lecturaGraficos.js, con una
 // batería de tests que genera miles de preguntas y comprueba que todas se
 // pueden contestar mirando el dibujo.
 
@@ -74,8 +74,6 @@ const DIF_DESC = {
   },
 }
 
-const EXTRA_MAX = 30
-
 export default function LeeElGrafico() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
@@ -83,8 +81,8 @@ export default function LeeElGrafico() {
   const [fase, setFase] = useState('intro') // intro | jugando | fin
   const [difId, setDifId] = useState('medio')
   const [ronda, setRonda] = useState(null)
-  const [timeLeft, setTimeLeft] = useState(70)
   const [score, setScore] = useState(0)
+  const [ganado, setGanado] = useState(0) // puntos del último acierto
   const [aciertos, setAciertos] = useState(0)
   const [jugadas, setJugadas] = useState(0)
   const [racha, setRacha] = useState(0)
@@ -92,76 +90,52 @@ export default function LeeElGrafico() {
   const [elegida, setElegida] = useState(null)
 
   const dif = DIFS[difId]
-  const { espera, olvida } = useEsperas()
-  const scoreRef = useRef(0)
-  const timeRef = useRef(70)
-  const extraRef = useRef(0) // segundos ganados: con tope, para que la partida se acabe
-  const finRef = useRef(false)
 
-  function nuevaRonda(d = dif) {
+  const ritmo = useRitmoPartida(perfilNivel(dif), {
+    onSiguiente: () => nuevaRonda(dif),
+    onFin: ({ jugadoSeg }) => {
+      setFase('fin')
+      if (!user || score <= 0) return
+      saveActivity(user.uid, {
+        type: 'juego', game: 'lee-el-grafico', score, passed: true, timeSpent: jugadoSeg,
+        coinsEarned: computeCoins('lee-el-grafico', { score }),
+        userName: user.displayName, userPhoto: user.photoURL,
+      }).catch(() => {})
+    },
+  })
+
+  function nuevaRonda(d) {
     setElegida(null)
     setRonda(generarPregunta(d, lang))
   }
 
   function startGame(id) {
-    olvida()
     const d = DIFS[id]
     setDifId(id)
-    setScore(0); scoreRef.current = 0
-    setAciertos(0); setJugadas(0); setRacha(0); setMejorRacha(0)
-    setTimeLeft(d.time); timeRef.current = d.time
-    extraRef.current = 0
-    finRef.current = false
+    setScore(0); setAciertos(0); setJugadas(0); setRacha(0); setMejorRacha(0)
     setFase('jugando')
     nuevaRonda(d)
+    ritmo.empezar(perfilNivel(d))
   }
 
-  function guardar() {
-    if (!user) return
-    const finalScore = scoreRef.current
-    if (finalScore <= 0) return
-    saveActivity(user.uid, {
-      type: 'juego', game: 'lee-el-grafico', score: finalScore, passed: true, timeSpent: dif.time,
-      coinsEarned: computeCoins('lee-el-grafico', { score: finalScore }),
-      userName: user.displayName, userPhoto: user.photoURL,
-    }).catch(() => {})
-  }
-
-  // El reloj vive en un ref además de en el estado porque el bonus por acierto
-  // lo modifica desde fuera del intervalo: leyendo solo el estado, dos aciertos
-  // seguidos se pisarían el uno al otro.
-  useEffect(() => {
-    if (fase !== 'jugando') return
-    const t = setInterval(() => {
-      timeRef.current -= 1
-      setTimeLeft(timeRef.current)
-      if (timeRef.current <= 0) {
-        clearInterval(t)
-        if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') }
-      }
-    }, 1000)
-    return () => clearInterval(t)
-  }, [fase, difId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const corregida = ritmo.fase === 'acierto' || ritmo.fase === 'fallo'
 
   function responder(op) {
-    if (elegida !== null) return
-    setElegida(op)
+    if (ritmo.fase !== 'jugando') return
     const bien = op === ronda.correcta
+    setElegida(op)
     setJugadas(j => j + 1)
     if (bien) {
       const suma = dif.puntos + Math.min(racha, 5) * 2
-      scoreRef.current += suma
-      setScore(scoreRef.current)
+      setGanado(suma)
+      setScore(s => s + suma)
       setAciertos(a => a + 1)
-      setRacha(r => { const n = r + 1; setMejorRacha(m => Math.max(m, n)); return n })
-      const extra = bonusConTope(dif.bonus, extraRef.current, EXTRA_MAX)
-      extraRef.current += extra
-      timeRef.current += extra
-      setTimeLeft(timeRef.current)
+      setRacha(racha + 1)
+      setMejorRacha(m => Math.max(m, racha + 1))
     } else {
       setRacha(0)
     }
-    espera(() => { if (!finRef.current) nuevaRonda() }, bien ? 900 : 1900)
+    ritmo.responder(bien)
   }
 
   const seoTitle = tr({
@@ -215,6 +189,11 @@ export default function LeeElGrafico() {
                 en: 'You get a chart with data and a question about it. No formulas to memorise: look at the picture and decide.',
                 ca: 'Surt un gràfic amb dades i una pregunta sobre ell. Res de fórmules per memoritzar: cal mirar el dibuix i decidir.',
               })}</p>
+              <p>{tr({
+                es: `Cada acierto suma segundos (hasta ${EXTRA_MAX}). Si fallas, el reloj se para y ves por qué.`,
+                en: `Each correct answer adds seconds (up to ${EXTRA_MAX}). If you miss, the clock stops and you see why.`,
+                ca: `Cada encert suma segons (fins a ${EXTRA_MAX}). Si falles, el rellotge s'atura i veus per què.`,
+              })}</p>
               <p className="text-white/40">{tr({
                 es: 'Población de un pueblo, ingresos y gastos de una empresa, notas de dos alumnos, temperaturas, días de lluvia, socios de un club…',
                 en: "A town's population, a company's revenue and costs, two students' marks, temperatures, rainy days, club members…",
@@ -255,8 +234,8 @@ export default function LeeElGrafico() {
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-4 py-6">
       <SEOHead title={seoTitle} description={seoDesc} path="/juegos/lee-el-grafico" lang={lang} />
-      <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={score} racha={racha} restante={timeLeft} total={dif.time}
-        onTerminar={() => { olvida(); if (!finRef.current) { finRef.current = true; guardar(); setFase('fin') } }} />
+      <HudPartida niveles={NIVELES_HUD} nivel={difId} onCambiarNivel={startGame} puntos={score} racha={racha}
+        restante={ritmo.restante} total={ritmo.total} fase={ritmo.fase} onTerminar={ritmo.terminar} />
       <div className="w-full max-w-md">
         {ronda && (
           <>
@@ -310,7 +289,7 @@ export default function LeeElGrafico() {
                 const elegidaEsta = elegida === op
                 const estado = elegida === null ? 'idle' : esCorrecta ? 'bien' : elegidaEsta ? 'mal' : 'apagada'
                 return (
-                  <button key={op} type="button" onClick={() => responder(op)} disabled={elegida !== null}
+                  <button key={op} type="button" onClick={() => responder(op)} disabled={corregida}
                     className={`px-3 py-3 rounded-xl border text-[13px] font-bold transition-colors ${
                       estado === 'bien' ? 'border-green-500/60 bg-green-500/15 text-green-300'
                         : estado === 'mal' ? 'border-red-500/60 bg-red-500/15 text-red-300'
@@ -323,9 +302,16 @@ export default function LeeElGrafico() {
               })}
             </div>
 
-            <p className="text-white/25 text-[11px] text-center mt-3">
-              {aciertos}/{jugadas} · {tr({ es: 'racha', en: 'streak', ca: 'ratxa' })} {racha}
-            </p>
+            {corregida ? (
+              <>
+                {ritmo.fase === 'fallo' && <p className="text-white text-sm leading-snug text-center mt-3">{explicacion(ronda, lang)}</p>}
+                <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={racha} onSeguir={ritmo.seguir} />
+              </>
+            ) : (
+              <p className="text-white/25 text-[11px] text-center mt-3">
+                {aciertos}/{jugadas} · {tr({ es: 'racha', en: 'streak', ca: 'ratxa' })} {racha}
+              </p>
+            )}
           </>
         )}
       </div>

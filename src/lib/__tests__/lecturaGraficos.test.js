@@ -7,7 +7,7 @@
 // de 21.000) y preguntas de variación con solo tres opciones (910).
 import { describe, it, expect } from 'vitest'
 import { RANGOS, CONTEXTOS, CONTEXTO_IDS, generarPregunta, generarDatos, formatear,
-  TEMAS_EXAMEN, SERIES_MEDIDA, rondaDeExamen } from '../lecturaGraficos'
+  TEMAS_EXAMEN, SERIES_MEDIDA, rondaDeExamen, explicacion } from '../lecturaGraficos'
 
 const MUESTRA = 2000
 
@@ -135,6 +135,15 @@ describe('la respuesta coincide con lo que se ve en el dibujo', () => {
     })
   })
 
+  it('«¿en qué tramo creció más?» solo sale si algún tramo crece', () => {
+    // Salía sobre series que solo bajaban: una de cada tres (dic-2026).
+    const rondas = [RANGOS.medio, TEMAS_EXAMEN.variacion.niveles.medio, TEMAS_EXAMEN.variacion.niveles.dificil]
+      .flatMap(d => Array.from({ length: 3000 }, () => generarPregunta(d, 'es')))
+      .filter(p => p.tipo === 'mayor-subida')
+    expect(rondas.length).toBeGreaterThan(300)
+    for (const p of rondas) expect(Math.max(...p.valores.slice(1).map((v, i) => v - p.valores[i])), p.valores.join(', ')).toBeGreaterThan(0)
+  })
+
   it('no se pregunta por una variación de cero', () => {
     cada(p => {
       if (p.tipo !== 'variacion') return
@@ -197,6 +206,46 @@ describe('la respuesta coincide con lo que se ve en el dibujo', () => {
       const i = p.marcar[0]
       expect(p.correcta).toBe(p.valores[i] >= p.segunda[i] ? 'A' : 'B')
     })
+  })
+})
+
+describe('al corregir se dice por qué', () => {
+  const niveles = [...Object.values(RANGOS), ...Object.values(TEMAS_EXAMEN).flatMap(t => Object.values(t.niveles))]
+  const todas = ['es', 'en', 'ca'].flatMap(lang => niveles.flatMap(d => Array.from({ length: 150 }, () => {
+    const p = generarPregunta(d, lang)
+    return { p, lang, x: explicacion(p, lang) }
+  })))
+
+  it('todas las preguntas tienen su explicación, corta y sin restos', () => {
+    for (const { p, lang, x } of todas) {
+      expect(x, `${lang}/${p.tipo}`).not.toMatch(/undefined|NaN|null|\{|\}|\.\.|Infinity/)
+      expect(x.length, x).toBeGreaterThan(6)
+      expect(x.length, x).toBeLessThan(120)
+    }
+  })
+
+  it('la respuesta buena sale en la explicación', () => {
+    const DE_FORMA = ['tendencia', 'derivada-tendencia', 'sobre-media']
+    for (const { p, x } of todas) if (!DE_FORMA.includes(p.tipo)) expect(x, p.tipo).toContain(p.correcta.replace(/ \D+$/, ''))
+  })
+
+  it('las cuentas que enseña están bien hechas', () => {
+    const num = s => Number(s.replace(/[.,\s]/g, '').replace('−', '-').replace('+', ''))
+    let restas = 0, medias = 0
+    for (const { p, x } of todas) {
+      for (const [, a, b, c] of x.matchAll(/([\d.,]+) − ([\d.,]+) = ([+−]?[\d.,]+)/g)) { restas++; expect(num(a) - num(b), x).toBe(num(c)) }
+      const media = x.match(/^\(([\d + ]+)\) ÷ (\d+) = (\d+)/)
+      if (media) { medias++; expect(media[1].split(' + ').reduce((s, v) => s + Number(v), 0) / Number(media[2]), x).toBe(p.bruto) }
+    }
+    expect(restas).toBeGreaterThan(500)
+    expect(medias).toBeGreaterThan(100)
+  })
+
+  it('en la del desempate y en la de mejor media, el bueno se ve', () => {
+    for (const { p, x } of todas) {
+      if (p.tipo === 'tabla-ganador' || p.tipo === 'tabla-mejor-dif') expect(x.startsWith(p.correcta), x).toBe(true)
+      if (p.tipo === 'sobre-media') expect(x.split(': ').at(-1).match(/\d+/g)).toHaveLength(p.bruto)
+    }
   })
 })
 
