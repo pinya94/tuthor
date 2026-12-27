@@ -6,7 +6,7 @@
 
 // Las materias, con el nombre que tienen en el cole. Las heredan sus juegos.
 export const PALABRAS_MATERIA = {
-  lengua: 'lengua castellana literatura castellano llengua spanish', ingles: 'english anglès', matematicas: 'maths math',
+  lengua: 'lengua castellana literatura castellano llengua spanish', ingles: 'english', matematicas: 'maths math',
   historia: 'sociales ciencias sociales conocimiento del medio social', geografia: 'sociales ciencias sociales conocimiento del medio social',
   biologia: 'naturales ciencias naturales conocimiento del medio science ciències', geologia: 'naturales ciencias naturales conocimiento del medio science ciències',
   fisica: 'ciencias science ciències', quimica: 'ciencias science ciències',

@@ -33,9 +33,12 @@ export const mismaPalabra = (a, b) => a === b || singulares(a).some(x => x.lengt
 // ¿Casan dos palabras? 2, son la misma; 1, una empieza por la otra; 0, no.
 const casa = (escrita, palabra) => (mismaPalabra(escrita, palabra) ? 2 : escrita.length > 1 && palabra.startsWith(escrita) ? 1 : 0)
 
-// Una sola letra de más, de menos, cambiada o bailada
-export function casiIgual(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false
+// Una sola letra de más, de menos, cambiada o bailada. La primera no se falla
+// («fraciones» no es «oraciones»), salvo por como suena: ueso, vanderas, jeografía.
+const suena = w => w.replace(/^h/, '').replace(/v/g, 'b').replace(/j/g, 'g')
+export function casiIgual(una, otra) {
+  const a = suena(una), b = suena(otra)
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false
   let i = 0
   while (i < a.length && a[i] === b[i]) i++
   const x = a.slice(i), y = b.slice(i)

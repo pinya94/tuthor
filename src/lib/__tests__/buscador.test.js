@@ -48,6 +48,9 @@ describe('buscador', () => {
 
   it('perdona una letra, y si no hay nada con todo, da lo que tenga algo', () => {
     expect(rutas('fraciones')).toContain('/juegos/reparte-pastel')
+    expect(rutas('fraciones').some(r => /sintaxis|analiza-frases/.test(r))).toBe(false)
+    for (const [q, ruta] of [['vanderas', '/juegos/geomapa'], ['uesos', '/juegos/rayos-x'], ['jeografia', '/estudiar/geografia']]) expect(rutas(q), q).toContain(ruta)
+    expect(rutas('angles', 'en')).not.toContain('/estudiar/idiomas/ingles')
     expect(rutas('celula')).toContain('/juegos/microscopio')
     expect(rutas('volcan')).toContain('/juegos/placas-movimiento')
     expect(rutas('fracciones 4 primaria')[0]).toMatch(/fracciones|primaria/)
