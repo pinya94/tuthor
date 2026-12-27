@@ -174,6 +174,7 @@ export function explicacion(r, l) {
 
 export function schemaQuestion(r, l) {
   const huecos = r.partes.filter(p => typeof p !== 'string')
+  if (huecos.some(h => h.tipo === 'dibujo')) return null
   const correctAnswer = fraseCorrecta(r)
   const malas = []
   huecos.forEach((h, i) => h.trampas.forEach(t => { const e = huecos.map(x => x.ok[0]); e[i] = t; malas.push(fraseCon(r, e)) }))

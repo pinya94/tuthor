@@ -80,3 +80,24 @@ export function generarRonda(dif) {
   }
   return { tipo, S, d, E, min, max, conDobleSigno, opciones: opcionesAdivina(d, dif.magMax, conDobleSigno) }
 }
+
+// Un número con su menos de verdad: «−3»
+export const conSigno = n => String(n).replace('-', '−')
+
+// Por qué cae ahí. Con doble signo, primero la regla: es donde se falla.
+export function explicacion({ S, d, E, conDobleSigno }, l) {
+  const n = Math.abs(d), simple = textoOperacion(d, false), op = textoOperacion(d, conDobleSigno)
+  const regla = !conDobleSigno ? '' : d > 0
+    ? { es: `Restar un negativo es sumar: ${op} = ${simple}. `, en: `Subtracting a negative is adding: ${op} = ${simple}. `, ca: `Restar un negatiu és sumar: ${op} = ${simple}. ` }[l]
+    : { es: `Sumar un negativo es restar: ${op} = ${simple}. `, en: `Adding a negative is subtracting: ${op} = ${simple}. `, ca: `Sumar un negatiu és restar: ${op} = ${simple}. ` }[l]
+  const pasos = {
+    es: `${n} ${n === 1 ? 'paso' : 'pasos'} a la ${d > 0 ? 'derecha' : 'izquierda'}`,
+    en: `${n} ${n === 1 ? 'step' : 'steps'} to the ${d > 0 ? 'right' : 'left'}`,
+    ca: `${n} ${n === 1 ? 'pas' : 'passos'} cap a ${d > 0 ? 'la dreta' : "l'esquerra"}`,
+  }[l]
+  return regla + {
+    es: `${pasos} desde ${conSigno(S)}: llega a ${conSigno(E)}.`,
+    en: `${pasos} from ${conSigno(S)}: it lands on ${conSigno(E)}.`,
+    ca: `${pasos} des de ${conSigno(S)}: arriba a ${conSigno(E)}.`,
+  }[l]
+}

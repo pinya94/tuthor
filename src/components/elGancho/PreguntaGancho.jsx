@@ -25,7 +25,7 @@ export default function PreguntaGancho({ ronda: r, revelado, onResponder }) {
     <div className="w-full">
       <p className="text-white/40 text-[11px] uppercase tracking-widest text-center mb-1.5">
         {r.tema === 'question-tags'
-          ? tr({ es: '❓ Pon la coletilla', en: '❓ Add the question tag', ca: '❓ Posa la coletilla' })
+          ? tr({ es: '❓ Pon la coletilla', en: '❓ Add the question tag', ca: '❓ Posa la pregunta final' })
           : tr({ es: '🔗 Elige el relativo', en: '🔗 Choose the relative pronoun', ca: '🔗 Tria el relatiu' })}
       </p>
       <div className="rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-6 mb-4 text-center">

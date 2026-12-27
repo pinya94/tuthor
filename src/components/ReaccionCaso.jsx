@@ -11,9 +11,9 @@ function shuffle(arr) {
 }
 
 // Un caso del arcade: situación + acciones puras. Sin timer propio — el
-// reloj de la partida corre de fondo y es el único que manda. Al elegir se
-// ve un destello de color medio segundo y se avisa al padre; sin
-// explicación aquí, eso se guarda para el resumen final.
+// reloj de la partida corre de fondo y es el único que manda. Al acertar se
+// ve un destello de color medio segundo y se avisa al padre; al fallar se le
+// avisa ya (para el reloj) y aquí se queda la corrección: por qué no y qué era.
 export default function ReaccionCaso({ caso, onResuelto }) {
   const { tr } = useLang()
   const [opciones] = useState(() => shuffle(caso.opciones))
@@ -24,10 +24,13 @@ export default function ReaccionCaso({ caso, onResuelto }) {
     if (resueltoRef.current) return
     resueltoRef.current = true
     setElegida(i)
-    setTimeout(() => onResuelto(opciones[i]), 500)
+    if (opciones[i].esCorrecta) setTimeout(() => onResuelto(opciones[i]), 500)
+    else onResuelto(opciones[i])
   }
 
   const resuelto = elegida !== null
+  const fallada = resuelto && !opciones[elegida].esCorrecta
+  const buena = opciones.find(o => o.esCorrecta)
 
   return (
     <div className="max-w-md w-full mx-auto">
@@ -46,16 +49,23 @@ export default function ReaccionCaso({ caso, onResuelto }) {
             ? 'border-white/15 bg-white/5 hover:bg-white/10'
             : activa
               ? op.esPeligrosa ? 'border-red-500 bg-red-500/20' : op.esCorrecta ? 'border-green-500 bg-green-500/20' : 'border-orange-400 bg-orange-400/15'
-              : 'border-white/10 bg-white/5 opacity-30'
+              : fallada && op.esCorrecta ? 'border-green-500 bg-green-500/20' : 'border-white/10 bg-white/5 opacity-30'
           return (
             <button key={i} onClick={() => elegir(i)} disabled={resuelto}
               className={`w-full text-left rounded-xl border px-4 py-3 text-sm text-white transition-colors ${estilo}`}>
-              {activa && (op.esPeligrosa ? '🔴 ' : op.esCorrecta ? '✅ ' : '⚠️ ')}
+              {activa ? (op.esPeligrosa ? '🔴 ' : op.esCorrecta ? '✅ ' : '⚠️ ') : fallada && op.esCorrecta && '✅ '}
               {tr(op.texto)}
             </button>
           )
         })}
       </div>
+
+      {fallada && (
+        <div className="mt-3 rounded-2xl border border-white/10 bg-[#141b2e] p-4 text-sm text-white/80 leading-relaxed space-y-2">
+          <p>{tr(opciones[elegida].explicacion)}</p>
+          <p><span className="text-green-400 font-black">✓ </span>{tr(buena.explicacion)}</p>
+        </div>
+      )}
     </div>
   )
 }

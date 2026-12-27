@@ -177,8 +177,9 @@ function explicacionVieja(r, l) {
     `Cada compàs suma ${tiemposTexto(total, l)}: és un ${r.compas}. El número de dalt diu quants temps hi ha; el 4 de baix, que el temps és la negra.`)
 }
 export function schemaQuestion(r, l) {
+  if (r.tipo === 'nombre') return null // hay que ver la figura
   const desc = r.notas ? r.notas.map(k => (k === '|' ? '|' : nombreFigura(deClave(k), l))).map((t, i) => (r.tipo === 'hueco' && i === r.hueco ? '?' : t)).join(', ') + '. '
-    : r.figura ? `${s(l, 'Figura', 'Note', 'Figura')}: ${r.tipo === 'nombre' ? '?' : nombreFigura(deClave(r.figura), l)}. ` : ''
+    : r.figura ? `${s(l, 'Figura', 'Note', 'Figura')}: ${nombreFigura(deClave(r.figura), l)}. ` : ''
   return {
     question: `${desc}${enunciadoViejo(r, l)}`,
     correctAnswer: textoOpcion(r.bueno, r, l),

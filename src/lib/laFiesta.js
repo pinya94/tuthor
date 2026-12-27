@@ -274,11 +274,11 @@ function textoInversa(r, l) {
       `If ${A} friends take ${K / A} minutes to blow up all the balloons, how many minutes do ${B} equally fast friends take?`,
       `Si ${A} amics triguen ${K / A} minuts a inflar tots els globus, quants minuts hi triguen ${B} amics igual de ràpids?`)
     case 'caramelos': return s(l,
-      `Una bolsa de caramelos da ${K / A} caramelos a cada uno si sois ${A} niños. Si sois ${B}, ¿cuántos toca a cada uno?`,
+      `Una bolsa de caramelos da ${K / A} caramelos a cada uno si sois ${A} niños. Si sois ${B}, ¿cuántos os tocan a cada uno?`,
       `A bag of sweets gives ${K / A} sweets each if there are ${A} children. If there are ${B}, how many does each get?`,
       `Una bossa de caramels en dona ${K / A} a cadascú si sou ${A} nens. Si sou ${B}, quants en toquen a cadascú?`)
     case 'pizza': return s(l,
-      `Las pizzas dan ${K / A} trozos a cada uno si sois ${A}. Si sois ${B}, ¿cuántos trozos toca a cada uno?`,
+      `Las pizzas dan ${K / A} trozos a cada uno si sois ${A}. Si sois ${B}, ¿cuántos trozos os tocan a cada uno?`,
       `The pizzas give ${K / A} slices each if there are ${A} of you. If there are ${B} of you, how many slices does each get?`,
       `Les pizzes donen ${K / A} talls a cadascú si sou ${A}. Si sou ${B}, quants talls en toquen a cadascú?`)
     case 'mesas': return s(l,

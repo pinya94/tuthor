@@ -94,6 +94,14 @@ export function explicacion(ronda, l) {
   }
   if (tipo === 'mediana') {
     const ordenado = [...valores].sort((a, b) => a - b)
+    if (ordenado.length % 2 === 0) {
+      const a = ordenado[ordenado.length / 2 - 1], b = ordenado[ordenado.length / 2]
+      return {
+        es: `Ordenados: ${ordenado.join(', ')} → hay dos valores centrales, ${a} y ${b}: se hace su media, (${a} + ${b}) ÷ 2 = ${respuesta}.`,
+        en: `Sorted: ${ordenado.join(', ')} → there are two middle values, ${a} and ${b}: take their mean, (${a} + ${b}) ÷ 2 = ${respuesta}.`,
+        ca: `Ordenats: ${ordenado.join(', ')} → hi ha dos valors centrals, ${a} i ${b}: se'n fa la mitjana, (${a} + ${b}) ÷ 2 = ${respuesta}.`,
+      }[l]
+    }
     return {
       es: `Ordenados: ${ordenado.join(', ')} → el valor central es ${respuesta}.`,
       en: `Sorted: ${ordenado.join(', ')} → the middle value is ${respuesta}.`,

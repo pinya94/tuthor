@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { saveActivity, saveDailyChallenge } from '../lib/activity'
 import { computeCoins } from '../lib/games'
+import { miles } from '../lib/numeros'
 import GameEndScreen from '../components/GameEndScreen'
 import { CabeceraJuego, ComoSeJuega, NivelBarras } from '../components/IntroJuego'
 import { getQuestionsForPool } from '../data/palabrasIntrusas'
@@ -83,7 +84,7 @@ function getNivelCfg(id) { return NIVELES.find(n => n.id === id) ?? NIVELES[0] }
 
 export default function ElIntruso() {
   const { user } = useAuth()
-  const { lang, localPath } = useLang()
+  const { lang, localPath, tr } = useLang()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -422,7 +423,11 @@ export default function ElIntruso() {
     const niveLabel = dl(cfg)
     const maxScore  = answered * SECS_CORRECT
 
-    const shareText = `He conseguido ${score.toLocaleString()} pts en El Intruso 🔍 — ¿puedes superarme? https://tuthor.es/juegos/intruso`
+    const shareText = tr({
+      es: `He conseguido ${miles(score, 'es')} pts en El Intruso 🔍 — ¿puedes superarme? https://tuthor.es/juegos/intruso`,
+      en: `I scored ${miles(score, 'en')} pts in The Odd One Out 🔍 — can you beat me? https://tuthor.es/en/juegos/intruso`,
+      ca: `He aconseguit ${miles(score, 'ca')} pts a L'Intrús 🔍 — em pots superar? https://tuthor.es/ca/juegos/intruso`,
+    })
     return (
       <GameEndScreen
         game="intruso"

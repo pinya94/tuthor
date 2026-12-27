@@ -14,7 +14,7 @@ import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../componen
 import { SelectorAnio, LineaEras, Agente } from '../components/tuthorTime/TuthorTimeUI'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
 import { NIVELES_HUD } from '../lib/nivelPartida'
-import { textoAno } from '../lib/numeros'
+import { miles, textoAno } from '../lib/numeros'
 
 const VIDA_BIXO = 120
 
@@ -733,7 +733,11 @@ export default function TuthorTimeRoguelike() {
 
   // ── RESULTADO ──────────────────────────────────────────────────────────────
   if (fase === 'resultado') {
-    const shareText = `He llegado al nivel ${nivel} con ${scoreTotal.toLocaleString()} pts en Tuthor Time ⏳ — ¿puedes superarme? https://tuthor.es/juegos/tuthor-time`
+    const shareText = tr({
+      es: `He llegado al nivel ${nivel} con ${miles(scoreTotal, 'es')} pts en Tuthor Time ⏳ — ¿puedes superarme? https://tuthor.es/juegos/tuthor-time`,
+      en: `I reached level ${nivel} with ${miles(scoreTotal, 'en')} pts in Tuthor Time ⏳ — can you beat me? https://tuthor.es/en/juegos/tuthor-time`,
+      ca: `He arribat al nivell ${nivel} amb ${miles(scoreTotal, 'ca')} pts a Tuthor Time ⏳ — em pots superar? https://tuthor.es/ca/juegos/tuthor-time`,
+    })
     return (
       <GameEndScreen
         game="tuthor-time-roguelike"

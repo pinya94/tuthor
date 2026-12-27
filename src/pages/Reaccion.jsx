@@ -23,7 +23,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import GameEndScreen from '../components/GameEndScreen'
-import { HudPartida } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import SEOHead from '../components/SEOHead'
 import ReaccionSituacionInicial from '../components/ReaccionSituacionInicial'
 import ReaccionCaso from '../components/ReaccionCaso'
@@ -57,7 +57,8 @@ export default function Reaccion() {
   const { lang, tr, localPath } = useLang()
   const { user } = useAuth()
 
-  const [pantalla, setPantalla] = useState('intro') // intro | jugando | mejora | final
+  const [pantalla, setPantalla] = useState('intro') // intro | jugando | fallo | mejora | final
+  const [quitado, setQuitado] = useState(0) // segundos que ha costado el último fallo (0 con el escudo)
   const [escenarioActual, setEscenarioActual] = useState(null)
   const [pasoIndex, setPasoIndex] = useState(0)
   const [relojMs, setRelojMs] = useState(RELOJ_INICIAL_MS)
@@ -131,6 +132,7 @@ export default function Reaccion() {
       let penal = FALLO_MS
       if (escudoRef.current) { escudoRef.current = false; setEscudoActivo(false); penal = 0 }
       relojRef.current -= penal
+      setQuitado(Math.round(penal / 1000))
       const entrada = { situacion: pasoActual.situacion, texto: opcion.texto, explicacion: opcion.explicacion }
       if (opcion.esPeligrosa) setPeligrosas(p => [...p, entrada])
       else setLeves(l => [...l, entrada])
@@ -140,8 +142,6 @@ export default function Reaccion() {
     setMejorRacha(m => Math.max(m, nuevaRacha))
     setRelojMs(Math.max(0, relojRef.current))
     setResueltos(r => r + 1)
-
-    if (relojRef.current <= 0) { setMotivoFin('tiempo'); setPantalla('final'); return }
 
     // Un salto de escenario (error de seguridad de la escena) corta la
     // cadena aquí mismo, aunque queden fases por delante.
@@ -153,15 +153,32 @@ export default function Reaccion() {
       return
     }
 
-    if (haySiguienteFase) {
-      setPasoIndex(pasoIndex + 1)
+    // Tras un fallo el reloj se para hasta «Seguir»: da tiempo a leer por qué
+    if (!opcion.esCorrecta) {
+      pendingAvanceRef.current = haySiguienteFase ? { tipo: 'fase', pasoIndex: pasoIndex + 1 } : { tipo: 'escenario' }
+      setPantalla('fallo')
       return
     }
 
+    avanzar(haySiguienteFase ? { tipo: 'fase', pasoIndex: pasoIndex + 1 } : { tipo: 'escenario' })
+  }
+
+  function avanzar(pending) {
+    if (pending?.tipo === 'fase') {
+      setPasoIndex(pending.pasoIndex)
+      setPantalla('jugando')
+      return
+    }
     const siguiente = sacarSiguienteEscenario()
     if (!siguiente) { setMotivoFin('completado'); setPantalla('final'); return }
     setEscenarioActual(siguiente)
     setPasoIndex(0)
+    setPantalla('jugando')
+  }
+
+  function seguirTrasFallo() {
+    if (relojRef.current <= 0) { setMotivoFin('tiempo'); setPantalla('final'); return }
+    avanzar(pendingAvanceRef.current)
   }
 
   function onMejoraElegida(mejora) {
@@ -176,17 +193,7 @@ export default function Reaccion() {
       multiplicadorRef.current *= 1.3
     }
 
-    const pending = pendingAvanceRef.current
-    if (pending?.tipo === 'fase') {
-      setPasoIndex(pending.pasoIndex)
-      setPantalla('jugando')
-      return
-    }
-    const siguiente = sacarSiguienteEscenario()
-    if (!siguiente) { setMotivoFin('completado'); setPantalla('final'); return }
-    setEscenarioActual(siguiente)
-    setPasoIndex(0)
-    setPantalla('jugando')
+    avanzar(pendingAvanceRef.current)
   }
 
   useEffect(() => {
@@ -267,11 +274,11 @@ export default function Reaccion() {
           </Link>
         </div>
       ) : (
-        // El reloj solo corre mientras se decide: al elegir la mejora está parado
-        <HudPartida puntos={score} racha={racha} extra={escudoActivo && <span>🛡️</span>} fase={pantalla === 'mejora' ? 'acierto' : 'jugando'}
+        // El reloj solo corre mientras se decide: al elegir la mejora y al leer la corrección está parado
+        <HudPartida puntos={score} racha={racha} extra={escudoActivo && <span>🛡️</span>} fase={pantalla === 'mejora' ? 'acierto' : pantalla === 'fallo' ? 'fallo' : 'jugando'}
           restante={Math.ceil(relojMs / 1000)} total={Math.round(relojMaxRef.current / 1000)} onTerminar={() => setPantalla('final')} />
       )}
-      {pantalla === 'jugando' && enCadena && (
+      {(pantalla === 'jugando' || pantalla === 'fallo') && enCadena && (
         <p className="text-white/50 text-xs text-center mb-2">
           {tr(escenarioActual.titulo)} · {tr({ es: 'paso', en: 'step', ca: 'pas' })} {pasoIndex + 1}/{escenarioActual.pasos.length}
         </p>
@@ -281,7 +288,7 @@ export default function Reaccion() {
         <ReaccionSituacionInicial onEmpezar={empezar} mejorPuntuacion={best} />
       )}
 
-      {pantalla === 'jugando' && pasoActual && (
+      {(pantalla === 'jugando' || pantalla === 'fallo') && pasoActual && (
         <>
           {resueltos === 0 && (
             <p className="text-white/70 text-sm text-center mb-3">
@@ -292,7 +299,8 @@ export default function Reaccion() {
               })}
             </p>
           )}
-          <ReaccionCaso key={`${resueltos}-${escenarioActual.id}-${pasoIndex}`} caso={pasoActual} onResuelto={onResuelto} />
+          <ReaccionCaso key={`${escenarioActual.id}-${pasoIndex}`} caso={pasoActual} onResuelto={onResuelto} />
+          {pantalla === 'fallo' && <PanelRespuesta fase="fallo" delta={-quitado} onSeguir={seguirTrasFallo} />}
           {/* A la vista en toda la partida: desde la lista ya no se pasa por la presentación */}
           <p className="text-amber-300/70 text-[11px] leading-snug text-center mt-4 max-w-md">{tr(DISCLAIMER)}</p>
         </>

@@ -108,8 +108,9 @@ const R = {
 }
 
 const ES = {
-  adj: ['tengo|un|coche|rojo', 'quiero|una|bici|nueva', 'veo|un|perro|grande', 'busco|una|camisa|azul', 'vivimos|en|una|casa|vieja', 'hemos visto|una|película|larga', 'compro|unas|zapatillas|blancas'],
-  no: [['no|como|carne'], ['no|hablo|alemán'], ['hoy|no|tengo|clase', 'no|tengo|clase|hoy'], ['no|juego|al fútbol'], ['no|vivo|aquí']],
+  // «Una nueva bici» o «una vieja casa» también son castellano correcto; «un rojo coche», no.
+  adj: ['tengo|un|coche|rojo', ['quiero|una|bici|nueva', 'quiero|una|nueva|bici'], 'veo|un|perro|grande', 'busco|una|camisa|azul', ['vivimos|en|una|casa|vieja', 'vivimos|en|una|vieja|casa'], ['hemos visto|una|película|larga', 'hemos visto|una|larga|película'], 'compro|unas|zapatillas|blancas'],
+  no: [['no|como|carne'], ['no|hablo|alemán'], ['hoy|no|tengo|clase', 'no|tengo|clase|hoy'], ['no|juego|al fútbol'], ['no|vivo|aquí', 'aquí|no|vivo']],
   muy: ['estoy|muy|cansado', 'es|muy|simpática', 'hace|mucho|calor', 'estamos|muy|contentos', 'hace|mucho|frío'],
   pron: [['no|lo|sé'], ['te|quiero|mucho'], ['mañana|la|llamo', 'la|llamo|mañana'], ['nos|vemos|mañana', 'mañana|nos|vemos'], ['ya|lo|he|leído', 'lo|he|leído|ya'], ['no|la|conozco'], ['te|llamo|luego', 'luego|te|llamo']],
   gustar: [['me|gustan|los perros', 'los perros|me|gustan'], ['nos|gusta|la música', 'la música|nos|gusta'], ['no|me|gusta|el café', 'el café|no|me|gusta'], ['a mi hermana|le|encanta|bailar', 'le|encanta|bailar|a mi hermana'], ['te|gustan|las fresas', 'las fresas|te|gustan'], ['a mis padres|les|gusta|viajar', 'les|gusta|viajar|a mis padres']],
@@ -119,8 +120,8 @@ const ES = {
   aPersona: [['veo|a|mi abuela|los domingos', 'los domingos|veo|a|mi abuela'], ['conozco|a|tu hermano'], ['busco|a|mi perro'], ['llamo|a|mis padres|cada día', 'cada día|llamo|a|mis padres'], ['ayudamos|a|la profesora'], ['espero|a|mis amigos']],
 }
 const CA = {
-  adj: ['tinc|un|cotxe|vermell', 'vull|una|bicicleta|nova', 'veig|un|gos|gran', 'busco|una|camisa|blava', 'vivim|en|una|casa|vella', 'hem vist|una|pel·lícula|llarga', 'compro|unes|sabatilles|blanques'],
-  no: [['no|menjo|carn'], ['no|parlo|alemany'], ['avui|no|tinc|classe', 'no|tinc|classe|avui'], ['no|jugo|a futbol'], ['no|visc|aquí']],
+  adj: ['tinc|un|cotxe|vermell', ['vull|una|bicicleta|nova', 'vull|una|nova|bicicleta'], ['veig|un|gos|gran', 'veig|un|gran|gos'], 'busco|una|camisa|blava', ['vivim|en|una|casa|vella', 'vivim|en|una|vella|casa'], ['hem vist|una|pel·lícula|llarga', 'hem vist|una|llarga|pel·lícula'], 'compro|unes|sabatilles|blanques'],
+  no: [['no|menjo|carn'], ['no|parlo|alemany'], ['avui|no|tinc|classe', 'no|tinc|classe|avui'], ['no|jugo|a futbol'], ['no|visc|aquí', 'aquí|no|visc']],
   muy: ['estic|molt|cansat', 'és|molt|simpàtica', 'fa|molta|calor', 'estem|molt|contents', 'fa|molt|fred'],
   pron: [['no|ho|sé'], ['et|truco|demà', 'demà|et|truco'], ['ens|veiem|demà', 'demà|ens|veiem'], ['no|la|conec'], ['la|vull|ara', 'ara|la|vull'], ['no|ho|entenc']],
   gustar: [['no|m’agrada|el cafè', 'el cafè|no|m’agrada'], ['ens|agrada|la música', 'la música|ens|agrada'], ['a la meva germana|li|encanta|ballar', 'li|encanta|ballar|a la meva germana'], ['us|agraden|les maduixes', 'les maduixes|us|agraden'], ['als meus pares|els|agrada|viatjar', 'els|agrada|viatjar|als meus pares'], ['li|agraden|els gats', 'els gats|li|agraden']],

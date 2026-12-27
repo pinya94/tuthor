@@ -19,6 +19,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { eraDe } from '../lib/eras'
 import { textoAno } from '../lib/numeros'
+import { TXT } from '../lib/ritmoPartida'
+import { useTeclaSeguir } from '../lib/useTeclaSeguir'
 
 // Usamos la línea vertical (huecos a todo el ancho, scroll con el dedo) en
 // cualquier dispositivo TÁCTIL —móvil y también tablet (iPad, etc.)— y en
@@ -81,6 +83,7 @@ const T = {
   desliza: { es: '← desliza →', en: '← scroll →', ca: '← llisca →' },
   colocarAqui: { es: '＋ Colocar aquí', en: '＋ Place here', ca: '＋ Col·locar aquí' },
   aquiIba: { es: '↑ aquí iba', en: '↑ it went here', ca: '↑ aquí anava' },
+  loPusiste: { es: 'lo has puesto aquí', en: 'you put it here', ca: "l'has posat aquí" },
 }
 const tr = (obj, lang) => obj[lang] ?? obj.es
 
@@ -89,11 +92,22 @@ export default function TimelineBoard({
   lt, lang = 'es', accent = 'amber',
   // Accessors opcionales: por defecto se comportan como la Línea del Tiempo.
   getName, getDesc, getReveal, getBadge, getMarker, getColor, tuLineaLabel,
+  // Tras un fallo no se pasa solo: sale «Seguir», para mirar dónde iba.
+  onSeguir,
 }) {
   const narrow = useIsNarrow()
   const scrollRef = useRef(null)
   const dragRef = useRef({ active: false, startX: 0, scrollLeft: 0 })
   const acc = ACCENTS[accent] ?? ACCENTS.amber
+  const btnSeguir = useRef(null)
+  const leyendo = !!onSeguir && phase === 'revealing' && !wasCorrect
+  const seguir = useTeclaSeguir(btnSeguir, leyendo, onSeguir)
+  const boton = leyendo && (
+    <button ref={btnSeguir} type="button" onClick={seguir}
+      className="w-full max-w-sm mx-auto block py-3 rounded-2xl bg-[#EDAE49] text-black font-black text-base hover:bg-amber-300 transition-colors">
+      {tr(TXT.seguir, lang)} →
+    </button>
+  )
 
   // Cómo leer cada carta. Los defaults reproducen la Línea del Tiempo (usa `lt`
   // y el año); el ciclo pasa sus propios accessors (usa `tr` y "Paso N de M").
@@ -124,8 +138,11 @@ export default function TimelineBoard({
   // Al fallar, lleva a la vista el hueco correcto (vale para vertical y horizontal).
   useEffect(() => {
     if (phase !== 'revealing' || wasCorrect !== false || correctSlot === null) return
-    scrollRef.current?.querySelector('[data-correct-slot]')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' })
+    // Solo se mueve la línea: scrollIntoView bajaría también la página
+    const linea = scrollRef.current, hueco = linea?.querySelector('[data-correct-slot]')
+    if (!hueco) return
+    const l = linea.getBoundingClientRect(), h = hueco.getBoundingClientRect(), z = linea.currentCSSZoom ?? 1
+    linea.scrollBy({ top: (h.top + h.height / 2 - l.top - l.height / 2) / z, left: (h.left + h.width / 2 - l.left - l.width / 2) / z, behavior: 'smooth' })
   }, [phase, wasCorrect, correctSlot])
 
   const onMouseDown = useCallback(e => {
@@ -176,6 +193,7 @@ export default function TimelineBoard({
           ))}
           </div>
         </div>
+        {boton && <div className="shrink-0 px-4 pt-2 pb-3 border-t border-white/10">{boton}</div>}
       </div>
     )
   }
@@ -186,6 +204,7 @@ export default function TimelineBoard({
       <div className="flex-1 flex flex-col items-center justify-center px-8 py-4 min-h-0">
         <StatusLabel phase={phase} wasCorrect={wasCorrect} lang={lang} />
         <CurrentCard current={current} phase={phase} wasCorrect={wasCorrect} ac={acitem} />
+        {onSeguir && <div className="w-full h-12 mt-4">{boton}</div>}
       </div>
 
       <div className="shrink-0 border-t border-white/10 bg-black/30 backdrop-blur-sm" style={{ minHeight: '11rem' }}>
@@ -267,7 +286,7 @@ function SlotRow({ index, phase, chosen, correct, onPlace, lang, acc }) {
   else if (isChosen)         { nodo = 'border-red-400 bg-red-500 text-white'; texto = 'text-red-300' }
   else if (isCorrect)        { nodo = 'border-green-400 bg-green-500/30 text-green-200 animate-pulse'; texto = 'text-green-300' }
 
-  const label = isChosen && isCorrect ? '✓' : isChosen ? '✗' : isCorrect ? tr(T.aquiIba, lang) : tr(T.colocarAqui, lang).replace('＋ ', '')
+  const label = isChosen && isCorrect ? '✓' : isChosen ? tr(T.loPusiste, lang) : isCorrect ? tr(T.aquiIba, lang) : tr(T.colocarAqui, lang).replace('＋ ', '')
 
   return (
     <button

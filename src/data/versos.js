@@ -36,7 +36,7 @@ export const FRAGMENTOS = [
     versos: ['Caminante, son tus huellas', 'el camino y nada más;', 'caminante, no hay camino,', 'se hace camino al andar.'],
   },
   {
-    id: 'machado-andado', autor: 'Antonio Machado', obra: 'Proverbios y cantares', metro: 8, estrofa: 'romance',
+    id: 'machado-andado', autor: 'Antonio Machado', obra: 'Soledades', metro: 8, estrofa: 'romance',
     versos: ['He andado muchos caminos,', 'he abierto muchas veredas;', 'he navegado en cien mares,', 'y atracado en cien riberas.'],
   },
   {

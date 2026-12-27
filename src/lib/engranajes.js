@@ -137,7 +137,7 @@ function explicacionVieja(ronda, l) {
       `Es conserva velocitat × dents: ${rpm0} × ${z0} = ${u.rpm} × ${u.z}, així que l’última gira a ${u.rpm} rpm.`) + inter
   }
   // Con rueda doble: la cuenta paso a paso.
-  const pasos = tren.map((r, i) => `${i + 1}: ${decimal(r.rpm, l)} rpm`).join(' · ')
+  const pasos = tren.map((r, i) => `${i + 1}: ${decimal(redondea(r.rpm), l)} rpm`).join(' · ')
   return tx(l,
     `En cada engrane, rpm × dientes se conserva; las dos ruedas del mismo eje giran a las mismas rpm. ${pasos}.`,
     `At each mesh, rpm × teeth is conserved; the two gears on the same shaft turn at the same rpm. ${pasos}.`,

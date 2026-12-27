@@ -193,7 +193,7 @@ export default function RecursoEnsayo() {
         <p className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Recurso de Música · para la clase', en: 'Music resource · for the class', ca: 'Recurs de Música · per a la classe' })}</p>
         <h1 className="text-white text-2xl sm:text-3xl font-black mt-1">🏫 {tr({ es: 'Ensayo con la orquesta', en: 'Orchestra rehearsal', ca: 'Assaig amb l’orquestra' })}</h1>
         <p className="text-white/60 text-sm mt-1 max-w-2xl">
-          {tr({ es: 'Elige qué voces toca tu clase y con qué instrumentos, y ensayad paso a paso: cada grupo por partes, luego en conjuntos y al final todos, con la orquesta poniendo lo que falta.', en: 'Choose which parts your class plays and on what instruments, and rehearse step by step: each group in sections, then in ensembles and finally all together, with the orchestra filling in the rest.', ca: 'Tria quines veus toca la teva classe i amb quins instruments, i assagieu pas a pas: cada grup per parts, després en conjunts i al final tots, amb l’orquestra posant el que falta.' })}
+          {tr({ es: 'Elige qué voces toca tu clase y con qué instrumentos, y ensayad paso a paso: cada grupo por partes, luego en conjuntos y al final todos, con la orquesta poniendo lo que falta.', en: 'Choose which parts your class plays and on what instruments, and rehearse step by step: each group in sections, then in ensembles and finally all together, with the orchestra filling in the rest.', ca: 'Tria quines veus toca la teva classe i amb quins instruments, i assageu pas a pas: cada grup per parts, després en conjunts i al final tots, amb l’orquestra posant el que falta.' })}
         </p>
 
         {/* ── Preparar el ensayo (menú plegable) ── */}

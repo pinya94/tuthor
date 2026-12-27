@@ -227,6 +227,7 @@ function genVieja(nivel, tipo, rand) {
 
 // ── Textos ────────────────────────────────────────────────────────────────
 const nObj = (id, l) => tx(OBJETOS[id].n, l)
+const deObj = (id, l) => (nObj(id, l).startsWith('el ') ? `del ${nObj(id, l).slice(3)}` : `de ${nObj(id, l)}`)
 
 export function textoOpcion(o, r, l) {
   switch (r.tipo) {
@@ -380,8 +381,14 @@ export function esCorrecta(r, o) {
   if (r.tipo === 'coma') return o === metaComa(r)
   return o === r.bueno
 }
-// La regla: vale si cada objeto está en su exponente (con la tolerancia del nivel).
-export const reglaBien = (r, puestos) => r.objetos.every(id => puestos[id] != null && Math.abs(puestos[id] - OBJETOS[id].e) <= r.tol)
+// La regla: vale el exponente de su notación científica (con la tolerancia del
+// nivel) y también la potencia más cercana, que es como se da en física el
+// orden de magnitud: un año luz, 9,46·10¹⁵ m, está al lado de 10¹⁶.
+export const enSuPotencia = (id, puesto, tol) => {
+  const { m, e } = OBJETOS[id]
+  return Math.abs(puesto - e) <= tol || (Number(m) >= Math.sqrt(10) && puesto === e + 1)
+}
+export const reglaBien = (r, puestos) => r.objetos.every(id => puestos[id] != null && enSuPotencia(id, puestos[id], r.tol))
 // Lo que se ve al correr la coma: el número normalizado de la ronda llevado al exponente d.
 export const conExponente = (r, d) => { const { m, e } = deClave(r.bueno); return clave(corre(m, e - d), d) }
 // A dónde hay que llevar la coma: a la notación científica, o al número entero (exponente 0).
@@ -412,9 +419,12 @@ export function explicacion(r, l) {
 
 export function schemaQuestion(r, l) {
   if (r.tipo === 'regla') {
-    const id = r.objetos[0], e = OBJETOS[id].e
+    // Uno de mantisa pequeña: en los demás, el orden de magnitud puede ser el siguiente.
+    const id = r.objetos.find(x => Number(OBJETOS[x].m) < Math.sqrt(10))
+    if (!id) return null
+    const e = OBJETOS[id].e
     return {
-      question: s(l, `¿Cuál es el orden de magnitud de ${nObj(id, l)}, en metros?`, `What is the order of magnitude of ${nObj(id, l)}, in metres?`, `Quin és l’ordre de magnitud de ${nObj(id, l)}, en metres?`),
+      question: s(l, `¿Cuál es el orden de magnitud ${deObj(id, l)}, en metros?`, `What is the order of magnitude of ${nObj(id, l)}, in metres?`, `Quin és l’ordre de magnitud ${deObj(id, l)}, en metres?`),
       correctAnswer: `10${sup(e)}`, wrongAnswers: [e + 2, e - 2, -e || e + 4].map(x => `10${sup(x)}`),
     }
   }

@@ -102,7 +102,7 @@ export const PREGUNTAS = [
     { es: ["Ninguna","El mineral es una sustancia única; la roca es una mezcla de minerales","La roca es más pequeña","El mineral siempre brilla"], en: ["None","A mineral is a single substance; a rock is a mixture of minerals","A rock is smaller","A mineral always shines"], ca: ["Cap","El mineral és una substància única; la roca és una barreja de minerals","La roca és més petita","El mineral sempre brilla"] },
     { es: "El mineral es una sustancia única; la roca es una mezcla de minerales", en: "A mineral is a single substance; a rock is a mixture of minerals", ca: "El mineral és una substància única; la roca és una barreja de minerals" },
     '💎',
-    { es: "El cuarzo es un mineral; el granito es una roca formada por cuarzo, feldespato y mica. La roca es la mezcla.", en: "Quartz is a mineral; granite is a rock made of quartz, feldspar and mica.", ca: "El quars és un mineral; el granit és una roca formada per quars, feldspat i mica." }),
+    { es: "El cuarzo es un mineral; el granito es una roca formada por cuarzo, feldespato y mica. La roca es la mezcla.", en: "Quartz is a mineral; granite is a rock made of quartz, feldspar and mica.", ca: "El quars és un mineral; el granit és una roca formada per quars, feldespat i mica." }),
 
   q('rm-18', 'primaria',
     { es: "¿Qué mineral es el más duro de la escala de Mohs?", en: "Which mineral is the hardest on the Mohs scale?", ca: "Quin mineral és el més dur de l'escala de Mohs?" },

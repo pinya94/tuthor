@@ -35,8 +35,16 @@ describe('Escala del Universo', () => {
           expect(esCorrecta(r, 'regla:ok')).toBe(true)
           const bien = Object.fromEntries(r.objetos.map(id => [id, OBJETOS[id].e]))
           expect(reglaBien(r, bien)).toBe(true)
-          expect(reglaBien(r, { ...bien, [r.objetos[0]]: OBJETOS[r.objetos[0]].e + r.tol + 1 })).toBe(false)
-          for (const l of ['es', 'en', 'ca']) { expect(explicacion(r, l)).not.toMatch(/undefined|NaN/); expect(schemaQuestion(r, l).wrongAnswers).toHaveLength(3) }
+          const [id] = r.objetos, { e, m } = OBJETOS[id]
+          expect(reglaBien(r, { ...bien, [id]: e - r.tol - 1 })).toBe(false)
+          expect(reglaBien(r, { ...bien, [id]: e + Math.max(r.tol, 1) + 1 })).toBe(false)
+          // La potencia siguiente vale si está más cerca (9,46·10¹⁵ ≈ 10¹⁶): así se da el orden de magnitud en física.
+          expect(reglaBien(r, { ...bien, [id]: e + 1 })).toBe(r.tol >= 1 || Number(m) >= Math.sqrt(10))
+          for (const l of ['es', 'en', 'ca']) {
+            expect(explicacion(r, l)).not.toMatch(/undefined|NaN/)
+            const q = schemaQuestion(r, l) // null si los tres objetos tienen un orden de magnitud discutible
+            if (q) expect(q.wrongAnswers).toHaveLength(3)
+          }
           continue
         }
         if (r.tipo === 'coma') {

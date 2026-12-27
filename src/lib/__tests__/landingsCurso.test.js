@@ -9,6 +9,7 @@ import { ARTE_JUEGOS, slugDeRuta } from '../../components/arte/index.jsx'
 import { ARTE_TEMAS } from '../../components/arte/temas.jsx'
 import { ARTE_MATERIAS } from '../../components/arte/materias.jsx'
 import { resolveMeta } from '../../../scripts/seoMeta.mjs'
+import { cursosDe } from '../../data/cursosDeJuego.js'
 
 const IDIOMAS = ['es', 'en', 'ca']
 const sitemap = fs.readFileSync(new URL('../../../public/sitemap.xml', import.meta.url), 'utf8')
@@ -22,6 +23,18 @@ describe('páginas por curso', () => {
         expect(ARTE_JUEGOS[slug], `${slug} sin arte`).toBeTruthy()
       }
     }
+  })
+
+  it('cada juego del catálogo está en la página de algún curso, y cursosDeJuego.js dice lo mismo', () => {
+    for (const slug of slugsCatalogo) {
+      const cursos = Object.keys(CURSOS_LANDING).filter(c => LANDINGS.some(l => l.curso === c && l.juegos.includes(slug)))
+      expect(cursos.length, `${slug}: ponlo en \`juegos\` de su curso y materia (data/landingsCurso.js)`).toBeGreaterThan(0)
+      expect(cursosDe(slug), `${slug}: actualiza data/cursosDeJuego.js`).toEqual(cursos)
+    }
+  })
+
+  it('ninguna página repite un juego', () => {
+    for (const l of LANDINGS) expect(new Set(l.juegos).size, `${l.curso}/${l.materia}`).toBe(l.juegos.length)
   })
 
   it('cada tema tiene dibujo y cada materia su portada', () => {

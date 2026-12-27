@@ -50,6 +50,22 @@ function Parrafos({ textos }) {
   )
 }
 
+// Dibujo, título y primer párrafo, y debajo las tarjetas. En el móvil el
+// párrafo baja detrás de ellas: se ve a qué se puede jugar sin bajar.
+function Cabecera({ arte, antes, titulo, texto, children }) {
+  return (
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 sm:gap-x-5 gap-y-5 sm:gap-y-3 mb-10">
+      {arte}
+      <header className={`sm:self-end ${arte ? '' : 'col-span-2'}`}>
+        {antes && <p className="text-white/55 text-xs uppercase tracking-widest font-semibold mb-1">{antes}</p>}
+        <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">{titulo}</h1>
+      </header>
+      <div className={`order-1 sm:order-none col-span-2 sm:self-start ${arte ? 'sm:col-span-1' : ''}`}><Parrafos textos={texto} /></div>
+      <section className="col-span-2 sm:mt-5">{children}</section>
+    </div>
+  )
+}
+
 // Lista de juegos como ItemList (JSON-LD): qué contiene la página.
 function EsquemaLista({ nombre, urls }) {
   const data = {
@@ -72,18 +88,11 @@ function PaginaMateria({ curso, landing }) {
   return (
     <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <SEOHead title={tr(landing.titulo)} description={tr(landing.metaDesc)} path={path} lang={lang} />
-      <EsquemaLista nombre={tr(landing.titulo)} urls={juegos.map(g => SITIO + g.path)} />
+      <EsquemaLista nombre={tr(landing.titulo)} urls={juegos.map(g => SITIO + localPath(g.path))} />
       <Migas items={[[tr({ es: 'Juegos', en: 'Games', ca: 'Jocs' }), localPath('/juegos')], [tr(c.nombre), localPath(`/juegos/${curso}`)], [tr(landing.nombre)]]} />
 
-      <header className="flex flex-col sm:flex-row sm:items-center gap-5 mb-8">
-        <ArteMateria id={landing.arteMateria} className="w-full max-w-[220px] aspect-video shrink-0" />
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white leading-tight mb-3">{tr(landing.titulo)}</h1>
-          <Parrafos textos={intro.slice(0, 1)} />
-        </div>
-      </header>
-
-      <section className="mb-10">
+      <Cabecera arte={<ArteMateria id={landing.arteMateria} className="w-24 sm:w-[220px] aspect-video sm:row-span-2" />}
+        titulo={tr(landing.titulo)} texto={intro.slice(0, 1)}>
         <h2 className="text-white font-black text-lg mb-3">
           {tr({ es: 'Juegos', en: 'Games', ca: 'Jocs' })} <span className="text-white/35 font-bold">· {juegos.length}</span>
         </h2>
@@ -93,7 +102,7 @@ function PaginaMateria({ curso, landing }) {
               sub={campo(g, 'subtitle', lang)} to={localPath(g.path)} />
           ))}
         </div>
-      </section>
+      </Cabecera>
 
       {/* El resto de la explicación, después de los juegos: quien llega desde
           Google ve primero a qué puede jugar; el texto sigue en la página */}
@@ -167,29 +176,38 @@ function PaginaCurso({ curso }) {
   const c = CURSOS_LANDING[curso]
   const materias = landingsDe(curso)
   const ArteCurso = ARTE_CURSOS[curso]
+  const intro = tr(c.intro)
+  // Dos por materia, para poder jugar ya desde aquí
+  const primeros = [...new Set(materias.flatMap(l => l.juegos.filter(s => disponibleEn(s, lang)).slice(0, 2)))].map(juegoDe).filter(Boolean).slice(0, 12)
 
   return (
     <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <SEOHead title={tr(c.titulo)} description={tr(c.metaDesc)} path={`/juegos/${curso}`} lang={lang} />
-      <EsquemaLista nombre={tr(c.titulo)} urls={materias.map(l => `${SITIO}/juegos/${curso}/${l.materia}`)} />
+      <EsquemaLista nombre={tr(c.titulo)} urls={materias.map(l => SITIO + localPath(`/juegos/${curso}/${l.materia}`))} />
       <Migas items={[[tr({ es: 'Juegos', en: 'Games', ca: 'Jocs' }), localPath('/juegos')], [tr(c.nombre)]]} />
 
-      <header className="flex flex-col sm:flex-row sm:items-center gap-5 mb-10">
-        {ArteCurso && <ArteCurso className="w-40 shrink-0" />}
-        <div>
-          <p className="text-white/40 text-xs uppercase tracking-widest font-semibold mb-1">{c.edades} {tr({ es: 'años', en: 'years', ca: 'anys' })}</p>
-          <h1 className="text-3xl sm:text-4xl font-black text-white leading-tight mb-3">{tr(c.titulo)}</h1>
-          <Parrafos textos={tr(c.intro)} />
+      <Cabecera arte={ArteCurso && <ArteCurso className="w-20 sm:w-40 sm:row-span-2" />}
+        antes={`${c.edades} ${tr({ es: 'años', en: 'years', ca: 'anys' })}`} titulo={tr(c.titulo)} texto={intro.slice(0, 1)}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          {materias.map(l => (
+            <TarjetaArte key={l.materia} Arte={ARTE_MATERIAS[l.arteMateria]} titulo={tr(l.nombre)}
+              sub={`${l.juegos.filter(s => disponibleEn(s, lang)).length} ${tr(l.juegos.filter(s => disponibleEn(s, lang)).length === 1 ? { es: 'juego', en: 'game', ca: 'joc' } : { es: 'juegos', en: 'games', ca: 'jocs' })} · ${l.temas.length} ${tr({ es: 'temas', en: 'topics', ca: 'temes' })}`}
+              to={localPath(`/juegos/${curso}/${l.materia}`)} />
+          ))}
         </div>
-      </header>
+      </Cabecera>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-        {materias.map(l => (
-          <TarjetaArte key={l.materia} Arte={ARTE_MATERIAS[l.arteMateria]} titulo={tr(l.nombre)}
-            sub={`${l.juegos.filter(s => disponibleEn(s, lang)).length} ${tr(l.juegos.filter(s => disponibleEn(s, lang)).length === 1 ? { es: 'juego', en: 'game', ca: 'joc' } : { es: 'juegos', en: 'games', ca: 'jocs' })} · ${l.temas.length} ${tr({ es: 'temas', en: 'topics', ca: 'temes' })}`}
-            to={localPath(`/juegos/${curso}/${l.materia}`)} />
-        ))}
-      </div>
+      <section>
+        <h2 className="text-white font-black text-lg mb-3">{tr({ es: 'Para empezar a jugar', en: 'Games to start with', ca: 'Per començar a jugar' })}</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {primeros.map(g => (
+            <TarjetaArte key={g.path} Arte={ARTE_JUEGOS[slugDeRuta(g.path)]} titulo={campo(g, 'title', lang)}
+              sub={campo(g, 'subtitle', lang)} to={localPath(g.path)} />
+          ))}
+        </div>
+      </section>
+
+      {intro.length > 1 && <section className="mt-10"><Parrafos textos={intro.slice(1)} /></section>}
     </div>
   )
 }

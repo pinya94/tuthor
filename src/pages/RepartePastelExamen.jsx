@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import MechanicExam from '../components/MechanicExam'
 import Pastel from '../components/Pastel'
+import { RANGOS as RONDAS, rng, pick, generarRonda, esCorrecta, explicacion as explicaPastel } from '../lib/repartePastel'
 
 // Examen con la mecánica de Reparte el Pastel: 10 preguntas, sin tiempo.
 // Añade un tercer tipo de ronda que el juego arcade no tiene — suma de
@@ -12,9 +13,9 @@ import Pastel from '../components/Pastel'
 //    denominador común) — el mcm se ve, no hace falta calcularlo aparte.
 
 const RANGOS = {
-  facil:   { denominadores: [2, 3, 4],       multiplicidad: [1],    nMax: 6,  tipos: ['identifica', 'construye'] },
-  medio:   { denominadores: [2, 3, 4, 5, 6], multiplicidad: [1, 2], nMax: 10, tipos: ['identifica', 'construye', 'suma'], sumaPares: [[2, 4], [3, 6], [2, 6], [4, 8]] },
-  dificil: { denominadores: [3, 4, 5, 6, 7, 8], multiplicidad: [1, 2, 3], nMax: 12, tipos: ['identifica', 'construye', 'suma'], sumaPares: [[2, 3], [3, 4], [2, 5], [4, 6], [3, 5]] },
+  facil:   { ...RONDAS.facil,   tipos: ['identifica', 'construye'] },
+  medio:   { ...RONDAS.medio,   tipos: ['identifica', 'construye', 'suma'], sumaPares: [[2, 4], [3, 6], [2, 6], [4, 8]] },
+  dificil: { ...RONDAS.dificil, tipos: ['identifica', 'construye', 'suma'], sumaPares: [[2, 3], [3, 4], [2, 5], [4, 6], [3, 5]] },
 }
 
 const LEVELS = [
@@ -23,38 +24,8 @@ const LEVELS = [
   { key: 'dificil', emoji: '🔴', difficulty: 'dificil', label: { es: 'Difícil', en: 'Hard', ca: 'Difícil' }, hint: { es: 'Sumas con denominadores distintos (mcm real)', en: 'Sums with different denominators (real LCM)', ca: 'Sumes amb denominadors diferents (mcm real)' } },
 ]
 
-function rng(min, max) { return min + Math.floor(Math.random() * (max - min + 1)) }
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)] }
-function shuffle(arr) {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 function gcd(a, b) { return b === 0 ? a : gcd(b, a % b) }
 function lcm(a, b) { return (a * b) / gcd(a, b) }
-
-function generarConstruye(dif) {
-  const b = pick(dif.denominadores)
-  const a = rng(1, b - 1)
-  const kOpciones = dif.multiplicidad.filter(k => b * k <= dif.nMax)
-  const k = pick(kOpciones.length ? kOpciones : [1])
-  const n = b * k
-  const m = a * k
-  return { tipo: 'construye', a, b, n, m }
-}
-
-function generarIdentifica(dif) {
-  const { a, b, n, m } = generarConstruye(dif)
-  const candidatos = new Set([`${n - m}/${n}`, `${n}/${m}`, `${Math.min(m + 1, n - 1)}/${n}`, `${Math.max(1, m - 1)}/${n}`])
-  candidatos.delete(`${m}/${n}`)
-  const distractores = [...candidatos].slice(0, 3)
-  while (distractores.length < 3) distractores.push(`${rng(1, n - 1)}/${n}`)
-  const opciones = shuffle([`${m}/${n}`, ...new Set(distractores)].slice(0, 4))
-  return { tipo: 'identifica', a, b, n, m, opciones }
-}
 
 function generarSuma(dif) {
   for (let intento = 0; intento < 8; intento++) {
@@ -78,24 +49,11 @@ function generarSuma(dif) {
 function genRound(difficulty) {
   const dif = RANGOS[difficulty]
   const tipo = pick(dif.tipos)
-  if (tipo === 'identifica') return generarIdentifica(dif)
-  if (tipo === 'suma') return generarSuma(dif)
-  return generarConstruye(dif)
-}
-
-function isCorrect(round, answer) {
-  if (round.tipo === 'identifica') return answer === `${round.m}/${round.n}`
-  return answer === round.m // construye / suma: nº de porciones tocadas
+  return tipo === 'suma' ? generarSuma(dif) : generarRonda(dif, tipo)
 }
 
 function explicacion(round, l) {
-  if (round.tipo === 'identifica' || round.tipo === 'construye') {
-    return {
-      es: `${round.a}/${round.b} = ${round.m}/${round.n} en un pastel de ${round.n} porciones.`,
-      en: `${round.a}/${round.b} = ${round.m}/${round.n} on a ${round.n}-slice cake.`,
-      ca: `${round.a}/${round.b} = ${round.m}/${round.n} en un pastís de ${round.n} porcions.`,
-    }[l]
-  }
+  if (round.tipo !== 'suma') return explicaPastel(round, l)
   return {
     es: `${round.a1}/${round.b1} = ${round.m1}/${round.n}. ${round.a2}/${round.b2} = ${round.m2}/${round.n}. ${round.m1}/${round.n} + ${round.m2}/${round.n} = ${round.m}/${round.n} porciones.`,
     en: `${round.a1}/${round.b1} = ${round.m1}/${round.n}. ${round.a2}/${round.b2} = ${round.m2}/${round.n}. ${round.m1}/${round.n} + ${round.m2}/${round.n} = ${round.m}/${round.n} slices.`,
@@ -176,7 +134,7 @@ export default function RepartePastelExamen() {
       playLabel={{ es: 'Modo arcade', en: 'Arcade mode', ca: 'Mode arcade' }}
       levels={LEVELS}
       genRound={genRound}
-      isCorrect={isCorrect}
+      isCorrect={esCorrecta}
       renderQuestion={({ round, phase, onAnswer, l, qIndex }) => (
         <Question key={qIndex} round={round} phase={phase} onAnswer={onAnswer} l={l} />
       )}

@@ -232,7 +232,7 @@ export default function PanelSpicy({ panel, partida: p, historia, nota, onAccion
           ))}
         </div>
       )}
-            {p.edad >= 18 && boton('vivienda', '🏠', p.vivienda === 'propia' ? tr({ es: 'Tu vivienda', en: 'Your home', ca: 'La teva vivenda' }) : tr({ es: 'Comprar vivienda', en: 'Buy a home', ca: 'Comprar vivenda' }))}
+            {p.edad >= 18 && boton('vivienda', '🏠', p.vivienda === 'propia' ? tr({ es: 'Tu vivienda', en: 'Your home', ca: 'El teu habitatge' }) : tr({ es: 'Comprar vivienda', en: 'Buy a home', ca: 'Comprar habitatge' }))}
       {accion === 'vivienda' && (() => {
         if (p.vivienda === 'propia') {
           const casa = activosVivos.find(a => a.tipo === 'casa')
@@ -270,7 +270,7 @@ export default function PanelSpicy({ panel, partida: p, historia, nota, onAccion
           </div>
         )
       })()}
-            {p.edad >= 25 && boton('segunda', '🏡', tr({ es: 'Segunda vivienda', en: 'Second home', ca: 'Segona vivenda' }))}
+            {p.edad >= 25 && boton('segunda', '🏡', tr({ es: 'Segunda vivienda', en: 'Second home', ca: 'Segona residència' }))}
       {accion === 'segunda' && (() => {
         const casa2 = activosVivos.find(a => a.tipo === 'casa2')
         const precio = precioSegundaVivienda(p)

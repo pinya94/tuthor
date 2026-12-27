@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { buscaPais, capitalDe, nombrePais, sugierePaises } from '../lib/nombresPaises'
+import { miles } from '../lib/numeros'
 import GameEndScreen from '../components/GameEndScreen'
 import { HudPartida } from '../components/RitmoPartida'
 import WorldMap from '../components/WorldMap'
@@ -360,11 +361,10 @@ export default function GeoMapa() {
 
   // ── FIN ────────────────────────────────────────────────────────────────────
   if (fase === 'fin') {
-    const pts = puntos.toLocaleString(), enlace = 'https://www.tuthor.es/juegos/geomapa'
     const shareText = tr({
-      es: `He conseguido ${pts} pts en GeoMapa 🗺️ — ¿puedes superarme? ${enlace}`,
-      en: `I scored ${pts} pts in GeoMap 🗺️ — can you beat me? ${enlace}`,
-      ca: `He aconseguit ${pts} pts a GeoMapa 🗺️ — em pots superar? ${enlace}`,
+      es: `He conseguido ${miles(puntos, 'es')} pts en GeoMapa 🗺️ — ¿puedes superarme? https://tuthor.es/juegos/geomapa`,
+      en: `I scored ${miles(puntos, 'en')} pts in GeoMap 🗺️ — can you beat me? https://tuthor.es/en/juegos/geomapa`,
+      ca: `He aconseguit ${miles(puntos, 'ca')} pts a GeoMapa 🗺️ — em pots superar? https://tuthor.es/ca/juegos/geomapa`,
     })
     return (
       <GameEndScreen

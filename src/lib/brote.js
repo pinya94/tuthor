@@ -380,7 +380,7 @@ export function schemaQuestion(r, l) {
     default: {
       const it = r.items[0]
       const c = cajaDe(r, it)
-      return { question: `${textoItem(it, l)}. ${enunciado(r, l)}`, correctAnswer: textoCaja(r, c, l), wrongAnswers: r.cajas.filter(x => x !== c).map(x => textoCaja(r, x, l)) }
+      return { question: `${textoItem(it, l).replace(/\.$/, '')}. ${enunciado(r, l)}`, correctAnswer: textoCaja(r, c, l), wrongAnswers: r.cajas.filter(x => x !== c).map(x => textoCaja(r, x, l)) }
     }
   }
 }

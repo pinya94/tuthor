@@ -42,6 +42,10 @@ function decimalLimpio(v) {
   return (neg ? MENOS : '') + s
 }
 
+// Las cartas se escriben con coma; en inglés, punto decimal y el % pegado:
+// 0.75 y 35%
+export const escrito = (texto, l) => (l === 'en' ? texto.replace(',', '.').replace(' %', '%') : texto)
+
 // ── Generadores de una carta ─────────────────────────────────────────────────
 function carta(tipo, valor, expr) {
   return { tipo, valor, expr, decimal: decimalExacto(valor) }

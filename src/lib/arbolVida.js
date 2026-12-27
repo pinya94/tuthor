@@ -109,8 +109,8 @@ export const DATOS_PRUEBA = [
   { p: 'anatomia', t: T('El brazo humano, la aleta de la ballena y el ala del murciélago tienen los mismos huesos colocados igual.', 'The human arm, the whale’s flipper and the bat’s wing have the same bones arranged the same way.', 'El braç humà, l’aleta de la balena i l’ala del ratpenat tenen els mateixos ossos col·locats igual.') },
   { p: 'embriologia', t: T('Los embriones de pez, gallina y ser humano se parecen mucho al principio y tienen hendiduras en el cuello.', 'Fish, chicken and human embryos look very alike early on and have slits in the neck.', 'Els embrions de peix, gallina i ésser humà s’assemblen molt al principi i tenen esquerdes al coll.') },
   { p: 'adn', t: T('El ADN del chimpancé y el humano coincide en un 98 %, mucho más que con el de un ratón.', 'Chimpanzee and human DNA match by about 98%, far more than with a mouse’s.', 'L’ADN del ximpanzé i l’humà coincideix en un 98 %, molt més que amb el d’un ratolí.') },
-  { p: 'biogeografia', t: T('Los marsupiales, como el canguro, viven casi solo en Australia, que lleva millones de años aislada.', 'Marsupials, like the kangaroo, live almost only in Australia, which has been isolated for millions of years.', 'Els marsupials, com el cangur, viuen gairebé només a Austràlia, que fa milions d’anys que està aïllada.') },
-  { p: 'biogeografia', t: T('Cada isla de las Galápagos tiene su propia especie de pinzón, con un pico distinto.', 'Each Galápagos island has its own species of finch, with a different beak.', 'Cada illa de les Galápagos té la seva pròpia espècie de pinsà, amb un bec diferent.') },
+  { p: 'biogeografia', t: T('La mayoría de los marsupiales, como el canguro, viven en Australia y sus islas vecinas, aisladas desde hace millones de años.', 'Most marsupials, like the kangaroo, live in Australia and its neighbouring islands, isolated for millions of years.', 'La majoria dels marsupials, com el cangur, viuen a Austràlia i les illes veïnes, aïllades des de fa milions d’anys.') },
+  { p: 'biogeografia', t: T('En las Galápagos hay más de una docena de especies de pinzón que no viven en ningún otro sitio, cada una con su pico.', 'The Galápagos have more than a dozen finch species found nowhere else, each with its own beak.', 'A les Galápagos hi ha més d’una dotzena d’espècies de pinsà que no viuen enlloc més, cadascuna amb el seu bec.') },
 ]
 
 // Millones de años desde que apareció cada grupo (aproximado, cifras de libro).
@@ -144,7 +144,7 @@ export const RASGOS = {
   vertebras: T('Columna vertebral', 'Backbone', 'Columna vertebral'),
   hueso: T('Esqueleto de hueso', 'Bony skeleton', 'Esquelet d’os'),
   patas: T('Cuatro patas', 'Four limbs', 'Quatre potes'),
-  amnios: T('Huevo con cáscara', 'Shelled egg', 'Ou amb closca'),
+  amnios: T('Huevo amniótico', 'Amniotic egg', 'Ou amniòtic'),
   pelo: T('Pelo y leche', 'Hair and milk', 'Pèl i llet'),
   corazon: T('Corazón de 4 cavidades', '4-chambered heart', 'Cor de 4 cavitats'),
   plumas: T('Plumas', 'Feathers', 'Plomes'),
@@ -314,7 +314,7 @@ export function explicacion(r, l) {
       const anc = ancestroComun(t, r.a, r.b)
       const dentro = hojas(anc).map(x => emo(x)).join('')
       return s(l,
-        `Se sube por las dos ramas hasta el primer punto donde se juntan: ese es su antepasado común más reciente, y de él descienden ${dentro}. Cuanto más abajo está ese punto, más lejano es el parentesco. Lo que cuenta es la rama, no el parecido.${nota}`,
+        `Se baja por las dos ramas hasta el primer punto donde se juntan: ese es su antepasado común más reciente, y de él descienden ${dentro}. Cuanto más abajo está ese punto, más lejano es el parentesco. Lo que cuenta es la rama, no el parecido.${nota}`,
         `Follow both branches down until they first meet: that is their most recent common ancestor, and ${dentro} descend from it. The lower that point, the more distant the relationship. Branching counts, not looks.${nota}`,
         `Es baixa per les dues branques fins al primer punt on s’ajunten: aquest és el seu avantpassat comú més recent, i en descendeixen ${dentro}. Com més avall és aquest punt, més llunyà és el parentiu. El que compta és la branca, no la semblança.${nota}`)
     }
@@ -338,7 +338,7 @@ export function schemaQuestion(r, l) {
     case 'rasgos': case 'especies': {
       const e = escalera(r.escalera)
       const k = e.rasgos.length - 1
-      return { question: s(l, `En un árbol evolutivo de ${e.taxa.map(x => ser(x, l)).join(', ')}, ¿qué rasgo tiene solo ${ser(e.taxa[k], l)}?`, `In an evolutionary tree of ${e.taxa.map(x => ser(x, l)).join(', ')}, which trait does only ${ser(e.taxa[k], l)} have?`, `En un arbre evolutiu de ${e.taxa.map(x => ser(x, l)).join(', ')}, quin tret té només ${ser(e.taxa[k], l)}?`), correctAnswer: tx(RASGOS[e.rasgos[k]], l), wrongAnswers: e.rasgos.slice(0, k).map(g => tx(RASGOS[g], l)) }
+      return { question: s(l, `En un árbol evolutivo con ${e.taxa.map(x => ser(x, l)).join(', ')}, ¿qué rasgo tiene solo ${ser(e.taxa[k], l)}?`, `In an evolutionary tree with ${e.taxa.map(x => ser(x, l)).join(', ')}, which trait does only ${ser(e.taxa[k], l)} have?`, `En un arbre evolutiu amb ${e.taxa.map(x => ser(x, l)).join(', ')}, quin tret té només ${ser(e.taxa[k], l)}?`), correctAnswer: tx(RASGOS[e.rasgos[k]], l), wrongAnswers: e.rasgos.slice(0, k).map(g => tx(RASGOS[g], l)) }
     }
     case 'ancestro': {
       const t = ARBOLES[r.arbol]

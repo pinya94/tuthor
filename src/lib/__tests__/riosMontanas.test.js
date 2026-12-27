@@ -180,7 +180,8 @@ describe('Ríos y Montañas: rondas', () => {
           for (const l of ['es', 'en', 'ca']) {
             for (const t of [enunciado(r, l), explicacion(r, l), textoRespuesta(r, l)]) expect(t).not.toMatch(/undefined|NaN|\[object/)
             const q = schemaQuestion(r, l)
-            expect(q.question && q.correctAnswer).toBeTruthy()
+            if (r.tipo === 'etiqueta') expect(q).toBeNull() // sin el mapa no se entiende
+            else expect(q.question && q.correctAnswer).toBeTruthy()
           }
         }
         for (const t of NIVELES[nivel].tipos) expect(tipos.has(t), t).toBe(true)

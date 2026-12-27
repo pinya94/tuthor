@@ -1546,7 +1546,7 @@ export const EVENTOS = [
     texto: {
       es: 'Carta del casero: te sube el alquiler un 25% "por precios de mercado". Llevas 20 años pagando puntualmente y el barrio se ha puesto de moda.',
       en: 'Letter from the landlord: rent goes up 25% "due to market prices". You\'ve paid on time for 20 years and the neighbourhood is now trendy.',
-      ca: 'Carta del casero: et puja el lloguer un 25% "per preus de mercat". Portes 20 anys pagant puntualment i el barri s\'ha posat de moda.',
+      ca: 'Carta del propietari: et puja el lloguer un 25% "per preus de mercat". Portes 20 anys pagant puntualment i el barri s\'ha posat de moda.',
     },
     opciones: [
       {
@@ -1982,7 +1982,7 @@ export const EVENTOS = [
             casa2.uso = 'vive'
             if (p.vivienda === 'alquiler') p.alquilerAnual = 0
             ctx.recalcularGastos()
-            return { nota: { es: 'Duele, pero al menos no empiezas de cero: te mudas a tu segunda vivienda. Tener un colchón inmobiliario también sirve para esto.', en: 'It hurts, but at least you\'re not starting from zero: you move into your second home. Having a property cushion is good for this too.', ca: 'Fa mal, però almenys no comences de zero: et mudes a la teva segona vivenda. Tenir un coixí immobiliari també serveix per a això.' } }
+            return { nota: { es: 'Duele, pero al menos no empiezas de cero: te mudas a tu segunda vivienda. Tener un colchón inmobiliario también sirve para esto.', en: 'It hurts, but at least you\'re not starting from zero: you move into your second home. Having a property cushion is good for this too.', ca: 'Fa mal, però almenys no comences de zero: et mudes a la teva segona residència. Tenir un coixí immobiliari també serveix per a això.' } }
           }
           if (p.vivienda === 'propia') {
             const casa = p.activos.find(a => a.tipo === 'casa' && a.estado === 'vivo')

@@ -23,9 +23,9 @@ export const ROLES = {
     emoji: '🐰',
     label: { es: 'Consumidor primario', en: 'Primary consumer', ca: 'Consumidor primari' },
     explicacion: {
-      es: 'Se alimenta directamente de los productores: es herbívoro.',
-      en: 'Feeds directly on producers: it is a herbivore.',
-      ca: 'S\'alimenta directament dels productors: és herbívor.',
+      es: 'Se alimenta directamente de los productores: come plantas, semillas o algas.',
+      en: 'Feeds directly on producers: it eats plants, seeds or algae.',
+      ca: 'S\'alimenta directament dels productors: menja plantes, llavors o algues.',
     },
   },
   'consumidor-secundario': {
@@ -71,7 +71,7 @@ function o(id, nombre, nombreEn, nombreCa, emoji, rol, dificultad, dato, datoEn,
 // facil solo se juega con los 4 roles más simples.
 export const ORGANISMOS = [
   // ── PRODUCTORES ──────────────────────────────────────────────────────────
-  o('hierba', 'Hierba', 'Grass', 'Herba', '🌾', 'productor', 'facil',
+  o('hierba', 'Hierba', 'Grass', 'Herba', '🌿', 'productor', 'facil',
     'Crece en prados y praderas. Como toda planta, hace su propio alimento con la luz del sol: es la base de casi todas las cadenas alimentarias terrestres.',
     'It grows in meadows and grasslands. Like every plant, it makes its own food from sunlight: it is the base of almost every land food chain.',
     'Creix en prats i praderes. Com tota planta, fa el seu propi aliment amb la llum del sol: és la base de gairebé totes les cadenes alimentàries terrestres.'),
@@ -79,7 +79,7 @@ export const ORGANISMOS = [
     'Un árbol que puede vivir cientos de años. Fabrica su alimento mediante la fotosíntesis, igual que cualquier planta.',
     'A tree that can live for hundreds of years. It makes its own food through photosynthesis, like any plant.',
     'Un arbre que pot viure centenars d\'anys. Fabrica el seu aliment mitjançant la fotosíntesi, igual que qualsevol planta.'),
-  o('trigo', 'Trigo', 'Wheat', 'Blat', '🌿', 'productor', 'medio',
+  o('trigo', 'Trigo', 'Wheat', 'Blat', '🌾', 'productor', 'medio',
     'Uno de los cultivos más importantes del mundo. Convierte luz solar, agua y CO₂ en alimento.',
     'One of the world\'s most important crops. It turns sunlight, water and CO₂ into food.',
     'Un dels cultius més importants del món. Converteix llum solar, aigua i CO₂ en aliment.'),
@@ -96,9 +96,9 @@ export const ORGANISMOS = [
     'Tiny organisms that float near the sea surface and photosynthesise: they are the base of almost every marine food chain.',
     'Organismes diminuts que floten prop de la superfície del mar i fan fotosíntesi: són la base de gairebé tota cadena alimentària marina.'),
   o('girasol', 'Girasol', 'Sunflower', 'Gira-sol', '🌻', 'productor', 'medio',
-    'Una planta que gira para seguir al sol y fabrica su alimento mediante la fotosíntesis, como cualquier otra planta.',
-    'A plant that turns to follow the sun and makes its own food through photosynthesis, like any other plant.',
-    'Una planta que gira per seguir el sol i fabrica el seu aliment mitjançant la fotosíntesi, com qualsevol altra planta.'),
+    'De joven gira para seguir al sol. Fabrica su alimento mediante la fotosíntesis, como cualquier otra planta.',
+    'While young it turns to follow the sun. It makes its own food through photosynthesis, like any other plant.',
+    'De jove gira per seguir el sol. Fabrica el seu aliment mitjançant la fotosíntesi, com qualsevol altra planta.'),
   o('manzano', 'Manzano', 'Apple tree', 'Pomera', '🍎', 'productor', 'facil',
     'Un árbol frutal que, como toda planta, fabrica su propio alimento con la luz del sol.',
     'A fruit tree that, like every plant, makes its own food from sunlight.',
@@ -117,6 +117,10 @@ export const ORGANISMOS = [
     'Se alimenta solo de hierba y otras plantas: es herbívora.',
     'It only eats grass and other plants: it is a herbivore.',
     'S\'alimenta només d\'herba i altres plantes: és herbívora.'),
+  o('cebra', 'Cebra', 'Zebra', 'Zebra', '🦓', 'consumidor-primario', 'facil',
+    'Pasta la hierba de la sabana africana y vive en manadas: es herbívora.',
+    'It grazes on the grass of the African savannah and lives in herds: it is a herbivore.',
+    'Pastura l\'herba de la sabana africana i viu en ramats: és herbívora.'),
   o('oveja', 'Oveja', 'Sheep', 'Ovella', '🐑', 'consumidor-primario', 'medio',
     'Pasta hierba todo el día: un herbívoro típico.',
     'It grazes on grass all day: a typical herbivore.',
@@ -132,15 +136,15 @@ export const ORGANISMOS = [
   o('pez-pequeno', 'Pez pequeño', 'Small fish', 'Peix petit', '🐟', 'consumidor-primario', 'dificil',
     'Se alimenta de fitoplancton: es el primer eslabón animal de muchas cadenas marinas.',
     'It feeds on phytoplankton: it is the first animal link in many marine chains.',
-    'S\'alimenta de fitoplàncton: és el primer baula animal de moltes cadenes marines.'),
+    'S\'alimenta de fitoplàncton: és la primera baula animal de moltes cadenes marines.'),
   o('gallina', 'Gallina', 'Chicken', 'Gallina', '🐔', 'consumidor-primario', 'facil',
-    'Picotea grano y semillas: se alimenta directamente de las plantas.',
-    'It pecks at grain and seeds: it feeds directly on plants.',
-    'Picoteja gra i llavors: s\'alimenta directament de les plantes.'),
+    'En el corral come sobre todo grano y semillas, aunque también picotea algún insecto.',
+    'In the farmyard it mostly eats grain and seeds, although it also pecks at the odd insect.',
+    'Al corral menja sobretot gra i llavors, encara que també picoteja algun insecte.'),
   o('raton', 'Ratón', 'Mouse', 'Ratolí', '🐭', 'consumidor-primario', 'facil',
-    'Roe semillas, bellotas y granos: es un herbívoro muy extendido.',
-    'It gnaws on seeds, acorns and grain: a very widespread herbivore.',
-    'Rosega llavors, aglans i gra: és un herbívor molt estès.'),
+    'Come sobre todo semillas, bellotas y granos, aunque también algún insecto.',
+    'It mostly eats seeds, acorns and grain, plus the odd insect.',
+    'Menja sobretot llavors, aglans i gra, encara que també algun insecte.'),
   o('cabra', 'Cabra', 'Goat', 'Cabra', '🐐', 'consumidor-primario', 'medio',
     'Come casi cualquier planta que encuentra: es un herbívoro muy poco exigente.',
     'It eats almost any plant it finds: a very unfussy herbivore.',
@@ -171,7 +175,7 @@ export const ORGANISMOS = [
     'Teje una tela para atrapar insectos herbívoros y comérselos.',
     'It weaves a web to trap herbivorous insects and eat them.',
     'Teixeix una teranyina per atrapar insectes herbívors i menjar-se\'ls.'),
-  o('foca', 'Foca', 'Seal', 'Foca', '🌊', 'consumidor-secundario', 'dificil',
+  o('foca', 'Foca', 'Seal', 'Foca', '🐾', 'consumidor-secundario', 'dificil',
     'Caza peces que se alimentan de fitoplancton.',
     'It hunts fish that feed on phytoplankton.',
     'Caça peixos que s\'alimenten de fitoplàncton.'),
@@ -224,7 +228,7 @@ export const ORGANISMOS = [
 // consistente con el `dato` que ya tiene ese organismo más arriba (p. ej.
 // 'lobo' ya dice que caza ciervos, así que la cadena bosque = roble→ciervo→lobo).
 //
-// 19 cadenas cubriendo 32 de los 34 organismos (cactus y alga se quedan
+// 19 cadenas cubriendo 33 de los 35 organismos (cactus y alga se quedan
 // solo en el examen por no tener una presa/depredador real verificable en
 // este set — mejor dejarlos fuera que inventar una relación que no es
 // cierta). Varias comparten los primeros eslabones a propósito
@@ -245,12 +249,12 @@ export const CADENAS = [
   { id: 'bosque', nombre: 'Bosque', nombreEn: 'Forest', nombreCa: 'Bosc', emoji: '🌳', dificultad: 'facil',
     eslabones: ['roble', 'ciervo', 'lobo'] },
   { id: 'sabana', nombre: 'Sabana', nombreEn: 'Savannah', nombreCa: 'Sabana', emoji: '🦁', dificultad: 'facil',
-    eslabones: ['hierba', 'conejo', 'leon'] },
+    eslabones: ['hierba', 'cebra', 'leon'] },
   { id: 'prado-rana', nombre: 'Prado (rana)', nombreEn: 'Meadow (frog)', nombreCa: 'Prat (granota)', emoji: '🐸', dificultad: 'facil',
     eslabones: ['hierba', 'saltamontes', 'rana'] },
   { id: 'prado-arana', nombre: 'Prado (araña)', nombreEn: 'Meadow (spider)', nombreCa: 'Prat (aranya)', emoji: '🕷️', dificultad: 'facil',
     eslabones: ['hierba', 'saltamontes', 'arana'] },
-  { id: 'trigal', nombre: 'Trigal', nombreEn: 'Wheat field', nombreCa: 'Camp de blat', emoji: '🌿', dificultad: 'facil',
+  { id: 'trigal', nombre: 'Trigal', nombreEn: 'Wheat field', nombreCa: 'Camp de blat', emoji: '🌾', dificultad: 'facil',
     eslabones: ['trigo', 'oveja', 'lobo'] },
 
   // ── MEDIO (4 eslabones: terciario o descomponedor) ──────────────────────
@@ -263,7 +267,7 @@ export const CADENAS = [
   { id: 'ciclo-bosque', nombre: 'Bosque (ciclo)', nombreEn: 'Forest (cycle)', nombreCa: 'Bosc (cicle)', emoji: '🍄', dificultad: 'medio',
     eslabones: ['roble', 'ciervo', 'lobo', 'lombriz'] },
   { id: 'ciclo-sabana', nombre: 'Sabana (ciclo)', nombreEn: 'Savannah (cycle)', nombreCa: 'Sabana (cicle)', emoji: '🧫', dificultad: 'medio',
-    eslabones: ['hierba', 'conejo', 'leon', 'bacteria'] },
+    eslabones: ['hierba', 'cebra', 'leon', 'bacteria'] },
   { id: 'ciclo-prado', nombre: 'Prado (ciclo)', nombreEn: 'Meadow (cycle)', nombreCa: 'Prat (cicle)', emoji: '🦠', dificultad: 'medio',
     eslabones: ['hierba', 'saltamontes', 'arana', 'moho'] },
   { id: 'ciclo-trigal', nombre: 'Trigal (ciclo)', nombreEn: 'Wheat field (cycle)', nombreCa: 'Camp de blat (cicle)', emoji: '🍄', dificultad: 'medio',

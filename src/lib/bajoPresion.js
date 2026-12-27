@@ -145,7 +145,8 @@ export function enunciado(r, l) {
 
 function aKelvin(r, l) {
   if (!r.celsius) return ''
-  const ts = r.tipo === 'ideal' ? [r.a.T] : [...new Set([r.a.T, r.b.T])]
+  // Si se pide la temperatura final, no se da aquí ya hecha.
+  const ts = r.tipo === 'ideal' || r.pide === 'T' ? [r.a.T] : [...new Set([r.a.T, r.b.T])]
   const lista = ts.map(t => `${num(t - 273, l)} °C + 273 = ${num(t, l)} K`).join(s(l, ' y ', ' and ', ' i '))
   return s(l, `Primero, a kelvin: ${lista}. `, `First, to kelvin: ${lista}. `, `Primer, a kelvin: ${lista}. `)
 }

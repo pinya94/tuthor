@@ -85,7 +85,7 @@ const TX = {
   lunas: { es: 'Lunas', en: 'Moons', ca: 'Llunes' },
   temperatura: { es: 'Temperatura media', en: 'Mean temperature', ca: 'Temperatura mitjana' },
   eje: { es: 'Inclinación del eje', en: 'Axial tilt', ca: "Inclinació de l'eix" },
-  lunasNota: { es: 'confirmadas en 2025; se descubren nuevas a menudo', en: 'confirmed in 2025; new ones are found often', ca: "confirmades el 2025; se'n descobreixen de noves sovint" },
+  lunasNota: { es: 'confirmadas en 2026; se descubren nuevas a menudo', en: 'confirmed in 2026; new ones are found often', ca: "confirmades el 2026; se'n descobreixen de noves sovint" },
   practica: { es: 'Practica', en: 'Practise', ca: 'Practica' },
   juego: { es: '🔭 Órbita', en: '🔭 Orbit', ca: '🔭 Òrbita' },
   examen: { es: '📝 Examen del sistema solar', en: '📝 Solar system exam', ca: '📝 Examen del sistema solar' },

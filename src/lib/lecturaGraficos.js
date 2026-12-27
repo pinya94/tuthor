@@ -67,6 +67,9 @@ export const CONTEXTOS = {
   },
   temperatura: {
     id: 'temperatura', emoji: '🌡️', grafico: 'linea', escala: 1, decimales: 0,
+    // Medias mensuales de verdad, de 8 a 32 °C: con los pasos de las demás
+    // salían meses de 98 °C.
+    pasos: [2, 4], techo: 32,
     materia: { es: 'Geografía', en: 'Geography', ca: 'Geografia' },
     sujeto: { es: 'la temperatura media mensual', en: 'the monthly average temperature', ca: 'la temperatura mitjana mensual' },
     magnitud: { es: 'grados', en: 'degrees', ca: 'graus' },
@@ -221,7 +224,9 @@ function serieConPico(n, base, subida, bajada, cumbre, haciaAbajo) {
 // desde el final para que el último punto no baje de aquí.
 const MINIMO = 8
 
-export function generarDatos(dif, formaPedida = null) {
+// `pasos` (lo que cambia de un punto al siguiente) y `techo` los pone el
+// contexto cuando sus números no pueden ser cualquiera, como la temperatura.
+export function generarDatos(dif, formaPedida = null, { pasos = [4, 9], techo = Infinity } = {}) {
   const tendencia = formaPedida ?? pick(SORTEO_TENDENCIA)
   const n = dif.n
 
@@ -229,14 +234,14 @@ export function generarDatos(dif, formaPedida = null) {
     const haciaAbajo = tendencia === 'valle'
     for (let intento = 0; intento < 30; intento++) {
       const cumbre = rng(1, n - 2)
-      const subida = rng(4, 9)
-      const bajada = rng(4, 9)
+      const subida = rng(...pasos)
+      const bajada = rng(...pasos)
       // Los dos extremos no pueden quedar a la misma altura: si empatan, el
       // mínimo de un pico tiene dos respuestas buenas.
       if (subida * cumbre === bajada * (n - 1 - cumbre)) continue
       const base = MINIMO + (haciaAbajo ? subida * cumbre : 0) + rng(0, 20)
       const valores = serieConPico(n, base, subida, bajada, cumbre, haciaAbajo)
-      if (valores.some(v => v < 0)) continue
+      if (valores.some(v => v < 0 || v > techo)) continue
       return { tendencia, valores, segunda: null, cumbre }
     }
     // Si en 30 intentos no sale, se construye a mano en vez de caer a una
@@ -246,9 +251,11 @@ export function generarDatos(dif, formaPedida = null) {
     return { tendencia, valores: serieConPico(n, base, 6, 4, cumbre, haciaAbajo), segunda: null, cumbre }
   }
 
-  const paso = tendencia === 'sube' ? rng(4, 9) : tendencia === 'baja' ? -rng(4, 9) : 0
+  const paso = tendencia === 'sube' ? rng(...pasos) : tendencia === 'baja' ? -rng(...pasos) : 0
   const caida = paso < 0 ? -paso * (n - 1) : 0
-  const base = rng(MINIMO + caida + dif.ruido, MINIMO + caida + 45)
+  const subidaTotal = paso > 0 ? paso * (n - 1) : 0
+  const baseMin = MINIMO + caida + dif.ruido
+  const base = rng(baseMin, Math.max(baseMin, Math.min(MINIMO + caida + 45, techo - subidaTotal - 1)))
   const valores = serie(n, base, paso, tendencia === 'estable' ? 1 : dif.ruido)
 
   // La segunda serie corta a la primera a propósito cuando la dificultad la
@@ -1117,7 +1124,7 @@ export function generarPregunta(dif, lang = 'es', ctxId = null) {
   // al 40 % — que es la proporción sana: a veces el máximo SÍ está al final,
   // y descartarlo por sistema sería otra regla que aprenderse sin mirar.
   const tipoPedido = pick(dif.tipos)
-  const { tendencia, valores, segunda } = generarDatos(dif, pick(FORMAS_PARA[tipoPedido] ?? SORTEO_TENDENCIA))
+  const { tendencia, valores, segunda } = generarDatos(dif, pick(FORMAS_PARA[tipoPedido] ?? SORTEO_TENDENCIA), ctx)
   const n = valores.length
   const añoBase = rng(2010, 2018)
   const etiquetas = ctx.etiquetas(Array.from({ length: n }, (_, i) => String(añoBase + i)), n, lang)

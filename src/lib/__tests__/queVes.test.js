@@ -54,6 +54,7 @@ describe('¿Qué Ves?', () => {
       expect(frase).not.toMatch(/ {2}/)
       for (const l of ['es', 'en', 'ca']) expect(explicacion(r, l).length).toBeGreaterThan(40)
       const q = schemaQuestion(r, 'es')
+      if (r.partes.some(p => p.tipo === 'dibujo')) { expect(q, r.id).toBeNull(); continue } // hay que mirar el dibujo
       expect(q.wrongAnswers).not.toContain(q.correctAnswer)
       expect(q.wrongAnswers.length).toBeGreaterThanOrEqual(1)
     }

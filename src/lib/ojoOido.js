@@ -117,6 +117,7 @@ const s = (l, es, en, ca) => (l === 'en' ? en : l === 'ca' ? ca : es)
 const nom = (id, l) => PARTES[id].nom[l]
 const art = (id, l) => PARTES[id].art[l]
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
+const pelCa = t => (t.startsWith('el ') ? `pel ${t.slice(3)}` : `per ${t}`) // en catalán, per + el = pel
 
 // «¿Adónde llega después?» cuando lo que viaja ya no es luz (o sonido) sino
 // vibración o señal nerviosa. El resto del ojo usa el texto general de la luz.
@@ -141,7 +142,7 @@ export function enunciado(r, l) {
     : s(l, '¿Qué parte recoge primero el sonido?', 'Which part collects the sound first?', 'Quina part recull primer el so?')
   const paso = DESPUES[r.tras]
   if (paso) return paso[l]
-  return s(l, `La luz acaba de pasar por ${art(r.tras, l)}. ¿Adónde llega después?`, `Light has just passed through ${art(r.tras, l)}. Where does it go next?`, `La llum acaba de passar per ${art(r.tras, l)}. On arriba després?`)
+  return s(l, `La luz acaba de pasar por ${art(r.tras, l)}. ¿Adónde llega después?`, `Light has just passed through ${art(r.tras, l)}. Where does it go next?`, `La llum acaba de passar ${pelCa(art(r.tras, l))}. On arriba després?`)
 }
 
 export function recorrido(organo, l) {
@@ -169,6 +170,7 @@ export function explicacion(r, l) {
 }
 
 export function schemaQuestion(r, l) {
+  if (r.tipo === 'nombre') return null // «Toca: la retina» solo tiene sentido sobre el dibujo
   if (r.tipo === 'ruta') {
     const buena = recorrido(r.organo, l)
     const ids = RUTAS[r.organo]

@@ -136,7 +136,7 @@ export const CICLOS = {
     pasos: [
       { id: 'nitro_01', orden: 1, dificultad: 'medio',
         nombre: { es: 'Fijación del nitrógeno', en: 'Nitrogen fixation', ca: 'Fixació del nitrogen' },
-        descripcion: { es: 'Bacterias fijadoras del suelo (o los rayos) convierten el nitrógeno gaseoso (N2) del aire en amoníaco (NH3).', en: 'Nitrogen-fixing soil bacteria (or lightning) convert gaseous nitrogen (N2) from the air into ammonia (NH3).', ca: "Bacteris fixadors del sòl (o els llamps) converteixen el nitrogen gasós (N2) de l'aire en amoníac (NH3)." } },
+        descripcion: { es: 'Bacterias del suelo convierten el nitrógeno gaseoso (N2) del aire en amoníaco (NH3). Los rayos fijan otra parte, en forma de óxidos.', en: 'Soil bacteria turn gaseous nitrogen (N2) from the air into ammonia (NH3). Lightning fixes some more, as oxides.', ca: "Bacteris del sòl converteixen el nitrogen gasós (N2) de l'aire en amoníac (NH3). Els llamps en fixen una altra part, en forma d'òxids." } },
       { id: 'nitro_02', orden: 2, dificultad: 'medio',
         nombre: { es: 'Nitrificación', en: 'Nitrification', ca: 'Nitrificació' },
         descripcion: { es: 'Otras bacterias del suelo oxidan el amoníaco, primero a nitritos y después a nitratos, aprovechables por las plantas.', en: 'Other soil bacteria oxidise the ammonia, first into nitrites and then into nitrates, which plants can use.', ca: "Altres bacteris del sòl oxiden l'amoníac, primer a nitrits i després a nitrats, aprofitables per les plantes." } },
@@ -216,7 +216,7 @@ export const CICLOS = {
         descripcion: { es: 'La cromatina se condensa en cromosomas visibles y la membrana nuclear empieza a desaparecer.', en: 'Chromatin condenses into visible chromosomes and the nuclear membrane starts to disappear.', ca: 'La cromatina es condensa en cromosomes visibles i la membrana nuclear comença a desaparèixer.' } },
       { id: 'cel_05', orden: 5, dificultad: 'difícil',
         nombre: { es: 'Metafase', en: 'Metaphase', ca: 'Metafase' },
-        descripcion: { es: 'Los cromosomas se alinean en el centro de la célula, sujetos por los husos acromáticos.', en: 'The chromosomes line up in the middle of the cell, attached to the spindle fibres.', ca: "Els cromosomes s'alineen al centre de la cèl·lula, subjectats pels fusos acromàtics." } },
+        descripcion: { es: 'Los cromosomas se alinean en el centro de la célula, sujetos por las fibras del huso acromático.', en: 'The chromosomes line up in the middle of the cell, attached to the spindle fibres.', ca: "Els cromosomes s'alineen al centre de la cèl·lula, subjectats per les fibres del fus acromàtic." } },
       { id: 'cel_06', orden: 6, dificultad: 'difícil',
         nombre: { es: 'Anafase', en: 'Anaphase', ca: 'Anafase' },
         descripcion: { es: 'Las cromátidas hermanas se separan y son arrastradas hacia polos opuestos de la célula.', en: 'The sister chromatids separate and are pulled towards opposite poles of the cell.', ca: 'Les cromàtides germanes se separen i són arrossegades cap a pols oposats de la cèl·lula.' } },

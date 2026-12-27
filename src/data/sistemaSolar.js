@@ -25,7 +25,7 @@ export const PREGUNTAS = [
     { es:['Saturno','Neptuno','Júpiter','Urano'], en:['Saturn','Neptune','Jupiter','Uranus'], ca:['Saturn','Neptú','Júpiter','Urà'] },
     { es:'Júpiter', en:'Jupiter', ca:'Júpiter' },
     '🌟',
-    { es:'Júpiter es el planeta más grande: es tan grande que cabría más de 1.000 veces la Tierra en su interior. Es un gigante gaseoso formado principalmente por hidrógeno y helio.', en:'Jupiter is the largest planet: it is so big that more than 1,000 Earths would fit inside it. It is a gas giant made mainly of hydrogen and helium.', ca:'Júpiter és el planeta més gran: és tan gran que hi cabriarien més de 1.000 vegades la Terra al seu interior. És un gegant gasós format principalment d\'hidrogen i heli.' },
+    { es:'Júpiter es el planeta más grande: es tan grande que cabría más de 1.000 veces la Tierra en su interior. Es un gigante gaseoso formado principalmente por hidrógeno y helio.', en:'Jupiter is the largest planet: it is so big that more than 1,000 Earths would fit inside it. It is a gas giant made mainly of hydrogen and helium.', ca:'Júpiter és el planeta més gran: és tan gran que hi cabria més de 1.000 vegades la Terra al seu interior. És un gegant gasós format principalment d\'hidrogen i heli.' },
   ),
   q('p-04','planeta','primaria',
     { es:'¿Qué planeta tiene anillos muy visibles?', en:'Which planet has very visible rings?', ca:'Quin planeta té anells molt visibles?' },

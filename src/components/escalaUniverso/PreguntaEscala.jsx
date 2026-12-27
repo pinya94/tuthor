@@ -7,7 +7,7 @@
 // La usan el juego y el examen.
 import { useRef, useState } from 'react'
 import { useLang } from '../../context/LangContext'
-import {
+import { enSuPotencia,
   enunciado, explicacion, OBJETOS, REGLA, sup, cientifica, decimal, deClave, clave, conExponente, metaComa, reglaBien,
 } from '../../lib/escalaUniverso'
 
@@ -57,7 +57,7 @@ function Regla({ r, revelado, onResponder, tr, l }) {
           <text x={xDe(0)} y="116" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FCD34D">1 m</text>
           {r.objetos.map((id, k) => {
             const e = puestos[id]
-            const bien = revelado && Math.abs(e - OBJETOS[id].e) <= r.tol
+            const bien = revelado && enSuPotencia(id, e, r.tol)
             const y = 26 + k * 14
             return (
               <g key={id}>

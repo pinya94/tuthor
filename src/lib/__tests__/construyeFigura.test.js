@@ -70,7 +70,15 @@ describe('Construye la Figura', () => {
           expect(explicacion(r, ['0,0'], l)).toBeTruthy()
         }
         const q = schemaQuestion(r, 'es')
+        if (r.tipo === 'otra') { expect(q).toBeNull(); continue } // compara con una muestra dibujada
         expect(q.wrongAnswers).not.toContain(q.correctAnswer)
+        // Las opciones malas no cumplen lo que se pide (ni solo el área, ni solo el perímetro)
+        const [A, P] = q.correctAnswer.match(/\d+/g).map(Number)
+        for (const w of q.wrongAnswers) {
+          const [a, p] = w.match(/\d+/g).map(Number)
+          if (r.tipo === 'area' || r.tipo === 'rect') expect(a, q.question).not.toBe(A)
+          if (r.tipo === 'rectP') expect(p, q.question).not.toBe(P)
+        }
       }
       expect(tipos.size).toBeGreaterThanOrEqual(2)
     }
