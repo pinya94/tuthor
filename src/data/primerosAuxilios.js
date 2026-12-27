@@ -50,7 +50,7 @@ const PREGUNTAS = [
     {
       es: 'Vas a intentar desbloquear la vía aérea con golpes en la espalda. ¿Cómo te colocas primero?',
       en: 'You\'re about to try clearing the airway with back blows. How do you position yourself first?',
-      ca: 'Vas a intentar desbloquejar la via aèria amb cops a l\'esquena. Com et col·loques primer?',
+      ca: 'Ara intentaràs desbloquejar la via aèria amb cops a l\'esquena. Com et col·loques primer?',
     },
     {
       es: ['A su lado, inclinando su tronco hacia delante', 'Detrás de él, sin inclinarlo, para no asustarlo', 'Delante de él, cara a cara', 'Tumbado en el suelo boca abajo'],
@@ -107,7 +107,7 @@ const PREGUNTAS = [
     {
       es: 'Vas a hacer la maniobra de Heimlich. ¿Cómo la haces?',
       en: 'You\'re about to do the Heimlich maneuver. How do you do it?',
-      ca: 'Vas a fer la maniobra de Heimlich. Com la fas?',
+      ca: 'Ara li has de fer la maniobra de Heimlich. Com la fas?',
     },
     {
       es: ['Rodeando su abdomen por detrás y haciendo hasta 5 compresiones hacia dentro y arriba', 'Apretando fuerte su pecho con ambas manos', 'Golpeando su estómago con el puño', 'Sacudiéndolo por los hombros'],
@@ -126,7 +126,7 @@ const PREGUNTAS = [
     {
       es: 'A mitad de las compresiones abdominales, pierde el conocimiento. ¿Qué haces?',
       en: 'Midway through the abdominal thrusts, they lose consciousness. What do you do?',
-      ca: 'A mig de les compressions abdominals, perd el coneixement. Què fas?',
+      ca: 'Enmig de les compressions abdominals, perd el coneixement. Què fas?',
     },
     {
       es: ['Túmbale en el suelo, llama al 112 e inicia RCP', 'Sigue haciendo compresiones abdominales de pie', 'Espera a que reaccione antes de llamar', 'Siéntalo en una silla y dale aire'],

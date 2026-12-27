@@ -31,35 +31,59 @@ export const PREGUNTAS = [
     { es: ['1492', '1450', '1519', '1969'], en: ['1492', '1450', '1519', '1969'], ca: ['1492', '1450', '1519', '1969'] },
     { es: '1492', en: '1492', ca: '1492' },
     '⛵',
-    { es: 'Cristóbal Colón llegó a América en 1492. No hay que confundirlo con Magallanes, que dio la primera vuelta al mundo entre 1519 y 1522.', en: 'Christopher Columbus reached America in 1492. Do not confuse him with Magellan, who completed the first circumnavigation of the world between 1519 and 1522.', ca: 'Cristòfor Colom va arribar a Amèrica el 1492. No l\'hem de confondre amb Magallanes, que va fer la primera volta al món entre el 1519 i el 1522.' }),
+    {
+      es: 'Cristóbal Colón llegó a América en 1492. No lo confundas con Magallanes y Elcano: su expedición dio la primera vuelta al mundo entre 1519 y 1522.',
+      en: 'Christopher Columbus reached America in 1492. Do not confuse him with Magellan and Elcano: their expedition made the first voyage around the world between 1519 and 1522.',
+      ca: 'Cristòfor Colom va arribar a Amèrica el 1492. No el confonguis amb Magallanes i Elcano: la seva expedició va fer la primera volta al món entre el 1519 i el 1522.',
+    }),
 
   q('hitos-05', 'primaria',
-    { es: '¿Quién inventó la imprenta en 1450?', en: 'Who invented the printing press in 1450?', ca: 'Qui va inventar la impremta el 1450?' },
+    { es: '¿Quién inventó en Europa la imprenta de tipos móviles, hacia 1450?', en: 'Who invented the movable-type printing press in Europe, around 1450?', ca: 'Qui va inventar a Europa la impremta de tipus mòbils, cap al 1450?' },
     { es: ['Gutenberg', 'Colón', 'Galileo', 'Newton'], en: ['Gutenberg', 'Columbus', 'Galileo', 'Newton'], ca: ['Gutenberg', 'Colom', 'Galileu', 'Newton'] },
     { es: 'Gutenberg', en: 'Gutenberg', ca: 'Gutenberg' },
     '📚',
-    { es: 'Gutenberg inventó la imprenta en 1450, lo que permitió fabricar libros mucho más rápido y barato — un cambio enorme para la historia del conocimiento.', en: 'Gutenberg invented the printing press in 1450, making it possible to produce books much faster and cheaper — a huge change for the history of knowledge.', ca: 'Gutenberg va inventar la impremta el 1450, la qual cosa va permetre fabricar llibres molt més ràpid i barat — un canvi enorme per a la història del coneixement.' }),
+    {
+      es: 'Con los tipos móviles de Gutenberg se pudieron hacer libros mucho más rápido y barato: un cambio enorme para la historia del conocimiento. En China y en Corea ya se imprimía desde siglos antes.',
+      en: 'With Gutenberg\'s movable type, books could be made much faster and cheaper: a huge change for the history of knowledge. In China and Korea people had already been printing for centuries.',
+      ca: 'Amb els tipus mòbils de Gutenberg es van poder fer llibres molt més de pressa i més barats: un canvi enorme per a la història del coneixement. A la Xina i a Corea ja s\'imprimia des de feia segles.',
+    }),
 
   q('hitos-06', 'primaria',
-    { es: '¿Quién completó la primera vuelta al mundo (1519-1522)?', en: 'Who completed the first circumnavigation of the world (1519-1522)?', ca: 'Qui va completar la primera volta al món (1519-1522)?' },
-    { es: ['La expedición de Magallanes', 'Colón', 'Gutenberg', 'Galileo'], en: ['Magellan\'s expedition', 'Columbus', 'Gutenberg', 'Galileo'], ca: ['L\'expedició de Magallanes', 'Colom', 'Gutenberg', 'Galileu'] },
-    { es: 'La expedición de Magallanes', en: 'Magellan\'s expedition', ca: 'L\'expedició de Magallanes' },
+    { es: '¿Qué expedición dio la primera vuelta al mundo (1519-1522)?', en: 'Which expedition made the first voyage around the world (1519-1522)?', ca: 'Quina expedició va fer la primera volta al món (1519-1522)?' },
+    {
+      es: ['La de Magallanes y Elcano', 'La de Cristóbal Colón', 'La de Vasco da Gama', 'La de Marco Polo'],
+      en: ['Magellan and Elcano\'s', 'Christopher Columbus\'s', 'Vasco da Gama\'s', 'Marco Polo\'s'],
+      ca: ['La de Magallanes i Elcano', 'La de Cristòfor Colom', 'La de Vasco da Gama', 'La de Marco Polo'],
+    },
+    { es: 'La de Magallanes y Elcano', en: 'Magellan and Elcano\'s', ca: 'La de Magallanes i Elcano' },
     '🌍',
-    { es: 'La expedición de Magallanes (terminada por Elcano tras su muerte) completó la primera vuelta al mundo entre 1519 y 1522, demostrando que la Tierra era redonda de forma práctica.', en: 'Magellan\'s expedition (finished by Elcano after his death) completed the first circumnavigation of the world between 1519 and 1522, practically proving the Earth was round.', ca: 'L\'expedició de Magallanes (acabada per Elcano després de la seva mort) va completar la primera volta al món entre el 1519 i el 1522, demostrant de forma pràctica que la Terra era rodona.' }),
+    {
+      es: 'Magallanes salió de España en 1519 con cinco barcos. Murió en Filipinas en 1521, y Juan Sebastián Elcano terminó el viaje en 1522 con una sola nave, la Victoria. Fue la prueba práctica de que la Tierra es redonda.',
+      en: 'Magellan set sail from Spain in 1519 with five ships. He died in the Philippines in 1521, and Juan Sebastián Elcano finished the voyage in 1522 with a single ship, the Victoria. It was practical proof that the Earth is round.',
+      ca: 'Magallanes va sortir d\'Espanya el 1519 amb cinc vaixells. Va morir a les Filipines el 1521, i Juan Sebastián Elcano va acabar el viatge el 1522 amb una sola nau, la Victoria. Va ser la prova pràctica que la Terra és rodona.',
+    }),
 
   q('hitos-07', 'primaria',
-    { es: '¿Quién inventó el telescopio y observó el cielo con él en 1609?', en: 'Who invented the telescope and used it to observe the sky in 1609?', ca: 'Qui va inventar el telescopi i va observar el cel amb ell el 1609?' },
+    { es: '¿Qué científico empezó a observar el cielo con un telescopio en 1609?', en: 'Which scientist began observing the sky with a telescope in 1609?', ca: 'Quin científic va començar a observar el cel amb un telescopi el 1609?' },
     { es: ['Galileo', 'Newton', 'Colón', 'Gutenberg'], en: ['Galileo', 'Newton', 'Columbus', 'Gutenberg'], ca: ['Galileu', 'Newton', 'Colom', 'Gutenberg'] },
     { es: 'Galileo', en: 'Galileo', ca: 'Galileu' },
     '🔭',
-    { es: 'Galileo perfeccionó el telescopio en 1609 y lo usó para observar el cielo, dando un gran impulso a la revolución científica.', en: 'Galileo perfected the telescope in 1609 and used it to observe the sky, giving a great boost to the scientific revolution.', ca: 'Galileu va perfeccionar el telescopi el 1609 i el va fer servir per observar el cel, donant un gran impuls a la revolució científica.' }),
+    {
+      es: 'El telescopio se había inventado un año antes en los Países Bajos. Galileo lo mejoró y lo apuntó al cielo: vio montañas en la Luna y cuatro lunas alrededor de Júpiter, y dio un gran impulso a la revolución científica.',
+      en: 'The telescope had been invented a year earlier in the Netherlands. Galileo improved it and pointed it at the sky: he saw mountains on the Moon and four moons around Jupiter, and gave a great boost to the scientific revolution.',
+      ca: 'El telescopi s\'havia inventat un any abans als Països Baixos. Galileu el va millorar i el va apuntar cap al cel: va veure muntanyes a la Lluna i quatre llunes al voltant de Júpiter, i va donar un gran impuls a la revolució científica.',
+    }),
 
   q('hitos-08', 'primaria',
     { es: '¿Cuándo tuvo lugar la Primera Guerra Mundial?', en: 'When did the First World War take place?', ca: 'Quan va tenir lloc la Primera Guerra Mundial?' },
     { es: ['1914-1918', '1939-1945', '1969-1975', '1989-1991'], en: ['1914-1918', '1939-1945', '1969-1975', '1989-1991'], ca: ['1914-1918', '1939-1945', '1969-1975', '1989-1991'] },
     { es: '1914-1918', en: '1914-1918', ca: '1914-1918' },
     '⚔️',
-    { es: 'La Primera Guerra Mundial duró de 1914 a 1918. Veinte años después estallaría la Segunda Guerra Mundial (1939-1945).', en: 'The First World War lasted from 1914 to 1918. Twenty years later the Second World War would break out (1939-1945).', ca: 'La Primera Guerra Mundial va durar del 1914 al 1918. Vint anys després esclataria la Segona Guerra Mundial (1939-1945).' }),
+    {
+      es: 'La Primera Guerra Mundial duró de 1914 a 1918. Unos veinte años después estallaría la Segunda Guerra Mundial (1939-1945).',
+      en: 'The First World War lasted from 1914 to 1918. About twenty years later the Second World War would break out (1939-1945).',
+      ca: 'La Primera Guerra Mundial va durar del 1914 al 1918. Uns vint anys després esclataria la Segona Guerra Mundial (1939-1945).',
+    }),
 
   q('hitos-09', 'primaria',
     { es: '¿En qué año llegó el ser humano a la Luna por primera vez?', en: 'In what year did humans first land on the Moon?', ca: 'En quin any va arribar l\'ésser humà a la Lluna per primera vegada?' },
@@ -80,7 +104,7 @@ export const PREGUNTAS = [
     { es: ['Carreteras, acueductos y puentes', 'Pirámides', 'Templos con jeroglíficos', 'Rascacielos'], en: ['Roads, aqueducts and bridges', 'Pyramids', 'Temples with hieroglyphics', 'Skyscrapers'], ca: ['Carreteres, aqüeductes i ponts', 'Piràmides', 'Temples amb jeroglífics', 'Gratacels'] },
     { es: 'Carreteras, acueductos y puentes', en: 'Roads, aqueducts and bridges', ca: 'Carreteres, aqüeductes i ponts' },
     '🌉',
-    { es: 'Los romanos fueron grandes ingenieros: construyeron carreteras, acueductos y puentes tan sólidos que muchos siguen en pie hoy, dos mil años después.', en: 'The Romans were great engineers: they built roads, aqueducts and bridges so solid that many are still standing today, two thousand years later.', ca: 'Els romans van ser grans enginyers: van construir carreteres, aqüeductes i ponts tan sòlids que molts encara es dempeus avui, dos mil anys després.' }),
+    { es: 'Los romanos fueron grandes ingenieros: construyeron carreteras, acueductos y puentes tan sólidos que muchos siguen en pie hoy, dos mil años después.', en: 'The Romans were great engineers: they built roads, aqueducts and bridges so solid that many are still standing today, two thousand years later.', ca: 'Els romans van ser grans enginyers: van construir carreteres, aqüeductes i ponts tan sòlids que molts encara estan dempeus avui, dos mil anys després.' }),
 
 
   q('hitos-30', 'primaria',

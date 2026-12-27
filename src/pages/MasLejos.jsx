@@ -145,7 +145,7 @@ export default function MasLejos() {
     const msg = tr({
       es: aciertos === 0 ? '¡Sigue practicando!' : aciertos < 4 ? 'Buen comienzo' : aciertos < 8 ? '¡Buen sentido de la distancia!' : '¡Trotamundos!',
       en: aciertos === 0 ? 'Keep practising!' : aciertos < 4 ? 'Good start' : aciertos < 8 ? 'A good sense of distance!' : 'Globetrotter!',
-      ca: aciertos === 0 ? 'Segueix practicant!' : aciertos < 4 ? 'Bon començament' : aciertos < 8 ? 'Bon sentit de la distància!' : 'Rodamón!',
+      ca: aciertos === 0 ? 'Segueix practicant!' : aciertos < 4 ? 'Bon començament' : aciertos < 8 ? 'Bon sentit de la distància!' : 'Rodamon!',
     })
     const shareText = tr({
       es: `He acertado ${aciertos} distancias en ¿Más Lejos? de Tuthor ✈️ — ¿puedes superarme? https://tuthor.es/juegos/mas-lejos`,

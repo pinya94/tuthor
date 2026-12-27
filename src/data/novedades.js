@@ -25,7 +25,7 @@ export const NOVEDADES = [
   { fecha: '2026-11-20', juego: 'codice-robado' },
   { fecha: '2026-11-20', para: 'profes', emoji: '📺', enlace: '/profesor?tab=retos',
     titulo: { es: 'Jugar con la clase en dos toques', en: 'Play with your class in two taps', ca: 'Jugar amb la classe en dos tocs' },
-    texto: { es: 'Eliges el juego y pulsas «Empezar en directo»: se abre la pizarra con el código. Clase, nivel y tiempo ya vienen puestos.', en: 'Pick the game and press «Start live»: the board opens with the code. Class, level and timing are already set.', ca: 'Tries el joc i prems «Començar en directe»: s’obre la pissarra amb el codi. Classe, nivell i temps ja vénen posats.' } },
+    texto: { es: 'Eliges el juego y pulsas «Empezar en directo»: se abre la pizarra con el código. Clase, nivel y tiempo ya vienen puestos.', en: 'Pick the game and press «Start live»: the board opens with the code. Class, level and timing are already set.', ca: 'Tries el joc i prems «Començar en directe»: s’obre la pissarra amb el codi. Classe, nivell i temps ja venen posats.' } },
   { fecha: '2026-11-20', para: 'todos', emoji: '🔗',
     titulo: { es: 'Enlaces más bonitos al compartir', en: 'Nicer links when you share', ca: 'Enllaços més bonics en compartir' },
     texto: { es: 'Al pasar un juego por WhatsApp o redes sale su dibujo en grande con el logo de Tuthor.', en: 'Share a game on WhatsApp or social media and its picture shows up big with the Tuthor logo.', ca: 'En passar un joc per WhatsApp o xarxes surt el seu dibuix en gran amb el logo de Tuthor.' } },

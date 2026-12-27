@@ -85,7 +85,7 @@ export const PREGUNTAS = [
 
   q('pr-12', 'eso',
     { es: '¿Cómo se llama el importante yacimiento español donde se han encontrado restos humanos de más de 800.000 años?', en: 'What is the important Spanish site where human remains over 800,000 years old have been found called?', ca: 'Com es diu l\'important jaciment espanyol on s\'han trobat restes humanes de més de 800.000 anys?' },
-    { es: ['Atapuerca', 'Altamira', 'Numancia', 'Itálica'], en: ['Atapuerca', 'Altamira', 'Numantia', 'Italica'], ca: ['Atapuerca', 'Altamira', 'Numància', 'Itálica'] },
+    { es: ['Atapuerca', 'Altamira', 'Numancia', 'Itálica'], en: ['Atapuerca', 'Altamira', 'Numantia', 'Italica'], ca: ['Atapuerca', 'Altamira', 'Numància', 'Itàlica'] },
     { es: 'Atapuerca', en: 'Atapuerca', ca: 'Atapuerca' },
     '⛏️',
     { es: 'Atapuerca, en Burgos, es uno de los yacimientos arqueológicos más importantes del mundo, con restos humanos de más de 800.000 años de antigüedad.', en: 'Atapuerca, in Burgos, is one of the most important archaeological sites in the world, with human remains more than 800,000 years old.', ca: 'Atapuerca, a Burgos, és un dels jaciments arqueològics més importants del món, amb restes humanes de més de 800.000 anys d\'antiguitat.' }),

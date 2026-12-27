@@ -83,7 +83,7 @@ export default function NivelPicker({ variant = 'card', onDone, className = '' }
             aria-label={tr({
               es: `Estoy en ${n.label.es}`,
               en: `I am in ${n.label.en}`,
-              ca: `Sóc a ${n.label.ca}`,
+              ca: `Soc a ${n.label.ca}`,
             })}
             className="group flex items-center gap-3 sm:flex-col sm:items-start rounded-xl border border-white/[0.08] hover:border-white/25 bg-white/[0.03] hover:bg-white/[0.06] px-4 py-3 text-left transition-all"
           >

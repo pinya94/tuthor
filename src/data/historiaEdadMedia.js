@@ -77,11 +77,15 @@ export const PREGUNTAS = [
     { es: 'Don Pelayo lideró la victoria cristiana en Covadonga en el año 722, considerada el punto de partida simbólico de la Reconquista.', en: 'Don Pelayo led the Christian victory at Covadonga in the year 722, considered the symbolic starting point of the Reconquista.', ca: 'Don Pelai va liderar la victòria cristiana a Covadonga l\'any 722, considerada el punt de partida simbòlic de la Reconquesta.' }),
 
   q('em-11', 'eso',
-    { es: '¿Qué figura legendaria de la Reconquista conquistó la ciudad de Valencia?', en: 'Which legendary figure of the Reconquista conquered the city of Valencia?', ca: 'Quina figura llegendària de la Reconquesta va conquerir la ciutat de València?' },
-    { es: ['El Cid Campeador', 'Don Pelayo', 'Fernando III', 'Jaime I'], en: ['El Cid', 'Don Pelayo', 'Ferdinand III', 'James I'], ca: ['El Cid Campeador', 'Don Pelai', 'Ferran III', 'Jaume I'] },
+    { es: '¿Qué caballero castellano conquistó la ciudad de Valencia en 1094?', en: 'Which Castilian knight conquered the city of Valencia in 1094?', ca: 'Quin cavaller castellà va conquerir la ciutat de València el 1094?' },
+    { es: ['El Cid Campeador', 'Don Pelayo', 'Fernando III', 'Alfonso X'], en: ['El Cid', 'Don Pelayo', 'Ferdinand III', 'Alfonso X'], ca: ['El Cid Campeador', 'Don Pelai', 'Ferran III', 'Alfons X'] },
     { es: 'El Cid Campeador', en: 'El Cid', ca: 'El Cid Campeador' },
     '🐎',
-    { es: 'El Cid Campeador, Rodrigo Díaz de Vivar, es una de las figuras más legendarias de la Reconquista, famoso por conquistar la ciudad de Valencia.', en: 'El Cid, Rodrigo Díaz de Vivar, is one of the most legendary figures of the Reconquista, famous for conquering the city of Valencia.', ca: 'El Cid Campeador, Rodrigo Díaz de Vivar, és una de les figures més llegendàries de la Reconquesta, famós per conquerir la ciutat de València.' }),
+    {
+      es: 'Rodrigo Díaz de Vivar, el Cid Campeador, tomó Valencia en 1094 y la gobernó hasta su muerte, en 1099. La ciudad volvió a manos musulmanas en 1102, y fue Jaime I de Aragón quien la conquistó definitivamente en 1238.',
+      en: 'Rodrigo Díaz de Vivar, El Cid, took Valencia in 1094 and ruled it until his death in 1099. The city returned to Muslim hands in 1102, and it was James I of Aragon who conquered it for good in 1238.',
+      ca: 'Rodrigo Díaz de Vivar, el Cid Campeador, va prendre València el 1094 i la va governar fins a la seva mort, el 1099. La ciutat va tornar a mans musulmanes el 1102, i va ser Jaume I qui la va conquerir definitivament el 1238.',
+    }),
 
   q('em-12', 'eso',
     { es: '¿Cómo se llama la ruta de peregrinación cristiana medieval que aún hoy se recorre en el norte de España?', en: 'What is the medieval Christian pilgrimage route still walked today in northern Spain called?', ca: 'Com es diu la ruta de pelegrinatge cristiana medieval que encara avui es recorre al nord d\'Espanya?' },
@@ -95,7 +99,11 @@ export const PREGUNTAS = [
     { es: ['La Peste Negra', 'La Viruela', 'El Cólera', 'La Gripe Española'], en: ['The Black Death', 'Smallpox', 'Cholera', 'The Spanish Flu'], ca: ['La Pesta Negra', 'La Verola', 'El Còlera', 'La Grip Espanyola'] },
     { es: 'La Peste Negra', en: 'The Black Death', ca: 'La Pesta Negra' },
     '☠️',
-    { es: 'La Peste Negra (1347-1351) fue una epidemia devastadora que acabó con gran parte de la población europea, uno de los hitos más importantes de la Baja Edad Media.', en: 'The Black Death (1347-1351) was a devastating epidemic that wiped out a large part of the European population, one of the most important milestones of the Late Middle Ages.', ca: 'La Pesta Negra (1347-1351) va ser una epidèmia devastadora que va acabar amb gran part de la població europea, una de les fites més importants del Baix Edat Mitjana.' }),
+    {
+      es: 'La Peste Negra (1347-1351) fue una epidemia devastadora: se calcula que mató al menos a un tercio de la población europea. Fue uno de los golpes más duros de la Baja Edad Media.',
+      en: 'The Black Death (1347-1351) was a devastating epidemic: it is estimated to have killed at least a third of Europe\'s population. It was one of the hardest blows of the Late Middle Ages.',
+      ca: 'La Pesta Negra (1347-1351) va ser una epidèmia devastadora: es calcula que va matar almenys un terç de la població europea. Va ser un dels cops més durs de la Baixa Edat Mitjana.',
+    }),
 
   q('em-16', 'primaria',
     { es: "¿Quién estaba en lo más alto de la sociedad feudal?", en: "Who was at the top of feudal society?", ca: "Qui era a dalt de tot de la societat feudal?" },

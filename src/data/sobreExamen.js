@@ -35,7 +35,7 @@ export const SOBRE_EXAMEN = {
       'Un examen de la taula periòdica que puja de dificultat amb el curs. A Primària es pregunta el nom d’elements molt coneguts a partir del símbol (O, Fe, Au…). A l’ESO hi entren més elements i més tipus de pregunta: del nom al símbol, el número atòmic o a quina família pertany. Al Batxillerat, gairebé tota la taula.'),
     T('Los símbolos que más confunden son los que vienen del latín: Fe (hierro, ferrum), Au (oro, aurum), Na (sodio, natrium) o K (potasio, kalium). Repetir el examen varias veces es la forma más rápida de que dejen de parecer arbitrarios.',
       'The most confusing symbols are the ones from Latin: Fe (iron, ferrum), Au (gold, aurum), Na (sodium, natrium) or K (potassium, kalium). Retaking the exam a few times is the quickest way to stop them feeling arbitrary.',
-      'Els símbols que més confonen són els que vénen del llatí: Fe (ferro, ferrum), Au (or, aurum), Na (sodi, natrium) o K (potassi, kalium). Repetir l’examen unes quantes vegades és la manera més ràpida que deixin de semblar arbitraris.'),
+      'Els símbols que més confonen són els que venen del llatí: Fe (ferro, ferrum), Au (or, aurum), Na (sodi, natrium) o K (potassi, kalium). Repetir l’examen unes quantes vegades és la manera més ràpida que deixin de semblar arbitraris.'),
   ],
   '/examen/portero': [
     T('Cada pregunta es una función y una portería dividida en zonas. Hay que calcular f(x₀), el valor de la función en el punto donde está la portería, y decidir por qué zona va el balón para pararlo. Es evaluar una función, pero con una consecuencia que se ve.',

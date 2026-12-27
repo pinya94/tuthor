@@ -107,7 +107,7 @@ export const EVENTOS = [
       {
         id: 'no',
         texto: { es: 'Seguir ahorrando', en: 'Keep saving', ca: 'Seguir estalviant' },
-        aplicar: () => ({ nota: { es: 'La hucha sigue intacta. La consola de tu prima acabará en otras manos — a saber si funcionaba.', en: 'The piggy bank stays intact. Your cousin\'s console will end up in other hands — who knows if it worked.', ca: 'La guardiola segueix intacta. La consola de la teva cosina acabarà en altres mans — vés a saber si funcionava.' } }),
+        aplicar: () => ({ nota: { es: 'La hucha sigue intacta. La consola de tu prima acabará en otras manos — a saber si funcionaba.', en: 'The piggy bank stays intact. Your cousin\'s console will end up in other hands — who knows if it worked.', ca: 'La guardiola segueix intacta. La consola de la teva cosina acabarà en altres mans — ves a saber si funcionava.' } }),
       },
     ],
   },
@@ -912,7 +912,7 @@ export const EVENTOS = [
           if (ctx.rng() < 0.35) {
             ctx.bienestar(2)
             p.ingresos = Math.round(p.ingresos * 0.97)
-            return { nota: { es: 'Te pillaron: una videollamada con las olas de fondo. Bronca, marrón en tu expediente y adiós a la subida de este año. El viaje fue épico igualmente — tú decides si la cuenta sale.', en: 'You got caught: one video call with waves in the background. A telling-off, a mark on your record and no raise this year. The trip was epic anyway — you decide if the maths works.', ca: 'Et van enxampar: una videotrucada amb les onades de fons. Bronca, taca a l\'expedient i adéu a la pujada d\'enguany. El viatge va ser èpic igualment — tu decideixes si el compte surt.' } }
+            return { nota: { es: 'Te pillaron: una videollamada con las olas de fondo. Bronca, marrón en tu expediente y adiós a la subida de este año. El viaje fue épico igualmente — tú decides si la cuenta sale.', en: 'You got caught: one video call with waves in the background. A telling-off, a mark on your record and no raise this year. The trip was epic anyway — you decide if the maths works.', ca: 'Et van enxampar: una videotrucada amb les onades de fons. Bronca, taca a l\'expedient i adeu a la pujada d\'enguany. El viatge va ser èpic igualment — tu decideixes si el compte surt.' } }
           }
           ctx.bienestar(8)
           return { nota: { es: 'Colaste. Wifi de camping, reuniones desde la furgoneta y nadie notó nada. Esta vez. La estadística de los que lo repiten cada año es menos amable.', en: 'You got away with it. Campsite wifi, meetings from the van and nobody noticed. This time. The statistics for repeat offenders are less kind.', ca: 'Vas colar-ho. Wifi de càmping, reunions des de la furgoneta i ningú va notar res. Aquesta vegada. L\'estadística dels que ho repeteixen cada any és menys amable.' } }

@@ -15,7 +15,7 @@ const PREGUNTAS = [
   ),
   q('gen-02',
     { es:'¿Dónde se encuentra principalmente el ADN en las células eucariotas?', en:'Where is DNA mainly found in eukaryotic cells?', ca:'On es troba principalment l\'ADN en les cèl·lules eucariotes?' },
-    { es:['En la membrana celular','En el núcleo (dentro de los cromosomas)','En el citoplasma','En las vacuolas'], en:['In the cell membrane','In the nucleus (inside chromosomes)','In the cytoplasm','In vacuoles'], ca:['A la membrana cel·lular','Al nucli (dins dels cromosomes)','Al citoplasma','A les vacúols'] },
+    { es:['En la membrana celular','En el núcleo (dentro de los cromosomas)','En el citoplasma','En las vacuolas'], en:['In the cell membrane','In the nucleus (inside chromosomes)','In the cytoplasm','In vacuoles'], ca:['A la membrana cel·lular', 'Al nucli (dins dels cromosomes)', 'Al citoplasma', 'Als vacúols'] },
     { es:'En el núcleo (dentro de los cromosomas)', en:'In the nucleus (inside chromosomes)', ca:'Al nucli (dins dels cromosomes)' },
     '🔬',
     { es:'El ADN se empaqueta en cromosomas (ADN + proteínas histonas) dentro del núcleo celular. Las células humanas tienen 46 cromosomas (23 pares). También hay pequeñas cantidades de ADN en mitocondrias y cloroplastos (ADN mitocondrial).', en:'DNA is packaged into chromosomes (DNA + histone proteins) inside the cell nucleus. Human cells have 46 chromosomes (23 pairs). There are also small amounts of DNA in mitochondria and chloroplasts (mitochondrial DNA).', ca:'L\'ADN s\'empaqueta en cromosomes (ADN + proteïnes histones) dins del nucli cel·lular. Les cèl·lules humanes tenen 46 cromosomes (23 parells). També hi ha petites quantitats d\'ADN en mitocondris i cloroplasts (ADN mitocondrial).' },
@@ -34,7 +34,11 @@ const PREGUNTAS = [
     { es:['Un tipo de célula sanguínea','Un fragmento de ADN que contiene la información para producir una proteína o rasgo específico','Un tipo de enzima digestiva','Una parte del cromosoma que no tiene función'], en:['A type of blood cell','A fragment of DNA that contains the information to produce a specific protein or trait','A type of digestive enzyme','A part of the chromosome with no function'], ca:['Un tipus de cèl·lula sanguínia','Un fragment d\'ADN que conté la informació per produir una proteïna o tret específic','Un tipus d\'enzim digestiu','Una part del cromosoma sense funció'] },
     { es:'Un fragmento de ADN que contiene la información para producir una proteína o rasgo específico', en:'A fragment of DNA that contains the information to produce a specific protein or trait', ca:'Un fragment d\'ADN que conté la informació per produir una proteïna o tret específic' },
     '🧬',
-    { es:'Un gen es una secuencia de ADN que codifica una proteína o controla un rasgo. Los humanos tenemos unos 20 000-25 000 genes. Cada gen puede tener variantes llamadas alelos (p. ej., el gen del color de ojos tiene alelos para ojos marrones, azules, verdes...).', en:'A gene is a DNA sequence that encodes a protein or controls a trait. Humans have about 20,000-25,000 genes. Each gene can have variants called alleles (e.g., the eye colour gene has alleles for brown, blue, green eyes...).', ca:'Un gen és una seqüència d\'ADN que codifica una proteïna o controla un tret. Els humans tenim uns 20 000-25 000 gens. Cada gen pot tenir variants anomenades al·lels (p. ex., el gen del color dels ulls té al·lels per a ulls marrons, blaus, verds...).' },
+    {
+      es: 'Un gen es una secuencia de ADN que codifica una proteína o controla un rasgo. Los humanos tenemos unos 20 000. Cada gen puede tener variantes llamadas alelos: por ejemplo, el gen del grupo sanguíneo tiene los alelos A, B y 0.',
+      en: 'A gene is a DNA sequence that encodes a protein or controls a trait. Humans have about 20,000. Each gene can have variants called alleles: for example, the blood group gene has the alleles A, B and O.',
+      ca: 'Un gen és una seqüència d\'ADN que codifica una proteïna o controla un tret. Els humans en tenim uns 20 000. Cada gen pot tenir variants anomenades al·lels: per exemple, el gen del grup sanguini té els al·lels A, B i 0.',
+    },
   ),
   q('gen-05',
     { es:'¿Qué establece la ley de Mendel sobre la herencia de caracteres?', en:'What does Mendel\'s law state about trait inheritance?', ca:'Què estableix la llei de Mendel sobre l\'herència de caràcters?' },
@@ -45,10 +49,14 @@ const PREGUNTAS = [
   ),
   q('gen-06',
     { es:'Si un carácter es recesivo, ¿cuándo se expresa (se ve) en el individuo?', en:'If a trait is recessive, when is it expressed (visible) in the individual?', ca:'Si un caràcter és recessiu, quan s\'expressa (es veu) en l\'individu?' },
-    { es:['Siempre que esté presente al menos un alelo recesivo','Solo cuando el individuo tiene dos alelos recesivos (homocigoto recesivo)','Nunca se expresa','Solo en mujeres'], en:['Whenever at least one recessive allele is present','Only when the individual has two recessive alleles (homozygous recessive)','It is never expressed','Only in women'], ca:['Sempre que hi hagi com a mínim un al·lel recessiu','Només quan l\'individu té dos al·lels recessius (homozigot recessiu)','Mai s\'expressa','Només en dones'] },
+    { es:['Siempre que esté presente al menos un alelo recesivo','Solo cuando el individuo tiene dos alelos recesivos (homocigoto recesivo)','Nunca se expresa','Solo en mujeres'], en:['Whenever at least one recessive allele is present','Only when the individual has two recessive alleles (homozygous recessive)','It is never expressed','Only in women'], ca:['Sempre que hi hagi com a mínim un al·lel recessiu', 'Només quan l\'individu té dos al·lels recessius (homozigot recessiu)', 'No s\'expressa mai', 'Només en dones'] },
     { es:'Solo cuando el individuo tiene dos alelos recesivos (homocigoto recesivo)', en:'Only when the individual has two recessive alleles (homozygous recessive)', ca:'Només quan l\'individu té dos al·lels recessius (homozigot recessiu)' },
     '🧪',
-    { es:'Genotipos: AA (homocigoto dominante), Aa (heterocigoto → portador, fenotipo dominante), aa (homocigoto recesivo → fenotipo recesivo). Ejemplo: ojos azules son recesivos → solo los aparecen en personas con genotipo aa.', en:'Genotypes: AA (homozygous dominant), Aa (heterozygous → carrier, dominant phenotype), aa (homozygous recessive → recessive phenotype). Example: blue eyes are recessive → they only appear in people with genotype aa.', ca:'Genotips: AA (homozigot dominant), Aa (heterozigot → portador, fenotip dominant), aa (homozigot recessiu → fenotip recessiu). Exemple: ulls blaus són recessius → només apareixen en persones amb genotip aa.' },
+    {
+      es: 'Genotipos: AA (homocigoto dominante), Aa (heterocigoto → portador, fenotipo dominante), aa (homocigoto recesivo → fenotipo recesivo). Ejemplo: el grupo sanguíneo 0 es recesivo → solo lo tienen las personas con dos alelos 0.',
+      en: 'Genotypes: AA (homozygous dominant), Aa (heterozygous → carrier, dominant phenotype), aa (homozygous recessive → recessive phenotype). Example: blood group O is recessive → only people with two O alleles have it.',
+      ca: 'Genotips: AA (homozigot dominant), Aa (heterozigot → portador, fenotip dominant), aa (homozigot recessiu → fenotip recessiu). Exemple: el grup sanguini 0 és recessiu → només el tenen les persones amb dos al·lels 0.',
+    },
   ),
 
   // ── MUTACIONES Y APLICACIONES ────────────────────────────────────────────────

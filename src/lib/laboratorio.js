@@ -73,7 +73,7 @@ export const COMPONENTES = {
   hierro:   { nombre: T('limaduras de hierro', 'iron filings', 'llimadures de ferro'), grano: ['#475569', 1.6] },
   clips:    { nombre: T('clips', 'paper clips', 'clips'), grano: ['#CBD5E1', 4] },
   azufre:   { nombre: T('azufre en polvo', 'sulphur powder', 'sofre en pols'), grano: ['#FDE047', 1.8] },
-  cafe:     { nombre: T('café molido', 'ground coffee', 'cafè mòlt'), grano: ['#78350F', 2] },
+  cafe:     { nombre: T('café molido', 'ground coffee', 'cafè molt'), grano: ['#78350F', 2] },
   tiza:     { nombre: T('tiza en polvo', 'chalk dust', 'guix en pols'), grano: ['#F1F5F9', 1.6] },
   sal:      { nombre: T('sal', 'salt', 'sal'), disuelto: '#E2E8F0', grano: ['#F8FAFC', 1.8] },
   azucar:   { nombre: T('azúcar', 'sugar', 'sucre'), disuelto: '#FDE68A', grano: ['#FEF3C7', 1.8] },

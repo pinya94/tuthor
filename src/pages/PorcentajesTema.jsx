@@ -90,7 +90,7 @@ export default function PorcentajesTema() {
             {tr({
               es: 'Un porcentaje es una fracción con denominador 100: el 25 % son 25 de cada 100, es decir, 0,25. Casi todos los errores con porcentajes vienen de sumar o restar el porcentaje como si fueran euros. Es mucho más seguro convertir cada cambio en un multiplicador: bajar un 25 % es quedarse con el 75 %, o sea, multiplicar por 0,75; subir un 21 % es multiplicar por 1,21.',
               en: 'A percentage is a fraction over 100: 25% is 25 out of every 100, that is, 0.25. Almost every percentage mistake comes from adding or subtracting the percentage as if it were euros. It is much safer to turn each change into a multiplier: going down 25% means keeping 75%, so multiplying by 0.75; going up 21% means multiplying by 1.21.',
-              ca: 'Un percentatge és una fracció amb denominador 100: el 25 % són 25 de cada 100, és a dir, 0,25. Gairebé tots els errors amb percentatges vénen de sumar o restar el percentatge com si fossin euros. És molt més segur convertir cada canvi en un multiplicador: baixar un 25 % és quedar-se amb el 75 %, o sigui, multiplicar per 0,75; pujar un 21 % és multiplicar per 1,21.',
+              ca: 'Un percentatge és una fracció amb denominador 100: el 25 % són 25 de cada 100, és a dir, 0,25. Gairebé tots els errors amb percentatges venen de sumar o restar el percentatge com si fossin euros. És molt més segur convertir cada canvi en un multiplicador: baixar un 25 % és quedar-se amb el 75 %, o sigui, multiplicar per 0,75; pujar un 21 % és multiplicar per 1,21.',
             })}
           </p>
           <p className="text-white/70 text-sm leading-relaxed mb-3">

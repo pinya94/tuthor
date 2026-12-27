@@ -11,7 +11,7 @@ export const ANIMALES = [
   { emoji: '🐼', es: 'Panda', en: 'Panda', ca: 'Panda' },
   { emoji: '🦅', es: 'Halcón', en: 'Hawk', ca: 'Falcó' },
   { emoji: '🐧', es: 'Pingüino', en: 'Penguin', ca: 'Pingüí' },
-  { emoji: '🐻', es: 'Oso', en: 'Bear', ca: 'Ós' },
+  { emoji: '🐻', es: 'Oso', en: 'Bear', ca: 'Os' },
   { emoji: '🦁', es: 'León', en: 'Lion', ca: 'Lleó' },
   { emoji: '🐱', es: 'Gato', en: 'Cat', ca: 'Gat' },
   { emoji: '🐴', es: 'Caballo', en: 'Horse', ca: 'Cavall' },

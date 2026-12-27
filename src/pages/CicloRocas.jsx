@@ -110,7 +110,7 @@ export default function CicloRocas() {
     desc: tr({
       es: 'El ciclo de las rocas y muestras de rocas reales: granito, basalto, pómez, caliza, arenisca, mármol, pizarra, gneis… Di qué proceso las transforma, de qué tipo son y de dónde vienen. Juego de geología gratis.',
       en: 'The rock cycle and samples of real rocks: granite, basalt, pumice, limestone, sandstone, marble, slate, gneiss… Say which process transforms them, what type they are and where they come from. Free geology game.',
-      ca: 'El cicle de les roques i mostres de roques reals: granit, basalt, pedra tosca, calcària, gres, marbre, pissarra, gneis… Digues quin procés les transforma, de quin tipus són i d’on vénen. Joc de geologia gratis.',
+      ca: 'El cicle de les roques i mostres de roques reals: granit, basalt, pedra tosca, calcària, gres, marbre, pissarra, gneis… Digues quin procés les transforma, de quin tipus són i d’on venen. Joc de geologia gratis.',
     }),
     path: '/juegos/ciclo-rocas',
   }

@@ -84,11 +84,15 @@ export const PREGUNTAS = [
     { es: 'La Gran Depresión de 1929 hundió las economías europeas y facilitó el ascenso de movimientos fascistas que prometían soluciones rápidas a la crisis.', en: 'The Great Depression of 1929 crippled European economies and paved the way for fascist movements promising quick fixes to the crisis.', ca: 'La Gran Depressió de 1929 va enfonsar les economies europees i va facilitar l\'ascens de moviments feixistes que prometien solucions ràpides a la crisi.' }),
 
   q('wwii-13', 'bachillerato',
-    { es: '¿Cuáles eran los dos principales campos de exterminio nazis, además de Auschwitz?', en: 'Besides Auschwitz, what were two of the main Nazi extermination camps?', ca: 'Quins eren els dos principals camps d\'extermini nazis, a més d\'Auschwitz?' },
+    { es: '¿Cuáles de estos eran campos de exterminio nazis?', en: 'Which of these were Nazi extermination camps?', ca: 'Quins d\'aquests eren camps d\'extermini nazis?' },
     { es: ['Treblinka y Sobibor', 'Dachau y Buchenwald', 'Mauthausen y Dora', 'Bergen-Belsen y Ravensbrück'], en: ['Treblinka and Sobibor', 'Dachau and Buchenwald', 'Mauthausen and Dora', 'Bergen-Belsen and Ravensbrück'], ca: ['Treblinka i Sobibor', 'Dachau i Buchenwald', 'Mauthausen i Dora', 'Bergen-Belsen i Ravensbrück'] },
     { es: 'Treblinka y Sobibor', en: 'Treblinka and Sobibor', ca: 'Treblinka i Sobibor' },
     '🕯️',
-    { es: 'Auschwitz, Treblinka y Sobibor son los campos de exterminio nazis más nombrados: allí se ejecutó buena parte del asesinato sistemático de seis millones de judíos.', en: 'Auschwitz, Treblinka and Sobibor are the most commonly cited Nazi extermination camps: a large share of the systematic murder of six million Jews took place there.', ca: 'Auschwitz, Treblinka i Sobibor són els camps d\'extermini nazis més esmentats: allà es va executar bona part de l\'assassinat sistemàtic de sis milions de jueus.' }),
+    {
+      es: 'Treblinka y Sobibor, como Auschwitz-Birkenau, eran campos de exterminio: lugares preparados para asesinar en masa. Los otros de la lista eran campos de concentración, donde también murieron decenas de miles de personas. En el Holocausto fueron asesinados unos seis millones de judíos.',
+      en: 'Treblinka and Sobibor, like Auschwitz-Birkenau, were extermination camps: places set up for mass murder. The others on the list were concentration camps, where tens of thousands of people also died. About six million Jews were murdered in the Holocaust.',
+      ca: 'Treblinka i Sobibor, com Auschwitz-Birkenau, eren camps d\'extermini: llocs preparats per assassinar en massa. Els altres de la llista eren camps de concentració, on també van morir desenes de milers de persones. A l\'Holocaust van ser assassinats uns sis milions de jueus.',
+    }),
 
   q('wwii-14', 'bachillerato',
     { es: '¿Qué organismo internacional fracasó a la hora de evitar la guerra?', en: 'Which international body failed to prevent the war?', ca: 'Quin organisme internacional va fracassar a l\'hora d\'evitar la guerra?' },

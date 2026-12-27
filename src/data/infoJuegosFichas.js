@@ -6481,7 +6481,7 @@ export const FICHAS_CA = {
     titulo: 'La Festa',
     subtitulo: 'Joc de proporcionalitat directa i inversa (regla de tres)',
     emoji: '🎉', gradient: 'from-fuchsia-500 to-amber-500', path: '/juegos/la-fiesta',
-    intro: 'Un joc de matemàtiques per practicar la proporcionalitat directa i inversa preparant una festa d’aniversari. La recepta és per a 4 persones i en vénen 6: l’alumne omple el bol tirant-hi bossetes de 100, 50 i 10 grams fins a tenir la quantitat justa. Després fa la compra posant al carro els productes que pot pagar amb els diners exactes, completa taules de proporcionalitat, decideix si cada situació és directa, inversa o cap i reparteix el premi de la rifa a les guardioles segons les paperetes de cadascú.',
+    intro: 'Un joc de matemàtiques per practicar la proporcionalitat directa i inversa preparant una festa d’aniversari. La recepta és per a 4 persones i en venen 6: l’alumne omple el bol tirant-hi bossetes de 100, 50 i 10 grams fins a tenir la quantitat justa. Després fa la compra posant al carro els productes que pot pagar amb els diners exactes, completa taules de proporcionalitat, decideix si cada situació és directa, inversa o cap i reparteix el premi de la rifa a les guardioles segons les paperetes de cadascú.',
     beneficios: [
       { titulo: 'Reduir a la unitat', texto: 'Gairebé tots els problemes de proporcionalitat es resolen igual: quant per a una persona, quant costa un. Cada correcció ensenya aquest pas amb els nombres de la ronda, que és el que després es demana a l’examen.' },
       { titulo: 'Directa o inversa, sense trucs', texto: 'Més convidats, més pizza; més amics inflant globus, menys minuts. L’alumne ho decideix en situacions reals i també aprèn quan no hi ha proporcionalitat: el taxi amb baixada de bandera, l’àrea del quadrat o l’edat i l’alçada.' },
@@ -6691,10 +6691,10 @@ export const FICHAS_CA = {
     ],
     ejemplo: "Primera pista: \"Europa, segle XX\". L'alumne descarta de cop els faraons, els romans i els reis medievals. Segona pista: \"científic\" — fora militars i polítics. Queden Einstein, Curie i Fleming. La tercera pista, \"va guanyar dos premis Nobel\", ho resol: Marie Curie, l'única persona premiada en dues disciplines diferents.",
     enPapel: {
-      titulo: 'Qui sóc? amb post-its',
+      titulo: 'Qui soc? amb post-its',
       pasos: [
         'Cada jugador escriu un personatge històric en un post-it i l\'enganxa al front d\'un altre jugador.',
-        'Per torns, fes preguntes de sí/no: "Sóc europeu?", "Vaig viure al segle XX?".',
+        'Per torns, fes preguntes de sí/no: "Soc europeu?", "Vaig viure al segle XX?".',
         'Pots intentar endevinar en qualsevol moment, però si falles perds un torn.',
         'Guanya qui endevini el seu personatge amb menys preguntes.',
       ],
@@ -6739,7 +6739,7 @@ export const FICHAS_CA = {
     subtitulo: 'Reconeix Períodes Històrics en Fotografies Reals',
     emoji: '🏺', gradient: 'from-amber-700 to-stone-800',
     path: '/juegos/epocas-historicas',
-    intro: "Un joc d'història amb fotografies reals d'arxiu: apareix una imatge i cal dir a quina època pertany ALLÒ QUE RETRATA, no quan es va fer la foto. Aquesta distinció és el cor del joc: la foto d'una màscara funerària egípcia és de 1925, però el que mostra té més de tres mil anys. Les imatges vénen del Met Open Access i de la Library of Congress.",
+    intro: "Un joc d'història amb fotografies reals d'arxiu: apareix una imatge i cal dir a quina època pertany ALLÒ QUE RETRATA, no quan es va fer la foto. Aquesta distinció és el cor del joc: la foto d'una màscara funerària egípcia és de 1925, però el que mostra té més de tres mil anys. Les imatges venen del Met Open Access i de la Library of Congress.",
     beneficios: [
       { titulo: "Distingir l'època del registre", texto: "Separar \"quan es va fer la foto\" de \"quan va passar allò que mostra\" és una habilitat històrica de debò, la mateixa que cal per llegir qualsevol font." },
       { titulo: "Cronologia a simple vista", texto: "Reconèixer una època pel vestuari, la tecnologia o l'arquitectura entrena la ubicació temporal sense dependre de dates memoritzades." },
@@ -7828,7 +7828,7 @@ export const FICHAS_CA = {
       { titulo: 'Les rodes boges, la gran sorpresa', texto: 'Gairebé tothom creu que cada roda del mig canvia la velocitat. No és així: només canvien el sentit, i la velocitat final depèn només de la primera i de l’última. Descobrir-ho jugant, i veure-ho girar en corregir, queda molt més que llegir-ho.' },
       { titulo: 'La relació de transmissió, amb números', texto: 'Al nivell mitjà cal calcular les rpm amb n₁·z₁ = n₂·z₂, la fórmula de la relació de transmissió de 2n i 3r d’ESO. Els números estan triats perquè surtin exactes, així que l’esforç va al raonament i no a la calculadora.' },
     ],
-    ejemplo: 'Surt un tren de quatre rodes: la primera, de 12 dents, gira a 60 rpm en sentit horari; després vénen una de 40, una de 15 i l’última, de 36. Molts es posen a multiplicar roda per roda. N’hi ha prou amb la primera i l’última: 60 × 12 = n × 36, així que l’última gira a 20 rpm. I com que hi ha tres engranatges, nombre senar, gira al revés que la primera: en sentit antihorari.',
+    ejemplo: 'Surt un tren de quatre rodes: la primera, de 12 dents, gira a 60 rpm en sentit horari; després venen una de 40, una de 15 i l’última, de 36. Molts es posen a multiplicar roda per roda. N’hi ha prou amb la primera i l’última: 60 × 12 = n × 36, així que l’última gira a 20 rpm. I com que hi ha tres engranatges, nombre senar, gira al revés que la primera: en sentit antihorari.',
     enPapel: {
       titulo: 'Engranatges de debò',
       pasos: [
@@ -7905,7 +7905,7 @@ export const FICHAS_CA = {
     emoji: '🛍️', gradient: 'from-rose-500 to-orange-600', path: '/juegos/rebajas',
     intro: 'Un joc de matemàtiques per fer servir els percentatges on de debò es fan servir: en una botiga. Surt l’etiqueta d’un producte amb el recorregut del seu preu (el preu, el percentatge i el preu final) i una de les tres coses és una incògnita: no hi ha opcions, la quantitat es calcula i es tecleja, amb els cèntims. Cal calcular quant es paga amb un descompte, quant s’estalvia, quin percentatge de rebaixa és, quant costa amb l’IVA o sense, quin era el preu abans de les rebaixes o quina botiga surt més barata amb ofertes com el 3×2 o la segona unitat a meitat de preu. En respondre, el «?» s’omple i apareix el compte sencer. Les opcions incorrectes no són a l’atzar: són els errors típics amb percentatges.',
     beneficios: [
-      { titulo: 'Un mètode per a tots els casos', texto: 'Gairebé tots els errors amb percentatges vénen de sumar o restar el percentatge com si fossin euros. El joc explica cada resposta amb el multiplicador: un 25 % de descompte és × 0,75 i l’IVA és × 1,21. Amb aquesta única idea surten els descomptes, els augments, el preu d’abans i els canvis encadenats.' },
+      { titulo: 'Un mètode per a tots els casos', texto: 'Gairebé tots els errors amb percentatges venen de sumar o restar el percentatge com si fossin euros. El joc explica cada resposta amb el multiplicador: un 25 % de descompte és × 0,75 i l’IVA és × 1,21. Amb aquesta única idea surten els descomptes, els augments, el preu d’abans i els canvis encadenats.' },
       { titulo: 'Els paranys, a posta', texto: 'Pujar un 20 % i baixar un 20 % no deixa el preu igual; un 20 % de descompte més un 10 % extra no és un 30 %; restar el 21 % a un preu amb IVA no dona el preu sense IVA. Aquestes respostes equivocades són entre les opcions, i caure-hi una vegada (i veure per què) és la millor vacuna.' },
       { titulo: 'Matemàtiques de la vida real', texto: 'Comparar un 3×2 amb un −30 % o saber si una rebaixa és tan bona com sembla és una cosa que es fa cada dia. Els productes i els preus són realistes, d’una samarreta de 12 € a un portàtil de 900 €, i els nombres surten exactes al cèntim.' },
     ],
@@ -8148,7 +8148,7 @@ export const FICHAS_CA = {
     emoji: '🎈', gradient: 'from-cyan-500 to-blue-800', path: '/juegos/bajo-presion',
     intro: 'Un joc de química per practicar les lleis dels gasos amb un gas tancat en un cilindre. A l’esquerra hi ha el gas abans del canvi i a la dreta, després: l’èmbol marca el volum, l’agulla del manòmetre la pressió i el termòmetre la temperatura, i les partícules es mouen més de pressa com més calent és el gas. Falta una magnitud i cal ajustar-la amb els botons fins al valor que dona la llei: Boyle si la temperatura no canvia, Charles si no canvia la pressió, Gay-Lussac si no canvia el volum, la llei combinada si canvien totes tres i, al nivell difícil, l’equació dels gasos ideals P·V = n·R·T. En corregir s’explica el compte pas a pas.',
     beneficios: [
-      { titulo: 'Sempre en kelvin', texto: 'L’error més repetit amb els gasos és posar els graus Celsius a la fórmula. Des del nivell mitjà moltes temperatures vénen en °C, i si calcules amb elles el joc t’ho diu: «has calculat amb °C». La correcció comença sempre passant a kelvin (27 °C + 273 = 300 K), que és el pas que s’oblida als exàmens.' },
+      { titulo: 'Sempre en kelvin', texto: 'L’error més repetit amb els gasos és posar els graus Celsius a la fórmula. Des del nivell mitjà moltes temperatures venen en °C, i si calcules amb elles el joc t’ho diu: «has calculat amb °C». La correcció comença sempre passant a kelvin (27 °C + 273 = 300 K), que és el pas que s’oblida als exàmens.' },
       { titulo: 'Directa o inversa', texto: 'En prémer un gas el seu volum baixa i la pressió puja (proporció inversa); en escalfar-lo s’expandeix o empeny més (proporció directa). Qui multiplica quan havia de dividir rep una pista que l’hi explica amb el dibuix al davant: l’èmbol baixa i l’agulla del manòmetre puja.' },
       { titulo: 'Sense opcions per tantejar', texto: 'La resposta s’ajusta amb − / +, no es tria entre quatre, així que cal fer el compte. Les dades estan pensades perquè surti exacta (o a la dècima en els gasos ideals) i no calgui barallar-se amb la calculadora.' },
     ],
@@ -8605,7 +8605,7 @@ export const FICHAS_CA = {
     titulo: 'Oferta i demanda',
     subtitulo: 'Joc d’economia: desplaçaments de les corbes i equilibri del mercat',
     emoji: '🛒', gradient: 'from-teal-500 to-cyan-700', path: '/juegos/oferta-demanda',
-    intro: 'Un joc d’economia per entendre com es formen els preus. Surt una notícia (una gelada que arruïna la collita de taronges, una moda, un impost, una màquina que abarateix la fabricació) i el gràfic d’oferta i demanda amb el seu equilibri. Cal decidir quina corba es desplaça i cap a on, i què passa amb el preu i la quantitat. En respondre, la corba es mou al gràfic i apareix el nou equilibri, amb fletxes als eixos. Al nivell difícil les corbes vénen amb les seves equacions i cal calcular el preu i la quantitat d’equilibri, o l’escassetat o l’excedent que apareix si el preu es fixa per sota o per sobre.',
+    intro: 'Un joc d’economia per entendre com es formen els preus. Surt una notícia (una gelada que arruïna la collita de taronges, una moda, un impost, una màquina que abarateix la fabricació) i el gràfic d’oferta i demanda amb el seu equilibri. Cal decidir quina corba es desplaça i cap a on, i què passa amb el preu i la quantitat. En respondre, la corba es mou al gràfic i apareix el nou equilibri, amb fletxes als eixos. Al nivell difícil les corbes venen amb les seves equacions i cal calcular el preu i la quantitat d’equilibri, o l’escassetat o l’excedent que apareix si el preu es fixa per sota o per sobre.',
     beneficios: [
       { titulo: 'Pensar a qui afecta cada notícia', texto: 'Si canvien els gustos, la renda o el preu d’un substitutiu o d’un complementari, es mou la demanda; si canvien els costos, la tecnologia, els impostos o el nombre de venedors, es mou l’oferta. Cada notícia porta el seu perquè en corregir, que és exactament el que es demana explicar a Economia de 4t d’ESO i de Batxillerat.' },
       { titulo: 'El parany del moviment al llarg', texto: 'L’error més repetit és pensar que si puja el preu de les maduixes es desplaça la seva demanda. No: és un moviment al llarg de les corbes. Des del nivell mitjà apareixen aquestes notícies a posta, i cal dir que no es mou cap corba.' },

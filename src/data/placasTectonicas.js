@@ -6,11 +6,19 @@ function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
 
 export const PREGUNTAS = [
   q('pt-01', 'primaria',
-    { es: '¿Cuántas capas principales tiene la Tierra?', en: 'How many main layers does the Earth have?', ca: 'Quantes capes principals té la Terra?' },
-    { es: ['2', '3', '4', '6'], en: ['2', '3', '4', '6'], ca: ['2', '3', '4', '6'] },
-    { es: '4', en: '4', ca: '4' },
+    { es: '¿En qué orden están las capas de la Tierra, de fuera hacia dentro?', en: 'What is the order of the Earth\'s layers, from the outside in?', ca: 'En quin ordre estan les capes de la Terra, de fora cap a dins?' },
+    {
+      es: ['Manto, corteza y núcleo', 'Núcleo, manto y corteza', 'Corteza, manto y núcleo', 'Corteza, núcleo y manto'],
+      en: ['Mantle, crust and core', 'Core, mantle and crust', 'Crust, mantle and core', 'Crust, core and mantle'],
+      ca: ['Mantell, escorça i nucli', 'Nucli, mantell i escorça', 'Escorça, mantell i nucli', 'Escorça, nucli i mantell'],
+    },
+    { es: 'Corteza, manto y núcleo', en: 'Crust, mantle and core', ca: 'Escorça, mantell i nucli' },
     '🌍',
-    { es: 'La Tierra tiene cuatro capas principales: corteza, manto, núcleo externo y núcleo interno.', en: 'The Earth has four main layers: crust, mantle, outer core and inner core.', ca: 'La Terra té quatre capes principals: escorça, mantell, nucli extern i nucli intern.' }),
+    {
+      es: 'De fuera hacia dentro: corteza, manto y núcleo. El núcleo tiene una parte externa, que es líquida, y otra interna, sólida; por eso a veces se cuentan cuatro capas.',
+      en: 'From the outside in: crust, mantle and core. The core has an outer part, which is liquid, and an inner one, which is solid; that is why four layers are sometimes counted.',
+      ca: 'De fora cap a dins: escorça, mantell i nucli. El nucli té una part externa, que és líquida, i una d\'interna, sòlida; per això de vegades es compten quatre capes.',
+    }),
 
   q('pt-02', 'primaria',
     { es: '¿Cómo se llama la capa más externa de la Tierra, donde vivimos?', en: 'What is the outermost layer of the Earth, where we live, called?', ca: 'Com es diu la capa més externa de la Terra, on vivim?' },
@@ -21,10 +29,18 @@ export const PREGUNTAS = [
 
   q('pt-03', 'primaria',
     { es: '¿Qué son las placas tectónicas?', en: 'What are tectonic plates?', ca: 'Què són les plaques tectòniques?' },
-    { es: ['Grandes trozos de la corteza terrestre que se mueven muy despacio', 'Rocas que caen del espacio', 'Capas de hielo en los polos', 'Instrumentos para medir terremotos'], en: ['Large pieces of the Earth\'s crust that move very slowly', 'Rocks that fall from space', 'Layers of ice at the poles', 'Instruments for measuring earthquakes'], ca: ['Grans trossos de l\'escorça terrestre que es mouen molt a poc a poc', 'Roques que cauen de l\'espai', 'Capes de gel als pols', 'Instruments per mesurar terratrèmols'] },
-    { es: 'Grandes trozos de la corteza terrestre que se mueven muy despacio', en: 'Large pieces of the Earth\'s crust that move very slowly', ca: 'Grans trossos de l\'escorça terrestre que es mouen molt a poc a poc' },
+    {
+      es: ['Grandes trozos de la capa exterior de la Tierra que se mueven muy despacio', 'Rocas que caen del espacio', 'Capas de hielo en los polos', 'Instrumentos para medir terremotos'],
+      en: ['Large pieces of the Earth\'s outer layer that move very slowly', 'Rocks that fall from space', 'Layers of ice at the poles', 'Instruments for measuring earthquakes'],
+      ca: ['Grans trossos de la capa exterior de la Terra que es mouen molt a poc a poc', 'Roques que cauen de l\'espai', 'Capes de gel als pols', 'Instruments per mesurar terratrèmols'],
+    },
+    { es: 'Grandes trozos de la capa exterior de la Tierra que se mueven muy despacio', en: 'Large pieces of the Earth\'s outer layer that move very slowly', ca: 'Grans trossos de la capa exterior de la Terra que es mouen molt a poc a poc' },
     '🧩',
-    { es: 'Las placas tectónicas son grandes trozos rígidos en los que está dividida la corteza terrestre. Flotan sobre el manto y se mueven solo unos centímetros al año.', en: 'Tectonic plates are large rigid pieces that make up the Earth\'s crust. They float on the mantle and move just a few centimetres a year.', ca: 'Les plaques tectòniques són grans trossos rígids en què està dividida l\'escorça terrestre. Floten sobre el mantell i es mouen només uns centímetres a l\'any.' }),
+    {
+      es: 'Las placas tectónicas son las grandes piezas rígidas en que está dividida la litosfera: la corteza junto con la parte de arriba del manto. Se mueven solo unos centímetros al año, más o menos lo que crecen las uñas.',
+      en: 'Tectonic plates are the large rigid pieces the lithosphere is divided into: the crust together with the top part of the mantle. They move only a few centimetres a year, about as fast as fingernails grow.',
+      ca: 'Les plaques tectòniques són les grans peces rígides en què està dividida la litosfera: l\'escorça juntament amb la part de dalt del mantell. Es mouen només uns centímetres l\'any, més o menys el que creixen les ungles.',
+    }),
 
   q('pt-04', 'primaria',
     { es: '¿Qué produce un terremoto?', en: 'What causes an earthquake?', ca: 'Què produeix un terratrèmol?' },
@@ -45,7 +61,11 @@ export const PREGUNTAS = [
     { es: ['La escala de Richter', 'La escala Celsius', 'La escala de Beaufort', 'La escala de pH'], en: ['The Richter scale', 'The Celsius scale', 'The Beaufort scale', 'The pH scale'], ca: ['L\'escala de Richter', 'L\'escala Celsius', 'L\'escala de Beaufort', 'L\'escala de pH'] },
     { es: 'La escala de Richter', en: 'The Richter scale', ca: 'L\'escala de Richter' },
     '📏',
-    { es: 'La escala de Richter mide la magnitud (la fuerza) de un terremoto. Cuanto más alto el número, más fuerte el terremoto.', en: 'The Richter scale measures the magnitude (strength) of an earthquake. The higher the number, the stronger the earthquake.', ca: 'L\'escala de Richter mesura la magnitud (la força) d\'un terratrèmol. Com més alt el número, més fort el terratrèmol.' }),
+    {
+      es: 'La escala de Richter mide la magnitud (la fuerza) de un terremoto. Cuanto más alto el número, más fuerte el terremoto. Hoy los científicos usan otra parecida, la de magnitud de momento, que es más precisa en los terremotos muy grandes.',
+      en: 'The Richter scale measures the magnitude (strength) of an earthquake. The higher the number, the stronger the earthquake. Today scientists use a similar one, the moment magnitude scale, which is more accurate for very large earthquakes.',
+      ca: 'L\'escala de Richter mesura la magnitud (la força) d\'un terratrèmol. Com més alt el número, més fort el terratrèmol. Avui els científics en fan servir una de semblant, la de magnitud de moment, que és més precisa en els terratrèmols molt grans.',
+    }),
 
   q('pt-07', 'primaria',
     { es: '¿Cómo se llama el supercontinente que existió hace millones de años antes de separarse en los continentes actuales?', en: 'What was the supercontinent that existed millions of years ago before splitting into today\'s continents called?', ca: 'Com es diu el supercontinent que va existir fa milions d\'anys abans de separar-se en els continents actuals?' },

@@ -242,10 +242,10 @@ export const PREGUNTAS = [
 
   q('gj-37', 'eso',
     { es: '¿Qué tienen en común "jinete", "jirafa" y "jengibre"?', en: 'What do "jinete", "jirafa" and "jengibre" have in common?', ca: 'Què tenen en comú "jinete", "jirafa" i "jengibre"?' },
-    { es: ['Llevan J delante de E o I sin seguir ninguna regla: hay que memorizarlas', 'Todas vienen del latín', 'Todas son animales', 'Todas se pueden escribir con G también'], en: ['They take J before E or I following no rule: they must be memorised', 'They all come from Latin', 'They are all animals', 'They can all be written with G too'], ca: ['Porten J davant d\'E o I sense seguir cap regla: cal memoritzar-les', 'Totes vénen del llatí', 'Totes són animals', 'Totes es poden escriure amb G també'] },
+    { es: ['Llevan J delante de E o I sin seguir ninguna regla: hay que memorizarlas', 'Todas vienen del latín', 'Todas son animales', 'Todas se pueden escribir con G también'], en: ['They take J before E or I following no rule: they must be memorised', 'They all come from Latin', 'They are all animals', 'They can all be written with G too'], ca: ['Porten J davant d\'E o I sense seguir cap regla: cal memoritzar-les', 'Totes venen del llatí', 'Totes són animals', 'Totes es poden escriure amb G també'] },
     { es: 'Llevan J delante de E o I sin seguir ninguna regla: hay que memorizarlas', en: 'They take J before E or I following no rule: they must be memorised', ca: 'Porten J davant d\'E o I sense seguir cap regla: cal memoritzar-les' },
     '🦒',
-    { es: 'Muchas vienen del árabe, y por eso escapan a las reglas construidas sobre el latín y el griego. Las reglas cubren la mayoría de los casos, pero no todos: para el resto solo vale leer y fijarse.', en: 'Many come from Arabic, escaping rules built on Latin and Greek. The rules cover most cases but not all: for the rest, only reading and noticing work.', ca: 'Moltes vénen de l\'àrab, i per això escapen a les regles construïdes sobre el llatí i el grec.' }),
+    { es: 'Muchas vienen del árabe, y por eso escapan a las reglas construidas sobre el latín y el griego. Las reglas cubren la mayoría de los casos, pero no todos: para el resto solo vale leer y fijarse.', en: 'Many come from Arabic, escaping rules built on Latin and Greek. The rules cover most cases but not all: for the rest, only reading and noticing work.', ca: 'Moltes venen de l\'àrab, i per això escapen a les regles construïdes sobre el llatí i el grec.' }),
 
 ]
 

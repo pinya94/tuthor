@@ -34,8 +34,8 @@ export const PREGUNTAS = [
 
   q('sv-04', 'primaria',
     { es: 'Si no hay acera en una carretera, ¿por dónde debe andar un peatón?', en: 'With no pavement on a road, where should a pedestrian walk?', ca: 'Si no hi ha vorera en una carretera, per on ha de caminar un vianant?' },
-    { es: ['Por la izquierda, de frente a los coches que vienen', 'Por la derecha, de espaldas al tráfico', 'Por el centro', 'Por donde sea, con cuidado'], en: ['On the left, facing oncoming cars', 'On the right, with your back to traffic', 'In the centre', 'Anywhere, carefully'], ca: ['Per l\'esquerra, de cara als cotxes que vénen', 'Per la dreta, d\'esquena al trànsit', 'Pel centre', 'Per on sigui, amb compte'] },
-    { es: 'Por la izquierda, de frente a los coches que vienen', en: 'On the left, facing oncoming cars', ca: 'Per l\'esquerra, de cara als cotxes que vénen' },
+    { es: ['Por la izquierda, de frente a los coches que vienen', 'Por la derecha, de espaldas al tráfico', 'Por el centro', 'Por donde sea, con cuidado'], en: ['On the left, facing oncoming cars', 'On the right, with your back to traffic', 'In the centre', 'Anywhere, carefully'], ca: ['Per l\'esquerra, de cara als cotxes que venen', 'Per la dreta, d\'esquena al trànsit', 'Pel centre', 'Per on sigui, amb compte'] },
+    { es: 'Por la izquierda, de frente a los coches que vienen', en: 'On the left, facing oncoming cars', ca: 'Per l\'esquerra, de cara als cotxes que venen' },
     '🛣️',
     { es: 'Así ves llegar los coches y puedes apartarte a tiempo. Es justo al revés que en bici, que va por la derecha: el peatón mira de frente y el ciclista circula con el tráfico.', en: 'That way you see cars coming and can step aside in time. It is the opposite of cycling, which keeps right: the pedestrian faces the traffic, the cyclist moves with it.', ca: 'Així veus arribar els cotxes i pots apartar-te a temps. És just al revés que en bici.' }),
 
@@ -169,7 +169,7 @@ export const PREGUNTAS = [
 
   q('sv-23', 'primaria',
     { es: '¿Se puede cruzar en diagonal para acortar?', en: 'Can you cross diagonally to save time?', ca: 'Es pot creuar en diagonal per escurçar?' },
-    { es: ['No: se cruza en línea recta, que es el camino más corto y más previsible', 'Sí, si no vienen coches', 'Sí, si vas con prisa', 'Solo en calles anchas'], en: ['No: cross in a straight line, the shortest and most predictable path', 'Yes, if no cars are coming', 'Yes, if you are in a hurry', 'Only on wide streets'], ca: ['No: es creua en línia recta, que és el camí més curt i més previsible', 'Sí, si no vénen cotxes', 'Sí, si tens pressa', 'Només en carrers amples'] },
+    { es: ['No: se cruza en línea recta, que es el camino más corto y más previsible', 'Sí, si no vienen coches', 'Sí, si vas con prisa', 'Solo en calles anchas'], en: ['No: cross in a straight line, the shortest and most predictable path', 'Yes, if no cars are coming', 'Yes, if you are in a hurry', 'Only on wide streets'], ca: ['No: es creua en línia recta, que és el camí més curt i més previsible', 'Sí, si no venen cotxes', 'Sí, si tens pressa', 'Només en carrers amples'] },
     { es: 'No: se cruza en línea recta, que es el camino más corto y más previsible', en: 'No: cross in a straight line, the shortest and most predictable path', ca: 'No: es creua en línia recta, que és el camí més curt i més previsible' },
     '📐',
     { es: 'En diagonal pasas más tiempo en la calzada y encima haces algo que el conductor no espera. En seguridad vial ser previsible vale casi tanto como ser rápido.', en: 'Going diagonally keeps you on the road longer and does something the driver does not expect. In road safety, being predictable is worth almost as much as being quick.', ca: 'En diagonal passes més temps a la calçada i a més fas una cosa que el conductor no espera.' }),

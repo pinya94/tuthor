@@ -190,7 +190,7 @@ export const ORGANOS = [
   parte('antebrazo', 'muscular', '#f97316',
     { es: 'Músculos del antebrazo', en: 'Forearm muscles', ca: 'Músculs de l’avantbraç' },
     { es: 'Doblan la muñeca y los dedos para agarrar y apretar.', en: 'Bend the wrist and fingers to grip and squeeze.', ca: 'Dobleguen el canell i els dits per agafar i estrènyer.' },
-    { es: 'En los dedos no hay músculos: se mueven con tendones que vienen del antebrazo y de la palma, como hilos de marioneta.', en: 'There are no muscles in the fingers: they move with tendons coming from the forearm and palm, like puppet strings.', ca: 'Als dits no hi ha músculs: es mouen amb tendons que vénen de l’avantbraç i del palmell, com fils de titella.' }),
+    { es: 'En los dedos no hay músculos: se mueven con tendones que vienen del antebrazo y de la palma, como hilos de marioneta.', en: 'There are no muscles in the fingers: they move with tendons coming from the forearm and palm, like puppet strings.', ca: 'Als dits no hi ha músculs: es mouen amb tendons que venen de l’avantbraç i del palmell, com fils de titella.' }),
 
   parte('abdominales', 'muscular', '#fb923c',
     { es: 'Abdominales (recto abdominal)', en: 'Abdominals (rectus abdominis)', ca: 'Abdominals (recte abdominal)' },

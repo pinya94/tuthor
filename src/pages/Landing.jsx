@@ -391,7 +391,7 @@ function Header({ onLogin, user, tr, localPath, lang, switchLang }) {
             {tr({ es: 'Apoyar', en: 'Support us', ca: 'Donar suport' })}
           </a>
           <Link to={localPath('/profesores')} className="rounded-lg px-3 py-2 text-sm font-semibold text-white/65 transition-colors hover:text-white">
-            {tr({ es: 'Soy profe', en: "I'm a teacher", ca: 'Sóc profe' })}
+            {tr({ es: 'Soy profe', en: "I'm a teacher", ca: 'Soc profe' })}
           </Link>
           <LandingLangSwitcher lang={lang} switchLang={switchLang} />
           {/* Sin sesión el botón dice "Registrarse / Entrar": la misma puerta

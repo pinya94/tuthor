@@ -872,7 +872,7 @@ export const PORTADAS = [
     titularCa: 'Churchill, Roosevelt i Stalin es reuneixen a Ialta: els tres grans decideixen el mapa de postguerra',
     subtitular: 'La conferencia en Crimea da forma a la Europa de posguerra. Alemania será dividida en zonas de ocupación.',
     subtitularEn: 'The conference in Crimea shapes post-war Europe. Germany will be divided into occupation zones.',
-    subtitularCa: 'La conferència a Crimea dóna forma a l\'Europa de postguerra. Alemanya serà dividida en zones d\'ocupació.',
+    subtitularCa: 'La conferència a Crimea dona forma a l\'Europa de postguerra. Alemanya serà dividida en zones d\'ocupació.',
     veracidad: true,
     explicacion: 'Verdadero. Del 4 al 11 de febrero de 1945, los líderes aliados se reunieron en Yalta (Crimea). Acordaron la división de Alemania en zonas de ocupación, la creación de la ONU y la entrada soviética en la guerra contra Japón.',
     explicacionEn: 'True. From 4 to 11 February 1945, the Allied leaders met at Yalta (Crimea). They agreed on the division of Germany into occupation zones, the creation of the UN and the Soviet entry into the war against Japan.',

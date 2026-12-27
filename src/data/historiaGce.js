@@ -75,14 +75,18 @@ export const PREGUNTAS = [
     { es: ['El Frente Popular', 'La CEDA', 'El Frente Nacional', 'La Falange'], en: ['The Popular Front', 'The CEDA', 'The National Front', 'The Falange'], ca: ['El Front Popular', 'La CEDA', 'El Front Nacional', 'La Falange'] },
     { es: 'El Frente Popular', en: 'The Popular Front', ca: 'El Front Popular' },
     '🗳️',
-    { es: 'El Frente Popular, una coalición de izquierdas, ganó las elecciones de febrero de 1936. Es fácil confundirlo con el "Frente Nacional" de los sublevados, pero son bandos opuestos.', en: 'The Popular Front, a left-wing coalition, won the February 1936 elections. It is easy to confuse it with the rebels\' "National Front", but they were opposing sides.', ca: 'El Front Popular, una coalició d\'esquerres, va guanyar les eleccions de febrer de 1936. És fàcil confondre\'l amb el "Front Nacional" dels revoltats, però són bàndols oposats.' }),
+    {
+      es: 'El Frente Popular, una coalición de izquierdas, ganó las elecciones de febrero de 1936. No hay que confundirlo con el Frente Nacional, como se llamó a la coalición de derechas que perdió aquellas elecciones.',
+      en: 'The Popular Front, a left-wing coalition, won the February 1936 elections. Do not confuse it with the National Front, the name given to the right-wing coalition that lost those elections.',
+      ca: 'El Front Popular, una coalició d\'esquerres, va guanyar les eleccions de febrer de 1936. No s\'ha de confondre amb el Front Nacional, com es va anomenar la coalició de dretes que va perdre aquelles eleccions.',
+    }),
 
   q('gce-13', 'bachillerato',
     { es: '¿Cómo se conoce popularmente a Dolores Ibárruri, destacada oradora del bando republicano?', en: 'What is Dolores Ibárruri, a prominent Republican orator, popularly known as?', ca: 'Com es coneix popularment Dolores Ibárruri, destacada oradora del bàndol republicà?' },
     { es: ['La Pasionaria', 'La Dama de Elche', 'La Bella Otero', 'La Malinche'], en: ['La Pasionaria', 'La Dama de Elche', 'La Bella Otero', 'La Malinche'], ca: ['La Pasionaria', 'La Dama d\'Elx', 'La Bella Otero', 'La Malinche'] },
     { es: 'La Pasionaria', en: 'La Pasionaria', ca: 'La Pasionaria' },
     '📢',
-    { es: 'Dolores Ibárruri, conocida como "La Pasionaria", fue una destacada dirigente comunista y una de las voces más reconocibles del bando republicano.', en: 'Dolores Ibárruri, known as "La Pasionaria", was a prominent Communist leader and one of the most recognisable voices of the Republican side.', ca: 'Dolores Ibárruri, coneguda com "La Pasionaria", va ser una destacada dirigent comunista i una de les veus més reconeixibles del bàndol republicà.' }),
+    { es: 'Dolores Ibárruri, conocida como "La Pasionaria", fue una destacada dirigente comunista y una de las voces más reconocibles del bando republicano.', en: 'Dolores Ibárruri, known as "La Pasionaria", was a prominent Communist leader and one of the most recognisable voices of the Republican side.', ca: 'Dolores Ibárruri, coneguda com a "La Pasionaria", va ser una destacada dirigent comunista i una de les veus més reconeixibles del bàndol republicà.' }),
 
   q('gce-14', 'bachillerato',
     { es: '¿Qué revuelta de 1934 anticipó la polarización que llevaría a la guerra?', en: 'Which 1934 uprising foreshadowed the polarisation that would lead to the war?', ca: 'Quina revolta del 1934 va anticipar la polarització que portaria a la guerra?' },

@@ -157,8 +157,8 @@ function Ventana({ onClose, onSuccess, defaultMode = 'login', novedadesInicial =
               <button onClick={() => switchMode(isChild ? 'login' : 'child')}
                 className="text-violet-400 hover:text-violet-300 text-xs font-bold transition-colors">
                 {isChild
-                  ? tr({ es: '← Soy el padre o la madre', en: '← I’m the parent', ca: '← Sóc el pare o la mare' })
-                  : tr({ es: '🧒 Soy peque: entrar con mi código', en: '🧒 I’m a kid: sign in with my code', ca: '🧒 Sóc petit: entrar amb el meu codi' })}
+                  ? tr({ es: '← Soy el padre o la madre', en: '← I’m the parent', ca: '← Soc el pare o la mare' })
+                  : tr({ es: '🧒 Soy peque: entrar con mi código', en: '🧒 I’m a kid: sign in with my code', ca: '🧒 Soc petit: entrar amb el meu codi' })}
               </button>
             </div>
           )}

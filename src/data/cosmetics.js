@@ -78,7 +78,7 @@ export const AVATARS = [
   { id: 'av_cat',     emoji: '🐱', name: { es: 'Gato',      en: 'Cat',      ca: 'Gat'      }, price: 3000 },
   { id: 'av_dog',     emoji: '🐶', name: { es: 'Perro',     en: 'Dog',      ca: 'Gos'      }, price: 3000 },
   { id: 'av_fox',     emoji: '🦊', name: { es: 'Zorro',     en: 'Fox',      ca: 'Guineu'   }, price: 3000 },
-  { id: 'av_bear',    emoji: '🐻', name: { es: 'Oso',       en: 'Bear',     ca: 'Ós'       }, price: 3000 },
+  { id: 'av_bear',    emoji: '🐻', name: { es: 'Oso',       en: 'Bear',     ca: 'Os'       }, price: 3000 },
   { id: 'av_panda',   emoji: '🐼', name: { es: 'Panda',     en: 'Panda',    ca: 'Panda'    }, price: 3000 },
   { id: 'av_lion',    emoji: '🦁', name: { es: 'León',      en: 'Lion',     ca: 'Lleó'     }, price: 3000 },
   { id: 'av_frog',    emoji: '🐸', name: { es: 'Rana',      en: 'Frog',     ca: 'Granota'  }, price: 3000 },
