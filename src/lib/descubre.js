@@ -8,7 +8,8 @@
 //
 //   · relacionados(id)  → ¿de qué tema es esta página y qué más hay de él?
 //   · cifrasTuthor()    → ¿cuánto hay en Tuthor? (juegos, exámenes, materias)
-//   · buscarEnTuthor(q) → el buscador de la home: temas y juegos por nombre
+//   · buscarEnTuthor(q) → el buscador: temas y juegos por nombre, por lo que
+//     tratan y por como se piden (data/palabrasBuscador.js)
 //
 // El tema sale del catálogo (topicCatalog vía lib/temario.js): una página es
 // de un tema si alguno de sus formatos apunta a ella. Un juego se reconoce
@@ -19,6 +20,11 @@ import { EXAMS, examRoute } from './exams'
 import { juegosDelDiaPosibles } from './juegoDelDia'
 import { TEMA_DISCIPLINA } from '../data/ciencias'
 import { DIAS_SENALADOS } from '../data/diasSenalados'
+import { GAMES as CATALOGO } from '../data/constants'
+import { CURSOS } from '../data/cursos'
+import { JUEGOS_DE_TEMA } from '../data/juegosDeTema'
+import { PALABRAS_MATERIA, PALABRAS_TEMA, PALABRAS_JUEGO, PALABRAS_CURSO, PAGINAS_SUELTAS } from '../data/palabrasBuscador'
+import { busca, normaliza, preparar } from './buscador'
 
 const CIENCIAS = new Set(['fisica', 'quimica', 'biologia', 'geologia'])
 // Las regiones con página de estudio (GeografiaTema).
@@ -46,7 +52,7 @@ const LENGUA = {
 const INGLES = new Set(['adjectives', 'articles', 'can', 'conditionals', 'have-got', 'irregular-verbs', 'modals', 'passive', 'past-simple', 'possessives',
   'present-continuous', 'present-perfect', 'present-simple', 'pronouns', 'question-tags', 'relative-pronouns', 'reported-speech', 'there-is-there-are'])
 const MATES = new Set(['algebra', 'cuerpos-geometricos', 'divisibilidad', 'divisiones', 'enteros-racionales', 'estadistica', 'fracciones', 'funciones', 'geometria',
-  'multiplicaciones', 'numeros-decimales', 'numeros-romanos', 'porcentajes', 'potencias', 'sucesiones', 'sumas-restas', 'trigonometria'])
+  'multiplicaciones', 'numeros-decimales', 'numeros-romanos', 'porcentajes', 'potencias', 'proporcionalidad', 'sucesiones', 'sumas-restas', 'trigonometria'])
 
 // La página de estudio del tema (resumen y puntos clave), si la tiene.
 export function paginaDelTema(materia, tema) {
@@ -56,6 +62,8 @@ export function paginaDelTema(materia, tema) {
   if (materia === 'economia') return tema === 'finanzas-personales' ? '/estudiar/economia/finanzas-personales' : null
   if (materia === 'historia') return `/estudiar/historia/${tema}`
   if (materia === 'geografia' && GEO_TEMAS.has(tema)) return `/estudiar/geografia/${tema}`
+  if (materia === 'geografia' && tema === 'continentes-oceanos') return '/estudiar/geografia/continentes-y-oceanos'
+  if (materia === 'biologia' && tema === 'los-sentidos') return '/estudiar/biologia/los-sentidos'
   if (CIENCIAS.has(materia) && TEMA_DISCIPLINA[tema] === materia) return `/estudiar/${materia}/${tema}`
   return null
 }
@@ -124,11 +132,21 @@ export function relacionados(id, lang = 'es', temaId) {
   return { tema: t.label, materia: m.label, hub: hubDeMateria(m.id), pagina, items: unicos.slice(0, 7) }
 }
 
-// Todos los temas en los que sale un juego, con su página de estudio si la hay.
+// Las páginas de estudio de las que un juego es el primero (juegosDeTema.js)
+const PAGINAS_DE_JUEGO = {}
+for (const [pagina, slugs] of Object.entries(JUEGOS_DE_TEMA)) (PAGINAS_DE_JUEGO[slugs[0]] ??= []).push(`/estudiar/${pagina}`)
+
+// Todos los temas en los que sale un juego, con su página de estudio si la hay,
+// y las páginas de estudio que lo ofrecen el primero (Ángulo Recto, Pitágoras).
 export function temasDelJuego(id, lang = 'es') {
   const ids = new Set([id, `${id}-test`])
-  return temario(lang).flatMap(m => m.temas.filter(t => t.formatos.some(f => ids.has(f.game)))
+  const temas = temario(lang).flatMap(m => m.temas.filter(t => t.formatos.some(f => ids.has(f.game)))
     .map(t => ({ tema: t.label, materia: m.label, pagina: paginaDelTema(m.id, t.id) })))
+  for (const pagina of PAGINAS_DE_JUEGO[id] ?? []) {
+    const e = temas.some(t => t.pagina === pagina) ? null : indice(lang).find(x => x.ruta === pagina)
+    if (e && !temas.some(t => t.tema === e.label)) temas.push({ tema: e.label, materia: e.sub, pagina })
+  }
+  return temas
 }
 
 // Cómo se llama el sitio al que lleva un enlace de vuelta: «Todos los juegos»,
@@ -160,58 +178,70 @@ export function cifrasTuthor() {
 }
 
 // ── Buscador ────────────────────────────────────────────────────────────────
-const normaliza = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-// Cómo lo escribe un alumno → cómo se llama aquí.
-const SINONIMOS = { mates: 'matematicas', mate: 'matematicas', maths: 'maths', cono: 'conocimiento', fyq: 'fisica', lengua: 'lengua', catala: 'catala', bio: 'biologia', geo: 'geografia', profe: 'profe', segundo: '2', primer: '1', primero: '1', tercer: '3' }
+const slugDe = ruta => String(ruta ?? '').split('/').pop()
 
+// `claves`: con qué se encuentra cada cosa, de lo que más pesa a lo que menos.
 function indice(lang) {
   const key = `idx-${lang}`
   if (cache[key]) return cache[key]
   const out = []
+  const mete = (cosa, ...claves) => out.push({ ...cosa, claves: preparar([cosa.label, ...claves.map(c => c || '')]) })
+  const materias = Object.fromEntries(temario(lang).map(m => [m.id, m]))
+  const tipoJuego = tx({ es: 'Juego', en: 'Game', ca: 'Joc' }, lang)
+  const deJuego = {} // slug → de qué temas es y con qué palabras se piden
+  const apunta = (slug, tema, palabras) => { const j = deJuego[slug] ??= { temas: '', palabras: '' }; j.temas += ` ${tema}`; j.palabras += ` ${palabras}` }
   for (const m of temario(lang)) {
-    out.push({ tipo: 'materia', label: m.label, sub: tx({ es: 'Materia', en: 'Subject', ca: 'Matèria' }, lang), emoji: m.emoji, ruta: hubDeMateria(m.id) })
+    mete({ tipo: 'materia', label: m.label, sub: tx({ es: 'Materia', en: 'Subject', ca: 'Matèria' }, lang), emoji: m.emoji, ruta: hubDeMateria(m.id) }, PALABRAS_MATERIA[m.id])
     for (const t of m.temas) {
       const ruta = paginaDelTema(m.id, t.id) || (t.formatos[0] && rutaDirecta(t.formatos[0]))
       // Su examen, para quien busca «el examen de <tema>».
       const conExamen = t.formatos.find(f => f.game && EXAMS[f.game])
       const examen = conExamen ? rutaDirecta(conExamen) : null
-      if (ruta) out.push({ tipo: 'tema', label: t.label, sub: m.label, emoji: m.emoji, ruta, examen, extra: t.formatos.map(f => f.label || '').join(' ') })
+      const palabras = PALABRAS_TEMA[`${m.id}/${t.id}`] ?? ''
+      // Si no tiene página y lleva a un juego, que se vea a cuál
+      const elJuego = Object.values(GAMES).find(g => g.route === ruta)
+      if (ruta) mete({ tipo: 'tema', label: t.label, sub: elJuego ? `${tipoJuego} · ${tx(elJuego.label, lang)}` : m.label, emoji: m.emoji, ruta, examen }, `${m.label} ${palabras}`, t.formatos.map(f => f.label || '').join(' '))
       // Y cada formato del tema (29-nov): «ecuaciones» no salía porque el
       // tema se llama «Álgebra»; sus exámenes sí dicen «Ecuaciones de 2.º grado».
+      // Un formato solo se encuentra por su propio nombre: si no, «fracciones»
+      // sacaría «Teoría (tipo test)» y el resto de formatos del tema.
       for (const f of t.formatos) {
+        const juego = GAMES[f.game?.replace(/-test$/, '')]
+        if (juego?.route) apunta(slugDe(juego.route), t.label, palabras)
         const rf = rutaDirecta(f)
         if (!rf || !f.label || (f.game && GAMES[f.game] && !disponibleEn(f.game, lang))) continue
-        out.push({ tipo: 'tema', formato: true, label: f.label, sub: `${m.label} · ${t.label}`, emoji: f.emoji || m.emoji, ruta: rf })
+        mete({ tipo: 'tema', formato: true, label: f.label, sub: `${m.label} · ${t.label}`, emoji: f.emoji || m.emoji, ruta: rf })
       }
     }
   }
+  for (const [ruta, materia, titulo, palabras, sub] of PAGINAS_SUELTAS) {
+    const m = materias[materia]
+    mete({ tipo: 'tema', label: tx(titulo, lang), sub: sub ? `${m.label} · ${tx(sub, lang)}` : m.label, emoji: m.emoji, ruta }, `${m.label} ${palabras}`)
+    for (const slug of JUEGOS_DE_TEMA[ruta.replace('/estudiar/', '')] ?? []) apunta(slug, tx(titulo, lang), palabras)
+  }
   for (const g of Object.values(GAMES)) {
     if (!g.route || (g.idiomas && !g.idiomas.includes(lang))) continue
-    out.push({ tipo: 'juego', label: tx(g.label, lang), sub: tx({ es: 'Juego', en: 'Game', ca: 'Joc' }, lang), emoji: g.emoji, ruta: g.route })
+    const slug = slugDe(g.route)
+    const ficha = CATALOGO.find(c => c.path === g.route)
+    const linea = tx({ es: ficha?.subtitle, en: ficha?.subtitleEn, ca: ficha?.subtitleCa }, lang)
+    mete({ tipo: 'juego', label: tx(g.label, lang), sub: linea ? `${tipoJuego} · ${linea}` : tipoJuego, emoji: g.emoji, ruta: g.route },
+      `${linea} ${deJuego[slug]?.temas ?? ''} ${PALABRAS_JUEGO[slug] ?? ''}`, `${materias[g.subject]?.label ?? ''} ${PALABRAS_MATERIA[g.subject] ?? ''} ${deJuego[slug]?.palabras ?? ''}`)
   }
-  for (const d of DIAS_SENALADOS) out.push({ tipo: 'clase', label: tx(d.titulo, lang), sub: `${tx({ es: 'Clase preparada', en: 'Ready-made lesson', ca: 'Classe preparada' }, lang)} · ${tx(d.fecha, lang)}`, emoji: d.emoji, ruta: d.path, extra: d.buscar })
-  // Un formato solo se encuentra por su propio nombre: si no, «fracciones»
-  // sacaría «Teoría (tipo test)» y el resto de formatos del tema.
-  for (const e of out) e.clave = normaliza(e.formato ? e.label : `${e.label} ${e.sub} ${e.extra || ''}`)
+  for (const [id, c] of Object.entries(CURSOS)) {
+    mete({ tipo: 'curso', label: tx(c.titulo, lang), sub: `${c.edades} ${tx({ es: 'años', en: 'years', ca: 'anys' }, lang)}`, emoji: '🎒', ruta: `/juegos/${id}` }, PALABRAS_CURSO[id])
+  }
+  for (const d of DIAS_SENALADOS) {
+    const sub = `${tx({ es: 'Clase preparada', en: 'Ready-made lesson', ca: 'Classe preparada' }, lang)} · ${tx(d.fecha, lang)}`
+    mete({ tipo: 'clase', label: tx(d.titulo, lang), sub, emoji: d.emoji, ruta: d.path }, `${sub} ${d.buscar}`)
+  }
   cache[key] = out
   return out
 }
 
-export function buscarEnTuthor(q, lang = 'es', max = 8) {
-  const palabras = normaliza(q).split(/\s+/).filter(w => w.length > 1).map(w => SINONIMOS[w] || w)
-  if (!palabras.length) return []
-  const vistos = new Set()
-  // Plurales: «ecuaciones» también encuentra «ecuación», «verbs» «verb».
-  const casa = (clave, w) => clave.includes(w) || (w.length > 4 && clave.includes(w.replace(/(es|s)$/, '')))
-  return indice(lang)
-    .filter(e => palabras.every(w => casa(e.clave, w)))
-    // Primero lo que empieza por lo escrito; dentro, materias/temas/juegos
-    // antes que los formatos sueltos de un tema.
-    .map(e => ({ e, peso: (normaliza(e.label).startsWith(palabras[0]) ? 0 : 2) + (e.formato ? 1 : 0) }))
-    .sort((a, b) => a.peso - b.peso || a.e.label.length - b.e.label.length)
-    .map(x => x.e)
-    .filter(e => !vistos.has(e.ruta) && vistos.add(e.ruta) && !vistos.has('L' + e.label) && vistos.add('L' + e.label))
-    .slice(0, max)
+// opciones: `flexible`, para lo que escribe una persona (perdona una letra);
+// `soloNombre`, sin mirar las otras palabras con las que se pide.
+export function buscarEnTuthor(q, lang = 'es', max = 8, opciones = {}) {
+  return busca(indice(lang), q, { max, ...opciones })
 }
 
 // Las «alternativas» de las fichas son texto libre: muchas son actividades en
@@ -226,7 +256,11 @@ export function rutaDeAlternativa(nombre, lang = 'es') {
   if (juego) return juego.ruta
   if (!PREFIJO_EXAMEN.test(nombre)) return null
   const tema = nombre.replace(PREFIJO_EXAMEN, '')
-  const r = buscarEnTuthor(tema, lang, 1)[0]
+  // «El examen de La Fiesta»: el del juego que se llama así
+  const id = Object.keys(GAMES).find(k => normaliza(tx(GAMES[k].label, lang)).replace(/[¿?¡!]/g, '') === normaliza(tema).replace(/[¿?¡!«»"]/g, '').trim())
+  if (id && EXAMS[`${id}-test`] && !EXAMS[`${id}-test`].retired) return examRoute(`${id}-test`)
+  // Con el nombre del tema o del examen; un juego no es un examen
+  const r = buscarEnTuthor(tema, lang, 8, { soloNombre: true }).find(e => e.tipo === 'tema' && (e.examen || e.ruta.startsWith('/examen/')))
   return r ? (r.examen || r.ruta) : null
 }
 

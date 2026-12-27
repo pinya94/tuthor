@@ -1,5 +1,5 @@
 // Al terminar una partida: UNA propuesta concreta para seguir jugando (otro
-// juego de la misma materia, con su dibujo) y una razón para volver mañana
+// juego de la misma materia y curso, con su dibujo) y una razón para volver mañana
 // («mañana toca…», el juego del día siguiente).
 //
 // Por qué: en Analytics (nov-2026) solo 1 de cada 4 visitantes termina una
@@ -7,23 +7,23 @@
 // plegado al pie. Aquí no se empuja a estudiar (preferencia del usuario: un
 // juego no manda a estudiar) ni se habla de rachas (no se vende como app de
 // marcador): se propone jugar a otra cosa y se avisa de lo de mañana.
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
 import { juegoDelDia, numeroDeDia } from '../lib/juegoDelDia'
 import { ArteJuego, slugDeRuta } from './arte'
 import { similares } from './PieJuego'
+import { siguienteJuego } from '../lib/siguienteJuego'
+
+const jugados = new Set() // en esta visita; solo en memoria
 
 export default function SiguienteJuego({ className = 'mt-6' }) {
   const { tr, lang, localPath } = useLang()
   const { pathname } = useLocation()
   const slug = slugDeRuta(pathname.replace(/^\/(en|ca)(?=\/)/, ''))
-  const otro = useMemo(() => {
-    const lista = similares(slug, lang)
-    // Cambia cada día para no proponer siempre el mismo
-    return lista.length ? lista[numeroDeDia() % lista.length] : null
-  }, [slug, lang])
+  const otro = useMemo(() => siguienteJuego(slug, similares(slug, lang), { dia: numeroDeDia(), jugados }), [slug, lang])
+  useEffect(() => { jugados.add(slug) }, [slug])
   const manana = useMemo(() => {
     const d = new Date()
     d.setDate(d.getDate() + 1)
