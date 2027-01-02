@@ -351,7 +351,7 @@ export function pistasSala(sala, nivel, d) {
     }
     case 'postales':
       return [
-        T('Muchos saludos se parecen a «Navidad» o a palabras que ya conocéis: Natale y Natal vienen del latín natalis, «nacimiento».', 'Moltes salutacions s’assemblen a «Nadal» o a paraules que ja coneixeu: Natale i Natal vénen del llatí natalis, «naixement».'),
+        T('Muchos saludos se parecen a «Navidad» o a palabras que ya conocéis: Natale y Natal vienen del latín natalis, «nacimiento».', 'Moltes salutacions s’assemblen a «Nadal» o a paraules que ja coneixeu: Natale i Natal venen del llatí natalis, «naixement».'),
         nivel === 'primaria'
           ? T('«Merry Christmas» es inglés y «Frohe Weihnachten», alemán.', '«Merry Christmas» és anglès i «Frohe Weihnachten», alemany.')
           : T('Fijaos en las letras: «ł» y «ś» son del polaco, «ă» del rumano, «ő/ö» del húngaro, «ää» del finés y el alfabeto griego, de Grecia.', 'Fixeu-vos en les lletres: «ł» i «ś» són del polonès, «ă» del romanès, «ő/ö» de l’hongarès, «ää» del finès i l’alfabet grec, de Grècia.'),
@@ -368,13 +368,13 @@ export const APRENDIDO = {
   belen: T('Cada estilo de arquitectura se reconoce por unos pocos rasgos: el arco (medio punto, apuntado, herradura), las columnas, el rosetón, la cúpula… Con dos o tres se puede saber de qué época es un edificio.', 'Cada estil d’arquitectura es reconeix per uns pocs trets: l’arc (mig punt, apuntat, ferradura), les columnes, la rosassa, la cúpula… Amb dos o tres es pot saber de quina època és un edifici.'),
   copo: T('Un eje de simetría divide una figura en dos mitades que son reflejo una de la otra. Los copos de nieve reales tienen seis brazos iguales.', 'Un eix de simetria divideix una figura en dues meitats que són reflex l’una de l’altra. Els flocs de neu reals tenen sis braços iguals.'),
   ruta: T('La Tierra da una vuelta cada 24 horas girando hacia el este, por eso el mundo se divide en 24 husos horarios. Cada país elige su hora oficial: España va con UTC+1 aunque esté casi en el meridiano de Greenwich.', 'La Terra fa una volta cada 24 hores girant cap a l’est, per això el món es divideix en 24 fusos horaris. Cada país tria la seva hora oficial: Espanya va amb UTC+1 tot i que és gairebé al meridià de Greenwich.'),
-  postales: T('En Europa se hablan más de 24 lenguas oficiales. Muchas comparten origen: el italiano, el francés, el portugués, el rumano, el castellano y el catalán vienen del latín.', 'A Europa es parlen més de 24 llengües oficials. Moltes comparteixen origen: l’italià, el francès, el portuguès, el romanès, el castellà i el català vénen del llatí.'),
+  postales: T('En Europa se hablan más de 24 lenguas oficiales. Muchas comparten origen: el italiano, el francés, el portugués, el rumano, el castellano y el catalán vienen del latín.', 'A Europa es parlen més de 24 llengües oficials. Moltes comparteixen origen: l’italià, el francès, el portuguès, el romanès, el castellà i el català venen del llatí.'),
 }
 
 // ── Diálogos: [cara, {es, ca}] ──────────────────────────────────────────────
 export const intro = minutos => [
   ['tirita', T('¡Brrr! ¿Hola? ¿Me oís? ¡Menos mal que habéis venido!', 'Brrr! Hola? Em sentiu? Sort que heu vingut!')],
-  ['habla', T('Soy Turrón, el elfo encargado de la Gran Máquina del taller: la que empaqueta y reparte todos los regalos.', 'Sóc en Torró, l’elf encarregat de la Gran Màquina del taller: la que empaqueta i reparteix tots els regals.')],
+  ['habla', T('Soy Turrón, el elfo encargado de la Gran Máquina del taller: la que empaqueta y reparte todos los regalos.', 'Soc en Torró, l’elf encarregat de la Gran Màquina del taller: la que empaqueta i reparteix tots els regals.')],
   ['preocupado', T('Esta noche ha entrado una ola de frío tan fuerte que la máquina se ha quedado congelada… ¡y hoy es 24 de diciembre!', 'Aquesta nit ha entrat una onada de fred tan forta que la màquina s’ha quedat glaçada… i avui és 24 de desembre!')],
   ['explica', T('Para arrancarla necesitamos el código de arranque. Cada sala del taller guarda una cifra, pero solo la suelta si resolvéis su reto.', 'Per engegar-la necessitem el codi d’engegada. Cada sala del taller guarda una xifra, però només la deixa anar si en resoleu el repte.')],
   ['senala', T('Mirad el plano: elegid las salas en el orden que queráis. Si os atascáis, cada sala tiene tres pistas.', 'Mireu el plànol: trieu les sales en l’ordre que vulgueu. Si us encalleu, cada sala té tres pistes.')],

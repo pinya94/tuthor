@@ -22,6 +22,7 @@ import {
   cerrarRanking, borrarAlumno, borrarRanking, csvResultados, preguntasJugadas, nivelDelReto,
 } from '../lib/rankingClase'
 import { NIVELES_RETO } from '../data/nivelesRetos'
+import { BOTON } from '../lib/nombresBoton'
 
 const ORIGEN = 'https://www.tuthor.es'
 const tarjeta = 'rounded-2xl bg-[#141b2e] border border-white/[0.08] p-4'
@@ -272,7 +273,7 @@ function Notas({ filas, dueno, quita, yo, tr }) {
               <td className="py-1.5 text-white font-bold">{f.apodo}</td>
               <td className={`py-1.5 text-right font-black tabular-nums ${f.puntos >= 50 ? 'text-green-300' : 'text-red-300'}`}>{(f.puntos / 10).toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
               <td className="py-1.5 text-right text-white/60 tabular-nums">{f.intentos ?? 1}</td>
-              {dueno && <td className="text-right"><button type="button" onClick={() => quita(f)} className="text-white/25 hover:text-red-300 px-1">✕</button></td>}
+              {dueno && <td className="text-right"><button aria-label={tr(BOTON.quitar)} type="button" onClick={() => quita(f)} className="text-white/25 hover:text-red-300 px-1">✕</button></td>}
             </tr>
           ))}
         </tbody>
@@ -324,7 +325,7 @@ function Marcador({ filas, dueno, quita, yo, tr }) {
             <span className="flex-1 truncate">{f.apodo}</span>
             <span className="text-white/45 text-xs">{f.aciertos} ✓</span>
             <span className="tabular-nums font-bold">{f.puntos.toLocaleString()}</span>
-            {dueno && <button type="button" onClick={() => quita(f)} className="text-white/25 hover:text-red-300 px-1">✕</button>}
+            {dueno && <button aria-label={tr(BOTON.quitar)} type="button" onClick={() => quita(f)} className="text-white/25 hover:text-red-300 px-1">✕</button>}
           </li>
         ))}
       </ol>

@@ -76,8 +76,8 @@ const TODAS = [
     EN('Present perfect: have/has + past participle. Don\'t use it with specific past times (yesterday, last week). "Already" goes between have and the past participle.')
   ),
   q('gi-10', 'eso',
-    EN('Complete: "If it rains tomorrow, we ___ stay at home."'),
-    { es: ['would', 'will', 'should', 'shall'], en: ['would', 'will', 'should', 'shall'], ca: ['would', 'will', 'should', 'shall'] },
+    EN('Complete: "If it rains tomorrow, we ___ at home."'),
+    { es: ['would stay', 'will stay', 'stayed', 'staying'], en: ['would stay', 'will stay', 'stayed', 'staying'], ca: ['would stay', 'will stay', 'stayed', 'staying'] },
     1, '🌧️',
     EN('First conditional (real future possibility): If + present simple, will + base verb. "If it rains, we will stay." Second conditional uses "would": If it rained, we would stay.')
   ),
@@ -105,7 +105,7 @@ const TODAS = [
     EN('Which word correctly completes: "She is ___ than her brother." (tall)'),
     { es: ['more tall', 'taller', 'tallest', 'most tall'], en: ['more tall', 'taller', 'tallest', 'most tall'], ca: ['more tall', 'taller', 'tallest', 'most tall'] },
     1, '📏',
-    EN('Comparative of short adjectives (1-2 syllables): add -er. tall→taller, fast→faster. Long adjectives use "more": more intelligent. Superlatives: tallest / most intelligent.')
+    EN('Comparative of short adjectives (one syllable, or two ending in -y): add -er. tall→taller, fast→faster, happy→happier. Longer adjectives use "more": more intelligent. Superlatives: tallest / most intelligent.')
   ),
   q('gi-14', 'eso',
     EN('Which sentence uses a relative clause correctly?'),
@@ -130,24 +130,9 @@ const TODAS = [
   q('gi-16', 'eso',
     EN('What is the difference between "I used to play" and "I am used to playing"?'),
     {
-      es: [
-        'No hay diferencia, son intercambiables',
-        '"Used to play" = past habit; "used to playing" = accustomed to it',
-        '"Used to play" = current habit; "used to playing" = past habit',
-        'Only "used to play" is grammatically correct',
-      ],
-      en: [
-        'There is no difference, they are interchangeable',
-        '"Used to play" = past habit; "used to playing" = accustomed to it',
-        '"Used to play" = current habit; "used to playing" = past habit',
-        'Only "used to play" is grammatically correct',
-      ],
-      ca: [
-        'No hi ha diferència, són intercanviables',
-        '"Used to play" = hàbit passat; "used to playing" = acostumat a fer-ho',
-        '"Used to play" = hàbit actual; "used to playing" = hàbit passat',
-        'Only "used to play" is grammatically correct',
-      ],
+      es: ['There is no difference, they are interchangeable', '"Used to play" = past habit; "used to playing" = accustomed to it', '"Used to play" = current habit; "used to playing" = past habit', 'Only "used to play" is grammatically correct'],
+      en: ['There is no difference, they are interchangeable', '"Used to play" = past habit; "used to playing" = accustomed to it', '"Used to play" = current habit; "used to playing" = past habit', 'Only "used to play" is grammatically correct'],
+      ca: ['There is no difference, they are interchangeable', '"Used to play" = past habit; "used to playing" = accustomed to it', '"Used to play" = current habit; "used to playing" = past habit', 'Only "used to play" is grammatically correct'],
     },
     1, '🔄',
     EN('"Used to + infinitive" expresses a past habit that no longer exists. "Be used to + -ing" means being accustomed to something (can be present, past or future).')

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import MechanicExam from '../components/MechanicExam'
 import BalanzaAlgebraicaBoard from '../components/BalanzaAlgebraica'
-import { genRound, applyOp, isSolved } from '../lib/algebra'
+import Explicacion from '../components/Explicacion'
+import { genRound, applyOp, isSolved, pasos } from '../lib/algebra'
 
 // Examen con la mecánica del juego: despejas la x haciendo lo mismo a los dos
 // lados. 10 preguntas, sin tiempo. Resolverla cuenta como acierto; "me rindo"
@@ -41,6 +42,7 @@ function Question({ round, phase, onAnswer, l }) {
     <>
       <BalanzaAlgebraicaBoard state={state} onOp={onOp}
         reveal={reveal} solution={round.solution} history={history} l={l} />
+      {reveal && <Explicacion className="mt-3">{{ en: 'Step by step', ca: 'Pas a pas' }[l] ?? 'Paso a paso'}: {pasos(round).join(' → ')}</Explicacion>}
       {!reveal && (
         <button onClick={() => onAnswer('fail')}
           className="mt-3 w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/50 font-semibold hover:bg-white/10 transition text-sm">

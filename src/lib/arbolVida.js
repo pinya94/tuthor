@@ -73,8 +73,8 @@ export const ESCENARIOS = [
     lamarck: T('Las bacterias se acostumbran al antibiótico y transmiten esa costumbre a sus descendientes.', 'Bacteria get used to the antibiotic and pass that habit on to their descendants.', 'Els bacteris s’acostumen a l’antibiòtic i transmeten aquest costum als descendents.'),
     otras: [T('El antibiótico se estropea con el tiempo y deja de funcionar.', 'The antibiotic goes off over time and stops working.', 'L’antibiòtic es fa malbé amb el temps i deixa de funcionar.'), T('Las personas se vuelven resistentes, no las bacterias.', 'People become resistant, not the bacteria.', 'Les persones es tornen resistents, no els bacteris.')] },
   { id: 'osos', e: '🐻',
-    q: T('Los osos polares son blancos.', 'Polar bears are white.', 'Els óssos polars són blancs.'),
-    darwin: T('Los osos de pelaje más claro cazaban mejor sin ser vistos sobre la nieve, sobrevivían más y tenían más crías.', 'Bears with paler fur hunted better unseen on the snow, survived more and had more cubs.', 'Els óssos de pelatge més clar caçaven millor sense ser vistos sobre la neu, sobrevivien més i tenien més cries.'),
+    q: T('Los osos polares son blancos.', 'Polar bears are white.', 'Els ossos polars són blancs.'),
+    darwin: T('Los osos de pelaje más claro cazaban mejor sin ser vistos sobre la nieve, sobrevivían más y tenían más crías.', 'Bears with paler fur hunted better unseen on the snow, survived more and had more cubs.', 'Els ossos de pelatge més clar caçaven millor sense ser vistos sobre la neu, sobrevivien més i tenien més cries.'),
     lamarck: T('Al vivir en la nieve se les fue aclarando el pelo y lo transmitieron a sus crías.', 'Living in the snow, their fur gradually lightened and they passed it on to their cubs.', 'En viure a la neu se’ls va anar aclarint el pèl i ho van transmetre a les cries.'),
     otras: [T('El frío les decolora el pelo cada invierno.', 'The cold bleaches their fur every winter.', 'El fred els decolora el pèl cada hivern.'), T('Decidieron ser blancos para camuflarse.', 'They decided to be white to camouflage themselves.', 'Van decidir ser blancs per camuflar-se.')] },
 ]

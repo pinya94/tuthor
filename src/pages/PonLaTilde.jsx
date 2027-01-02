@@ -32,7 +32,6 @@ const C = {
   paso2:   { es: '2 · ¿Lleva tilde?', en: '2 · Does it take an accent?', ca: '2 · Porta accent?' },
   si:      { es: 'Sí, lleva tilde', en: 'Yes, it does', ca: 'Sí, en porta' },
   no:      { es: 'No lleva', en: 'No, it does not', ca: 'No en porta' },
-  end:     { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:    { es: 'palabras', en: 'words', ca: 'paraules' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   falloSil:{ es: 'La sílaba fuerte era otra', en: 'The stressed syllable was another one', ca: 'La síl·laba forta era una altra' },
@@ -167,7 +166,7 @@ export default function PonLaTilde() {
       : `He acertado ${correctCount} palabras en Pon la Tilde ✏️ — ¿puedes superarme? https://tuthor.es/juegos/pon-la-tilde`
     const secondary = backPath ? [{ label: T('back', l), onClick: () => navigate(localPath(backPath)) }] : []
     return (
-      <GameEndScreen game="pon-la-tilde" emoji="✏️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="pon-la-tilde" emoji="✏️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={startGame} secondaryActions={secondary} />

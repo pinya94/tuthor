@@ -17,7 +17,7 @@ export default function ReaccionSituacionInicial({ onEmpezar, mejorPuntuacion })
     <div className="max-w-md w-full mx-auto">
       <CabeceraJuego slug="reaccion"
         badge={tr({ es: 'Salud · Primeros auxilios', en: 'Health · First aid', ca: 'Salut · Primers auxilis' })}
-        titulo="Reacción"
+        titulo={tr({ es: 'Reacción', en: 'Reacción', ca: 'Reacció' })}
         sub={tr({ es: 'Casos de emergencia uno tras otro: decide rápido.', en: 'Emergency cases one after another: decide fast.', ca: 'Casos d’emergència un darrere l’altre: decideix ràpid.' })} />
       {mejorPuntuacion > 0 && (
         <p className="text-center text-amber-400 text-sm font-bold -mt-3 mb-4">

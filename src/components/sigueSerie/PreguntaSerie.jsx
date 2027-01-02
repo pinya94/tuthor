@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { cuantos } from '../../lib/numeros'
 import { enunciado, explicacion, num, esCorrecta, figura, formulaDe, terminosDe, FIGURA_DIBUJO } from '../../lib/sigueSerie'
+import { BOTON } from '../../lib/nombresBoton'
 
 const R = 4.6, PASO = 12
 
@@ -136,9 +137,9 @@ function Formula({ r, revelado, onResponder, tr, l }) {
   const Paso = ({ v, set, min, etiqueta }) => (
     <div className="flex items-center gap-1.5">
       <span className="text-white/60 text-sm font-bold w-6 text-right">{etiqueta}</span>
-      <button className={`${tecla} w-10`} onClick={() => set(Math.max(min, v - 1))}>−</button>
+      <button aria-label={tr(BOTON.menos)} className={`${tecla} w-10`} onClick={() => set(Math.max(min, v - 1))}>−</button>
       <span className="text-amber-300 font-black text-xl w-9 text-center tabular-nums">{num(v, l)}</span>
-      <button className={`${tecla} w-10`} onClick={() => set(v + 1)}>+</button>
+      <button aria-label={tr(BOTON.mas)} className={`${tecla} w-10`} onClick={() => set(v + 1)}>+</button>
     </div>
   )
   return (

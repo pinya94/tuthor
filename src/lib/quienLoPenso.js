@@ -135,8 +135,8 @@ export const FILOSOFOS = [
       [T('Propone el superhombre, que crea sus propios valores y dice sí a la vida.', 'He proposes the overman, who creates his own values and says yes to life.', 'Proposa el superhome, que crea els seus propis valors i diu sí a la vida.'), []],
     ]),
   F('ortega', T('José Ortega y Gasset', 'José Ortega y Gasset', 'José Ortega y Gasset'), 1883, 1955, 'moderna', 'vitalismo',
-    T('Yo soy yo y mi circunstancia', 'I am I and my circumstance', 'Jo sóc jo i la meva circumstància'), [
-      [T('«Yo soy yo y mi circunstancia»: no se puede separar a la persona de su mundo.', '“I am I and my circumstance”: a person cannot be separated from their world.', '«Jo sóc jo i la meva circumstància»: no es pot separar la persona del seu món.'), []],
+    T('Yo soy yo y mi circunstancia', 'I am I and my circumstance', 'Jo soc jo i la meva circumstància'), [
+      [T('«Yo soy yo y mi circunstancia»: no se puede separar a la persona de su mundo.', '“I am I and my circumstance”: a person cannot be separated from their world.', '«Jo soc jo i la meva circumstància»: no es pot separar la persona del seu món.'), []],
       [T('La razón tiene que estar al servicio de la vida: es el raciovitalismo.', 'Reason must serve life: this is ratio-vitalism.', 'La raó ha d’estar al servei de la vida: és el raciovitalisme.'), []],
     ]),
   F('sartre', T('Jean-Paul Sartre', 'Jean-Paul Sartre', 'Jean-Paul Sartre'), 1905, 1980, 'moderna', 'existencialismo',

@@ -62,16 +62,16 @@ export const SCENARIOS = [
             },
           },
           {
-            texto: { es: 'Dale un vaso de agua para que la trague', en: 'Give them a glass of water to swallow', ca: 'Dona\'ls un got d\'aigua perquè el s\'empassin' },
+            texto: { es: 'Dale un vaso de agua para que la trague', en: 'Give them a glass of water to swallow', ca: 'Dona-li un got d\'aigua perquè se l\'empassi' },
             esCorrecta: false, esPeligrosa: true,
             explicacion: {
               es: 'El agua puede desplazar el objeto y agravar la obstrucción de la vía aérea. Nunca se ofrece líquido durante un atragantamiento.',
               en: 'Water can shift the object and worsen the airway obstruction. Never offer liquid during choking.',
-              ca: 'L\'aigua pot desplaçar l\'objecte i agreujar l\'obstrucció de la via aèria. Mai s\'ofereix líquid durant un ennuegament.',
+              ca: 'L\'aigua pot desplaçar l\'objecte i agreujar l\'obstrucció de la via aèria. No s\'ofereix mai líquid durant un ennuegament.',
             },
           },
           {
-            texto: { es: 'Espera un poco a ver si se le pasa solo', en: 'Wait a bit to see if it passes on its own', ca: 'Espera una mica a veure si se li passa sol' },
+            texto: { es: 'Espera un poco a ver si se le pasa solo', en: 'Wait a bit to see if it passes on its own', ca: 'Espera una mica a veure si li passa sol' },
             esCorrecta: false, esPeligrosa: false,
             explicacion: {
               es: 'Con obstrucción total, cada segundo cuenta: esperar retrasa la maniobra de desobstrucción.',
@@ -147,11 +147,11 @@ export const SCENARIOS = [
         pregunta: {
           es: 'A mitad de las compresiones abdominales, pierde el conocimiento.',
           en: 'Midway through the abdominal thrusts, they lose consciousness.',
-          ca: 'A mig de les compressions abdominals, perd el coneixement.',
+          ca: 'Enmig de les compressions abdominals, perd el coneixement.',
         },
         opciones: [
           {
-            texto: { es: 'Túmbale en el suelo, llama al 112 e inicia RCP', en: 'Lay them on the ground, call emergency services and start CPR', ca: 'Estira\'l a terra, truca al 112 i inicia la RCP' },
+            texto: { es: 'Túmbalo en el suelo, llama al 112 e inicia RCP', en: 'Lay them on the ground, call emergency services and start CPR', ca: 'Estira\'l a terra, truca al 112 i inicia la RCP' },
             esCorrecta: true, esPeligrosa: false,
             explicacion: {
               es: 'Ante la pérdida de conciencia, el protocolo es avisar a emergencias e iniciar reanimación cardiopulmonar.',
@@ -212,12 +212,12 @@ export const SCENARIOS = [
         },
         opciones: [
           {
-            texto: { es: 'Poner la zona bajo agua fría del grifo cuanto antes', en: 'Put the area under cool running tap water as soon as possible', ca: 'Posar la zona sota aigua freda de l\'aixeta com abans millor' },
+            texto: { es: 'Poner la zona bajo agua fría del grifo cuanto antes', en: 'Put the area under cool running tap water as soon as possible', ca: 'Posar la zona sota l\'aigua freda de l\'aixeta com més aviat millor' },
             esCorrecta: true, esPeligrosa: false,
             explicacion: {
               es: 'El agua fría corriendo reduce el daño en el tejido cuanto antes se aplique: es la primera medida ante cualquier quemadura.',
               en: 'Cool running water reduces tissue damage the sooner it\'s applied: it\'s the first response to any burn.',
-              ca: 'L\'aigua freda corrent redueix el dany al teixit com abans s\'apliqui: és la primera mesura davant qualsevol cremada.',
+              ca: 'L\'aigua freda corrent redueix més el dany al teixit com més aviat s\'aplica: és la primera mesura davant qualsevol cremada.',
             },
           },
           {
@@ -235,7 +235,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Cuanto antes se enfríe la quemadura, menos daño se acumula: esperar sin actuar empeora el resultado.',
               en: 'The sooner the burn is cooled, the less damage accumulates: waiting without acting makes the outcome worse.',
-              ca: 'Com abans es refredi la cremada, menys dany s\'acumula: esperar sense actuar empitjora el resultat.',
+              ca: 'Com més aviat es refreda la cremada, menys dany s\'acumula: esperar sense actuar empitjora el resultat.',
             },
           },
         ],
@@ -253,7 +253,7 @@ export const SCENARIOS = [
         pregunta: {
           es: 'Mientras tiene el agua puesta, alguien te sugiere ponerle pasta de dientes o mantequilla para calmar el escozor.',
           en: 'While the water is running, someone suggests putting toothpaste or butter on it to ease the sting.',
-          ca: 'Mentre té l\'aigua posada, algú et suggereix posar-hi pasta de dents o mantega per calmar l\'escalfor.',
+          ca: 'Mentre té l\'aigua posada, algú et suggereix posar-hi pasta de dents o mantega per calmar la coïssor.',
         },
         opciones: [
           {
@@ -349,7 +349,7 @@ export const SCENARIOS = [
       {
         id: 'p1', tipo: 'orden', posicionCorrecta: 1,
         texto: {
-          es: 'Comprueba si responde: háblale y sacúdele suavemente por los hombros',
+          es: 'Comprueba si responde: háblale y sacúdelo suavemente por los hombros',
           en: 'Check if they respond: talk to them and gently shake their shoulders',
           ca: 'Comprova si respon: parla-li i sacseja\'l suaument per les espatlles',
         },
@@ -416,7 +416,7 @@ export const SCENARIOS = [
         },
         opciones: [
           {
-            texto: { es: 'No moverlo bruscamente, controlar la sangre con presión suave y llamar al 112 si aparece alguna señal de alarma', en: 'Don\'t move them roughly, control the bleeding with gentle pressure, and call emergency services if any warning sign appears', ca: 'No moure\'l bruscament, controlar la sang amb pressió suau i trucar al 112 si apareix alguna senyal d\'alarma' },
+            texto: { es: 'No moverlo bruscamente, controlar la sangre con presión suave y llamar al 112 si aparece alguna señal de alarma', en: 'Don\'t move them roughly, control the bleeding with gentle pressure, and call emergency services if any warning sign appears', ca: 'No moure\'l bruscament, controlar la sang amb pressió suau i trucar al 112 si apareix algun senyal d\'alarma' },
             esCorrecta: true, esPeligrosa: false,
             explicacion: {
               es: 'Con un golpe en la cabeza al caer, hay que evitar movimientos bruscos por si hay lesión en el cuello, y vigilar señales de alarma.',
@@ -461,7 +461,7 @@ export const SCENARIOS = [
         },
         opciones: [
           {
-            texto: { es: 'Llamar al 112: el dolor de pecho tras un desmayo es una señal de alarma', en: 'Call emergency services: chest pain after fainting is a warning sign', ca: 'Trucar al 112: el dolor de pit després d\'un desmai és una senyal d\'alarma' },
+            texto: { es: 'Llamar al 112: el dolor de pecho tras un desmayo es una señal de alarma', en: 'Call emergency services: chest pain after fainting is a warning sign', ca: 'Trucar al 112: el dolor de pit després d\'un desmai és un senyal d\'alarma' },
             esCorrecta: true, esPeligrosa: false,
             explicacion: {
               es: 'Un desmayo con dolor en el pecho al recuperarse no es un desmayo simple: hay que llamar a emergencias para descartar algo más grave.',
@@ -475,7 +475,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Justo después de recuperar el conocimiento hay riesgo de atragantarse, y además se estaría ignorando una señal de alarma real.',
               en: 'Right after regaining consciousness there\'s a choking risk, and it would also mean ignoring a real warning sign.',
-              ca: 'Just després de recuperar el coneixement hi ha risc d\'ennuegar-se, i a més s\'estaria ignorant una senyal d\'alarma real.',
+              ca: 'Just després de recuperar el coneixement hi ha risc d\'ennuegar-se, i a més s\'estaria ignorant un senyal d\'alarma real.',
             },
           },
           {
@@ -553,7 +553,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Con una hemorragia activa, lo prioritario es no dejar de presionar: parar para lavar retrasa lo que de verdad importa ahora.',
               en: 'With active bleeding, the priority is to keep pressing: stopping to wash delays what really matters right now.',
-              ca: 'Amb una hemorràgia activa, el prioritari és no deixar de pressionar: parar per rentar retarda el que de veritat importa ara.',
+              ca: 'Amb una hemorràgia activa, la prioritat és no deixar de pressionar: parar per rentar retarda el que de veritat importa ara.',
             },
           },
         ],
@@ -580,7 +580,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Si la presión directa no basta tras varios minutos, hay que reforzarla y pedir ayuda: es una hemorragia que no cede sola.',
               en: 'If direct pressure isn\'t enough after several minutes, reinforce it and call for help: this is bleeding that won\'t stop on its own.',
-              ca: 'Si la pressió directa no n\'hi ha prou després de diversos minuts, cal reforçar-la i demanar ajuda: és una hemorràgia que no cedeix sola.',
+              ca: 'Si amb la pressió directa no n\'hi ha prou després de diversos minuts, cal reforçar-la i demanar ajuda: és una hemorràgia que no cedeix sola.',
             },
           },
           {
@@ -589,7 +589,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Si la presión no basta, lo primero es pedir ayuda: el 112 te dirá si hace falta un torniquete y cómo ponerlo.',
               en: 'If pressure isn\'t enough, the first thing is to get help: emergency services will tell you whether a tourniquet is needed and how to put it on.',
-              ca: 'Si la pressió no n\'hi ha prou, el primer és demanar ajuda: el 112 et dirà si cal un torniquet i com posar-lo.',
+              ca: 'Si amb la pressió no n\'hi ha prou, el primer és demanar ajuda: el 112 et dirà si cal un torniquet i com posar-lo.',
             },
           },
           {
@@ -643,7 +643,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'La hora es importante para el personal médico, que necesita saber cuánto tiempo lleva puesto el torniquete.',
               en: 'The time matters to medical staff, who need to know how long the tourniquet has been on.',
-              ca: 'L\'hora és important pel personal mèdic, que necessita saber quant de temps porta posat el torniquet.',
+              ca: 'L\'hora és important per al personal mèdic, que necessita saber quanta estona fa que porta el torniquet.',
             },
           },
         ],
@@ -659,7 +659,7 @@ export const SCENARIOS = [
       texto: {
         es: 'En un picnic, a alguien le pica una abeja en el brazo. Poco después, empieza a notar la garganta rara y le cuesta respirar.',
         en: 'At a picnic, a bee stings someone\'s arm. Shortly after, their throat starts feeling odd and they struggle to breathe.',
-        ca: 'En un pícnic, a algú li pica una abella al braç. Poc després, comença a notar la gola estranya i li costa respirar.',
+        ca: 'En un pícnic, una abella pica algú al braç. Poc després, comença a notar la gola estranya i li costa respirar.',
       },
       icono: '🐝',
     },
@@ -695,7 +695,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Un antihistamínico no basta ante una anafilaxia: hace falta adrenalina y atención de emergencias, no esperar en casa.',
               en: 'An antihistamine isn\'t enough for anaphylaxis: it needs adrenaline and emergency care, not waiting at home.',
-              ca: 'Un antihistamínic no n\'hi ha prou davant una anafilaxi: cal adrenalina i atenció d\'emergències, no esperar a casa.',
+              ca: 'Amb un antihistamínic no n\'hi ha prou davant una anafilaxi: cal adrenalina i atenció d\'emergències, no esperar a casa.',
             },
           },
           {
@@ -731,7 +731,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'El tratamiento esencial de la anafilaxia es la adrenalina, y es fundamental administrarla cuanto antes.',
               en: 'The essential treatment for anaphylaxis is adrenaline, and it\'s crucial to give it as soon as possible.',
-              ca: 'El tractament essencial de l\'anafilaxi és l\'adrenalina, i és fonamental administrar-la com abans millor.',
+              ca: 'El tractament essencial de l\'anafilaxi és l\'adrenalina, i és fonamental administrar-la com més aviat millor.',
             },
           },
           {
@@ -740,7 +740,7 @@ export const SCENARIOS = [
             explicacion: {
               es: 'Esperar sin usar la adrenalina disponible pierde un tiempo crucial: se administra ya, mientras llega ayuda.',
               en: 'Waiting without using the available adrenaline wastes crucial time: give it now, while help is on the way.',
-              ca: 'Esperar sense fer servir l\'adrenalina disponible perd un temps crucial: s\'administra ja, mentre arriba ajuda.',
+              ca: 'Esperar sense fer servir l\'adrenalina disponible fa perdre un temps crucial: s\'administra ja, mentre arriba ajuda.',
             },
           },
           {
@@ -757,7 +757,7 @@ export const SCENARIOS = [
       {
         id: 'p3', tipo: 'orden', posicionCorrecta: 5,
         texto: {
-          es: 'Túmbale con las piernas algo elevadas, salvo que le cueste respirar, en cuyo caso mantenlo semisentado',
+          es: 'Túmbalo con las piernas algo elevadas, salvo que le cueste respirar, en cuyo caso mantenlo semisentado',
           en: 'Lay them down with legs slightly raised, unless they\'re struggling to breathe, in which case keep them semi-sitting',
           ca: 'Estira\'l amb les cames una mica elevades, tret que li costi respirar, i en aquest cas mantén-lo semiassegut',
         },
@@ -780,7 +780,7 @@ export const SCENARIOS = [
             },
           },
           {
-            texto: { es: 'Pensar que una dosis siempre basta y no hacer nada más', en: 'Assume one dose is always enough and do nothing else', ca: 'Pensar que una dosi sempre n\'hi ha prou i no fer res més' },
+            texto: { es: 'Pensar que una dosis siempre basta y no hacer nada más', en: 'Assume one dose is always enough and do nothing else', ca: 'Pensar que amb una dosi sempre n\'hi ha prou i no fer res més' },
             esCorrecta: false, esPeligrosa: true,
             explicacion: {
               es: 'A veces hace falta una segunda dosis si los síntomas no mejoran: no actuar puede dejar a la persona sin el tratamiento que necesita.',

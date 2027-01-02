@@ -22,6 +22,9 @@ export function trackEvent(name, params = {}) {
 // caduca en unos segundos para no contaminar la partida siguiente.
 let salidaHasta = 0
 export function marcarSalida() { salidaHasta = Date.now() + 5000 }
+// Para la pantalla final, que la mira antes de que trackFin borre la marca:
+// ¿ha acabado la partida el jugador o el reloj?
+export function terminadaAMano() { return Date.now() < salidaHasta }
 
 // Partidas y exámenes terminados, con o sin cuenta (Firestore solo guarda las
 // de quien ha iniciado sesión). Sin datos personales: qué se jugó, en qué

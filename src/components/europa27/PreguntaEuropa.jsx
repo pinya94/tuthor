@@ -6,7 +6,8 @@
 //   funciones  unir institución y función (sin mapa)
 //   sedes      mapa ampliado del Benelux y el Rin: cada institución a su ciudad
 import { memo, useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { useLang } from '../../context/LangContext'
 import { A3_TO_NUM } from '../../data/isoNumerico'
 import {
@@ -25,7 +26,7 @@ const Mapa = memo(function Mapa({ colores, bordes = {}, onPais, tocables, proyec
   return (
     <div className="w-full aspect-[10/9] rounded-xl overflow-hidden bg-[#0e2a47]">
       <ComposableMap projection="geoMercator" projectionConfig={proyeccion} width={800} height={720} style={{ width: '100%', height: '100%' }}>
-        <Geographies geography={MUNDO}>
+        <Paises mapa={MUNDO} recorta>
           {({ geographies }) => geographies.map(geo => {
             const iso = NUM_A3[geo.id]
             const tocable = onPais && (!tocables || tocables.includes(iso))
@@ -35,7 +36,7 @@ const Mapa = memo(function Mapa({ colores, bordes = {}, onPais, tocables, proyec
                 style={{ default: { outline: 'none', cursor: tocable ? 'pointer' : 'default' }, hover: { outline: 'none', fill: tocable ? '#64748B' : colores[iso] ?? GRIS }, pressed: { outline: 'none' } }} />
             )
           })}
-        </Geographies>
+        </Paises>
         {marcadores}
       </ComposableMap>
     </div>

@@ -68,17 +68,17 @@ const TODAS = [
   q('adv-16', 'eso', EN('Which sentence places "never" correctly?'),
     O(['I never eat meat', 'I eat never meat', 'Never I eat meat', 'I eat meat never']), 0, '🍖',
     EN('Adverbs of frequency go before the main verb: I never eat meat, She always helps.')),
-  q('adv-17', 'primaria', EN('Which word is an adverb?'),
-    O(['happy', 'slowly', 'dog', 'red']), 1, '🐢',
-    EN('An adverb tells how something happens. "Slowly" describes how → adverb.')),
+  q('adv-17', 'primaria', EN('In "The dog barked loudly", which word is the adverb?'),
+    O(['dog', 'loudly', 'barked', 'The']), 1, '🐶',
+    EN('An adverb tells how something happens. How did the dog bark? Loudly → adverb. It comes from the adjective "loud" + -ly.')),
 
   q('adv-18', 'primaria', EN('Complete: "He runs ___." (how)'),
     O(['fast', 'dog', 'table', 'red']), 0, '🏃',
     EN('"Fast" tells us how he runs → adverb. (Here "fast" is both adjective and adverb.)')),
 
-  q('adv-19', 'primaria', EN('Which is an adverb of place?'),
-    O(['here', 'happy', 'run', 'blue']), 0, '📍',
-    EN('Adverbs of place say where: here, there, outside, up, down.')),
+  q('adv-19', 'primaria', EN('Complete: "Don\'t stay in your room! Let\'s play ___." (where)'),
+    O(['outside', 'happy', 'always', 'quickly']), 0, '📍',
+    EN('"Outside" is an adverb of place: it says where. So are here, there, upstairs and nearby.')),
 
   q('adv-20', 'primaria', EN('What is the adverb from "quiet"?'),
     O(['quiet', 'quietly', 'quieter', 'quietness']), 1, '😶',

@@ -34,13 +34,17 @@ export const PREGUNTAS = [
     { es:'pH < 7 indica acidez. El zumo de limón tiene pH ≈ 2, muy ácido gracias al ácido cítrico que contiene.', en:'pH < 7 indicates acidity. Lemon juice has pH ≈ 2, very acidic thanks to the citric acid it contains.', ca:'pH < 7 indica acidesa. El suc de llimona té pH ≈ 2, molt àcid gràcies a l\'àcid cítric que conté.' },
   ),
   q('ph-04','ph','eso',
-    { es:'La lejía tiene pH 13. ¿Qué es?', en:'Bleach has a pH of 13. What is it?', ca:'La lleixiu té pH 13. Què és?' },
+    { es:'La lejía tiene pH 13. ¿Qué es?', en:'Bleach has a pH of 13. What is it?', ca:'El lleixiu té pH 13. Què és?' },
     { es:['Ácido','Neutro','Básico','Ni ácido ni básico'],
       en:['Acidic','Neutral','Basic','Neither acidic nor basic'],
       ca:['Àcid','Neutre','Bàsic','Ni àcid ni bàsic'] },
     { es:'Básico', en:'Basic', ca:'Bàsic' },
     '🧴',
-    { es:'pH > 7 indica basicidad o alcalinidad. La lejía (hidróxido de sodio diluido) tiene pH muy alto, por eso es cáustica y hay que manipularla con cuidado.', en:'pH > 7 indicates basicity or alkalinity. Bleach (dilute sodium hydroxide) has a very high pH, which is why it is caustic and must be handled carefully.', ca:'pH > 7 indica basicitat o alcalinitat. La lleixiu (hidròxid de sodi diluït) té pH molt alt, per això és càustica i cal manipular-la amb cura.' },
+    {
+      es: 'Un pH mayor que 7 indica que es básico (o alcalino). La lejía es hipoclorito de sodio disuelto en agua y tiene un pH muy alto: por eso quema la piel. Nunca hay que mezclarla con otros limpiadores, porque desprende gases tóxicos.',
+      en: 'A pH above 7 means it is basic (alkaline). Bleach is sodium hypochlorite dissolved in water and has a very high pH: that is why it burns the skin. Never mix it with other cleaning products, because it gives off toxic gases.',
+      ca: 'Un pH més gran que 7 indica que és bàsic (o alcalí). El lleixiu és hipoclorit de sodi dissolt en aigua i té un pH molt alt: per això crema la pell. No s\'ha de barrejar mai amb altres productes de neteja, perquè desprèn gasos tòxics.',
+    },
   ),
   q('ph-05','ph','eso',
     { es:'¿Qué pH tiene el agua pura?', en:'What pH does pure water have?', ca:'Quin pH té l\'aigua pura?' },
@@ -49,7 +53,11 @@ export const PREGUNTAS = [
       ca:['0','4','7','10'] },
     { es:'7', en:'7', ca:'7' },
     '💧',
-    { es:'El agua pura tiene pH exactamente 7, es completamente neutra. El agua del grifo puede variar ligeramente.', en:'Pure water has a pH of exactly 7, it is completely neutral. Tap water may vary slightly.', ca:'L\'aigua pura té pH exactament 7, és completament neutra. L\'aigua de l\'aixeta pot variar lleugerament.' },
+    {
+      es: 'El agua pura tiene pH 7 a 25 °C: es neutra, ni ácida ni básica. La del grifo puede variar un poco, porque lleva sales y gases disueltos.',
+      en: 'Pure water has a pH of 7 at 25 °C: it is neutral, neither acidic nor basic. Tap water may vary a little, because it contains dissolved salts and gases.',
+      ca: 'L\'aigua pura té pH 7 a 25 °C: és neutra, ni àcida ni bàsica. La de l\'aixeta pot variar una mica, perquè porta sals i gasos dissolts.',
+    },
   ),
 
   // ── ÁCIDOS ───────────────────────────────────────────────────────────────────

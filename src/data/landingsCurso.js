@@ -152,11 +152,11 @@ export const LANDINGS = [
       ],
       en: [
         'Primary-school Spanish teaches two things that are practised very differently: writing without spelling mistakes, and recognising how words work. For spelling, what helps is seeing many words and deciding quickly: where the accent goes, whether it is b or v, what is wrong in this text. For grammar, what helps is pointing: this is a noun, this is a verb, this is the subject.',
-        'That is why there are games of both kinds here. Pon la Tilde and Corrige el Texto train the spelling eye with real words and texts; Analiza la Frase and El Intruso make children recognise parts of speech inside sentences, which is how they appear in exams.',
+        'That is why there are games of both kinds here. Spanish Accents and Spot the Mistakes train the spelling eye with real words and texts; Sentence Detective and The Odd One Out make children recognise parts of speech inside sentences, which is how they appear in exams.',
       ],
       ca: [
         "En llengua castellana de Primària s'aprenen dues coses que es practiquen de manera molt diferent: a escriure sense faltes i a reconèixer com funcionen les paraules. Per a l'ortografia, el que funciona és veure moltes paraules i decidir de pressa: on va l'accent, si és amb b o amb v, què falla en aquest text. Per a la gramàtica, el que funciona és assenyalar: això és un substantiu, això un verb, aquest és el subjecte.",
-        "Per això aquí hi ha jocs de les dues menes. Pon la Tilde i Corrige el Texto entrenen l'ull ortogràfic amb paraules i textos reals; Analiza la Frase i El Intruso fan reconèixer classes de paraules dins de frases, que és com surten a l'examen.",
+        "Per això aquí hi ha jocs de les dues menes. Posa l'Accent i Corregeix el Text entrenen l'ull ortogràfic amb paraules i textos reals; Analitza la Frase i L'Intrús fan reconèixer classes de paraules dins de frases, que és com surten a l'examen.",
       ],
     },
     practica: {
@@ -195,11 +195,11 @@ export const LANDINGS = [
       ],
       en: [
         'Primary-school English nearly always gets stuck in the same places: word order, which differs from Spanish, and the small pieces that do not exist in Spanish, such as the third-person -s or the difference between a, an and the. They take five minutes to understand and five minutes to forget if they are not used.',
-        'These games use them again and again. In Ordena la Frase you build sentences from jumbled words; in La Pieza que Falta you pick the right form to complete the sentence; and Corrige el Texto has an English mode for spotting mistakes. All with short sentences and primary-level vocabulary.',
+        'These games use them again and again. In Word Order you build sentences from jumbled words; in Missing Piece you pick the right form to complete the sentence; and Spot the Mistakes has an English mode for spotting mistakes. All with short sentences and primary-level vocabulary.',
       ],
       ca: [
         "L'anglès de Primària s'encalla gairebé sempre en el mateix: l'ordre de les paraules, que no és el del català ni el del castellà, i les peces petites que no tenim, com la -s de la tercera persona o la diferència entre a, an i the. Són coses que s'entenen en cinc minuts i s'obliden en uns altres cinc si no es fan servir.",
-        "Aquests jocs les fan servir una vegada i una altra. A Ordena la Frase es construeixen oracions amb les paraules desordenades; a La Pieza que Falta cal triar la forma correcta per completar la frase; i Corrige el Texto té el seu mode en anglès per caçar faltes. Tot amb frases curtes i vocabulari de Primària.",
+        "Aquests jocs les fan servir una vegada i una altra. A Ordena la Frase es construeixen oracions amb les paraules desordenades; a La Peça que Falta cal triar la forma correcta per completar la frase; i Corregeix el Text té el seu mode en anglès per caçar faltes. Tot amb frases curtes i vocabulari de Primària.",
       ],
     },
     practica: {
@@ -357,11 +357,11 @@ export const LANDINGS = [
       ],
       en: [
         'Secondary-school maths suddenly becomes abstract: letters, negative numbers and graphs appear, and many students go from understanding everything to not knowing where to start. The same thing nearly always fails: rules are learnt ("what is added moves across as a subtraction") without the picture that explains them.',
-        'These games put the picture first. In Balanza Algebraica you solve for x by removing the same thing from both pans, which is exactly what the rule says; in Caza la Función you move the line or the parabola until it fits the graph; in Salta la Recta integers are jumps to the left and right. With the picture clear, the rule stops being a trick.',
+        'These games put the picture first. In Algebra Balance you solve for x by removing the same thing from both pans, which is exactly what the rule says; in Function Hunt you move the line or the parabola until it fits the graph; in Jump the Number Line integers are jumps to the left and right. With the picture clear, the rule stops being a trick.',
       ],
       ca: [
         "Les matemàtiques de l'ESO es tornen abstractes de cop: apareixen les lletres, els nombres negatius i les gràfiques, i molts alumnes passen d'entendre-ho tot a no saber per on començar. Gairebé sempre falla el mateix: s'aprenen regles (\"el que suma passa restant\") sense la imatge que les explica.",
-        "Aquests jocs posen la imatge al davant. A Balanza Algebraica s'aïlla la x traient el mateix dels dos plats, que és exactament el que diu la regla; a Caza la Función es mou la recta o la paràbola fins que encaixa amb la gràfica; a Salta la Recta els enters són salts a esquerra i dreta. Amb la imatge clara, la regla deixa de ser un truc.",
+        "Aquests jocs posen la imatge al davant. A Balança Algebraica s'aïlla la x traient el mateix dels dos plats, que és exactament el que diu la regla; a Caça la Funció es mou la recta o la paràbola fins que encaixa amb la gràfica; a Salta la Recta els enters són salts a esquerra i dreta. Amb la imatge clara, la regla deixa de ser un truc.",
       ],
     },
     practica: {
@@ -398,11 +398,11 @@ export const LANDINGS = [
       ],
       en: [
         'The big step in secondary-school Spanish is syntax. Knowing what a verb is no longer suffices: you have to find the subject of a sentence, separate the predicate and recognise within it the direct, indirect or adverbial object. It is chained reasoning, and a whole exam question can go wrong because of a single wrong step.',
-        'Analiza la Frase trains exactly that chain with sentences generated every time, so answers cannot be memorised: each round asks you to identify a function in a new sentence. Spelling still counts in every exam, and for that there are Pon la Tilde and Corrige el Texto, with words and texts suited to this level.',
+        'Sentence Detective trains exactly that chain with sentences generated every time, so answers cannot be memorised: each round asks you to identify a function in a new sentence. Spelling still counts in every exam, and for that there are Spanish Accents and Spot the Mistakes, with words and texts suited to this level.',
       ],
       ca: [
         "El salt de l'ESO en llengua castellana és l'anàlisi sintàctica. Ja no n'hi ha prou de saber què és un verb: cal trobar el subjecte d'una oració, separar el predicat i reconèixer-hi el complement directe, l'indirecte o el circumstancial. És un raonament en cadena, i una pregunta d'examen pot fallar sencera per un sol pas mal fet.",
-        "Analiza la Frase entrena justament aquesta cadena amb oracions que es generen cada vegada, de manera que no es memoritzen les respostes: cada ronda demana identificar una funció en una frase nova. L'ortografia segueix comptant a tots els exàmens, i per a això hi ha Pon la Tilde i Corrige el Texto, amb paraules i textos propis d'aquest nivell.",
+        "Analitza la Frase entrena justament aquesta cadena amb oracions que es generen cada vegada, de manera que no es memoritzen les respostes: cada ronda demana identificar una funció en una frase nova. L'ortografia segueix comptant a tots els exàmens, i per a això hi ha Posa l'Accent i Corregeix el Text, amb paraules i textos propis d'aquest nivell.",
       ],
     },
     practica: {
@@ -440,11 +440,11 @@ export const LANDINGS = [
       ],
       en: [
         'In secondary school English stops being loose vocabulary and becomes grammar you have to choose: past simple or present perfect? active or passive? because or although? Typical mistakes are not about not knowing the rule but about applying it in the wrong place, and that only improves by seeing lots of different sentences.',
-        'La Pieza que Falta mixes all those topics into sentences to complete against the clock, which is how they appear in exams; Ordena la Frase works on structure (where the adverb goes, how a question is formed) and the English mode of Corrige el Texto forces careful reading. Each topic also has its own ten-question exam with explanations.',
+        'Missing Piece mixes all those topics into sentences to complete against the clock, which is how they appear in exams; Word Order works on structure (where the adverb goes, how a question is formed) and the English mode of Spot the Mistakes forces careful reading. Each topic also has its own ten-question exam with explanations.',
       ],
       ca: [
         "A l'ESO l'anglès deixa de ser vocabulari solt i passa a ser gramàtica que cal triar: past simple o present perfect?, activa o passiva?, because o although? Els errors típics no són de no saber la regla, sinó d'aplicar-la al lloc equivocat, i això només es corregeix veient moltes frases diferents.",
-        "La Pieza que Falta barreja tots aquests temes en frases per completar a contrarellotge, que és com surten als exàmens; Ordena la Frase treballa l'estructura (on va l'adverbi, com es forma la pregunta) i Corrige el Texto en anglès obliga a llegir amb atenció. Cada tema té a més el seu examen de deu preguntes amb explicació.",
+        "La Peça que Falta barreja tots aquests temes en frases per completar a contrarellotge, que és com surten als exàmens; Ordena la Frase treballa l'estructura (on va l'adverbi, com es forma la pregunta) i Corregeix el Text en anglès obliga a llegir amb atenció. Cada tema té a més el seu examen de deu preguntes amb explicació.",
       ],
     },
     practica: {
@@ -524,11 +524,11 @@ export const LANDINGS = [
       ],
       en: [
         'Biology and geology asks you to see things you cannot see: the cell and its organelles, how genes pass from parents to children, the organs inside the body, the plates moving under our feet. In the textbook they are diagrams; in the exam you have to recognise them and reason with them.',
-        'Bajo el Microscopio combines a drawn cell with real slide photos to locate organelles; Genética has you predict offspring with a Punnett square; Rayos X asks you to point to organs on a body outline; Cadena Alimentaria orders who eats whom, and Órbita tests the solar system. Each topic also has its own study page with a summary and an exam.',
+        'Under the Microscope combines a drawn cell with real slide photos to locate organelles; Genetics has you predict offspring with a Punnett square; X-Ray asks you to point to organs on a body outline; Food Chain orders who eats whom, and Orbit tests the solar system. Each topic also has its own study page with a summary and an exam.',
       ],
       ca: [
         "Biologia i Geologia demana veure coses que no es veuen: la cèl·lula i els seus orgànuls, com passen els gens de pares a fills, els òrgans per dins del cos, el moviment de les plaques sota els nostres peus. Al llibre són esquemes; a l'examen cal reconèixer-los i raonar-hi.",
-        "Bajo el Microscopio combina una cèl·lula dibuixada amb fotos reals de preparacions per localitzar orgànuls; Genètica fa predir la descendència amb el quadre de Punnett; Rayos X demana assenyalar òrgans en una silueta; Cadena Alimentaria ordena qui es menja qui, i Órbita posa a prova el sistema solar. Cada tema té a més la seva pàgina d'estudi amb resum i examen.",
+        "Sota el Microscopi combina una cèl·lula dibuixada amb fotos reals de preparacions per localitzar orgànuls; Genètica fa predir la descendència amb el quadre de Punnett; Raigs X demana assenyalar òrgans en una silueta; Cadena Alimentària ordena qui es menja qui, i Òrbita posa a prova el sistema solar. Cada tema té a més la seva pàgina d'estudi amb resum i examen.",
       ],
     },
     practica: {
@@ -684,11 +684,11 @@ export const LANDINGS = [
       ],
       en: [
         'At sixth-form level almost everything goes through functions: analysis, limits and derivatives rely on seeing at a glance what a function does and what its graph looks like. Students who arrive weak on this lose marks on exercises they actually understand, because they misread the graph or set the problem up wrong.',
-        'The games on this page train exactly that reading. In Caza la Función you adjust the coefficients until the line or parabola fits; in Trayectoria and El Portero you decide from the formula where the ball goes. And the exams on simultaneous equations, quadratics and statistics check the basics before a test.',
+        'The games on this page train exactly that reading. In Function Hunt you adjust the coefficients until the line or parabola fits; in Trajectory and The Goalkeeper you decide from the formula where the ball goes. And the exams on simultaneous equations, quadratics and statistics check the basics before a test.',
       ],
       ca: [
         'Al Batxillerat gairebé tot passa per les funcions: l’anàlisi, els límits i les derivades es recolzen a saber veure d’una ullada què fa una funció i com és la seva gràfica. Qui hi arriba fluix perd punts en exercicis que en realitat entén, perquè s’equivoca en llegir la gràfica o en plantejar.',
-        'Els jocs d’aquesta pàgina entrenen exactament aquesta lectura. A Caza la Función s’ajusten els coeficients fins que la recta o la paràbola encaixen; a Trayectoria i a El Portero cal decidir, a partir de la fórmula, per on passa la pilota. I els exàmens de sistemes, equacions de segon grau i estadística serveixen per comprovar el de sempre abans d’un control.',
+        'Els jocs d’aquesta pàgina entrenen exactament aquesta lectura. A Caça la Funció s’ajusten els coeficients fins que la recta o la paràbola encaixen; a Trajectòria i a El Porter cal decidir, a partir de la fórmula, per on passa la pilota. I els exàmens de sistemes, equacions de segon grau i estadística serveixen per comprovar el de sempre abans d’un control.',
       ],
     },
     practica: {
@@ -723,11 +723,11 @@ export const LANDINGS = [
       ],
       en: [
         'The Spanish exam in university entrance has two parts that are prepared very differently: syntactic analysis, which is technique and improves with repetition, and text commentary, where you identify the text type, its structure and literary devices and explain what they do. Both are lost for the same reason: misidentifying what is in front of you.',
-        'This page practises exactly that identification. In Analiza la Frase you mark subject, predicate and complements on new sentences every time; the figures of speech exam asks you to spot them in lines by Garcilaso, Góngora or Bécquer; and the text types exam revises genres, language functions, coherence and cohesion, which are the vocabulary of a commentary.',
+        'This page practises exactly that identification. In Sentence Detective you mark subject, predicate and complements on new sentences every time; the figures of speech exam asks you to spot them in lines by Garcilaso, Góngora or Bécquer; and the text types exam revises genres, language functions, coherence and cohesion, which are the vocabulary of a commentary.',
       ],
       ca: [
         'L’examen de Llengua de la PAU té dues parts que es preparen de manera molt diferent: l’anàlisi sintàctica, que és tècnica i es millora repetint, i el comentari de text, en què cal reconèixer el tipus de text, la seva estructura i els recursos literaris i explicar per a què serveixen. Totes dues es perden pel mateix: identificar malament el que es té al davant.',
-        'Aquí es practica just aquesta identificació. A Analiza la Frase s’assenyala el subjecte, el predicat i els complements sobre oracions noves cada vegada; l’examen de figures literàries demana reconèixer-les en versos de Garcilaso, Góngora o Bécquer; i el dels textos repassa tipologies, funcions del llenguatge, coherència i cohesió, que són el vocabulari del comentari.',
+        'Aquí es practica just aquesta identificació. A Analitza la Frase s’assenyala el subjecte, el predicat i els complements sobre oracions noves cada vegada; l’examen de figures literàries demana reconèixer-les en versos de Garcilaso, Góngora o Bécquer; i el dels textos repassa tipologies, funcions del llenguatge, coherència i cohesió, que són el vocabulari del comentari.',
       ],
     },
     practica: {
@@ -762,11 +762,11 @@ export const LANDINGS = [
       ],
       en: [
         'History of Spain is the university entrance subject that demands the most memory, and the one that goes worst when studied as a list of isolated dates. What is really asked about are processes: why the Second Republic fell, how Spain went from dictatorship to democracy, what the interwar crises had in common. To explain them you need the order clear.',
-        'That is why chronology comes first here. In the Timeline game you place events before or after those already there, without seeing the year; in ¿Qué Época Es? you recognise the period of real photos; and every topic, from the French Revolution to the Transition, has its study page and its exam with an explanation for each answer.',
+        'That is why chronology comes first here. In the Timeline game you place events before or after those already there, without seeing the year; in What Era Is This? you recognise the period of real photos; and every topic, from the French Revolution to the Transition, has its study page and its exam with an explanation for each answer.',
       ],
       ca: [
         'Història d’Espanya és l’assignatura de la PAU que més memòria exigeix, i la que pitjor surt quan s’estudia com una llista de dates soltes. El que de debò es pregunta són processos: per què va caure la Segona República, com es va passar de la dictadura a la democràcia, què van tenir en comú les crisis del període d’entreguerres. Per explicar-los cal tenir clar l’ordre.',
-        'Per això aquí la cronologia va primer. A la Línia del Temps es col·loquen els fets abans o després dels que ja hi són, sense veure l’any; a ¿Qué Época Es? cal reconèixer el període de fotos reals; i cada tema, de la Revolució Francesa a la Transició, té la seva pàgina d’estudi i el seu examen amb explicació a cada resposta.',
+        'Per això aquí la cronologia va primer. A la Línia del Temps es col·loquen els fets abans o després dels que ja hi són, sense veure l’any; a Quina Època És? cal reconèixer el període de fotos reals; i cada tema, de la Revolució Francesa a la Transició, té la seva pàgina d’estudi i el seu examen amb explicació a cada resposta.',
       ],
     },
     practica: {
@@ -847,11 +847,11 @@ export const LANDINGS = [
       ],
       en: [
         'In the English final exam, grammar is rarely tested on its own: it appears when rewriting a sentence ("Rewrite the sentence…"), choosing the connector in a text or writing. That is why what matters most at this level is mastering the structures that let you say the same thing another way: active to passive, a condition to a wish, "if" to an inversion like "Had I known…".',
-        'The quizzes on this page are built on those transformations and on the most common mistakes: "will" in the if-clause, "would" in both halves, the missing "been" in a present perfect passive, "although" mixed up with "despite". Every answer explains the rule, and La Pieza que Falta and Ordena la Frase are there to practise without exam pressure.',
+        'The quizzes on this page are built on those transformations and on the most common mistakes: "will" in the if-clause, "would" in both halves, the missing "been" in a present perfect passive, "although" mixed up with "despite". Every answer explains the rule, and Missing Piece and Word Order are there to practise without exam pressure.',
       ],
       ca: [
         'A la PAU d’anglès la gramàtica gairebé mai no es pregunta sola: apareix en reescriure una frase («Rewrite the sentence…»), en triar el connector d’un text o en redactar. Per això el que més compta al Batxillerat és dominar les estructures que permeten dir el mateix d’una altra manera: passar d’activa a passiva, d’una condició a un «wish», d’«if» a una inversió com «Had I known…».',
-        'Els exàmens d’aquesta pàgina estan fets amb aquestes transformacions i amb els errors que més es repeteixen: «will» dins l’oració amb «if», «would» a les dues parts, el «been» que falta a la passiva d’un present perfect, «although» confós amb «despite». Cada resposta explica la regla en anglès, i La Pieza que Falta i Ordena la Frase serveixen per practicar sense rellotge d’examen.',
+        'Els exàmens d’aquesta pàgina estan fets amb aquestes transformacions i amb els errors que més es repeteixen: «will» dins l’oració amb «if», «would» a les dues parts, el «been» que falta a la passiva d’un present perfect, «although» confós amb «despite». Cada resposta explica la regla en anglès, i La Peça que Falta i Ordena la Frase serveixen per practicar sense rellotge d’examen.',
       ],
     },
     practica: {
@@ -885,11 +885,11 @@ export const LANDINGS = [
       ],
       en: [
         'Sixth-form biology changes scale: from organs to the cell and its molecules, and nearly everything asked — heredity, evolution, how the immune system responds to a vaccine — only makes sense if you know the inside of the cell well. Geology is similar with plate tectonics, which explains volcanoes, earthquakes and landforms all at once.',
-        'Bajo el Microscopio shows the organelles as drawings and in real microscope photos; Genética trains Mendel’s crosses with the Punnett square; and Cadena Alimentaria, the trophic levels of an ecosystem. Each topic also has a study page with a summary and an explained exam, including health and the immune system, and the atmosphere and climate change.',
+        'Under the Microscope shows the organelles as drawings and in real microscope photos; Genetics trains Mendel’s crosses with the Punnett square; and Food Chain, the trophic levels of an ecosystem. Each topic also has a study page with a summary and an explained exam, including health and the immune system, and the atmosphere and climate change.',
       ],
       ca: [
         'La Biologia de Batxillerat fa un salt d’escala: dels òrgans es passa a la cèl·lula i a les molècules, i gairebé tot el que es pregunta —l’herència, l’evolució, com respon el sistema immunitari a una vacuna— només s’entén si es té clara la cèl·lula per dins. En Geologia passa una cosa semblant amb la tectònica de plaques, que explica alhora els volcans, els terratrèmols i el relleu.',
-        'Bajo el Microscopio mostra els orgànuls dibuixats i en fotos reals de microscopi; Genética entrena els encreuaments de Mendel amb el quadre de Punnett; i Cadena Alimentaria, els nivells tròfics d’un ecosistema. Cada tema té a més la seva pàgina d’estudi amb resum i un examen amb explicació, inclosos els de salut i sistema immunitari i d’atmosfera i canvi climàtic.',
+        'Sota el Microscopi mostra els orgànuls dibuixats i en fotos reals de microscopi; Genètica entrena els encreuaments de Mendel amb el quadre de Punnett; i Cadena Alimentària, els nivells tròfics d’un ecosistema. Cada tema té a més la seva pàgina d’estudi amb resum i un examen amb explicació, inclosos els de salut i sistema immunitari i d’atmosfera i canvi climàtic.',
       ],
     },
     practica: {

@@ -26,10 +26,12 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
 
 1. **Página** `src/pages/MiJuego.jsx`: al terminar la partida →
    `computeCoins('mi-juego', result)` → `saveActivity({ game: 'mi-juego', type: 'juego', score, timeSpent, coinsEarned })`
-   → `<GameEndScreen>` (nunca pantalla final a mano). La fórmula de monedas
+   → `<GameEndScreen>` (nunca pantalla final a mano; contrarreloj, sin `title`:
+   él sabe si se ha acabado el tiempo o se ha pulsado «Terminar partida»). La fórmula de monedas
    vive SOLO en games.js — la página no la duplica.
    Desde la lista se entra JUGANDO, en fácil: `useArranqueDirecto(startGame)`
-   antes del primer return. Y el nivel se ve y se cambia arriba durante la
+   antes del primer return (cinco antiguos arrancan en medio: los decide el
+   usuario con datos, no es un fallo). Y el nivel se ve y se cambia arriba durante la
    partida: `<HudPartida>` ya lo lleva. Al reempezar, limpiar los
    temporizadores pendientes del nivel anterior. Lo vigila
    `entrarJugando.test.js`; con enlace directo o desde Google sigue saliendo
@@ -108,6 +110,9 @@ ningún juego tiene que hacer nada).
    - Al acabar, `<ResultadoExamen actividad={acabado}>`: nota, monedas, fallos,
      invitación a registrarse y repetir.
    Lo vigila `ajustePantalla.test.js`.
+   **Explicación**: la portada promete «Con explicación». Al corregir sale
+   siempre el porqué con los datos de esa pregunta, en `<Explicacion>` y con
+   `explicacion(ronda, idioma)` de su lib; el juego enseña la misma al fallar.
 2. **Registro** `src/lib/exams.js`: entrada con `label/emoji/subject` +
    `path: 'examen/mi-examen'` (relativo, sin `/` inicial) + `page: () => import(...)`.
    La `<Route>` se genera sola en App.jsx (`routableExams()`) y la meta del
@@ -298,9 +303,15 @@ Si una página necesita solo un dato de un archivo grande (cuántos países, cu�
 calcula en `src/data/textosPorPagina.js` y viaja con el tema. `textosPorPagina.test.js` falla si
 alguien importa el archivo entero.
 
+## Frases montadas con trozos, en tres idiomas
+
+- Plurales con la palabra entera: `cuantos(n, 'casella', 'caselles')`, nunca «casella» + «es» (salía «casellaes»). En catalán, `contrae()` para «cap al sud» y «l’est»; las dos, en `src/lib/numeros.js`.
+- Los nombres cambian: Zaragoza es Saragossa en catalán y Sevilla, Seville en inglés. Ciudades del tiempo, `enIdioma()` de `src/lib/meteo.js`; créditos de fotos, `creditoEn()` de `src/lib/credito.js`.
+- Lo que lee el lector de pantalla (`aria-label`) también va en los tres (`botonesConNombre.test.js`), y no puede decir la respuesta antes de corregir.
+
 ## Mapas, países y nombres que se escriben
 
-- Mapa del mundo: `MUNDO` (o `MUNDO_DETALLE`, para encuadrar un país) de `src/lib/atlas.js`. España y Estados Unidos por regiones: `<MapaRegiones>`. Nunca una dirección de fuera: recibe la IP de quien juega y hay colegios que la tienen cerrada (`atlas.test.js`).
+- Mapa del mundo: `MUNDO` (o `MUNDO_DETALLE`, para encuadrar un país) de `src/lib/atlas.js`, pintado con `<Paises>` y no con `<Geographies>`, que lo lee y lo proyecta entero en cada pregunta (1,3 s de mapa en blanco en un móvil corriente). En un mapa fijo de un trozo del mundo, `recorta`. España y Estados Unidos por regiones: `<MapaRegiones>`. Nunca una dirección de fuera: recibe la IP de quien juega y hay colegios que la tienen cerrada (`atlas.test.js`).
 - Los datos de los 112 países, en `src/data/paises.js` (sus reglas, al principio del archivo). Un dato que se discute no se pregunta.
 - Enseñar, reconocer y sugerir un país, siempre con `src/lib/nombresPaises.js`: tres idiomas, nombres antiguos y siglas. Las pistas, en `src/lib/pistasPaises.js`.
 - Para comparar cualquier otra cosa escrita con el teclado, `llano()` de `src/lib/llano.js` (tildes, mayúsculas, apóstrofos y guiones).

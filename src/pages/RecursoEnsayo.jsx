@@ -226,7 +226,7 @@ export default function RecursoEnsayo() {
                     const voz = obra.voces[v]
                     return (
                       <li key={v} className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 py-2 ${on ? 'border-emerald-400/40 bg-emerald-500/[0.07]' : 'border-white/10 bg-white/[0.02]'}`}>
-                        <button type="button" disabled={tocando} onClick={() => alternaVoz(v)} aria-pressed={on}
+                        <button type="button" disabled={tocando} onClick={() => alternaVoz(v)} aria-pressed={on} aria-label={nombreVoz(v)}
                           className={`w-6 h-6 rounded-md border flex items-center justify-center text-sm font-black ${on ? 'bg-emerald-400 border-emerald-300 text-black' : 'border-white/30 text-transparent'}`}>✓</button>
                         <span className="min-w-[9rem]">
                           <span className={`block font-bold ${on ? 'text-white' : 'text-white/45'}`}>{nombreVoz(v)}</span>

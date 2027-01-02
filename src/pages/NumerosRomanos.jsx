@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto } from '../lib/romanos'
+import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto, explicacion } from '../lib/romanos'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -12,6 +13,7 @@ import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useRitmoPartida } from '../lib/useRitmoPartida'
 import { textoTiempo } from '../lib/ritmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { BOTON } from '../lib/nombresBoton'
 
 // Ritmo de partida común (lib/ritmoPartida): el tiempo extra tiene tope, así que
 // la partida se acaba siempre, y el reloj se para mientras se lee la corrección.
@@ -153,7 +155,7 @@ export default function NumerosRomanos() {
       ? `He encertat ${correct} números romans 🏛️ — pots superar-me? https://tuthor.es/juegos/numeros-romanos`
       : `He acertado ${correct} números romanos 🏛️ — ¿puedes superarme? https://tuthor.es/juegos/numeros-romanos`
     return (
-      <GameEndScreen game="numeros-romanos" emoji="🏛️" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="numeros-romanos" emoji="🏛️" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}
@@ -199,7 +201,7 @@ export default function NumerosRomanos() {
               {s}
             </button>
           ))}
-          <button onClick={borrar} disabled={!construido}
+          <button aria-label={tr(BOTON.borrar)} onClick={borrar} disabled={!construido}
             className="w-12 h-12 rounded-xl bg-white/5 border border-white/15 text-white/70 text-lg hover:bg-white/15 disabled:opacity-30 active:scale-90 transition">⌫</button>
         </div>
       )}
@@ -211,6 +213,7 @@ export default function NumerosRomanos() {
               className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
           : <>
               {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {numero} = {aRomano(numero)}</p>}
+              {ritmo.fase === 'fallo' && <Explicacion>{explicacion(numero, l)}</Explicacion>}
               <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
             </>}
       </div>

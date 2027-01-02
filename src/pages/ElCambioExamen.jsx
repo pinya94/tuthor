@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useLang } from '../context/LangContext'
+import Explicacion from '../components/Explicacion'
 import MechanicExam from '../components/MechanicExam'
-import { nuevaRonda, denomsDe, formatoEuro, esCorrecta } from '../lib/dinero'
+import { nuevaRonda, denomsDe, formatoEuro, esCorrecta, explicacion } from '../lib/dinero'
 
 const LEVELS = [
   { key: 'facil', emoji: '💚', difficulty: 'facil',
@@ -36,19 +37,19 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
       <div className="text-center mb-2">
         {round.modo === 'forma' ? (
           <>
-            <p className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'Make this amount' : l === 'ca' ? 'Forma aquesta quantitat' : 'Forma esta cantidad'}</p>
+            <p className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Forma esta cantidad', en: 'Make this amount', ca: 'Forma aquesta quantitat' })}</p>
             <p className="text-white font-black text-3xl tabular-nums">{formatoEuro(round.objetivo, l)}</p>
           </>
         ) : (
           <p className="text-white text-base leading-snug px-2">
-            {l === 'en' ? 'It costs' : l === 'ca' ? 'Costa' : 'Cuesta'} <span className="font-black">{formatoEuro(round.precio, l)}</span>, {l === 'en' ? 'you pay with' : l === 'ca' ? 'pagues amb' : 'pagas con'} <span className="font-black">{formatoEuro(round.pago, l)}</span>. <span className="text-[#EDAE49] font-bold">{l === 'en' ? 'Give the change.' : l === 'ca' ? 'Dona el canvi.' : 'Da el cambio.'}</span>
+            {tr({ es: 'Cuesta', en: 'It costs', ca: 'Costa' })} <span className="font-black">{formatoEuro(round.precio, l)}</span>, {l === 'en' ? 'you pay with' : l === 'ca' ? 'pagues amb' : 'pagas con'} <span className="font-black">{formatoEuro(round.pago, l)}</span>. <span className="text-[#EDAE49] font-bold">{l === 'en' ? 'Give the change.' : l === 'ca' ? 'Dona el canvi.' : 'Da el cambio.'}</span>
           </p>
         )}
       </div>
 
       <div className="rounded-xl border border-white/10 bg-black/20 p-3 mb-3 min-h-[58px]">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'You have' : l === 'ca' ? 'Portes' : 'Llevas'}</span>
+          <span className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Llevas', en: 'You have', ca: 'Portes' })}</span>
           <span className={`font-black text-xl tabular-nums ${round.modo === 'forma' && total === round.objetivo ? 'text-green-400' : 'text-white'}`}>{formatoEuro(total, l)}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -65,6 +66,7 @@ function CambioPregunta({ round, phase, onAnswer, l }) {
           {won ? `🎉 ${tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}` : `❌ ${tr({ es: 'Era', en: 'It was', ca: 'Era' })} ${formatoEuro(round.objetivo, l)}`}
         </p>
       )}
+      {revelado && <Explicacion>{explicacion(round, l)}</Explicacion>}
 
       {!revelado && (
         <>

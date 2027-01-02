@@ -6,7 +6,8 @@
 //   vertiente  cuatro ríos con su nombre: cada uno a su caja de vertiente
 //   extremos   cuatro puntos numerados: tocar el nacimiento o la desembocadura
 import { memo, useState } from 'react'
-import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Line, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { useLang } from '../../context/LangContext'
 import { MUNDO, MUNDO_DETALLE } from '../../lib/atlas'
 import { enunciado, explicacion, textoRespuesta, esCorrecta, delNivel, elemento, nombre, tx, medio, regionDe } from '../../lib/riosMontanas'
@@ -17,12 +18,12 @@ const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabl
 // La tierra de la región en gris claro y el resto más oscuro (en el mundo, toda igual)
 const Base = memo(function Base({ detalle, tierras }) {
   return (
-    <Geographies geography={detalle ? MUNDO_DETALLE : MUNDO}>
+    <Paises mapa={detalle ? MUNDO_DETALLE : MUNDO} recorta>
       {({ geographies }) => geographies.map(geo => (
         <Geography key={geo.rsmKey} geography={geo} fill={tierras ? tierras[Number(geo.id)] ?? '#1F2937' : '#334155'} stroke="#0F172A" strokeWidth={0.8}
           style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
       ))}
-    </Geographies>
+    </Paises>
   )
 })
 

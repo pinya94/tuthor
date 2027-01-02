@@ -7,6 +7,8 @@ import {
 } from '../lib/seating'
 import { getClassObservations, addObservation, puntosDe } from '../lib/observations'
 import { Dado, Barajar, Papelera, Punteria, DatosAlumno } from './IconosProfesor'
+import { BOTON } from '../lib/nombresBoton'
+import { useLang } from '../context/LangContext'
 
 // El plano del aula. Está pensado para dos usos distintos a la vez:
 //
@@ -53,14 +55,15 @@ function Boton({ children, onClick, disabled, tono = 'suave' }) {
 }
 
 function Stepper({ label, value, min, max, onChange }) {
+  const { tr } = useLang()
   return (
     <div className="flex items-center gap-1.5">
       <span className="text-white/35 text-[11px] uppercase tracking-wider font-bold">{label}</span>
       <div className="flex items-center gap-1 bg-black/30 border border-white/10 rounded-lg px-1">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min}
+        <button aria-label={`${label}: ${tr(BOTON.menos)}`} type="button" onClick={() => onChange(value - 1)} disabled={value <= min}
           className="w-6 h-6 text-white/50 hover:text-white disabled:opacity-25 font-black">−</button>
         <span className="text-white text-[13px] font-black tabular-nums w-4 text-center">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max}
+        <button aria-label={`${label}: ${tr(BOTON.mas)}`} type="button" onClick={() => onChange(value + 1)} disabled={value >= max}
           className="w-6 h-6 text-white/50 hover:text-white disabled:opacity-25 font-black">+</button>
       </div>
     </div>
@@ -218,7 +221,7 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
             </p>
             <p className="text-white font-black text-xl">{porUid[azar]?.name || azar}</p>
           </div>
-          <button type="button" onClick={() => setAzar(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
+          <button aria-label={tr(BOTON.cerrar)} type="button" onClick={() => setAzar(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
         </div>
       )}
 
@@ -319,7 +322,7 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
                 </span>
               </p>
             </div>
-            <button type="button" onClick={() => setAbierto(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
+            <button aria-label={tr(BOTON.cerrar)} type="button" onClick={() => setAbierto(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => sumarPunto(alumnoAbierto.uid, 1)}
@@ -352,7 +355,7 @@ export default function AulaPupitres({ clase, students, onSave, lang, tr }) {
               <Boton onClick={() => { guardar(levantar(plano, alumnoAbierto.uid)); setAbierto(null) }}>
                 {tr({ es: 'Levantar', en: 'Unseat', ca: 'Aixecar' })}
               </Boton>
-              <button type="button" onClick={() => setAbierto(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
+              <button aria-label={tr(BOTON.cerrar)} type="button" onClick={() => setAbierto(null)} className="text-white/40 hover:text-white text-lg px-1">✕</button>
             </div>
           </div>
           <StudentSubjects subjectEntries={alumnoAbierto.subjectEntries} lang={lang} tr={tr} />

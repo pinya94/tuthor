@@ -14,6 +14,7 @@ import { Pesas, Impresora } from './IconosProfesor'
 import { SUBJECTS } from '../lib/statsAggregation'
 import { VisorHoja } from './HojasImprimibles'
 import { HojaNotas } from './HojasDeClase'
+import { BOTON } from '../lib/nombresBoton'
 
 // El cuaderno de notas. Cada columna es una evaluación; cada celda, un input
 // directo — es una tabla de calificar, y en una tabla de calificar se
@@ -210,7 +211,7 @@ function TraerTarea({ classId, teacherId, columnas, students, lang, tr, onTraer,
         <p className="text-white/70 text-[12.5px] font-bold">
           {tr({ es: 'Traer una tarea ya corregida', en: 'Bring in a task Tuthor has marked', ca: 'Portar una tasca ja corregida' })}
         </p>
-        <button type="button" onClick={onCerrar} className="text-white/40 hover:text-white text-[12px] font-bold">✕</button>
+        <button aria-label={tr(BOTON.cerrar)} type="button" onClick={onCerrar} className="text-white/40 hover:text-white text-[12px] font-bold">✕</button>
       </div>
 
       {fallo && <p className="text-red-400 text-[12px] mb-2">{fallo}</p>}

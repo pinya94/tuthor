@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async'
+import { materiaEnIdioma } from '../lib/materiaEnIdioma'
 
 const BASE_URL = 'https://www.tuthor.es'
 
@@ -31,7 +32,7 @@ export default function CourseSchema({ name, description, path, lang = 'es', sub
     'url': url,
     'inLanguage': inLang,
     'educationalLevel': { '@type': 'DefinedTerm', 'name': eduLevel },
-    'about': subject ? { '@type': 'Thing', 'name': subject } : undefined,
+    'about': subject ? { '@type': 'Thing', 'name': materiaEnIdioma(subject, inLang) } : undefined,
     'provider': {
       '@type': 'Organization',
       'name': 'Tuthor',

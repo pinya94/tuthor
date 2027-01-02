@@ -3,6 +3,7 @@ import {
   MECANICAS, genMisionMeteo, nuevaBolsaMeteo, esCorrectaMeteo, respuestaBuenaMeteo, enunciadoMeteo, explicacionMeteo,
   nivelAviso, ALERTAS, REGLAS_EXCURSION, FRANJAS,
 } from '../meteoMisiones'
+import { genRonda as genRondaClasica, explicacion as explicacionClasica, textoOpcion } from '../elTiempo'
 import { CIUDADES, proyecta, viento, genCampo, isobaras, sensacionViento, VISTA, presion } from '../meteo'
 import PROVINCIAS from '../../data/puzleMapa/provincias.js'
 
@@ -116,4 +117,22 @@ describe('El Tiempo 2.0 · misiones', () => {
       }
     }
   }, 20000) // tarda unos 5 s con el ordenador cargado
+})
+
+describe('El Tiempo · cada idioma, el suyo', () => {
+  const MAL = {
+    ca: /(^|[^\p{L}])(a|de|per) els? |\p{L}aes(?!\p{L})|Zaragoza|León|Coruña|Cáceres|segons el parte/u,
+    en: /Sevilla|[¿¡]/,
+  }
+  it('las ciudades cambian de nombre y las frases montadas no chirrían', () => {
+    const vistas = new Set()
+    for (const l of ['ca', 'en']) for (const nivel of ['facil', 'medio', 'dificil']) for (let i = 0; i < 400; i++) {
+      const m = genMisionMeteo(nivel), c = genRondaClasica(nivel)
+      for (const t of [enunciadoMeteo(m, l), explicacionMeteo(m, l), explicacionClasica(c, l), ...(c.opciones ?? []).filter(o => typeof o === 'string').map(o => textoOpcion(c, o, l))]) {
+        expect(t ?? '').not.toMatch(MAL[l])
+        for (const [x] of (t ?? '').matchAll(/Saragossa|la Corunya|Lleó|Seville/g)) vistas.add(x)
+      }
+    }
+    expect([...vistas].sort()).toEqual(['Lleó', 'Saragossa', 'Seville', 'la Corunya'].sort())
+  })
 })

@@ -58,3 +58,20 @@ export function nuevaRonda(difId = 'facil', rand = Math.random) {
 export function esCorrecta(ronda, totalCents) {
   return totalCents === ronda.objetivo
 }
+
+// Una manera de juntarlo con las menos piezas posibles (de mayor a menor).
+export function piezasPara(cents) {
+  const out = []
+  let falta = cents
+  for (const d of [...DENOMINACIONES].reverse()) while (falta >= d.v) { out.push(d); falta -= d.v }
+  return out
+}
+
+export function explicacion(ronda, l = 'es') {
+  const piezas = piezasPara(ronda.objetivo), [p] = piezas, moneda = p.tipo === 'moneda'
+  const resta = ronda.modo === 'cambio' ? `${formatoEuro(ronda.pago, l)} − ${formatoEuro(ronda.precio, l)} = ${formatoEuro(ronda.objetivo, l)}. ` : ''
+  const suma = piezas.map(d => d.label).join(' + ')
+  if (l === 'en') return resta + (piezas.length > 1 ? `For example: ${suma}.` : `One ${p.label} ${moneda ? 'coin' : 'note'} is enough.`)
+  if (l === 'ca') return resta + (piezas.length > 1 ? `Per exemple: ${suma}.` : `N’hi ha prou amb ${moneda ? 'una moneda' : 'un bitllet'} ${/^1 /.test(p.label) ? 'd’' : 'de '}${p.label}.`)
+  return resta + (piezas.length > 1 ? `Por ejemplo: ${suma}.` : `Basta con ${moneda ? 'una moneda' : 'un billete'} de ${p.label}.`)
+}

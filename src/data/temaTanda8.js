@@ -20,7 +20,7 @@ const evolucion = {
       texto: L(
         ['Hoy sabemos que los caracteres adquiridos (un músculo entrenado, una cicatriz) no se heredan, así que la idea de Lamarck se descartó. La de Darwin, completada con la genética (las variaciones vienen de mutaciones en el ADN), es la base de la teoría actual.'],
         ['We now know that acquired characteristics (a trained muscle, a scar) are not inherited, so Lamarck’s idea was rejected. Darwin’s, completed by genetics (variation comes from mutations in DNA), is the basis of the current theory.'],
-        ['Avui sabem que els caràcters adquirits (un múscul entrenat, una cicatriu) no s’hereten, així que la idea de Lamarck es va descartar. La de Darwin, completada amb la genètica (les variacions vénen de mutacions a l’ADN), és la base de la teoria actual.'],
+        ['Avui sabem que els caràcters adquirits (un múscul entrenat, una cicatriu) no s’hereten, així que la idea de Lamarck es va descartar. La de Darwin, completada amb la genètica (les variacions venen de mutacions a l’ADN), és la base de la teoria actual.'],
       ),
     },
     {

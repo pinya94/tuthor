@@ -44,6 +44,13 @@ export const CIUDADES = [
   C('malaga', 'Málaga', -4.42, 36.72, 'sur', true, '29'),
 ]
 export const ciudad = id => CIUDADES.find(c => c.id === id)
+// En inglés y en catalán algunas cambian de nombre
+const EN_OTRO = {
+  'A Coruña': { ca: 'la Corunya' }, León: { ca: 'Lleó' }, Zaragoza: { ca: 'Saragossa' }, Sevilla: { en: 'Seville' },
+  Cáceres: { ca: 'Càceres' }, Valencia: { ca: 'València' }, Murcia: { ca: 'Múrcia' }, Málaga: { ca: 'Màlaga' },
+}
+export const enIdioma = (nombre, l) => EN_OTRO[nombre]?.[l] ?? nombre
+export const inicial = s => s[0].toUpperCase() + s.slice(1) // «La Corunya» si abre la frase
 
 // ── Azar con semilla y utilidades ───────────────────────────────────────
 export const entre = (rand, a, b) => a + Math.floor(rand() * (b - a + 1))

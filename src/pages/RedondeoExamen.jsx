@@ -1,5 +1,7 @@
+import Explicacion from '../components/Explicacion'
 import MechanicExam from '../components/MechanicExam'
-import { nuevaRonda, esCorrecta, formatNum, placeFrase } from '../lib/redondeo'
+import { useLang } from '../context/LangContext'
+import { nuevaRonda, esCorrecta, formatNum, placeFrase, explicacion } from '../lib/redondeo'
 import { RectaRedondeo } from '../components/RectaRedondeo'
 
 const LEVELS = [
@@ -14,20 +16,22 @@ const LEVELS = [
     hint: { es: 'Todos los órdenes', en: 'All places', ca: 'Tots els ordres' } },
 ]
 
-function RedondeoPregunta({ round, phase, onAnswer, l }) {
+function RedondeoPregunta({ round, phase, answer, onAnswer, l }) {
+  const { tr } = useLang()
   const revelado = phase === 'result'
   const opciones = [round.abajo, round.arriba]
 
   function optClass(v) {
     if (!revelado) return 'bg-white/10 border-white/20 text-white hover:bg-white/20 active:scale-95'
     if (Math.abs(v - round.objetivo) < 1e-9) return 'bg-green-500/25 border-green-400 text-green-200'
+    if (v === answer) return 'bg-red-500/20 border-red-400 text-red-300'
     return 'bg-white/5 border-white/10 text-white/40'
   }
 
   return (
     <>
       <div className="text-center mb-1">
-        <p className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'Round' : l === 'ca' ? 'Arrodoneix' : 'Redondea'} {placeFrase(round.p, l)}</p>
+        <p className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Redondea', en: 'Round', ca: 'Arrodoneix' })} {placeFrase(round.p, l)}</p>
         <p className="text-white font-black text-4xl tabular-nums">{formatNum(round.valor, l, round.decimales)}</p>
       </div>
 
@@ -41,12 +45,13 @@ function RedondeoPregunta({ round, phase, onAnswer, l }) {
           </button>
         ))}
       </div>
+      {revelado && <Explicacion className="mt-3">{explicacion(round, l)}</Explicacion>}
     </>
   )
 }
 
-function renderQuestion({ round, phase, onAnswer, l, qIndex }) {
-  return <RedondeoPregunta key={qIndex} round={round} phase={phase} onAnswer={onAnswer} l={l} />
+function renderQuestion({ round, phase, answer, onAnswer, l, qIndex }) {
+  return <RedondeoPregunta key={qIndex} round={round} phase={phase} answer={answer} onAnswer={onAnswer} l={l} />
 }
 
 export default function RedondeoExamen() {

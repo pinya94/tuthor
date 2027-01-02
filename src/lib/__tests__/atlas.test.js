@@ -26,9 +26,11 @@ describe('mapas', () => {
   it('todos los mapas del mundo pasan por lib/atlas.js', () => {
     const sueltos = ficheros(src).filter(f => {
       const t = readFileSync(f, 'utf8')
-      return [...t.matchAll(/<Geographies geography=\{([^}]+)\}/g)].some(([, g]) => !/^(MUNDO|MUNDO_DETALLE|(enc\.)?detalle \? MUNDO_DETALLE : MUNDO)$/.test(g))
+      return [...t.matchAll(/<Paises mapa=\{([^}]+)\}/g)].some(([, g]) => !/^(MUNDO|MUNDO_DETALLE|(enc\.)?detalle \? MUNDO_DETALLE : MUNDO)$/.test(g))
     })
     expect(sueltos).toEqual([])
+    // <Geographies> lee y proyecta el fichero entero en cada pregunta
+    expect(ficheros(src).filter(f => /\bGeographies\b.*from 'react-simple-maps'/.test(readFileSync(f, 'utf8')))).toEqual([])
     // El prerender lee lib y data con node, que no entiende `?url`
     expect([...ficheros(join(src, 'lib')), ...ficheros(join(src, 'data'))].filter(f => /from '[./]*(lib\/)?atlas(\.js)?'/.test(readFileSync(f, 'utf8')))).toEqual([])
   })

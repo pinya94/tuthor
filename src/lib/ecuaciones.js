@@ -235,3 +235,11 @@ export function allRounds() {
   }
   return out
 }
+
+// La reacción ya ajustada, con subíndices: 2 Ca + O₂ → 2 CaO
+const SUB = '₀₁₂₃₄₅₆₇₈₉'
+export function ecuacionAjustada({ left, right, answer }) {
+  const lado = (especies, desde) => especies
+    .map((e, i) => `${answer[desde + i] === 1 ? '' : `${answer[desde + i]} `}${e.f.replace(/\d/g, d => SUB[d])}`).join(' + ')
+  return `${lado(left, 0)} → ${lado(right, left.length)}`
+}

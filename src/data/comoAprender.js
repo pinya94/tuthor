@@ -314,7 +314,7 @@ export const COMO_APRENDER = {
         texto: T(
           'La concentración dice cuántos gramos de soluto hay en cada litro. El fallo típico es dividir entre mililitros: con 20 g en 250 mL se divide entre 0,25 L, y salen 80 g/L. Más gramos no siempre es más concentrado; depende de en cuánto líquido estén.',
           'Concentration tells you how many grams of solute there are in each litre. The classic mistake is dividing by millilitres: with 20 g in 250 mL you divide by 0.25 L, which gives 80 g/L. More grams does not always mean more concentrated: it depends on how much liquid they are in.',
-          'La concentració diu quants grams de solut hi ha a cada litre. L’error típic és dividir entre mil·lilitres: amb 20 g en 250 mL es divideix entre 0,25 L, i surten 80 g/L. Més grams no sempre vol dir més concentrat: depèn de en quant líquid siguin.'),
+          'La concentració diu quants grams de solut hi ha a cada litre. L’error típic és dividir entre mil·lilitres: amb 20 g en 250 mL es divideix entre 0,25 L, i surten 80 g/L. Més grams no sempre vol dir més concentrat: depèn de la quantitat de líquid.'),
         practica: { juego: 'prepara-disolucion', captura: true, hace: T(
           'escribes el resultado tú y, si fallas, te enseña la cuenta paso a paso.',
           'you type the result yourself and, if you get it wrong, it shows you the working step by step.',

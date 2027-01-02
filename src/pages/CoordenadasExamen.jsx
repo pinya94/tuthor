@@ -33,6 +33,7 @@ const T = {
   incorrecto: { es: '✗ Incorrecto', en: '✗ Incorrect', ca: '✗ Incorrecte' },
   distancia: { es: 'Distancia', en: 'Distance', ca: 'Distància' },
   capital: { es: 'Capital', en: 'Capital', ca: 'Capital' },
+  esta: { es: 'Está hacia', en: 'It is at about', ca: 'És cap a' },
 }
 
 function Question({ round, phase, onAnswer, l }) {
@@ -75,6 +76,7 @@ function Question({ round, phase, onAnswer, l }) {
           <p className={`font-black ${ok ? 'text-green-400' : 'text-red-400'}`}>
             {ok ? T.correcto[l] ?? T.correcto.es : T.incorrecto[l] ?? T.incorrecto.es} · {T.distancia[l] ?? T.distancia.es}: {miles(km, l)} km
           </p>
+          <p className="text-white/80 text-sm mt-0.5">{T.esta[l] ?? T.esta.es} <b className="text-white">{fmtCoord(pais.lat, 'N', 'S')}, {fmtCoord(pais.lon, 'E', l === 'en' ? 'W' : 'O')}</b></p>
           <p className="text-white/60 text-xs mt-0.5">{T.capital[l] ?? T.capital.es}: {capitalDe(pais, l)} · {enIdioma(pais.famoso, l)}</p>
         </div>
       ) : (

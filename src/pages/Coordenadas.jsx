@@ -45,7 +45,7 @@ const UI = {
     siguiente: 'Siguiente país →', verResultado: 'Ver resultado →',
     finPartida: 'Partida terminada', reintentar: '🌐 Nueva partida', volverMenu: '← Volver al menú',
     paisesLbl: 'Países', rachaLbl: 'Mejor racha',
-    distanciaLbl: 'Distancia', capitalLbl: 'Capital',
+    distanciaLbl: 'Distancia', estaLbl: 'Está hacia', capitalLbl: 'Capital',
   },
   en: {
     titulo: 'Coordinates',
@@ -67,7 +67,7 @@ const UI = {
     siguiente: 'Next country →', verResultado: 'See result →',
     finPartida: 'Game over', reintentar: '🌐 New game', volverMenu: '← Back to menu',
     paisesLbl: 'Countries', rachaLbl: 'Best streak',
-    distanciaLbl: 'Distance', capitalLbl: 'Capital',
+    distanciaLbl: 'Distance', estaLbl: 'It is at about', capitalLbl: 'Capital',
   },
   ca: {
     titulo: 'Coordenades',
@@ -89,7 +89,7 @@ const UI = {
     siguiente: 'Següent país →', verResultado: 'Veure resultat →',
     finPartida: 'Partida acabada', reintentar: '🌐 Nova partida', volverMenu: '← Torna al menú',
     paisesLbl: 'Països', rachaLbl: 'Millor ratxa',
-    distanciaLbl: 'Distància', capitalLbl: 'Capital',
+    distanciaLbl: 'Distància', estaLbl: 'És cap a', capitalLbl: 'Capital',
   },
 }
 
@@ -257,6 +257,7 @@ export default function Coordenadas() {
           <>
             <p className="text-center text-white/60 text-sm mt-2">
               {t.distanciaLbl}: <b className="text-white tabular-nums">{miles(corregido.km, l)} km</b>
+              {' · '}{t.estaLbl} <b className="text-white">{fmtCoord(p.lat, t.norte, t.sur)}, {fmtCoord(p.lon, t.este, t.oeste)}</b>
             </p>
             <div className="bg-[#141b2e] border border-white/[0.08] rounded-2xl p-4 mt-2 text-sm text-white/60 leading-relaxed">
               <span className="font-semibold text-white/80">{t.capitalLbl}:</span> {capitalDe(p, l)}

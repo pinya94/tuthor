@@ -85,7 +85,6 @@ const C = {
   aQue:    { es: '¿En qué estado está?', en: 'What state is it in?', ca: 'En quin estat és?' },
   funde:   { es: 'Se funde a', en: 'Melts at', ca: 'Es fon a' },
   hierve:  { es: 'Hierve a', en: 'Boils at', ca: 'Bull a' },
-  end:     { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:    { es: 'aciertos', en: 'correct', ca: 'encerts' },
   era:     { es: 'Era', en: 'It was', ca: 'Era' },
   back:    { es: '← Volver', en: '← Back', ca: '← Tornar' },
@@ -241,7 +240,7 @@ export default function CambioEstado() {
       ...(backPath ? [{ label: T('back', l), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (
-      <GameEndScreen game="cambio-estado" emoji="🌡️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="cambio-estado" emoji="🌡️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' },
           { label: { es: 'segundos', en: 'seconds', ca: 'segons' }[l], value: jugado, emoji: '⏱️' }]}
         shareText={shareText} user={user} lang={l}

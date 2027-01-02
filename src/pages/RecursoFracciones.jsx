@@ -40,14 +40,15 @@ export default function RecursoFracciones() {
 }
 
 function FraccionInput({ v, dn, valores, onCambio, invalido }) {
+  const { tr } = useLang()
   const casilla = `w-20 text-center bg-black/30 border rounded-lg px-2 py-2 text-white text-lg font-semibold tabular-nums outline-none transition-colors ${
     invalido ? 'border-red-500/70 focus:border-red-400' : 'border-white/15 focus:border-[#EDAE49]'}`
   return (
     <div className="inline-flex flex-col items-center gap-1">
-      <input value={valores[v] ?? ''} onChange={e => onCambio(v, e.target.value)} placeholder="1" aria-label={`numerador ${v}`}
+      <input value={valores[v] ?? ''} onChange={e => onCambio(v, e.target.value)} placeholder="1" aria-label={`${tr({ es: 'numerador', en: 'numerator', ca: 'numerador' })} ${v}`}
         inputMode="numeric" autoComplete="off" spellCheck={false} className={casilla} />
       <div className="w-full h-0.5 bg-white/50 rounded" />
-      <input value={valores[dn] ?? ''} onChange={e => onCambio(dn, e.target.value)} placeholder="2" aria-label={`denominador ${dn}`}
+      <input value={valores[dn] ?? ''} onChange={e => onCambio(dn, e.target.value)} placeholder="2" aria-label={`${tr({ es: 'denominador', en: 'denominator', ca: 'denominador' })} ${dn}`}
         inputMode="numeric" autoComplete="off" spellCheck={false} className={casilla} />
     </div>
   )

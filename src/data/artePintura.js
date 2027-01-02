@@ -14,7 +14,6 @@ function q(id, nivel, emoji, pregunta, opciones, explicacion) {
 }
 const T = (es, en, ca) => ({ es, en, ca })
 const O = (es, en, ca) => ({ es, en, ca })
-const N = (...xs) => ({ es: xs, en: xs, ca: xs })
 
 export const PREGUNTAS = [
   // ── ESO ─────────────────────────────────────────────────────────────────
@@ -114,7 +113,7 @@ export const PREGUNTAS = [
     T('Los fauves («fieras») escandalizaron en el Salón de Otoño de 1905 con caras verdes y cielos rojos: el color expresa, no copia. El futurismo exalta la velocidad y el dadaísmo se burla del propio arte.', 'The fauves ("wild beasts") caused a scandal at the 1905 Salon d’Automne with green faces and red skies: colour expresses rather than copies. Futurism glorifies speed and Dada mocks art itself.', 'Els fauves («feres») van escandalitzar al Saló de Tardor del 1905 amb cares verdes i cels vermells: el color expressa, no copia. El futurisme exalta la velocitat i el dadaisme es burla del mateix art.')),
   q('pi-24', 'bachillerato', '⬛',
     T('¿Qué pintor ruso escribió De lo espiritual en el arte (1911) y pintó algunas de las primeras obras totalmente abstractas?', 'Which Russian painter wrote Concerning the Spiritual in Art (1911) and painted some of the first fully abstract works?', 'Quin pintor rus va escriure De l’espiritual en l’art (1911) i va pintar algunes de les primeres obres totalment abstractes?'),
-    N('Vasili Kandinski', 'Marc Chagall', 'Iliá Repin', 'Iván Aivazovski'),
+    O(['Vasili Kandinski', 'Marc Chagall', 'Iliá Repin', 'Iván Aivazovski'], ['Wassily Kandinsky', 'Marc Chagall', 'Ilya Repin', 'Ivan Aivazovsky'], ['Vassili Kandinski', 'Marc Chagall', 'Ilià Repin', 'Ivan Aivazovski']),
     T('Kandinski: formas y colores que no representan nada, como la música, hacia 1910-1913. Chagall pintó escenas de sueño pero nunca fue abstracto; Repin y Aivazovski son pintores realistas del XIX.', 'Kandinsky: shapes and colours that represent nothing, like music, around 1910-1913. Chagall painted dreamlike scenes but was never abstract; Repin and Aivazovsky are 19th-century realist painters.', 'Kandinski: formes i colors que no representen res, com la música, cap al 1910-1913. Chagall va pintar escenes de somni però mai no va ser abstracte; Repin i Aivazovski són pintors realistes del XIX.')),
 ]
 

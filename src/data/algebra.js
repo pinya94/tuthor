@@ -39,13 +39,13 @@ const TODAS = [
       ca: ['Sí', 'No', 'Només si x > 0', 'Depèn'],
     },
     0, '✅',
-    { es: '4·3 − 1 = 12 − 1 = 11 ✓. Sí es solución.', en: '4·3 − 1 = 12 − 1 = 11 ✓. Yes it is.', ca: '4·3 − 1 = 12 − 1 = 11 ✓. Sí és solució.' }
+    { es: '4·3 − 1 = 12 − 1 = 11 ✓. Sí es solución.', en: '4·3 − 1 = 12 − 1 = 11 ✓. Yes it is.', ca: '4·3 − 1 = 12 − 1 = 11 ✓. Sí que és solució.' }
   ),
   q('al-06', 'eso',
     { es: 'Resuelve: 2(x + 3) = 14', en: 'Solve: 2(x + 3) = 14', ca: 'Resol: 2(x + 3) = 14' },
     { es: ['4', '5', '6', '7'], en: ['4', '5', '6', '7'], ca: ['4', '5', '6', '7'] },
-    1, '🔢',
-    { es: 'Distribuye: 2x + 6 = 14 → 2x = 8 → x = 4... espera: x = 4. ¡Correcto, la opción es x = 4!', en: 'Distribute: 2x + 6 = 14 → 2x = 8 → x = 4.', ca: 'Distribueix: 2x + 6 = 14 → 2x = 8 → x = 4.' }
+    0, '🔢',
+    { es: 'Distribuye el 2: 2x + 6 = 14 → 2x = 8 → x = 4. Comprobación: 2(4 + 3) = 14.', en: 'Distribute the 2: 2x + 6 = 14 → 2x = 8 → x = 4. Check: 2(4 + 3) = 14.', ca: 'Distribueix el 2: 2x + 6 = 14 → 2x = 8 → x = 4. Comprovació: 2(4 + 3) = 14.' }
   ),
   q('al-07', 'eso',
     { es: 'Resuelve: x² = 25', en: 'Solve: x² = 25', ca: 'Resol: x² = 25' },

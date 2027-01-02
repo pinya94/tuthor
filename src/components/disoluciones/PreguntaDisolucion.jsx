@@ -43,7 +43,7 @@ function Dibujo({ r, revelado, l, tr }) {
       const arriba = r.despeje === 'm' ? (revelado ? `${num(r.g, l)} g` : '? g') : `${num(r.g, l)} g`
       const abajo = r.despeje === 'V' ? (revelado ? mL(r.mL) : '? mL') : mL(r.mL)
       return (
-        <svg viewBox="0 0 180 170" className="w-full max-w-[220px] mx-auto h-auto" role="img" aria-label="Vaso">
+        <svg viewBox="0 0 180 170" className="w-full max-w-[220px] mx-auto h-auto" role="img" aria-label={tr({ es: 'Vaso', en: 'Beaker', ca: 'Vas' })}>
           <Vaso x={54} mL={r.mL} max={Math.max(r.mL, 500) * 1.15} c={r.c} revelado={revelado} arriba={arriba} abajo={abajo} oculto={r.despeje === 'm' && !revelado} />
         </svg>
       )
@@ -52,7 +52,7 @@ function Dibujo({ r, revelado, l, tr }) {
       const max = Math.max(...r.vasos.map(v => v.mL)) * 1.1
       const cMax = Math.max(...r.vasos.map(v => v.c))
       return (
-        <svg viewBox="0 0 270 170" className="w-full h-auto" role="img" aria-label="Tres vasos">
+        <svg viewBox="0 0 270 170" className="w-full h-auto" role="img" aria-label={tr({ es: 'Tres vasos', en: 'Three beakers', ca: 'Tres vasos' })}>
           {r.vasos.map((v, i) => (
             <g key={i}>
               <Vaso x={8 + i * 88} mL={v.mL} max={max} c={v.c} tono={0.1 + 0.9 * (v.c / cMax)} revelado={revelado} arriba={`${num(v.g, l)} g`} abajo={mL(v.mL)} />
@@ -66,7 +66,7 @@ function Dibujo({ r, revelado, l, tr }) {
       const S = SOLUBLES[r.soluble]
       return (
         <div className="flex items-center gap-3">
-          <svg viewBox="0 0 180 170" className="w-40 shrink-0 h-auto" role="img" aria-label="Vaso">
+          <svg viewBox="0 0 180 170" className="w-40 shrink-0 h-auto" role="img" aria-label={tr({ es: 'Vaso', en: 'Beaker', ca: 'Vas' })}>
             <Vaso x={54} mL={r.agua} max={300} c={60} revelado={revelado} arriba={`+ ${num(r.echas, l)} g`} abajo={`${r.agua} g ${tr({ es: 'agua', en: 'water', ca: 'aigua' })}`} poso={revelado ? r.bueno : 0} />
           </svg>
           <p className="text-white/70 text-sm leading-snug">
@@ -78,7 +78,7 @@ function Dibujo({ r, revelado, l, tr }) {
     }
     case 'diluir':
       return (
-        <svg viewBox="0 0 270 170" className="w-full h-auto" role="img" aria-label="Dilución">
+        <svg viewBox="0 0 270 170" className="w-full h-auto" role="img" aria-label={tr({ es: 'Dilución', en: 'Dilution', ca: 'Dilució' })}>
           <Vaso x={14} mL={r.v1} max={r.v2 * 1.1} c={r.c1} revelado arriba={`${r.c1} g/L`} abajo={mL(r.v1)} />
           <text x={135} y={86} textAnchor="middle" fontSize="13" fontWeight="800" fill="#93C5FD">+ {tr({ es: 'agua', en: 'water', ca: 'aigua' })} →</text>
           <Vaso x={184} mL={r.v2} max={r.v2 * 1.1} c={r.bueno} revelado={revelado} arriba={revelado ? `${num(r.bueno, l)} g/L` : '? g/L'} abajo={mL(r.v2)} oculto={!revelado} />
@@ -87,7 +87,7 @@ function Dibujo({ r, revelado, l, tr }) {
     case 'molaridad': {
       const S = SOLUTOS_MOL[r.soluto]
       return (
-        <svg viewBox="0 0 180 170" className="w-full max-w-[220px] mx-auto h-auto" role="img" aria-label="Vaso">
+        <svg viewBox="0 0 180 170" className="w-full max-w-[220px] mx-auto h-auto" role="img" aria-label={tr({ es: 'Vaso', en: 'Beaker', ca: 'Vas' })}>
           <Vaso x={54} mL={r.mL} max={2300} c={60} revelado={revelado} arriba={`${num(r.g, l)} g ${S.f}`} abajo={mL(r.mL)} />
         </svg>
       )

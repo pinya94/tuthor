@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { ordenMasJugados, diasHasta } from '../masJugados'
 import { juegosDelCatalogo } from '../../components/CatalogoJuegos'
 
@@ -24,5 +24,15 @@ describe('«Los más jugados» con datos reales', () => {
     expect(lista.slice(0, 2)).toEqual(['clave-dicotomica', 'fuerza-neta'])
     // Sin datos, un escape room ya no va delante por ser escape room
     expect(juegosDelCatalogo('es')[0].escape).toBeFalsy()
+  })
+
+  it('el de Navidad compite en sus fechas y el resto del año va el último', () => {
+    vi.useFakeTimers()
+    const lugar = dia => {
+      vi.setSystemTime(new Date(`${dia}T12:00:00`))
+      return juegosDelCatalogo('es', ['taller-congelado', 'fuerza-neta']).findIndex(g => g.slug === 'taller-congelado')
+    }
+    expect([lugar('2026-12-20'), lugar('2027-01-06'), lugar('2027-01-07')]).toEqual([0, 0, juegosDelCatalogo('es').length - 1])
+    vi.useRealTimers()
   })
 })

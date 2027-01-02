@@ -75,7 +75,7 @@ function Calle({ maquina, onAccion, resaltar, guia, disabled }) {
         const top = suelo - alto - (p.tejado === 'pointed' ? 24 : 7)
         return (
           <g key={p.id} onClick={() => !disabled && onAccion?.({ id: p.id, act: 'tap' })} role="button"
-            aria-label={`${p.color} building, ${p.pisos} floor, ${p.ventanas} windows, ${p.tejado} roof`} className={disabled ? '' : 'cursor-pointer'}>
+            aria-label={`${p.color} building, ${p.pisos} floor${p.pisos > 1 ? 's' : ''}, ${p.ventanas} window${p.ventanas > 1 ? 's' : ''}, ${p.tejado} roof`} className={disabled ? '' : 'cursor-pointer'}>
             <rect x={x - 5} y={top - 3} width={BW + 10} height={suelo - top + 5} fill="transparent" />
             <Edificio p={p} />
             <Marco x={x - 6} y={top - 5} w={BW + 12} h={suelo - top + 8} r={resaltar[p.id]} guia={guia === p.id} />

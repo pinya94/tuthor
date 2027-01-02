@@ -7,6 +7,7 @@
 // La usan el juego y el examen.
 import { useRef, useState } from 'react'
 import { useLang } from '../../context/LangContext'
+import { BOTON } from '../../lib/nombresBoton'
 import { enSuPotencia,
   enunciado, explicacion, OBJETOS, REGLA, sup, cientifica, decimal, deClave, clave, conExponente, metaComa, reglaBien,
 } from '../../lib/escalaUniverso'
@@ -150,9 +151,9 @@ function Exponente({ r, revelado, elegida, onResponder, tr, l }) {
         <>
           {operar && <Teclado setValor={setMant} teclas={['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', sep, '⌫']} />}
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-center mb-3">
-            <button className={tecla} onClick={() => setN(x => x - 1)}>−</button>
+            <button aria-label={tr(BOTON.menos)} className={tecla} onClick={() => setN(x => x - 1)}>−</button>
             <span className="text-white/60 text-sm font-bold px-2">{tr({ es: 'exponente', en: 'exponent', ca: 'exponent' })}</span>
-            <button className={tecla} onClick={() => setN(x => x + 1)}>+</button>
+            <button aria-label={tr(BOTON.mas)} className={tecla} onClick={() => setN(x => x + 1)}>+</button>
           </div>
           <button className={boton} disabled={operar && !mant} onClick={() => onResponder(respuesta)}>{tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}</button>
         </>

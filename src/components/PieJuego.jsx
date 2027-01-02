@@ -7,18 +7,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
-import { GAMES, VARIANTES, disponibleEn } from '../lib/games'
+import { GAMES, VARIANTES, disponibleEn, gameLabel } from '../lib/games'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
+import BreadcrumbSchema from './BreadcrumbSchema'
 import EnviarClase from './EnviarClase'
 import { RETOS_EXAMENES, examenDeReto } from '../data/retosExamenes'
 import AvisoDirecto from './reto/AvisoDirecto'
 import { examRoute } from '../lib/exams'
 import { porCurso } from '../lib/siguienteJuego'
+import { GAMES as CATALOGO } from '../data/constants'
+
+const idDe = slug => Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug)
 
 // Otros juegos de la misma materia (uno por ruta, con dibujo y en este idioma),
 // los de su mismo curso primero.
 export function similares(slug, lang) {
-  const actual = Object.values(GAMES).find(g => slugDeRuta(g.route) === slug)
+  const actual = GAMES[idDe(slug)]
   if (!actual) return []
   const vistos = new Set([slug])
   const out = []
@@ -34,9 +38,21 @@ export function similares(slug, lang) {
 // El examen de este juego, si se puede jugar en directo con amigos (su
 // portada abre «Juega con tus amigos» con ?amigos=1)
 function rutaConAmigos(slug) {
-  const id = Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug)
+  const id = idDe(slug)
   const examen = id && RETOS_EXAMENES.find(e => e === `${id}-test`)
   return examen ? examRoute(examen) : null
+}
+
+// Para el buscador: Juegos › Fuerza Neta (y la variante, si la página es de una)
+function migas(slug, pathname, lang) {
+  const ficha = CATALOGO.find(g => slugDeRuta(g.path) === slug)
+  if (!ficha) return null
+  const variante = Object.keys(VARIANTES).find(v => pathname.endsWith(`/juegos/${v}`))
+  return [
+    { name: { en: 'Games', ca: 'Jocs' }[lang] ?? 'Juegos', path: '/juegos' },
+    { name: { en: ficha.titleEn, ca: ficha.titleCa }[lang] ?? ficha.title, path: ficha.path },
+    ...(variante ? [{ name: gameLabel(variante, lang), path: `/juegos/${variante}` }] : []),
+  ]
 }
 
 function Plegable({ icono, titulo, abierto, onToggle, children }) {
@@ -60,7 +76,8 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
   const slug = slugProp ?? slugDeRuta(pathname)
   const juegos = useMemo(() => similares(slug, lang), [slug, lang])
   const conAmigos = useMemo(() => rutaConAmigos(slug), [slug])
-  const examenReto = useMemo(() => examenDeReto(Object.keys(GAMES).find(k => slugDeRuta(GAMES[k].route) === slug) ?? slug), [slug])
+  const examenReto = useMemo(() => examenDeReto(idDe(slug) ?? slug), [slug])
+  const pasos = useMemo(() => migas(slug, pathname, lang), [slug, pathname, lang])
   const [verSimilares, setVerSimilares] = useState(false)
 
   // Partida empezada: la pantalla de inicio o la final se va sin cambiar de
@@ -86,6 +103,7 @@ export default function PieJuego({ slug: slugProp, className = 'mt-12' }) {
 
   return (
     <div className={`${className} border-t border-white/[0.06] pt-4`}>
+      {pasos && <BreadcrumbSchema lang={lang} items={pasos} />}
       <AvisoDirecto examen={examenReto} className="mb-3" />
       <EnviarClase className="mb-1.5" />
       <div className="flex flex-wrap justify-center gap-x-6">

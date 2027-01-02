@@ -95,7 +95,7 @@ export const PREGUNTAS = [
     T('Con n = 1, (−1)² = 1; con n = 2, (−1)³ = −1… (−1)ⁿ empieza por −1, así que da la sucesión con los signos al revés.', 'With n = 1, (−1)² = 1; with n = 2, (−1)³ = −1… (−1)ⁿ starts at −1, so it gives the sequence with the signs flipped.', 'Amb n = 1, (−1)² = 1; amb n = 2, (−1)³ = −1… (−1)ⁿ comença per −1, així que dona la successió amb els signes al revés.')),
   q('su-19', 'bachillerato', '🎯',
     T('¿A qué tiende aₙ = 1/n cuando n se hace muy grande?', 'What does aₙ = 1/n tend to as n gets very large?', 'A què tendeix aₙ = 1/n quan n es fa molt gran?'),
-    N('0', '1', '∞', 'No tiene límite'),
+    O(['0', '1', '∞', 'No tiene límite'], ['0', '1', '∞', 'It has no limit'], ['0', '1', '∞', 'No té límit']),
     T('1/10 = 0,1; 1/1000 = 0,001… cada vez más cerca de 0 sin llegar nunca: el límite es 0.', '1/10 = 0.1; 1/1000 = 0.001… ever closer to 0 without reaching it: the limit is 0.', '1/10 = 0,1; 1/1000 = 0,001… cada vegada més a prop de 0 sense arribar-hi mai: el límit és 0.')),
   q('su-20', 'bachillerato', '🎯',
     T('¿Cuál es el límite de aₙ = (2n + 1) / n?', 'What is the limit of aₙ = (2n + 1) / n?', 'Quin és el límit de aₙ = (2n + 1) / n?'),

@@ -25,13 +25,13 @@ const C = {
   how:    { es: 'Cómo funciona', en: 'How it works', ca: 'Com funciona' },
   p1:     { es: 'Cada peso hace fuerza = peso × distancia al eje (su momento).', en: 'Each weight exerts force = weight × distance to the pivot (its moment).', ca: 'Cada pes fa força = pes × distància a l’eix (el seu moment).' },
   p2:     { es: 'La balanza se equilibra cuando los momentos de los dos lados son iguales.', en: 'The scale balances when the moments on both sides are equal.', ca: 'La balança s’equilibra quan els moments dels dos costats són iguals.' },
-  p3:     { es: 'Coloca tu peso en la muesca correcta: momento izquierdo ÷ tu peso.', en: 'Place your weight on the right notch: left moment ÷ your weight.', ca: 'Col·loca el teu pes a la osca correcta: moment esquerre ÷ el teu pes.' },
+  p3:     { es: 'Coloca tu peso en la muesca correcta: momento izquierdo ÷ tu peso.', en: 'Place your weight on the right notch: left moment ÷ your weight.', ca: 'Col·loca el teu pes a l’osca correcta: moment esquerre ÷ el teu pes.' },
   time:   { es: 'Tiempo', en: 'Time', ca: 'Temps' },
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
   ptsVal: { es: 'Acierto +10 (más con racha) · Fallo −10', en: 'Right +10 (more on a streak) · Wrong −10', ca: 'Encert +10 (més amb ratxa) · Error −10' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
   place:  { es: 'Coloca tu peso de', en: 'Place your', ca: 'Col·loca el teu pes de' },
-  placeEnd:{ es: 'en la muesca que equilibre', en: 'weight on the notch that balances', ca: 'a la osca que equilibri' },
+  placeEnd:{ es: 'en la muesca que equilibre', en: 'weight on the notch that balances', ca: 'a l’osca que equilibri' },
   kg:     { es: 'kg', en: 'kg', ca: 'kg' },
   balanced:{ es: '¡Equilibrada!', en: 'Balanced!', ca: 'Equilibrada!' },
   tips:   { es: 'Se inclina', en: 'It tips', ca: 'S’inclina' },
@@ -39,7 +39,6 @@ const C = {
   right:  { es: 'Derecha', en: 'Right', ca: 'Dreta' },
   wasNotch:{ es: 'La muesca correcta era la', en: 'The correct notch was', ca: 'La osca correcta era la' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'aciertos', en: 'correct', ca: 'encerts' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -191,7 +190,7 @@ export default function Balanza() {
       ? `He equilibrat ${correct} balances a Balança ⚖️ — pots superar-me? https://tuthor.es/juegos/balanza`
       : `He equilibrado ${correct} balanzas en Balanza ⚖️ — ¿puedes superarme? https://tuthor.es/juegos/balanza`
     return (
-      <GameEndScreen game="balanza" emoji="⚖️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza" emoji="⚖️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

@@ -216,7 +216,7 @@ export default function CajaSorpresa({ uid, actividad, vista = false, espera = f
                   <p className="font-black text-base mt-3 mb-2">{tr({ es: 'Crea tu cuenta gratis y es tuyo', en: 'Create your free account and it’s yours', ca: 'Crea el teu compte gratis i és teu' })}</p>
                   {fallo
                     ? <button type="button" onClick={alEntrar} className="w-full bg-amber-400 text-black font-black rounded-xl py-3">{tr({ es: 'Guardar mi premio', en: 'Save my prize', ca: 'Desar el meu premi' })}</button>
-                    : <EntrarConGoogle compacto onEntrar={alEntrar} />}
+                    : <EntrarConGoogle sitio="caja" compacto onEntrar={alEntrar} />}
                   <button type="button" onClick={onClose} className="mt-1 py-2 px-4 text-white/60 hover:text-white text-sm font-bold">{tr({ es: 'Ahora no', en: 'Not now', ca: 'Ara no' })}</button>
                 </>
               )}

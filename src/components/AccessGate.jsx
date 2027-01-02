@@ -203,7 +203,7 @@ export default function AccessGate({ children }) {
       <>
         <LockedMeta pathname={pathname} lang={lang} />
         <Locked onLogin={() => setShowAuth(true)} user={effectiveUser} />
-        {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+        {showAuth && <AuthModal sitio="acceso" onClose={() => setShowAuth(false)} />}
       </>
     )
   }
@@ -242,7 +242,7 @@ export default function AccessGate({ children }) {
       <>
         <LockedMeta pathname={pathname} lang={lang} />
         <Locked onLogin={() => setShowAuth(true)} user={effectiveUser} />
-        {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+        {showAuth && <AuthModal sitio="acceso" onClose={() => setShowAuth(false)} />}
       </>
     )
   }

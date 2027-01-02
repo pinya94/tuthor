@@ -21,7 +21,11 @@ const PREGUNTAS = [
     { es:['En el estómago','En el intestino delgado','En el intestino grueso','En el hígado'], en:['In the stomach','In the small intestine','In the large intestine','In the liver'], ca:['A l\'estómac','A l\'intestí prim','A l\'intestí gros','Al fetge'] },
     { es:'En el intestino delgado', en:'In the small intestine', ca:'A l\'intestí prim' },
     '🍽️',
-    { es:'El intestino delgado (6-7 m de largo) es donde se absorben los nutrientes gracias a las vellosidades intestinales, que aumentan la superficie de absorción. El hígado y el páncreas vierten enzimas digestivas en el intestino delgado.', en:'The small intestine (6-7 m long) is where nutrients are absorbed thanks to intestinal villi, which increase the absorption surface. The liver and pancreas pour digestive enzymes into the small intestine.', ca:'L\'intestí prim (6-7 m de llarg) és on s\'absorbeixen els nutrients gràcies a les vellositats intestinals, que augmenten la superfície d\'absorció. El fetge i el pàncrees aboquen enzims digestius a l\'intestí prim.' },
+    {
+      es: 'El intestino delgado (6-7 m de largo) es donde se absorben los nutrientes gracias a las vellosidades intestinales, que aumentan la superficie de absorción. Antes, el páncreas vierte en él enzimas digestivas y el hígado, la bilis, que ayuda a digerir las grasas.',
+      en: 'The small intestine (6-7 m long) is where nutrients are absorbed thanks to the intestinal villi, which increase the absorption surface. Before that, the pancreas pours digestive enzymes into it and the liver pours in bile, which helps digest fats.',
+      ca: 'L\'intestí prim (6-7 m de llarg) és on s\'absorbeixen els nutrients gràcies a les vellositats intestinals, que augmenten la superfície d\'absorció. Abans, el pàncrees hi aboca enzims digestius i el fetge, la bilis, que ajuda a digerir els greixos.',
+    },
   ),
   q('cd-03','eso',
     { es:'¿Cuál es la función principal del hígado en la digestión?', en:'What is the main function of the liver in digestion?', ca:'Quina és la funció principal del fetge en la digestió?' },

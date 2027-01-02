@@ -36,21 +36,21 @@ const PREGUNTAS = [
     {
       es: ['Actuar de inmediato: empezar la maniobra de desobstrucción', 'Darle un vaso de agua para que la trague', 'Esperar un poco a ver si se le pasa solo', 'Sentarlo y decirle que respire hondo'],
       en: ['Act immediately: start the choking maneuver', 'Give them a glass of water to swallow', 'Wait a bit to see if it passes on its own', 'Sit them down and tell them to breathe deeply'],
-      ca: ['Actuar de seguida: començar la maniobra de desobstrucció', 'Donar-li un got d\'aigua perquè s\'ho empassi', 'Esperar una mica a veure si se li passa sol', 'Asseure\'l i dir-li que respiri fons'],
+      ca: ['Actuar de seguida: començar la maniobra de desobstrucció', 'Donar-li un got d\'aigua perquè s\'ho empassi', 'Esperar una mica a veure si li passa sol', 'Asseure\'l i dir-li que respiri fons'],
     },
     { es: 'Actuar de inmediato: empezar la maniobra de desobstrucción', en: 'Act immediately: start the choking maneuver', ca: 'Actuar de seguida: començar la maniobra de desobstrucció' },
     '🚨',
     {
       es: 'Sin tos ni entrada de aire es una obstrucción total: hay que actuar ya. El agua puede desplazar el objeto y agravar la obstrucción; nunca se ofrece líquido durante un atragantamiento.',
       en: 'No cough and no air movement means total obstruction: act now. Water can shift the object and worsen the obstruction; never offer liquid during choking.',
-      ca: 'Sense tos ni entrada d\'aire és una obstrucció total: cal actuar ja. L\'aigua pot desplaçar l\'objecte i agreujar l\'obstrucció; mai s\'ofereix líquid durant un ennuegament.',
+      ca: 'Sense tos ni entrada d\'aire és una obstrucció total: cal actuar ja. L\'aigua pot desplaçar l\'objecte i agreujar l\'obstrucció; no s\'ofereix mai líquid durant un ennuegament.',
     }
   ),
   q('pa-03', 'atragantamiento',
     {
       es: 'Vas a intentar desbloquear la vía aérea con golpes en la espalda. ¿Cómo te colocas primero?',
       en: 'You\'re about to try clearing the airway with back blows. How do you position yourself first?',
-      ca: 'Vas a intentar desbloquejar la via aèria amb cops a l\'esquena. Com et col·loques primer?',
+      ca: 'Ara intentaràs desbloquejar la via aèria amb cops a l\'esquena. Com et col·loques primer?',
     },
     {
       es: ['A su lado, inclinando su tronco hacia delante', 'Detrás de él, sin inclinarlo, para no asustarlo', 'Delante de él, cara a cara', 'Tumbado en el suelo boca abajo'],
@@ -107,7 +107,7 @@ const PREGUNTAS = [
     {
       es: 'Vas a hacer la maniobra de Heimlich. ¿Cómo la haces?',
       en: 'You\'re about to do the Heimlich maneuver. How do you do it?',
-      ca: 'Vas a fer la maniobra de Heimlich. Com la fas?',
+      ca: 'Ara li has de fer la maniobra de Heimlich. Com la fas?',
     },
     {
       es: ['Rodeando su abdomen por detrás y haciendo hasta 5 compresiones hacia dentro y arriba', 'Apretando fuerte su pecho con ambas manos', 'Golpeando su estómago con el puño', 'Sacudiéndolo por los hombros'],
@@ -126,14 +126,14 @@ const PREGUNTAS = [
     {
       es: 'A mitad de las compresiones abdominales, pierde el conocimiento. ¿Qué haces?',
       en: 'Midway through the abdominal thrusts, they lose consciousness. What do you do?',
-      ca: 'A mig de les compressions abdominals, perd el coneixement. Què fas?',
+      ca: 'Enmig de les compressions abdominals, perd el coneixement. Què fas?',
     },
     {
-      es: ['Túmbale en el suelo, llama al 112 e inicia RCP', 'Sigue haciendo compresiones abdominales de pie', 'Espera a que reaccione antes de llamar', 'Siéntalo en una silla y dale aire'],
+      es: ['Túmbalo en el suelo, llama al 112 e inicia RCP', 'Sigue haciendo compresiones abdominales de pie', 'Espera a que reaccione antes de llamar', 'Siéntalo en una silla y dale aire'],
       en: ['Lay them on the ground, call emergency services and start CPR', 'Keep doing abdominal thrusts standing up', 'Wait for them to come round before calling', 'Sit them in a chair and fan them'],
       ca: ['Estira\'l a terra, truca al 112 i inicia la RCP', 'Segueix fent compressions abdominals dret', 'Espera que reaccioni abans de trucar', 'Asseu-lo en una cadira i fes-li aire'],
     },
-    { es: 'Túmbale en el suelo, llama al 112 e inicia RCP', en: 'Lay them on the ground, call emergency services and start CPR', ca: 'Estira\'l a terra, truca al 112 i inicia la RCP' },
+    { es: 'Túmbalo en el suelo, llama al 112 e inicia RCP', en: 'Lay them on the ground, call emergency services and start CPR', ca: 'Estira\'l a terra, truca al 112 i inicia la RCP' },
     '📞',
     {
       es: 'Ante la pérdida de conciencia, el protocolo es tumbar a la persona, avisar a emergencias e iniciar reanimación cardiopulmonar de inmediato, sin esperar ni seguir con compresiones de pie.',
@@ -188,7 +188,7 @@ const PREGUNTAS = [
     {
       es: ['Sí, siempre que lo VEAS y puedas cogerlo; a ciegas nunca', 'Sí, hay que barrer la boca con el dedo aunque no se vea nada', 'No, nunca se toca la boca', 'Solo si la persona está consciente'],
       en: ['Yes, as long as you can SEE it and grasp it; never blindly', 'Yes, you should sweep the mouth with a finger even if you see nothing', 'No, you never touch the mouth', 'Only if the person is conscious'],
-      ca: ['Sí, sempre que el VEGIS i el puguis agafar; a cegues mai', 'Sí, cal escombrar la boca amb el dit encara que no es vegi res', 'No, mai es toca la boca', 'Només si la persona està conscient'],
+      ca: ['Sí, sempre que el VEGIS i el puguis agafar; a cegues mai', 'Sí, cal escombrar la boca amb el dit encara que no es vegi res', 'No, la boca no es toca mai', 'Només si la persona està conscient'],
     },
     { es: 'Sí, siempre que lo VEAS y puedas cogerlo; a ciegas nunca', en: 'Yes, as long as you can SEE it and grasp it; never blindly', ca: 'Sí, sempre que el VEGIS i el puguis agafar; a cegues mai' },
     '🚫',

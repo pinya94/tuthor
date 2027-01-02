@@ -9,6 +9,8 @@
 // playa a 30 °C en Málaga. Las preguntas se construyen para que la respuesta
 // sea única entre las cuatro ciudades que se ofrecen.
 
+import { enIdioma } from './meteo'
+
 const entre = (rand, a, b) => a + Math.floor(rand() * (b - a + 1))
 const elige = (rand, xs) => xs[Math.floor(rand() * xs.length)]
 const baraja = (rand, xs) => [...xs].sort(() => rand() - 0.5)
@@ -180,4 +182,4 @@ export function genIsobaras(rand) {
 export const ANILLOS_B = [[996, 22], [1000, 42], [1004, 62], [1008, 82]]
 export const ANILLOS_A = [[1028, 26], [1024, 58], [1020, 92]]
 
-export const nombreCiudad = id => CIUDADES_MAPA.find(c => c.id === id)?.nombre ?? id
+export const nombreCiudad = (id, l) => enIdioma(CIUDADES_MAPA.find(c => c.id === id)?.nombre ?? id, l)

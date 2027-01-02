@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useLang } from '../context/LangContext'
+import Explicacion from '../components/Explicacion'
 import MechanicExam from '../components/MechanicExam'
-import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto } from '../lib/romanos'
+import { nuevoNumero, simbolosDe, aRomano, valorRomano, esCorrecto, explicacion } from '../lib/romanos'
+import { BOTON } from '../lib/nombresBoton'
 
 const LEVELS = [
   { key: 'facil', emoji: '💚', difficulty: 'facil',
@@ -26,13 +28,13 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
   return (
     <>
       <div className="text-center mb-2">
-        <p className="text-white/40 text-xs uppercase tracking-widest">{l === 'en' ? 'Write in Roman' : l === 'ca' ? 'Escriu en romà' : 'Escribe en romano'}</p>
+        <p className="text-white/40 text-xs uppercase tracking-widest">{tr({ es: 'Escribe en romano', en: 'Write in Roman', ca: 'Escriu en romà' })}</p>
         <p className="text-white font-black text-4xl tabular-nums">{round}</p>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-black/20 p-3 mb-3 flex items-center justify-between min-h-[58px]">
         <span className={`font-black text-2xl ${revelado ? (won ? 'text-green-400' : 'text-red-400') : 'text-white'}`} style={{ letterSpacing: '0.15em' }}>
-          {construido || <span className="text-white/25 text-base" style={{ letterSpacing: 'normal' }}>{l === 'en' ? 'tap the symbols…' : l === 'ca' ? 'toca els símbols…' : 'toca los símbolos…'}</span>}
+          {construido || <span className="text-white/25 text-base" style={{ letterSpacing: 'normal' }}>{tr({ es: 'toca los símbolos…', en: 'tap the symbols…', ca: 'toca els símbols…' })}</span>}
         </span>
         {construido && <span className="text-white/40 text-sm">= {valorRomano(construido)}</span>}
       </div>
@@ -43,6 +45,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
       {revelado && won && (
         <p className="text-center font-black mb-3 text-green-400">🎉 {tr({ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' })}</p>
       )}
+      {revelado && <Explicacion>{explicacion(round, l)}</Explicacion>}
 
       {!revelado && (
         <>
@@ -51,7 +54,7 @@ function RomanosPregunta({ round, phase, onAnswer, l }) {
               <button key={s} onClick={() => setConstruido(c => c + s)}
                 className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 text-white font-black text-xl hover:bg-white/20 active:scale-90 transition">{s}</button>
             ))}
-            <button onClick={() => setConstruido(c => c.slice(0, -1))} disabled={!construido}
+            <button aria-label={tr(BOTON.borrar)} onClick={() => setConstruido(c => c.slice(0, -1))} disabled={!construido}
               className="w-12 h-12 rounded-xl bg-white/5 border border-white/15 text-white/70 text-lg hover:bg-white/15 disabled:opacity-30 active:scale-90 transition">⌫</button>
           </div>
           <button onClick={() => onAnswer(construido)} disabled={!construido}

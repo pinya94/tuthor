@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, applyOp, isSolved } from '../lib/algebra'
+import { genRound, applyOp, isSolved, pasos } from '../lib/algebra'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import BalanzaAlgebraicaBoard from '../components/BalanzaAlgebraica'
 import SEOHead from '../components/SEOHead'
@@ -35,7 +36,6 @@ const C = {
   solved: { es: '¡Resuelta!', en: 'Solved!', ca: 'Resolta!' },
   failed: { es: 'Otra vez será', en: 'Next time', ca: 'Una altra vegada' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'ecuaciones', en: 'equations', ca: 'equacions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -102,7 +102,7 @@ function DifficultyScreen({ onSelect, l }) {
 }
 
 export default function BalanzaAlgebraica() {
-  const { lang } = useLang()
+  const { lang, tr } = useLang()
   const { user } = useAuth()
   const l = lang === 'en' ? 'en' : lang === 'ca' ? 'ca' : 'es'
 
@@ -201,7 +201,7 @@ export default function BalanzaAlgebraica() {
       ? `He resolt ${correct} equacions a Balança Algebraica ⚖️ — pots superar-me? https://tuthor.es/juegos/balanza-algebraica`
       : `He resuelto ${correct} ecuaciones en Balanza Algebraica ⚖️ — ¿puedes superarme? https://tuthor.es/juegos/balanza-algebraica`
     return (
-      <GameEndScreen game="balanza-algebraica" emoji="⚖️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza-algebraica" emoji="⚖️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}
@@ -235,6 +235,7 @@ export default function BalanzaAlgebraica() {
               {won ? `⚖️ ${T('solved', l)}` : T('failed', l)}
             </p>
           </div>
+          {ritmo.fase === 'fallo' && <Explicacion className="">{tr({ es: 'Paso a paso', en: 'Step by step', ca: 'Pas a pas' })}: {pasos(round).join(' → ')}</Explicacion>}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       ) : (

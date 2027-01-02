@@ -446,7 +446,7 @@ export const PERSONAJES_EDADMODERNA = [
     atributos: { epoca: 'edad_moderna', rol: 'político',    genero: 'mujer',  destino: 'sobrevivió',      pais: 'uk'      },
     pistaUnica: 'Reina de Inglaterra que derrotó a la Armada Invencible española en 1588 y nunca se casó.',
     pistaUnicaEn: 'Queen of England who defeated the Spanish Armada in 1588 and never married.',
-    pistaUnicaCa: 'Reina d\'Anglaterra que va derrotar l\'Armada Invencible espanyola el 1588 i mai es va casar.' },
+    pistaUnicaCa: 'Reina d\'Anglaterra que va derrotar l\'Armada Invencible espanyola el 1588 i no es va casar mai.' },
   { id: 'cervantes',       nombre: 'Miguel de Cervantes',     iniciales: 'MC', color: '#0e7490', categoria: 'edad-moderna',
     atributos: { epoca: 'edad_moderna', rol: 'artista',     genero: 'hombre', destino: 'sobrevivió',      pais: 'españa'  },
     pistaUnica: 'Escritor y soldado, autor de «Don Quijote de la Mancha», considerada la primera novela moderna.',

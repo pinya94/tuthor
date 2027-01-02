@@ -4,8 +4,9 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaHora, formatoDigital, enPalabras, esCorrecta } from '../lib/reloj'
+import { nuevaHora, formatoDigital, enPalabras, esCorrecta, explicacion } from '../lib/reloj'
 import RelojAnalogico from '../components/RelojAnalogico'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -153,7 +154,7 @@ export default function RelojHoras() {
       ? `He encertat ${correct} rellotges a Quina hora és? 🕐 — pots superar-me? https://tuthor.es/juegos/reloj-horas`
       : `He acertado ${correct} relojes en ¿Qué hora es? 🕐 — ¿puedes superarme? https://tuthor.es/juegos/reloj-horas`
     return (
-      <GameEndScreen game="reloj-horas" emoji="🕐" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="reloj-horas" emoji="🕐" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}
@@ -192,6 +193,7 @@ export default function RelojHoras() {
           ? <button onClick={confirmar} className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
           : <>
               {ritmo.fase === 'fallo' && <p className="text-center font-black text-lg text-red-400">❌ {tr({ es: 'Era', en: 'It was', ca: 'Era' }, l)} {formatoDigital(objetivo.hora, objetivo.minuto)}</p>}
+              {ritmo.fase === 'fallo' && <Explicacion>{explicacion(objetivo, l)}</Explicacion>}
               <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
             </>}
       </div>

@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { NUM_JUEGOS, NUM_EXAMENES, masDe } from '../cifras.js'
+import { cifrasTuthor } from '../descubre'
 import { GAMES as CATALOGO } from '../../data/constants.js'
 import { EXAMS } from '../exams.js'
 
@@ -36,6 +37,17 @@ describe('las cifras salen de los registros', () => {
   })
 })
 
+describe('lo que lee el visitante son las cifras de su idioma', () => {
+  it('en castellano, el total; en inglés y catalán, sin lo que es solo en castellano', () => {
+    const es = cifrasTuthor('es')
+    expect([es.juegos, es.examenes]).toEqual([NUM_JUEGOS, NUM_EXAMENES])
+    for (const l of ['en', 'ca']) {
+      expect(cifrasTuthor(l).juegos, l).toBeLessThan(es.juegos)
+      expect(cifrasTuthor(l).examenes, l).toBeLessThan(es.examenes)
+    }
+  })
+})
+
 describe('la landing no escribe cifras de catálogo a mano', () => {
   const landing = readFileSync(new URL('../../pages/Landing.jsx', import.meta.url), 'utf8')
 
@@ -50,13 +62,14 @@ describe('la landing no escribe cifras de catálogo a mano', () => {
   it('no hay "<número> juegos/exámenes/jocs/games/quizzes" literal en el copy', () => {
     // Se buscan números de dos o tres cifras pegados a la palabra: es la
     // forma que tenían los que se quedaron obsoletos. Las interpolaciones
-    // (`${NUM_JUEGOS} juegos`) no casan, que es justo lo que se quiere.
+    // (`${juegos} juegos`) no casan, que es justo lo que se quiere.
     const patron = /\b\d{2,3}\s+(juegos|jocs|games|exámenes|exàmens|quizzes|exams)\b/gi
     const encontrados = soloCodigo.match(patron) ?? []
     expect(
       encontrados,
       `Cifras escritas a mano en Landing.jsx: ${encontrados.join(', ')}. ` +
-      'Usa NUM_JUEGOS / NUM_EXAMENES de src/lib/cifras.js — los números a mano se quedan obsoletos y acaban mintiendo.',
+      'Usa cifrasTuthor(lang) de src/lib/descubre.js — los números a mano se quedan obsoletos y acaban mintiendo.',
     ).toEqual([])
+    expect(soloCodigo, 'NUM_JUEGOS y NUM_EXAMENES son el total en castellano: en inglés y catalán hay menos').not.toMatch(/NUM_(JUEGOS|EXAMENES)/)
   })
 })

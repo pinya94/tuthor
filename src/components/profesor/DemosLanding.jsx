@@ -12,6 +12,8 @@ import { useLang } from '../../context/LangContext'
 import { ArteJuego } from '../arte'
 import { juegosDelCatalogo } from '../CatalogoJuegos'
 import VideoRetos from '../VideoRetos'
+import { BOTON } from '../../lib/nombresBoton'
+import { porTemporada } from '../../lib/fechasClase'
 
 // La página /profesores también sale en inglés; las de herramienta, no
 const CLASE = { es: '3.º ESO A', en: 'Class 9A', ca: '3r ESO A' }
@@ -143,9 +145,9 @@ function DemoNotas() {
             <span key={c} className="text-center">
               <span className={i === 2 ? 'text-teal-300' : ''}>{c}</span>
               <span className="flex items-center justify-center gap-1 mt-1 normal-case">
-                <button type="button" onClick={() => cambia(i, -10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">−</button>
+                <button aria-label={tr(BOTON.menos)} type="button" onClick={() => cambia(i, -10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">−</button>
                 <span className="text-white tabular-nums">{pesos[i]}%</span>
-                <button type="button" onClick={() => cambia(i, 10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">+</button>
+                <button aria-label={tr(BOTON.mas)} type="button" onClick={() => cambia(i, 10)} className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 text-white leading-none">+</button>
               </span>
             </span>
           ))}
@@ -270,12 +272,12 @@ function DemoDeberes() {
 function DemoEscape() {
   const { tr, lang, localPath } = useLang()
   const salas = [
-    { to: '/juegos/taller-congelado', img: '/escape/navidad/portada.webp', titulo: tr({ es: 'El Taller Congelado', ca: 'El Taller Glaçat' }), sub: tr({ es: 'Navidad · Primaria, ESO y Experto · 20 o 40 min', ca: 'Nadal · Primària, ESO i Expert · 20 o 40 min' }) },
+    { to: '/juegos/taller-congelado', temporada: 'navidad', img: '/escape/navidad/portada.webp', titulo: tr({ es: 'El Taller Congelado', ca: 'El Taller Glaçat' }), sub: tr({ es: 'Navidad · Primaria, ESO y Experto · 20 o 40 min', ca: 'Nadal · Primària, ESO i Expert · 20 o 40 min' }) },
     { to: '/juegos/codice-robado', arte: 'codice-robado', titulo: 'El Códice Robado', sub: tr({ es: 'Historia de España · ESO · 45 min', ca: 'Història d’Espanya · ESO · 45 min (en castellà)' }), soloEs: true },
   ]
   return (
     <div className="grid sm:grid-cols-2 gap-4">
-      {salas.filter(s => !s.soloEs || lang === 'es').map(s => (
+      {porTemporada(salas.filter(s => !s.soloEs || lang === 'es')).map(s => (
         <Link key={s.to} to={localPath(s.to)} className="group block rounded-2xl overflow-hidden border border-white/10 hover:border-amber-300/60 bg-[#141b2e]">
           <div className="relative aspect-video bg-black/30 overflow-hidden">
             {s.img

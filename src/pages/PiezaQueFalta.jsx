@@ -47,7 +47,6 @@ const C = {
   piezas:  { es: 'piezas', en: 'pieces', ca: 'peces' },
   clear:   { es: 'Borrar', en: 'Clear', ca: 'Esborrar' },
   skip:    { es: 'Paso', en: 'Skip', ca: 'Passo' },
-  end:     { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:    { es: 'frases', en: 'sentences', ca: 'frases' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   back:    { es: '← Volver', en: '← Back', ca: '← Tornar' },
@@ -239,7 +238,7 @@ export default function PiezaQueFalta() {
     const secondary = []
     if (backPath) secondary.push({ label: T('back', l), onClick: () => navigate(localPath(backPath)) })
     return (
-      <GameEndScreen game="pieza-que-falta" emoji="🧩" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="pieza-que-falta" emoji="🧩" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }, { label: temaLbl, value: '', emoji: '📘' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={startGame}

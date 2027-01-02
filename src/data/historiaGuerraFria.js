@@ -128,7 +128,7 @@ export const PREGUNTAS = [
 
   q('gfr-15', 'eso',
     t("¿Qué líder soviético impulsó en los años 80 las reformas llamadas perestroika y glásnost?", "Which Soviet leader launched the reforms known as perestroika and glasnost in the 1980s?", "Quin líder soviètic va impulsar als anys 80 les reformes anomenades perestroika i glàsnost?"),
-    t(["Mijaíl Gorbachov", "Iósif Stalin", "Nikita Jruschov", "Vladímir Lenin"], ["Mikhail Gorbachev", "Joseph Stalin", "Nikita Khrushchev", "Vladimir Lenin"], ["Mikhaïl Gorbatxov", "Iósif Stalin", "Nikita Khrusxov", "Vladímir Lenin"]),
+    t(["Mijaíl Gorbachov", "Iósif Stalin", "Nikita Jruschov", "Vladímir Lenin"], ["Mikhail Gorbachev", "Joseph Stalin", "Nikita Khrushchev", "Vladimir Lenin"], ["Mikhaïl Gorbatxov", "Ióssif Stalin", "Nikita Khrusxov", "Vladímir Lenin"]),
     '🔓',
     t("Perestroika significa «reestructuración» de la economía y glásnost, «transparencia». Gorbachov quería reformar la URSS, pero las reformas aceleraron su fin.",
       "Perestroika means 'restructuring' of the economy and glasnost 'openness'. Gorbachev wanted to reform the USSR, but the reforms hastened its end.",

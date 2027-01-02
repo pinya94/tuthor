@@ -27,6 +27,8 @@
 // nacimientos y defunciones— y una pregunta sobre lo que sale de restarlas,
 // que no está dibujado en ninguna parte.
 
+import { miles, contrae } from './numeros'
+
 export function rng(min, max) { return min + Math.floor(Math.random() * (max - min + 1)) }
 export function pick(arr) { return arr[Math.floor(Math.random() * arr.length)] }
 export function shuffle(arr) {
@@ -201,7 +203,8 @@ const FORMAS_PARA = {
   maximo: ['pico', 'pico', 'pico', 'sube', 'baja'],
   minimo: ['valle', 'valle', 'valle', 'sube', 'baja'],
   variacion: ['sube', 'baja', 'pico', 'valle'],
-  'mayor-subida': ['sube', 'baja', 'pico', 'valle'],
+  // Nunca una que solo baja: «¿en qué tramo creció más?» no tendría respuesta.
+  'mayor-subida': ['sube', 'sube', 'pico', 'valle'],
   porcentaje: ['sube', 'baja'],
   cruce: ['sube', 'baja'],
   'serie-mayor': ['sube', 'baja'],
@@ -528,9 +531,7 @@ const conUnidad = (v, serie, lang) => `${v} ${tr3((v === 1 && serie.uno) || seri
 
 // Formatea un valor con su escala y unidad: 45 → "45.000 hab." o "23 °C".
 export function formatear(v, ctx, lang = 'es') {
-  const n = v * ctx.escala
-  const loc = lang === 'en' ? 'en-GB' : lang === 'ca' ? 'ca-ES' : 'es-ES'
-  return `${n.toLocaleString(loc)}${tr3(ctx.unidad, lang) ? ' ' + tr3(ctx.unidad, lang).trim() : ''}`
+  return `${miles(v * ctx.escala, lang)} ${tr3(ctx.unidad, lang).trim()}`.trim()
 }
 
 // Tres distractores distintos del correcto y entre sí. Se piden a una función
@@ -856,9 +857,7 @@ function preguntaDeGrupos(dif, lang) {
     contexto: duelo, etiquetas: duelo.etiquetas(n, lang), valores: a, segunda: b, tipo, familia: 'grupos',
     grafico: 'barras', ejeTruncado: false, etiquetarValores: true, leyenda: [nombreA, nombreB],
   }
-  const q = extra => tr3(T_GRUPOS[tipo], lang)
-    .replace('{que}', tr3(duelo.que, lang))
-    .replace('{quien}', extra?.quien ?? '')
+  const q = extra => conNombre(tr3(T_GRUPOS[tipo], lang).replace('{que}', tr3(duelo.que, lang)), extra?.quien ?? '', lang)
 
   if (tipo === 'mejor-media') {
     return { ...base, pregunta: q(), correcta: mediaA > mediaB ? nombreA : nombreB,
@@ -879,6 +878,11 @@ function preguntaDeGrupos(dif, lang) {
   return { ...base, pregunta: q({ quien: deA ? nombreA : nombreB }), correcta: con(media), bruto: media,
     marcar: [], opciones: shuffle([con(media), ...distractores(con(media), otros)]) }
 }
+
+// El nombre dentro de la frase: «The Wolves’ goal difference», «la diferència dels Llops».
+const conNombre = (txt, quien, lang) => lang === 'ca'
+  ? contrae(txt.replace('{quien}', quien.replace(/^(Els?|La|Les) /, a => a.toLowerCase())), 'ca')
+  : txt.replace("{quien}'s", quien + (quien.endsWith('s') ? '’' : '’s')).replace('{quien}', quien)
 
 // ── Familia "tabla": una clasificación con criterio de desempate ────────────
 // Idea del usuario, con una corrección importante: si el juego diera por
@@ -905,7 +909,7 @@ export const COMPETICIONES = {
     aFavor: { es: 'Goles a favor', en: 'Goals for', ca: 'Gols a favor' },
     enContra: { es: 'Goles en contra', en: 'Goals against', ca: 'Gols en contra' },
     diferencia: { es: 'diferencia de goles', en: 'goal difference', ca: 'diferència de gols' },
-    nombres: { es: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'] },
+    nombres: { es: ['Los Lobos', 'Las Águilas', 'El Puerto', 'La Cantera', 'Río Alto'], en: ['The Wolves', 'The Eagles', 'The Harbour', 'The Quarry', 'High River'], ca: ['Els Llops', 'Les Àligues', 'El Port', 'La Pedrera', 'Riu Alt'] },
   },
   torneo: {
     id: 'torneo', emoji: '🏫',
@@ -998,9 +1002,7 @@ function preguntaDeTabla(dif, lang) {
     formato: 'tabla', etiquetas: nombres, valores: filas.map(f => f.gf), segunda: filas.map(f => f.gc),
     leyenda: [tr3(comp.aFavor, lang), tr3(comp.enContra, lang)],
   }
-  const q = extra => tr3(T_TABLA[tipo], lang)
-    .replace('{diferencia}', tr3(comp.diferencia, lang))
-    .replace('{quien}', extra?.quien ?? '')
+  const q = extra => conNombre(tr3(T_TABLA[tipo], lang).replace('{diferencia}', tr3(comp.diferencia, lang)), extra?.quien ?? '', lang)
     .replace(' de Grup', ' del Grup')
 
   if (tipo === 'tabla-ganador') {
@@ -1069,7 +1071,7 @@ function preguntaDePar(dif, lang) {
     const i = rng(0, n - 1)
     // El cero no lleva signo: "+0 M€" se lee como un error de formato, no
     // como "ni ganó ni perdió".
-    const signo = d => (d === 0 ? '' : d > 0 ? '+' : '−') + formatearPar(Math.abs(d), par, lang)
+    const signo = d => (d === 0 ? '' : d > 0 ? '+' : '−') + formatear(Math.abs(d), par, lang)
     const correcta = signo(derivada[i])
     const otros = [derivada[i] + 5, derivada[i] - 5, -derivada[i], derivada[i] + 10, derivada[i] - 10, a[i]].map(signo)
     return { ...base, pregunta: q({ a: etiquetas[i] }), marcar: [i], correcta, bruto: derivada[i],
@@ -1101,11 +1103,6 @@ function preguntaDePar(dif, lang) {
     opciones: shuffle([tr3(RESP_DERIVADA.mejora, lang), tr3(RESP_DERIVADA.empeora, lang)]) }
 }
 
-// Los pares no usan la escala de CONTEXTOS, tienen la suya.
-export function formatearPar(v, par, lang = 'es') {
-  const loc = lang === 'en' ? 'en-GB' : lang === 'ca' ? 'ca-ES' : 'es-ES'
-  return `${(v * par.escala).toLocaleString(loc)} ${tr3(par.unidad, lang)}`.trim()
-}
 export function generarPregunta(dif, lang = 'es', ctxId = null) {
   if (dif.familias) {
     const familia = pick(dif.familias)
@@ -1146,14 +1143,16 @@ export function generarPregunta(dif, lang = 'es', ctxId = null) {
     : [tipoPedido, ...dif.tipos].filter(t => (segunda || (t !== 'cruce' && t !== 'serie-mayor'))
       && !(conPico && t === 'tendencia'))
 
-  // "¿Entre qué dos puntos subió más?" solo se puede preguntar si UNO sube
-  // más que todos los demás. El ruido puede hacer que dos tramos suban
+  // "¿En qué tramo creció más?" solo se puede preguntar si alguno crece y UNO
+  // crece más que todos los demás. El ruido puede hacer que dos tramos suban
   // exactamente lo mismo, y entonces hay dos respuestas buenas y solo una
   // cuenta. Cuando pasa, se pregunta otra cosa sobre estos mismos datos en
   // vez de rehacerlos: los datos están bien, la pregunta era la que no valía.
+  // (Hasta dic-2026 una de cada tres salía sobre una serie que solo bajaba.)
   const saltos = valores.slice(1).map((v, i) => v - valores[i])
-  const subidaAmbigua = saltos.filter(d => d === Math.max(...saltos)).length > 1
-  const elegibles = subidaAmbigua ? posibles.filter(t => t !== 'mayor-subida') : posibles
+  const mayorSalto = Math.max(...saltos)
+  const sinTramo = mayorSalto <= 0 || saltos.filter(d => d === mayorSalto).length > 1
+  const elegibles = sinTramo ? posibles.filter(t => t !== 'mayor-subida') : posibles
   const tipo = elegibles.includes(tipoPedido) ? tipoPedido
     : pick(elegibles.length > 0 ? elegibles : ['tendencia'])
   const q = t => tr3(T[tipo], lang).replace('{sujeto}', tr3(ctx.sujeto, lang)).replace('{a}', t?.a ?? '').replace('{b}', t?.b ?? '')
@@ -1253,6 +1252,72 @@ export function generarPregunta(dif, lang = 'es', ctxId = null) {
   const otros = [pct + 10, pct - 10, -pct, pct + 25].map(etiqueta)
   return { ...base, pregunta: q({ a: etiquetas[a], b: etiquetas[b] }), marcar: [a, b], correcta: etiqueta(pct), bruto: pct,
     opciones: shuffle([etiqueta(pct), ...distractores(etiqueta(pct), otros)]) }
+}
+
+// ── Por qué ──────────────────────────────────────────────────────────────────
+// Lo que se lee al fallar en el juego y al corregir en los exámenes: los números
+// del dibujo que llevan a la respuesta. Casi todo son cuentas, que se escriben
+// igual en los tres idiomas. Sin punto final: muchas unidades ya lo llevan.
+export function explicacion(r, lang = 'es') {
+  const { tipo, valores: a, segunda: b, etiquetas, filas } = r
+  const t = (es, en, ca) => tr3({ es, en, ca }, lang)
+  const signo = (d, escribe = String) => (d > 0 ? '+' : d < 0 ? '−' : '') + escribe(Math.abs(d))
+  const promedio = s => s.reduce((x, y) => x + y, 0) / s.length
+  const cuenta = s => `(${s.join(' + ')}) ÷ ${s.length} = ${r.correcta}`
+
+  if (r.familia === 'tabla') {
+    const resta = f => `${f.gf} − ${f.gc} = ${signo(f.dif)}`
+    if (tipo === 'tabla-diferencia') return resta(filas[r.marcarFila])
+    // Los dos que se disputan la respuesta, el bueno delante
+    return (tipo === 'tabla-ganador' ? filas.slice(0, 2) : [...filas]).sort((x, y) => y.dif - x.dif).slice(0, 2)
+      .map(f => `${f.nombre}: ${resta(f)}`).join(' · ')
+  }
+
+  if (r.familia === 'relacion') {
+    const n = v => miles(v * r.par.escala, lang)
+    const resta = i => `${etiquetas[i]}: ${n(a[i])} − ${n(b[i])} = ${signo(r.derivada[i], d => formatear(d, r.par, lang))}`
+    const buena = etiquetas.indexOf(r.correcta)
+    const cuales = {
+      'signo-año': [buena],
+      'derivada-valor': r.marcar,
+      'derivada-max': [buena, a.indexOf(Math.max(...a))], // y la barra más alta, que es la trampa
+      'cambio-signo': [buena - 1, buena],
+      'derivada-tendencia': [0, a.length - 1],
+    }[tipo]
+    return [...new Set(cuales)].map(resta).join(' · ')
+  }
+
+  if (r.familia === 'grupos') {
+    if (tipo === 'media-de-uno') return cuenta(promedio(a) === r.bruto ? a : b)
+    const de = s => (tipo === 'mejor-media'
+      ? `${promedio(s)} ${t('de media', 'on average', 'de mitjana')}`
+      : `${Math.max(...s)} − ${Math.min(...s)} = ${Math.max(...s) - Math.min(...s)}`)
+    return [a, b].map((s, i) => `${r.leyenda[i]}: ${de(s)}`).join(' · ')
+  }
+
+  if (r.familia === 'medida') {
+    const orden = [...a].sort((x, y) => x - y)
+    if (tipo === 'media') return cuenta(a)
+    if (tipo === 'mediana') return `${t('De menor a mayor', 'From lowest to highest', 'De més petit a més gran')}: ${orden.join(', ')}. ${t('El del medio es', 'The middle one is', 'El del mig és')} ${orden[(orden.length - 1) / 2]}`
+    const media = promedio(a)
+    return `${t('La media es', 'The mean is', 'La mitjana és')} ${media}. ${t('Por encima', 'Above it', 'Per sobre')}: ${new Intl.ListFormat(lang).format(orden.filter(v => v > media).map(String))}`
+  }
+
+  // Una sola serie: lo que vale cada punto que decide
+  const vale = i => formatear(a[i], r.contexto, lang)
+  const n = v => miles(v * r.contexto.escala, lang)
+  const [i, j] = r.marcar ?? [0, a.length - 1]
+  switch (tipo) {
+    case 'maximo': return `${t('El punto más alto es', 'The highest point is', 'El punt més alt és')} ${r.correcta}: ${vale(etiquetas.indexOf(r.correcta))}`
+    case 'minimo': return `${t('El punto más bajo es', 'The lowest point is', 'El punt més baix és')} ${r.correcta}: ${vale(etiquetas.indexOf(r.correcta))}`
+    case 'variacion': return `${n(a[j])} − ${n(a[i])} = ${r.correcta}`
+    case 'porcentaje': return `(${n(a[j])} − ${n(a[i])}) ÷ ${n(a[i])} ≈ ${r.correcta}`
+    case 'mayor-subida': {
+      const sube = Math.max(...a.slice(1).map((v, k) => v - a[k]))
+      return `${r.correcta}: ${signo(sube, d => formatear(d, r.contexto, lang))} · ${t('Ningún otro tramo sube tanto', 'No other stretch rises as much', 'Cap altre tram puja tant')}`
+    }
+    default: return `${etiquetas[i]}: ${vale(i)} · ${etiquetas[j]}: ${vale(j)}` // tendencia y comparar-puntos
+  }
 }
 
 // ── Los temas, para los exámenes ────────────────────────────────────────────

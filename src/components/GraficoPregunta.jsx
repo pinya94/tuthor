@@ -1,4 +1,5 @@
 import { useLang } from '../context/LangContext'
+import { explicacion } from '../lib/lecturaGraficos'
 import GraficoDatos from './GraficoDatos'
 import TablaDatos from './TablaDatos'
 
@@ -9,7 +10,7 @@ import TablaDatos from './TablaDatos'
 // nota al final). Comparten el componente para que una pregunta se vea igual
 // en los dos sitios: si el gráfico del examen fuera distinto del gráfico del
 // juego, practicar en uno no serviría para el otro.
-export default function GraficoPregunta({ round, phase, onAnswer, l }) {
+export default function GraficoPregunta({ round, phase, answer, onAnswer, l }) {
   const { tr } = useLang()
   const ctx = round.contexto
   const elegible = phase === 'choose'
@@ -55,19 +56,21 @@ export default function GraficoPregunta({ round, phase, onAnswer, l }) {
       <div className="grid grid-cols-2 gap-2">
         {round.opciones.map(op => {
           const esCorrecta = op === round.correcta
-          const estado = elegible ? 'idle' : esCorrecta ? 'bien' : 'apagada'
+          const estado = elegible ? 'idle' : esCorrecta ? 'bien' : op === answer ? 'mal' : 'apagada'
           return (
             <button key={op} type="button" onClick={() => onAnswer(op)} disabled={!elegible}
               className={`px-3 py-3 rounded-xl border text-[13px] font-bold transition-colors ${
                 estado === 'bien' ? 'border-green-500/60 bg-green-500/15 text-green-300'
-                  : estado === 'apagada' ? 'border-white/5 text-white/25'
-                    : 'border-white/10 bg-white/5 text-white hover:border-teal-500/40 hover:bg-white/10'
+                  : estado === 'mal' ? 'border-red-500/60 bg-red-500/15 text-red-300'
+                    : estado === 'apagada' ? 'border-white/5 text-white/25'
+                      : 'border-white/10 bg-white/5 text-white hover:border-teal-500/40 hover:bg-white/10'
               }`}>
               {op}
             </button>
           )
         })}
       </div>
+      {!elegible && <p className="text-white/80 text-sm leading-snug text-center mt-3">{explicacion(round, l)}</p>}
     </div>
   )
 }

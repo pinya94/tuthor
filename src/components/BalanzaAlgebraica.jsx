@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { sideTerms, isSolved, solvedValue, availableOps } from '../lib/algebra'
+import { sideTerms, isSolved, solvedValue, availableOps, num } from '../lib/algebra'
 
 // Balanza algebraica: la ecuación como una balanza SIEMPRE nivelada.
 //
@@ -63,6 +63,7 @@ function Side({ side }) {
 }
 
 const L10N = {
+  hecho:  { es: 'A los dos lados:', en: 'To both sides:', ca: 'Als dos costats:' },
   ask:    { es: '¿Qué operación haces?', en: 'Which operation do you apply?', ca: 'Quina operació fas?' },
   noHelp: { es: 'Sigue equilibrada, pero eso no despeja la x.', en: "Still balanced, but that doesn't isolate x.", ca: 'Segueix equilibrada, però això no aïlla la x.' },
 }
@@ -114,17 +115,18 @@ export default function BalanzaAlgebraica({ state, onOp, reveal, solution, histo
 
       {/* Solución */}
       {solved && (
-        <p className="text-center text-green-400 font-black text-2xl mb-1">x = {value}</p>
+        <p className="text-center text-green-400 font-black text-2xl mb-1">x = {num(value)}</p>
       )}
       {reveal && !solved && (
         <p className="text-center text-red-400 font-bold mb-1">
-          {{ es: 'La solución era', en: 'The solution was', ca: 'La solució era' }[l]} <span className="font-black">x = {solution}</span>
+          {{ es: 'La solución era', en: 'The solution was', ca: 'La solució era' }[l]} <span className="font-black">x = {num(solution)}</span>
         </p>
       )}
 
       {/* Historial de pasos */}
       {history.length > 0 && (
-        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          <span className="text-[11px] text-white/40">{L10N.hecho[l] ?? L10N.hecho.es}</span>
           {history.map((h, i) => (
             <span key={i} className="text-[11px] font-mono text-white/40 bg-white/5 border border-white/10 rounded px-1.5 py-0.5">{h}</span>
           ))}

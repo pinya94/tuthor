@@ -1,5 +1,6 @@
 import { memo } from 'react'
-import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
+import { ComposableMap, Geography, ZoomableGroup } from 'react-simple-maps'
+import Paises from './Paises'
 import { A3_TO_NUM } from '../data/isoNumerico'
 import { MUNDO } from '../lib/atlas'
 
@@ -47,7 +48,7 @@ function WorldMap({ highlight, highlightColor = '#EDAE49', baseColor = '#c8ced8'
         style={{ width: '100%', height: '100%' }}
       >
         <ZoomableGroup center={view?.center || [0, 20]} zoom={view?.zoom || 1} minZoom={view?.zoom || 1} maxZoom={view?.zoom || 1} filterZoomEvent={() => false} onMoveStart={() => {}} onMoveEnd={() => {}}>
-          <Geographies geography={MUNDO}>
+          <Paises mapa={MUNDO}>
             {({ geographies }) =>
               geographies.map(geo => {
                 const isHighlighted = numId ? geo.id === numId : false
@@ -67,7 +68,7 @@ function WorldMap({ highlight, highlightColor = '#EDAE49', baseColor = '#c8ced8'
                 )
               })
             }
-          </Geographies>
+          </Paises>
         </ZoomableGroup>
       </ComposableMap>
     </div>

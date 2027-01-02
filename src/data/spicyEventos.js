@@ -107,7 +107,7 @@ export const EVENTOS = [
       {
         id: 'no',
         texto: { es: 'Seguir ahorrando', en: 'Keep saving', ca: 'Seguir estalviant' },
-        aplicar: () => ({ nota: { es: 'La hucha sigue intacta. La consola de tu prima acabará en otras manos — a saber si funcionaba.', en: 'The piggy bank stays intact. Your cousin\'s console will end up in other hands — who knows if it worked.', ca: 'La guardiola segueix intacta. La consola de la teva cosina acabarà en altres mans — vés a saber si funcionava.' } }),
+        aplicar: () => ({ nota: { es: 'La hucha sigue intacta. La consola de tu prima acabará en otras manos — a saber si funcionaba.', en: 'The piggy bank stays intact. Your cousin\'s console will end up in other hands — who knows if it worked.', ca: 'La guardiola segueix intacta. La consola de la teva cosina acabarà en altres mans — ves a saber si funcionava.' } }),
       },
     ],
   },
@@ -269,7 +269,7 @@ export const EVENTOS = [
     texto: {
       es: 'Sale el videojuego del año: {hoy} de lanzamiento. Todos tus amigos ya lo tienen y juegan juntos cada tarde. Dicen que "seguro que baja pronto"… pero eso nunca se sabe.',
       en: 'The game of the year is out: {hoy} at launch. All your friends have it and play together every evening. They say "it\'ll surely drop soon"… but you never know that.',
-      ca: 'Surt el videojoc de l\'any: {hoy} de llançament. Tots els teus amics ja el tenen i juguen junts cada tarda. Diuen que "segur que baixa aviat"… però això mai se sap.',
+      ca: 'Surt el videojoc de l\'any: {hoy} de llançament. Tots els teus amics ja el tenen i juguen junts cada tarda. Diuen que "segur que baixa aviat"… però això no se sap mai.',
     },
     opciones: [
       {
@@ -461,7 +461,7 @@ export const EVENTOS = [
       return {
         es: `Llevas unos años trabajando y ves el techo: sin más formación, no pasarás de ahí. Con {precio} y un año de esfuerzo puedes hacer ${f.es}. Y hay más de un camino: subir en lo que ya haces, reciclarte hacia otro trabajo mejor, o formarte para montar algo tuyo el día de mañana. Nadie garantiza nada — pero cada puerta lleva a un sitio distinto.`,
         en: `You've worked a few years and you can see the ceiling: without more training, you won't get past it. With {precio} and a year of effort you can do ${f.en}. And there's more than one road: climb in what you already do, retrain for a better job, or train to run something of your own someday. Nobody guarantees anything — but each door leads somewhere different.`,
-        ca: `Portes uns anys treballant i veus el sostre: sense més formació, no passaràs d'aquí. Amb {precio} i un any d'esforç pots fer ${f.ca}. I hi ha més d'un camí: pujar en el que ja fas, reciclar-te cap a una altra feina millor, o formar-te per muntar alguna cosa teva el dia de demà. Ningú et garanteix res — però cada porta porta a un lloc diferent.`,
+        ca: `Fa uns anys que treballes i veus el sostre: sense més formació, no passaràs d'aquí. Amb {precio} i un any d'esforç pots fer ${f.ca}. I hi ha més d'un camí: pujar en el que ja fas, reciclar-te cap a una altra feina millor, o formar-te per muntar alguna cosa teva el dia de demà. Ningú et garanteix res — però cada porta porta a un lloc diferent.`,
       }
     },
     senales: ['iliquido'],
@@ -875,7 +875,7 @@ export const EVENTOS = [
         id: 'ok',
         texto: { es: 'Sonreír y guardarlo de recuerdo', en: 'Smile and keep it as a memento', ca: 'Somriure i guardar-lo de record' },
         aplicar: (p, ctx) => {
-          ctx.autopsia({ tipo: 'neutra', titulo: { es: 'El cromo de la infancia', en: 'The childhood card', ca: 'El cromo de la infància' }, senales: [], texto: { es: '7 de cada 10 objetos "de coleccionista" nunca se revalorizan. Comprar cosas esperando que suban de precio es especular, no ahorrar — está bien saberlo desde niño.', en: '7 in 10 "collector" items never gain value. Buying things hoping they\'ll appreciate is speculating, not saving — good to learn as a kid.', ca: '7 de cada 10 objectes "de col·leccionista" mai es revaloritzen. Comprar coses esperant que pugin de preu és especular, no estalviar — està bé saber-ho des de petit.' } })
+          ctx.autopsia({ tipo: 'neutra', titulo: { es: 'El cromo de la infancia', en: 'The childhood card', ca: 'El cromo de la infància' }, senales: [], texto: { es: '7 de cada 10 objetos "de coleccionista" nunca se revalorizan. Comprar cosas esperando que suban de precio es especular, no ahorrar — está bien saberlo desde niño.', en: '7 in 10 "collector" items never gain value. Buying things hoping they\'ll appreciate is speculating, not saving — good to learn as a kid.', ca: '7 de cada 10 objectes "de col·leccionista" no es revaloritzen mai. Comprar coses esperant que pugin de preu és especular, no estalviar — està bé saber-ho des de petit.' } })
           return { nota: { es: 'Nostalgia: gratis. Lección sobre especular: pagada hace años, a precio de niño.', en: 'Nostalgia: free. Lesson on speculation: paid years ago, at kid prices.', ca: 'Nostàlgia: gratis. Lliçó sobre especular: pagada fa anys, a preu de nen.' } }
         },
       },
@@ -912,7 +912,7 @@ export const EVENTOS = [
           if (ctx.rng() < 0.35) {
             ctx.bienestar(2)
             p.ingresos = Math.round(p.ingresos * 0.97)
-            return { nota: { es: 'Te pillaron: una videollamada con las olas de fondo. Bronca, marrón en tu expediente y adiós a la subida de este año. El viaje fue épico igualmente — tú decides si la cuenta sale.', en: 'You got caught: one video call with waves in the background. A telling-off, a mark on your record and no raise this year. The trip was epic anyway — you decide if the maths works.', ca: 'Et van enxampar: una videotrucada amb les onades de fons. Bronca, taca a l\'expedient i adéu a la pujada d\'enguany. El viatge va ser èpic igualment — tu decideixes si el compte surt.' } }
+            return { nota: { es: 'Te pillaron: una videollamada con las olas de fondo. Bronca, marrón en tu expediente y adiós a la subida de este año. El viaje fue épico igualmente — tú decides si la cuenta sale.', en: 'You got caught: one video call with waves in the background. A telling-off, a mark on your record and no raise this year. The trip was epic anyway — you decide if the maths works.', ca: 'Et van enxampar: una videotrucada amb les onades de fons. Bronca, taca a l\'expedient i adeu a la pujada d\'enguany. El viatge va ser èpic igualment — tu decideixes si el compte surt.' } }
           }
           ctx.bienestar(8)
           return { nota: { es: 'Colaste. Wifi de camping, reuniones desde la furgoneta y nadie notó nada. Esta vez. La estadística de los que lo repiten cada año es menos amable.', en: 'You got away with it. Campsite wifi, meetings from the van and nobody noticed. This time. The statistics for repeat offenders are less kind.', ca: 'Vas colar-ho. Wifi de càmping, reunions des de la furgoneta i ningú va notar res. Aquesta vegada. L\'estadística dels que ho repeteixen cada any és menys amable.' } }

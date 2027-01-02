@@ -3,7 +3,8 @@
 //   onFallo(texto, seg?) comprobación mal: el padre resta tiempo y lo avisa
 // La corrección nunca dice QUÉ está mal, solo cuánto (es un escape room).
 import { useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { PERGAMINO, BOTON } from './Comun'
 import {
   imgRey, ETAPAS_CRIPTA, OBJETOS_CRIPTA, CIUDADES, VIAJE, PALABRA_MAPA, PALABRAS, CARTA, REYES, SUCESOS,
@@ -97,12 +98,12 @@ export function Mapas({ onResuelta, onFallo }) {
       </div>
       <div className="w-full max-w-3xl mx-auto aspect-[5/4] rounded-2xl overflow-hidden bg-[#2c4a5e]">
         <ComposableMap projection="geoMercator" projectionConfig={{ center: [-3.6, 40.0], scale: 3100 }} width={800} height={640} style={{ width: '100%', height: '100%' }}>
-          <Geographies geography={MUNDO_DETALLE}>
+          <Paises mapa={MUNDO_DETALLE} recorta>
             {({ geographies }) => geographies.map(geo => (
               <Geography key={geo.rsmKey} geography={geo} fill={['724', '620'].includes(String(geo.id)) ? '#d8c08e' : '#a99a7a'} stroke="#7a6a4a" strokeWidth={0.8}
                 style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
             ))}
-          </Geographies>
+          </Paises>
           {CIUDADES.map(c => {
             const hecha = hechas.includes(c.id)
             return (

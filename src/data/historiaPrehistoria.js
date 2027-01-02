@@ -21,7 +21,7 @@ export const PREGUNTAS = [
 
   q('pr-03', 'primaria',
     { es: '¿Qué gran descubrimiento controlaron los humanos durante el Paleolítico?', en: 'What great discovery did humans control during the Palaeolithic?', ca: 'Quin gran descobriment van controlar els humans durant el Paleolític?' },
-    { es: ['El fuego', 'La electricidad', 'La rueda de vapor', 'El imán'], en: ['Fire', 'Electricity', 'The steam wheel', 'The magnet'], ca: ['El foc', 'L\'electricitat', 'La roda de vapor', 'L\'imant'] },
+    { es: ['El fuego', 'La electricidad', 'La máquina de vapor', 'El imán'], en: ['Fire', 'Electricity', 'The steam engine', 'The magnet'], ca: ['El foc', 'L\'electricitat', 'La màquina de vapor', 'L\'imant'] },
     { es: 'El fuego', en: 'Fire', ca: 'El foc' },
     '🔥',
     { es: 'El control del fuego fue uno de los grandes avances del Paleolítico: sirvió para calentarse, cocinar y ahuyentar a los animales peligrosos.', en: 'The control of fire was one of the great advances of the Palaeolithic: it was used for warmth, cooking and scaring off dangerous animals.', ca: 'El control del foc va ser un dels grans avenços del Paleolític: va servir per escalfar-se, cuinar i espantar els animals perillosos.' }),
@@ -85,7 +85,7 @@ export const PREGUNTAS = [
 
   q('pr-12', 'eso',
     { es: '¿Cómo se llama el importante yacimiento español donde se han encontrado restos humanos de más de 800.000 años?', en: 'What is the important Spanish site where human remains over 800,000 years old have been found called?', ca: 'Com es diu l\'important jaciment espanyol on s\'han trobat restes humanes de més de 800.000 anys?' },
-    { es: ['Atapuerca', 'Altamira', 'Numancia', 'Itálica'], en: ['Atapuerca', 'Altamira', 'Numantia', 'Italica'], ca: ['Atapuerca', 'Altamira', 'Numància', 'Itálica'] },
+    { es: ['Atapuerca', 'Altamira', 'Numancia', 'Itálica'], en: ['Atapuerca', 'Altamira', 'Numantia', 'Italica'], ca: ['Atapuerca', 'Altamira', 'Numància', 'Itàlica'] },
     { es: 'Atapuerca', en: 'Atapuerca', ca: 'Atapuerca' },
     '⛏️',
     { es: 'Atapuerca, en Burgos, es uno de los yacimientos arqueológicos más importantes del mundo, con restos humanos de más de 800.000 años de antigüedad.', en: 'Atapuerca, in Burgos, is one of the most important archaeological sites in the world, with human remains more than 800,000 years old.', ca: 'Atapuerca, a Burgos, és un dels jaciments arqueològics més importants del món, amb restes humanes de més de 800.000 anys d\'antiguitat.' }),

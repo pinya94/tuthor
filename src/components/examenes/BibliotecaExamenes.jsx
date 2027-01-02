@@ -7,6 +7,7 @@ import { useLang } from '../../context/LangContext'
 import { listarExamenes, duplicarExamen, borrarExamen } from '../../lib/examenesProfesor'
 import { puntosTotales, cursoSiguiente, esManual } from '../../lib/examenModelo'
 import AsignarExamen from './AsignarExamen'
+import { BOTON } from '../../lib/nombresBoton'
 
 export default function BibliotecaExamenes({ uid }) {
   const { tr, localPath } = useLang()
@@ -102,7 +103,7 @@ export default function BibliotecaExamenes({ uid }) {
                       ⏭ {tr({ es: 'Copiar al curso siguiente', en: 'Copy to next year', ca: 'Copiar al curs següent' })}
                     </button>
                     <button type="button" className={accion} disabled={ocupado === e.id} onClick={() => duplicar(e, false)}>⧉ {tr({ es: 'Duplicar', en: 'Duplicate', ca: 'Duplicar' })}</button>
-                    <button type="button" className={`${accion} hover:text-red-400`} disabled={ocupado === e.id} onClick={() => borrar(e)}>🗑</button>
+                    <button aria-label={tr(BOTON.borrar)} type="button" className={`${accion} hover:text-red-400`} disabled={ocupado === e.id} onClick={() => borrar(e)}>🗑</button>
                   </div>
                 </div>
               )

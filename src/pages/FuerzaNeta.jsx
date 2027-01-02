@@ -37,7 +37,6 @@ const C = {
   horiz:  { es: 'Horizontal', en: 'Horizontal', ca: 'Horitzontal' },
   vert:   { es: 'Vertical', en: 'Vertical', ca: 'Vertical' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'aciertos', en: 'correct', ca: 'encerts' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   scoreLbl1:{ es: 'punto', en: 'point', ca: 'punt' },
@@ -201,7 +200,7 @@ export default function FuerzaNeta() {
       ? `He encertat ${correct} a Força Neta 🧭 — pots superar-me? https://tuthor.es/juegos/fuerza-neta`
       : `He acertado ${correct} en Fuerza Neta 🧭 — ¿puedes superarme? https://tuthor.es/juegos/fuerza-neta`
     return (
-      <GameEndScreen game="fuerza-neta" emoji="🧭" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="fuerza-neta" emoji="🧭" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

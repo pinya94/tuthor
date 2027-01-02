@@ -5,7 +5,8 @@
 //   onFallo(texto)      comprobación mal: la página resta tiempo y lo avisa
 // La corrección dice cuánto falla, no qué (es un escape room).
 import { memo, useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { A3_TO_NUM } from '../../data/isoNumerico'
 import {
   SUSTANCIAS, ESTADOS, RANGO_CALDERA, KELVIN, enKelvin, calderaOk, tubosMal,
@@ -267,11 +268,11 @@ export function Copo({ nivel, d, tr, pistasUsadas, onResuelta, onFallo }) {
 // ── 5. La sala de mapas ─────────────────────────────────────────────────────
 const MapaMundo = memo(function MapaMundo() {
   return (
-    <Geographies geography={MUNDO}>
+    <Paises mapa={MUNDO}>
       {({ geographies }) => geographies.map(geo => (
         <Geography key={geo.rsmKey} geography={geo} fill="#1e3a5f" stroke="#0b1530" strokeWidth={0.5} style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
       ))}
-    </Geographies>
+    </Paises>
   )
 })
 export function Ruta({ nivel, d, lang, tr, onResuelta, onFallo }) {
@@ -353,7 +354,7 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
       </div>
       <div className="lg:col-start-2 lg:row-start-2 lg:row-span-2 rounded-2xl overflow-hidden bg-[#0b1530] border border-sky-300/20">
         <ComposableMap projection="geoMercator" projectionConfig={{ center: [12, 54], scale: 450 }} width={900} height={560} style={{ width: '100%', height: 'auto' }}>
-          <Geographies geography={MUNDO}>
+          <Paises mapa={MUNDO} recorta>
             {({ geographies }) => geographies.map(geo => {
               const iso = NUM_A3[geo.id]
               const marcado = d.isos.includes(iso)
@@ -364,7 +365,7 @@ export function Postales({ nivel, d, lang, tr, onResuelta, onFallo }) {
                   style={{ default: { outline: 'none', cursor: marcado ? 'pointer' : 'default' }, hover: { outline: 'none', fill: marcado ? (sel ? '#fbbf24' : '#94a3b8') : undefined, cursor: marcado ? 'pointer' : 'default' }, pressed: { outline: 'none' } }} />
               )
             })}
-          </Geographies>
+          </Paises>
           {nivel === 'primaria' && d.isos.map(iso => (
             <Marker key={iso} coordinates={CENTRO[iso]}>
               <text textAnchor="middle" fontSize={20} fontWeight={900} fill="#fff" stroke="#0b1530" strokeWidth={4} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{postal(iso).pais[l]}</text>

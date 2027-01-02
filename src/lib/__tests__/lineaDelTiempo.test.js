@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { EVENTOS_HISTORIA, getCorrectPos, sortEventos, eventosToPreguntas } from '../../data/historiaEvents'
+import { EVENTOS_HISTORIA, getCorrectPos, sortEventos, eventosToPreguntas, TAMBIEN_VALE } from '../../data/historiaEvents'
 
 const e = id => EVENTOS_HISTORIA.find(x => x.id === id)
 const acepta = (carta, linea) => [...Array(linea.length + 1).keys()].filter(i => getCorrectPos(carta, linea, i) === i)
@@ -42,6 +42,16 @@ describe('Pregunta del día sacada de la Historia', () => {
       const años = p.opciones.map(o => { const n = +o.replace(/[^\d]/g, ''); return /a\. C\./.test(o) ? -n : n })
       expect(años, p.id).toEqual([...años].sort((a, b) => a - b))
       expect(Math.max(...años), p.id).toBeLessThanOrEqual(new Date().getFullYear())
+    }
+  })
+  it('no da por malo un año en el que también estaba pasando', () => {
+    // La Peste Negra duró hasta 1353 y el Cisma de Occidente hasta 1417
+    for (const [id, [desde, hasta]] of Object.entries(TAMBIEN_VALE)) {
+      expect(e(id), id).toBeTruthy()
+      expect(e(id).año >= desde && e(id).año <= hasta, id).toBe(true)
+      const p = P.find(x => x.id === `auto_${id}`)
+      const malas = p.opciones.filter(o => o !== p.correcta).map(o => { const n = +o.replace(/[^\d]/g, ''); return /a\. C\./.test(o) ? -n : n })
+      expect(malas.filter(a => a >= desde && a <= hasta), id).toEqual([])
     }
   })
   it('la buena no cae siempre en el mismo sitio', () => {

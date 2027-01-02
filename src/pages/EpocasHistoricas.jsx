@@ -9,6 +9,7 @@ import { HudPartida, Vidas } from '../components/RitmoPartida'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
 import { miles } from '../lib/numeros'
+import { creditoEn } from '../lib/credito'
 import SEOHead from '../components/SEOHead'
 import { IconoIntro, ComoSeJuega } from '../components/IntroJuego'
 import { ArteJuego } from '../components/arte'
@@ -332,7 +333,7 @@ export default function EpocasHistoricas() {
             <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
               <img src={foto.src} alt="" className="w-full h-[210px] md:h-[380px] object-contain" />
             </div>
-            <p className="text-amber-200/90 text-xs text-center mt-2">{corregido ? <span className="text-white/35">📷 {foto.credito}</span> : t.avisoCorto}</p>
+            <p className="text-amber-200/90 text-xs text-center mt-2">{corregido ? <span className="text-white/35">📷 {creditoEn(foto.credito, lang)}</span> : t.avisoCorto}</p>
           </div>
 
           {corregido ? (

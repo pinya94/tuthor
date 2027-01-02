@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaPregunta, esCorrecta } from '../lib/tablas'
+import { nuevaPregunta, esCorrecta, explicacion } from '../lib/tablas'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -151,7 +152,7 @@ export default function TablasMultiplicar() {
       ? `He encertat ${correct} respostes de les taules ✖️ — pots superar-me? https://tuthor.es/juegos/tablas-multiplicar`
       : `He acertado ${correct} respuestas de las tablas ✖️ — ¿puedes superarme? https://tuthor.es/juegos/tablas-multiplicar`
     return (
-      <GameEndScreen game="tablas-multiplicar" emoji="✖️" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="tablas-multiplicar" emoji="✖️" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}
@@ -194,7 +195,7 @@ export default function TablasMultiplicar() {
       </div>
 
       <div className="w-full max-w-[420px]">
-        {ritmo.fase === 'fallo' && <p className="text-center font-black text-xl text-red-400">❌ {preg.texto} = {preg.resultado}</p>}
+        {ritmo.fase === 'fallo' && <Explicacion>{explicacion(preg, l)}</Explicacion>}
         <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
       </div>
     </div>

@@ -2,14 +2,16 @@
 // hay que decir ANTES de guardar los datos de nadie. Lo usan AuthModal y la caja
 // sorpresa. Es el único sitio desde el que se crea una cuenta: el aviso legal
 // vive aquí para que no se pueda quedar fuera.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
-import { errorGoogle, TEXTO_ERROR } from '../lib/authErrors'
+import { alVolver } from '../lib/alVolver'
+import { codigoError, errorGoogle, TEXTO_CERRADA, TEXTO_ERROR } from '../lib/authErrors'
 import { esNavegadorDeApp } from '../lib/navegadorApp'
 import { auth } from '../lib/firebase'
 import { setNovedades } from '../lib/novedades'
 import { trackEvent } from '../lib/analytics'
+import { apuntarSitio } from '../lib/pruebaRegistro'
 
 const EnlaceApp = ({ tr }) => {
   const [copiado, setCopiado] = useState(false)
@@ -24,32 +26,50 @@ const EnlaceApp = ({ tr }) => {
   )
 }
 
+// sitio: desde dónde se llega (SITIOS de lib/pruebaRegistro.js), para saber en
+// /admin por dónde se registra la gente y en qué paso se queda.
 // onEntrar({ nueva }): tras entrar de verdad; nueva = cuenta recién creada. Si
 // devuelve una promesa, el botón sigue ocupado hasta que acabe.
 // novedadesInicial: la casilla sale marcada solo si la persona ya lo ha pedido
 // (botón «Crea tu cuenta y te avisamos»); si no, desmarcada, como exige el
 // consentimiento (RGPD: nada premarcado).
-export default function EntrarConGoogle({ onEntrar, novedadesInicial = false, compacto = false }) {
+export default function EntrarConGoogle({ sitio, onEntrar, novedadesInicial = false, compacto = false }) {
   const { loginWithGoogle } = useAuth()
   const { tr = o => o.es, lang = 'es' } = useLang() // puede montarse fuera del LangProvider
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState(null)
+  const [cerrada, setCerrada] = useState(false) // ha vuelto de Google sin entrar
   const [novedades, setCasilla] = useState(!!novedadesInicial)
   const [enApp] = useState(() => esNavegadorDeApp())
+  const intento = useRef(0) // al repetir, lo que diga el intento anterior ya no cuenta
+
+  useEffect(() => { apuntarSitio(sitio, 'abre') }, [sitio])
 
   async function entrar() {
-    setOcupado(true); setError(null)
+    const este = ++intento.current
+    setOcupado(true); setError(null); setCerrada(false)
     trackEvent('registro_google', { desde: window.location.pathname })
+    apuntarSitio(sitio, 'google')
+    const vuelve = () => { apuntarSitio(sitio, 'cierra'); setCerrada(true); setOcupado(false) }
+    const deja = alVolver(vuelve)
     try {
       const r = await loginWithGoogle()
+      deja(); setCerrada(false); setOcupado(true)
+      apuntarSitio(sitio, r?.nueva ? 'nueva' : 'vuelve')
       // Solo apunta si la casilla está marcada; desmarcada no da de baja a nadie
       if (novedades && auth.currentUser && !auth.currentUser.isAnonymous) await setNovedades(auth.currentUser.uid, true).catch(() => {})
       await onEntrar?.({ nueva: !!r?.nueva })
     } catch (err) {
+      if (este !== intento.current) return
       const clave = errorGoogle(err)
-      if (clave) trackEvent('registro_error', { codigo: err?.code ?? 'desconocido' })
-      setError(clave)
-    } finally { setOcupado(false) }
+      if (!clave) return vuelve()
+      trackEvent('registro_error', { codigo: err?.code ?? 'desconocido' })
+      apuntarSitio(sitio, 'falla', codigoError(err))
+      setCerrada(false); setError(clave)
+    } finally {
+      deja()
+      if (este === intento.current) setOcupado(false)
+    }
   }
 
   return (
@@ -68,6 +88,9 @@ export default function EntrarConGoogle({ onEntrar, novedadesInicial = false, co
           : tr({ es: 'Continuar con Google', en: 'Continue with Google', ca: 'Continuar amb Google' })}
       </button>
 
+      {cerrada && (
+        <p role="status" className={`text-amber-100 text-left leading-snug bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2 ${compacto ? 'mt-2.5 text-xs' : 'mt-3 text-[13px]'}`}>{tr(TEXTO_CERRADA)}</p>
+      )}
       {error && (
         <p role="alert" className="mt-3 text-red-300 text-sm bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2">{tr(TEXTO_ERROR[error])}</p>
       )}

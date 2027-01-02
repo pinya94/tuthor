@@ -9,15 +9,18 @@ import PreguntaRios from '../components/riosMontanas/PreguntaRios'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
-import { HudPartida } from '../components/RitmoPartida'
+import { HudPartida, PanelRespuesta } from '../components/RitmoPartida'
 import { useArranqueDirecto } from '../lib/arranqueDirecto'
+import { useTeclaSeguir } from '../lib/useTeclaSeguir'
 
-const REVEAL_MS = 3500 // lo justo para ver en el mapa dónde estaba
+const ACIERTO_MS = 1600 // el acierto pasa solo; el fallo espera a «Seguir»
 // La partida es un recorrido: un mapa entero (todos sus ríos y montañas del
 // nivel) y luego el siguiente, sin repetir; al acabar el último, se acaba.
 // En castellano y catalán, España, Europa y el mundo; en inglés, Estados Unidos, Europa y el mundo.
+// Son unas 30 preguntas en fácil y 50 en difícil: al acabar cada mapa hay una
+// parada para seguir o terminar ahí (hasta el 2-ene-2027 iban del tirón y de
+// 11 partidas se acabó una; ver data/cambiosJuegos.js).
 const RECORRIDO = { es: ['espana', 'europa', 'mundo'], ca: ['espana', 'europa', 'mundo'], en: ['eeuu', 'europa', 'mundo'] }
-const AVISO_MS = 2600
 const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
 // Puntos: 10 por acierto y hasta 10 más por rapidez. El extra baja de 10 a 0
 // entre «rápido» y «lento» (segundos); las preguntas de varias piezas tienen más margen.
@@ -39,6 +42,29 @@ if (import.meta.env.DEV && Object.keys(DIFS).join() !== Object.keys(NIVELES).joi
   console.warn('[rios-montanas] los niveles de la pantalla no coinciden con NIVELES')
 }
 
+// Fin de un mapa: lo que llevas, y seguir con el siguiente o dejarlo ahí
+function Parada({ hecho, sigue, aciertos, preguntas, puntos, onSeguir, onTerminar }) {
+  const { tr } = useLang()
+  const btn = useRef(null)
+  const seguir = useTeclaSeguir(btn, true, onSeguir)
+  const [de, a] = [REGIONES[hecho].nombre, REGIONES[sigue].nombre]
+  return (
+    <div className="rounded-2xl bg-[#141b2e] border border-white/10 px-5 py-8 text-center">
+      <p className="text-5xl mb-3" aria-hidden="true">{hecho === 'europa' ? '🏔️' : '🏞️'}</p>
+      <h2 className="text-white font-black text-2xl leading-tight">{tr({ es: `¡Ya has recorrido ${tx(de, 'es')}!`, en: `You have covered ${tx(de, 'en')}!`, ca: `Ja has recorregut ${tx(de, 'ca')}!` })}</h2>
+      <p className="text-white/60 mt-2 mb-6">{tr({ es: `Llevas ${aciertos} de ${preguntas} aciertos y ${puntos} puntos.`, en: `${aciertos} out of ${preguntas} correct and ${puntos} points so far.`, ca: `Portes ${aciertos} de ${preguntas} encerts i ${puntos} punts.` })}</p>
+      <button ref={btn} type="button" onClick={seguir}
+        className="w-full py-3.5 rounded-2xl bg-[#EDAE49] text-black font-black text-lg hover:bg-amber-300 transition-colors">
+        {tr({ es: `Seguir con ${tx(a, 'es')}`, en: `Go on to ${tx(a, 'en')}`, ca: `Continuar amb ${tx(a, 'ca')}` })} →
+      </button>
+      <button type="button" onClick={onTerminar}
+        className="w-full mt-2 py-3 rounded-2xl bg-white/5 border border-white/15 text-white font-bold hover:bg-white/10 transition-colors">
+        {tr({ es: 'Terminar aquí', en: 'Finish here', ca: 'Acabar aquí' })}
+      </button>
+    </div>
+  )
+}
+
 export default function RiosMontanas() {
   const { lang, localPath, tr } = useLang()
   const { user } = useAuth()
@@ -58,43 +84,40 @@ export default function RiosMontanas() {
   const [ronda, setRonda] = useState(null)
   const [elegida, setElegida] = useState(null)
   const [phase, setPhase] = useState('choose')
-  // Mapa en curso del recorrido y lo que ya ha salido de cada uno; aviso al cambiar
-  const [aviso, setAviso] = useState(null)
+  // Mapa en curso del recorrido y lo que ya ha salido de él; al acabarlo, parada
+  const [parada, setParada] = useState(false)
+  const [mapas, setMapas] = useState(0) // los recorridos enteros
   const recorridoRef = useRef({ i: 0, vistos: new Set() })
   const [progreso, setProgreso] = useState({ i: 0, vistos: 0 })
 
-  const timerRef = useRef(null)
+  const jugadoRef = useRef(0) // ms de juego, sin las correcciones ni las paradas
   const nextRef = useRef(null)
   const inicioRondaRef = useRef(0)
   const marcadorRef = useRef({ puntos: 0, segundos: 0 })
   useEffect(() => { marcadorRef.current = { puntos, segundos } }, [puntos, segundos])
 
-  // La siguiente ronda; null si ya se ha recorrido todo
-  const siguiente = niv => {
+  // La siguiente ronda de este mapa; si ya ha salido entero, parada o final
+  const next = niv => {
     const orden = RECORRIDO[l]
     const rec = recorridoRef.current
-    let pendientes = delNivel(niv, orden[rec.i]).map(e => e.id).filter(id => !rec.vistos.has(id))
+    const pendientes = delNivel(niv, orden[rec.i]).map(e => e.id).filter(id => !rec.vistos.has(id))
     if (!pendientes.length) {
-      if (rec.i === orden.length - 1) return null
-      const antes = orden[rec.i]
-      rec.i++
-      rec.vistos = new Set()
-      pendientes = delNivel(niv, orden[rec.i]).map(e => e.id)
-      setAviso({ antes, ahora: orden[rec.i] })
-      setTimeout(() => setAviso(null), AVISO_MS)
+      setMapas(rec.i + 1)
+      if (rec.i === orden.length - 1) finish()
+      else setParada(true)
+      return
     }
     const r = genRonda(niv, { region: orden[rec.i], prefiere: pendientes })
     for (const id of elementosDe(r)) rec.vistos.add(id)
     setProgreso({ i: rec.i, vistos: rec.vistos.size })
-    return r
-  }
-
-  const next = niv => {
-    const r = siguiente(niv)
-    if (!r) { finish(); return }
     setRonda(r)
     setElegida(null)
     setPhase('choose')
+  }
+  const otroMapa = () => {
+    recorridoRef.current = { i: recorridoRef.current.i + 1, vistos: new Set() }
+    setParada(false)
+    next(nivel)
   }
   // Cuándo empezó la ronda en pantalla (para los puntos por rapidez)
   useEffect(() => { inicioRondaRef.current = Date.now() }, [ronda])
@@ -102,7 +125,8 @@ export default function RiosMontanas() {
   const startGame = (niv = 'facil') => {
     clearTimeout(nextRef.current)
     recorridoRef.current = { i: 0, vistos: new Set() }
-    setAviso(null)
+    jugadoRef.current = 0
+    setParada(false); setMapas(0)
     setNivel(niv); setScreen('playing')
     setPuntos(0); setAciertos(0); setPreguntas(0); setStreak(0); setSegundos(0)
     next(niv)
@@ -110,7 +134,6 @@ export default function RiosMontanas() {
 
   function finish() {
     clearTimeout(nextRef.current)
-    clearInterval(timerRef.current)
     setScreen('end')
     const { puntos: pts, segundos: t } = marcadorRef.current
     if (user) {
@@ -123,12 +146,20 @@ export default function RiosMontanas() {
     }
   }
 
-  // El reloj cuenta hacia arriba: cuánto se tarda en recorrerlo todo
+  // El reloj cuenta hacia arriba, solo mientras hay una pregunta por contestar
+  const corre = screen === 'playing' && phase === 'choose' && !parada
   useEffect(() => {
-    if (screen !== 'playing') return
-    timerRef.current = setInterval(() => setSegundos(t => t + 1), 1000)
-    return () => clearInterval(timerRef.current)
-  }, [screen])
+    if (!corre) return
+    let antes = performance.now()
+    const suma = () => {
+      const ya = performance.now()
+      jugadoRef.current += ya - antes
+      antes = ya
+      setSegundos(Math.floor(jugadoRef.current / 1000))
+    }
+    const t = setInterval(suma, 250)
+    return () => { clearInterval(t); suma() }
+  }, [corre])
 
   useEffect(() => () => clearTimeout(nextRef.current), [])
 
@@ -142,11 +173,11 @@ export default function RiosMontanas() {
       setPuntos(x => x + p)
       setAciertos(a => a + 1)
       setStreak(x => x + 1)
+      nextRef.current = setTimeout(() => next(nivel), ACIERTO_MS)
     } else {
       setGanado(0)
       setStreak(0)
     }
-    nextRef.current = setTimeout(() => next(nivel), REVEAL_MS)
   }
 
   const seo = {
@@ -196,7 +227,7 @@ export default function RiosMontanas() {
                 <li>{tr({ es: '🌊 Repartes los ríos según el mar al que van: en España, por vertientes; en el mundo, por océanos.', en: '🌊 You sort the rivers by the sea they reach: Pacific, Gulf of Mexico or Atlantic in the US, oceans in the world.', ca: '🌊 Reparteixes els rius segons el mar on van: a Espanya, per vessants; al món, per oceans.' })}</li>
                 <li>{tr({ es: '📍 En difícil, tocas dónde nace o dónde desemboca un río.', en: '📍 On hard, you tap where a river rises or reaches the sea.', ca: '📍 En difícil, toques on neix o on desemboca un riu.' })}</li>
               </ul>
-              <p className="text-white/40 text-xs pt-1">{tr({ es: '🗺️ Se recorre cada mapa entero, sin repetir, y la partida acaba al terminar. ⚡ Acierto: 10 puntos, y hasta 10 más si contestas rápido.', en: '🗺️ You go through each whole map without repeats, and the game ends when you finish. ⚡ Correct: 10 points, plus up to 10 more if you answer fast.', ca: '🗺️ Es recorre cada mapa sencer, sense repetir, i la partida s’acaba en acabar. ⚡ Encert: 10 punts, i fins a 10 més si contestes ràpid.' })}</p>
+              <p className="text-white/40 text-xs pt-1">{tr({ es: '🗺️ Se recorre cada mapa entero, sin repetir. Al acabar uno, sigues con el siguiente o terminas ahí. ⚡ Acierto: 10 puntos, y hasta 10 más si contestas rápido.', en: '🗺️ You go through each whole map without repeats. When you finish one, you go on to the next or stop there. ⚡ Correct: 10 points, plus up to 10 more if you answer fast.', ca: '🗺️ Es recorre cada mapa sencer, sense repetir. En acabar-ne un, continues amb el següent o ho deixes aquí. ⚡ Encert: 10 punts, i fins a 10 més si contestes ràpid.' })}</p>
             </div>
           </ComoSeJuega>
         </div>
@@ -213,18 +244,22 @@ export default function RiosMontanas() {
       ca: nota < 0.4 ? 'Segueix practicant!' : nota < 0.7 ? 'Bon recorregut' : nota < 0.9 ? 'T’orientes molt bé!' : 'Coneixes el mapa com un geògraf! 🏞️',
     })
     const shareText = tr({
-      es: `He hecho ${puntos} puntos recorriendo España y el mundo en Ríos y Montañas de Tuthor 🏞️ — ¿te sabes el mapa? https://tuthor.es/juegos/rios-montanas`,
-      en: `I scored ${puntos} points going round the US and the world in Rivers and Mountains on Tuthor 🏞️ — do you know the map? https://tuthor.es/en/juegos/rios-montanas`,
-      ca: `He fet ${puntos} punts recorrent Espanya i el món a Rius i Muntanyes de Tuthor 🏞️ — et saps el mapa? https://tuthor.es/ca/juegos/rios-montanas`,
+      es: `He hecho ${puntos} puntos en Ríos y Montañas de Tuthor 🏞️ — ¿te sabes el mapa? https://tuthor.es/juegos/rios-montanas`,
+      en: `I scored ${puntos} points in Rivers and Mountains on Tuthor 🏞️ — do you know the map? https://tuthor.es/en/juegos/rios-montanas`,
+      ca: `He fet ${puntos} punts a Rius i Muntanyes de Tuthor 🏞️ — et saps el mapa? https://tuthor.es/ca/juegos/rios-montanas`,
     })
     const secondary = [
       { label: tr({ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' }), onClick: () => setScreen('intro') },
       ...(backPath ? [{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (
-      <GameEndScreen game="rios-montanas" emoji="🏞️" title={tr({ es: '¡Recorrido completo!', en: 'Journey complete!', ca: 'Recorregut complet!' })} score={pts} message={msg}
+      <GameEndScreen game="rios-montanas" emoji="🏞️" score={pts}
+        title={mapas === RECORRIDO[l].length
+          ? tr({ es: '¡Recorrido completo!', en: 'Journey complete!', ca: 'Recorregut complet!' })
+          : tr({ es: 'Fin del recorrido', en: 'End of the journey', ca: 'Fi del recorregut' })} message={msg}
         stats={[
           { label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }), value: `${aciertos}/${preguntas}`, emoji: '✅' },
+          { label: tr({ es: 'mapas', en: 'maps', ca: 'mapes' }), value: `${mapas}/${RECORRIDO[l].length}`, emoji: '🗺️' },
           { label: tr({ es: 'tiempo', en: 'time', ca: 'temps' }), value: mmss(segundos), emoji: '⏱️' },
         ]}
         shareText={shareText} user={user} lang={l}
@@ -240,7 +275,8 @@ export default function RiosMontanas() {
   return (
     <div className="relative z-10 flex flex-col items-center min-h-[calc(100vh-4rem)] px-3 sm:px-4 py-4">
       {head}
-      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={puntos} racha={streak} reloj={mmss(segundos)} onTerminar={finish} />
+      <HudPartida niveles={DIFS} nivel={nivel} onCambiarNivel={startGame} puntos={puntos} racha={streak} reloj={mmss(segundos)}
+        fase={parada || !isResult ? 'jugando' : acierto ? 'acierto' : 'fallo'} onTerminar={parada ? undefined : finish} />
       {/* Por dónde va el recorrido: cada mapa con lo que ya ha salido */}
       <div className="w-full max-w-[560px] flex gap-2 mb-3 px-1">
         {orden.map((g, i) => {
@@ -256,23 +292,14 @@ export default function RiosMontanas() {
       </div>
 
       <div className="w-full max-w-[560px]">
-        {aviso && (
-          <p className="mb-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-center text-sm font-black text-emerald-200">
-            {tr({
-              es: `✅ ¡Ya has recorrido ${tx(REGIONES[aviso.antes].nombre, 'es')}! Ahora, ${tx(REGIONES[aviso.ahora].nombre, 'es')} ${aviso.ahora === 'mundo' ? '🌍' : '🏞️'}`,
-              en: `✅ You have covered ${tx(REGIONES[aviso.antes].nombre, 'en')}! Now, ${tx(REGIONES[aviso.ahora].nombre, 'en')} ${aviso.ahora === 'mundo' ? '🌍' : '🏞️'}`,
-              ca: `✅ Ja has recorregut ${tx(REGIONES[aviso.antes].nombre, 'ca')}! Ara, ${tx(REGIONES[aviso.ahora].nombre, 'ca')} ${aviso.ahora === 'mundo' ? '🌍' : '🏞️'}`,
-            })}
-          </p>
-        )}
-        <PreguntaRios key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
-        {isResult && (
-          <p className="text-center text-xs font-bold mt-2">
-            {acierto
-              ? <span className="text-green-400">+{ganado}{ganado > 10 ? ` (⚡ +${ganado - 10})` : ''}{streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>
-              : <span className="text-red-400">+0</span>}
-          </p>
-        )}
+        {parada
+          ? <Parada hecho={orden[progreso.i]} sigue={orden[progreso.i + 1]} aciertos={aciertos} preguntas={preguntas} puntos={puntos} onSeguir={otroMapa} onTerminar={finish} />
+          : (
+            <>
+              <PreguntaRios key={ronda.id} ronda={ronda} revelado={isResult} elegida={elegida} onResponder={responder} />
+              {isResult && <PanelRespuesta fase={acierto ? 'acierto' : 'fallo'} puntos={ganado} racha={streak} onSeguir={() => next(nivel)} />}
+            </>
+          )}
       </div>
     </div>
   )

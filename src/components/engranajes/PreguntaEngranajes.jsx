@@ -8,6 +8,7 @@ import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, esCorrecta, ruedasConFlecha, resolverTren, DIENTES } from '../../lib/engranajes'
 import { decimal } from '../../lib/numeros'
 import TrenEngranajes from './TrenEngranajes'
+import { BOTON } from '../../lib/nombresBoton'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const tecla = 'rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white text-lg font-black py-2.5'
@@ -71,12 +72,12 @@ export default function PreguntaEngranajes({ ronda, revelado, elegida, onRespond
       : (
         <>
           <div className="flex items-center justify-center gap-3 mb-1">
-            <button className="w-12 h-12 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30" disabled={idx <= 0} onClick={() => setZ(DIENTES[idx - 1])}>−</button>
+            <button aria-label={tr(BOTON.menos)} className="w-12 h-12 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30" disabled={idx <= 0} onClick={() => setZ(DIENTES[idx - 1])}>−</button>
             <div className="text-center min-w-[7rem]">
               <p className="text-amber-300 text-3xl font-black tabular-nums leading-none">{z}</p>
               <p className="text-white/50 text-xs font-bold">{tr({ es: 'dientes', en: 'teeth', ca: 'dents' })}</p>
             </div>
-            <button className="w-12 h-12 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30" disabled={idx >= DIENTES.length - 1} onClick={() => setZ(DIENTES[idx + 1])}>+</button>
+            <button aria-label={tr(BOTON.mas)} className="w-12 h-12 rounded-full bg-white/10 text-white text-2xl font-black disabled:opacity-30" disabled={idx >= DIENTES.length - 1} onClick={() => setZ(DIENTES[idx + 1])}>+</button>
           </div>
           <p className="text-center text-white/60 text-xs mb-3">{tr({ es: 'Objetivo', en: 'Target', ca: 'Objectiu' })}: <span className="text-white font-black">{ronda.bueno} rpm</span></p>
           <button className={boton} onClick={() => onResponder(`z:${z}`)}>{tr({ es: 'Comprobar', en: 'Check', ca: 'Comprovar' })}</button>

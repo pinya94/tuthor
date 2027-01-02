@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, isCorrectParams } from '../lib/funciones'
+import { genRound, isCorrectParams, explicacion } from '../lib/funciones'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import AjustaGrafica from '../components/AjustaGrafica'
 import SEOHead from '../components/SEOHead'
@@ -36,7 +37,6 @@ const C = {
   notYet: { es: 'Aún no encaja', en: 'Not matching yet', ca: 'Encara no encaixa' },
   wasAns: { es: 'Era:', en: 'It was:', ca: 'Era:' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'funciones', en: 'functions', ca: 'funcions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -197,7 +197,7 @@ export default function FuncionesGrafica() {
       ? `He caçat ${correct} funcions a Caça la Funció 📈 — pots superar-me? https://tuthor.es/juegos/funciones-grafica`
       : `He cazado ${correct} funciones en Caza la Función 📈 — ¿puedes superarme? https://tuthor.es/juegos/funciones-grafica`
     return (
-      <GameEndScreen game="funciones-grafica" emoji="📈" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="funciones-grafica" emoji="📈" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}
@@ -230,6 +230,7 @@ export default function FuncionesGrafica() {
               {won ? `📈 ${T('caught', l)}` : T('notYet', l)}
             </p>
           </div>
+          {ritmo.fase === 'fallo' && <Explicacion className="">{explicacion(round, l)}</Explicacion>}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}

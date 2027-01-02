@@ -14,10 +14,10 @@ export function Lienzo({ className, children }) {
 // pinta con su espejo, que entra un pelo (.4) por debajo de ella: por mitades
 // enteras, en el centro asomaba una línea. sil: silueta en sombra.
 export function Cara({ sil, sombra = 0.16, children }) {
-  const lleva = (c, t) => cloneElement(c, { transform: c.props.transform ? `${t} ${c.props.transform}` : t })
+  const lleva = (c, key, t) => cloneElement(c, { key, transform: c.props.transform ? `${t} ${c.props.transform}` : t })
   return (
     <>
-      {Children.map(children, c => <>{lleva(c, 'translate(64.4 0) scale(-1 1)')}{lleva(c, 'translate(64 0)')}</>)}
+      {Children.map(children, c => <>{lleva(c, 'espejo', 'translate(64.4 0) scale(-1 1)')}{lleva(c, 'pieza', 'translate(64 0)')}</>)}
       <path transform="translate(64 0)" d={sil} fill="#050817" opacity={sombra} />
     </>
   )
@@ -33,12 +33,13 @@ export const CABEZA = 'cabeza' // en `media`: la silueta entera, sin repetir su 
 // El brillo va en el mismo lado en los dos ojos: por eso no salen del espejo.
 // raja: pupila de reptil.
 function Ojos({ x, y, r, iris, raja, c = '#1d1426' }) {
+  const lados = x ? [-x, x] : [0] // uno solo, en el centro
   // Un punto en cada ojo, a (dx, dy) de su centro, en un solo trazo
-  const par = (k, color, dx = 0, dy = 0) => <path d={[-x, x].map(l => `M${64 + l + dx * r} ${y + dy * r}h.01`).join('')} stroke={color} strokeWidth={k * r * 2} strokeLinecap="round" />
+  const par = (k, color, dx = 0, dy = 0) => <path d={lados.map(l => `M${64 + l + dx * r} ${y + dy * r}h.01`).join('')} stroke={color} strokeWidth={k * r * 2} strokeLinecap="round" />
   return (
     <>
       {iris && par(1, iris)}
-      {raja ? [-x, x].map(l => <ellipse key={l} cx={64 + l} cy={y} rx={r * 0.32} ry={r * 0.8} fill={c} />) : par(iris ? 0.68 : 1, c)}
+      {raja ? lados.map(l => <ellipse key={l} cx={64 + l} cy={y} rx={r * 0.32} ry={r * 0.8} fill={c} />) : par(iris ? 0.68 : 1, c)}
       {par(0.3, '#fff', -0.3, -0.36)}
       {par(0.14, '#fff', 0.32, 0.34)}
     </>

@@ -7,7 +7,7 @@ function q(id, nivel, pregunta, opciones, correcta, emoji, explicacion) {
 export const PREGUNTAS = [
   q('roma-01', 'eso',
     { es: '¿Quién fundó Roma según la leyenda?', en: 'Who founded Rome, according to legend?', ca: 'Qui va fundar Roma segons la llegenda?' },
-    { es: ['Rómulo', 'Julio César', 'Augusto', 'Eneas'], en: ['Romulus', 'Julius Caesar', 'Augustus', 'Aeneas'], ca: ['Ròmul', 'Juli Cèsar', 'August', 'Eneas'] },
+    { es: ['Rómulo', 'Julio César', 'Augusto', 'Eneas'], en: ['Romulus', 'Julius Caesar', 'Augustus', 'Aeneas'], ca: ['Ròmul', 'Juli Cèsar', 'August', 'Enees'] },
     { es: 'Rómulo', en: 'Romulus', ca: 'Ròmul' },
     '🏛️',
     { es: 'La fundación mítica de Roma se atribuye a Rómulo en el año 753 a.C. — la fecha con la que arranca toda la cronología romana.', en: 'The mythical founding of Rome is attributed to Romulus in 753 BC — the date that begins the whole Roman chronology.', ca: 'La fundació mítica de Roma s\'atribueix a Ròmul l\'any 753 aC — la data amb què arrenca tota la cronologia romana.' }),
@@ -31,7 +31,7 @@ export const PREGUNTAS = [
     { es: ['Augusto', 'Julio César', 'Nerón', 'Trajano'], en: ['Augustus', 'Julius Caesar', 'Nero', 'Trajan'], ca: ['August', 'Juli Cèsar', 'Neró', 'Trajà'] },
     { es: 'Augusto', en: 'Augustus', ca: 'August' },
     '👑',
-    { es: 'Augusto se convirtió en el primer emperador en el 27 a.C., tras el asesinato de Julio César, dando comienzo al Imperio Romano. Julio César nunca llegó a ser emperador.', en: 'Augustus became the first emperor in 27 BC, after the assassination of Julius Caesar, marking the start of the Roman Empire. Julius Caesar himself never became emperor.', ca: 'August es va convertir en el primer emperador el 27 aC, després de l\'assassinat de Juli Cèsar, donant inici a l\'Imperi Romà. Juli Cèsar mai va arribar a ser emperador.' }),
+    { es: 'Augusto se convirtió en el primer emperador en el 27 a.C., tras el asesinato de Julio César, dando comienzo al Imperio Romano. Julio César nunca llegó a ser emperador.', en: 'Augustus became the first emperor in 27 BC, after the assassination of Julius Caesar, marking the start of the Roman Empire. Julius Caesar himself never became emperor.', ca: 'August es va convertir en el primer emperador el 27 aC, després de l\'assassinat de Juli Cèsar, donant inici a l\'Imperi Romà. Juli Cèsar no va arribar mai a ser emperador.' }),
 
   q('roma-05', 'eso',
     { es: '¿Cuándo y cómo murió Julio César?', en: 'When and how did Julius Caesar die?', ca: 'Quan i com va morir Juli Cèsar?' },
@@ -59,7 +59,7 @@ export const PREGUNTAS = [
     { es: ['Números romanos', 'Números arábigos', 'Sistema decimal', 'Numeración egipcia'], en: ['Roman numerals', 'Arabic numerals', 'The decimal system', 'Egyptian numerals'], ca: ['Nombres romans', 'Nombres aràbics', 'Sistema decimal', 'Numeració egípcia'] },
     { es: 'Números romanos', en: 'Roman numerals', ca: 'Nombres romans' },
     '🔢',
-    { es: 'Los números romanos (I, V, X, L, C, D, M) es el sistema de numeración que Roma dejó como legado y que todavía se usa hoy en relojes o para numerar siglos.', en: 'Roman numerals (I, V, X, L, C, D, M) are the numbering system Rome left as a legacy, still used today on clocks or to number centuries.', ca: 'Els nombres romans (I, V, X, L, C, D, M) és el sistema de numeració que Roma va deixar com a llegat i que encara s\'usa avui en rellotges o per numerar segles.' }),
+    { es: 'Los números romanos (I, V, X, L, C, D, M) son el sistema de numeración que Roma dejó como legado y que todavía se usa hoy en relojes o para numerar siglos.', en: 'Roman numerals (I, V, X, L, C, D, M) are the numbering system Rome left as a legacy, still used today on clocks or to number centuries.', ca: 'Els nombres romans (I, V, X, L, C, D, M) són el sistema de numeració que Roma va deixar com a llegat i que encara s\'usa avui en rellotges o per numerar segles.' }),
 
   // ── Bachillerato: instituciones republicanas y figuras adicionales ──
   q('roma-10', 'bachillerato',
@@ -172,7 +172,7 @@ export const PREGUNTAS = [
     { es: ['En nada, no tenían relación', 'Eran prácticamente los mismos con otros nombres: Zeus era Júpiter, Ares era Marte', 'Los romanos solo tenían un dios', 'Los griegos copiaron los suyos de Roma'], en: ['Not at all, they were unrelated', 'They were practically the same with other names: Zeus was Jupiter, Ares was Mars', 'The Romans had only one god', 'The Greeks copied theirs from Rome'], ca: ['En res, no hi tenien relació', 'Eren pràcticament els mateixos amb altres noms: Zeus era Júpiter, Ares era Mart', 'Els romans només tenien un déu', 'Els grecs van copiar els seus de Roma'] },
     { es: 'Eran prácticamente los mismos con otros nombres: Zeus era Júpiter, Ares era Marte', en: 'They were practically the same with other names: Zeus was Jupiter, Ares was Mars', ca: 'Eren pràcticament els mateixos amb altres noms: Zeus era Júpiter, Ares era Mart' },
     '⚡',
-    { es: 'Roma absorbió la religión griega al conquistar el Mediterráneo, y también su arte y su filosofía. De ahí vienen los nombres de los planetas: Marte, Venus, Júpiter, Mercurio, Saturno y Neptuno son dioses romanos.', en: 'Rome absorbed Greek religion when it conquered the Mediterranean, along with its art and philosophy. Hence the planet names: Mars, Venus, Jupiter, Mercury, Saturn and Neptune are Roman gods.', ca: 'Roma va absorbir la religió grega en conquerir el Mediterrani. D\'aquí vénen els noms dels planetes.' }),
+    { es: 'Roma absorbió la religión griega al conquistar el Mediterráneo, y también su arte y su filosofía. De ahí vienen los nombres de los planetas: Marte, Venus, Júpiter, Mercurio, Saturno y Neptuno son dioses romanos.', en: 'Rome absorbed Greek religion when it conquered the Mediterranean, along with its art and philosophy. Hence the planet names: Mars, Venus, Jupiter, Mercury, Saturn and Neptune are Roman gods.', ca: 'Roma va absorbir la religió grega en conquerir el Mediterrani. D\'aquí venen els noms dels planetes.' }),
 
   q('roma-37', 'eso',
     { es: '¿Qué ciudad romana quedó sepultada por la erupción del Vesubio en el año 79?', en: 'Which Roman city was buried by the eruption of Vesuvius in AD 79?', ca: 'Quina ciutat romana va quedar sepultada per l\'erupció del Vesuvi l\'any 79?' },
@@ -210,7 +210,7 @@ export const PREGUNTAS = [
     { es: 'La actual Francia, más o menos, tras años de campaña que él mismo contó en un libro. Volvió con un ejército leal y una fama enorme, y ese poder personal es justo lo que la República no estaba preparada para digerir.', en: 'Roughly modern France, after years of campaigning he wrote up himself. He came back with a loyal army and huge fame, and that personal power was exactly what the Republic could not digest.', ca: 'L\'actual França, més o menys, després d\'anys de campanya que ell mateix va explicar en un llibre.' }),
 
   q('roma-42', 'eso',
-    { es: '¿De dónde vienen los nombres de los meses julio y agosto?', en: 'Where do the month names July and August come from?', ca: 'D\'on vénen els noms dels mesos juliol i agost?' },
+    { es: '¿De dónde vienen los nombres de los meses julio y agosto?', en: 'Where do the month names July and August come from?', ca: 'D\'on venen els noms dels mesos juliol i agost?' },
     { es: ['De dos dioses griegos', 'De Julio César y del emperador Augusto', 'De dos ciudades de Italia', 'De dos generales cartagineses'], en: ['From two Greek gods', 'From Julius Caesar and the emperor Augustus', 'From two Italian cities', 'From two Carthaginian generals'], ca: ['De dos déus grecs', 'De Juli Cèsar i de l\'emperador August', 'De dues ciutats d\'Itàlia', 'De dos generals cartaginesos'] },
     { es: 'De Julio César y del emperador Augusto', en: 'From Julius Caesar and the emperor Augustus', ca: 'De Juli Cèsar i de l\'emperador August' },
     '📆',

@@ -33,6 +33,19 @@ export function errorGoogle(err) {
   }
 }
 
+// «auth/popup-blocked» → «popup-blocked»: la clave con la que se cuenta en /admin
+export const codigoError = err => String(err?.code ?? err?.name ?? 'desconocido').replace(/^auth\//, '').replace(/[^\w-]/g, '-').slice(0, 40)
+
+// Vuelve de la ventana de Google sin haber entrado. No es un error, pero si no
+// le ha dejado hay que decirle por qué: Google bloquea por defecto a las cuentas
+// de centro de menores de 18 en las webs que el centro no haya permitido
+// (support.google.com/a/answer/13288950), y eso aquí llega como «la ha cerrado».
+export const TEXTO_CERRADA = {
+  es: '¿Google no te ha dejado entrar? Muchas cuentas del cole solo sirven en las webs que permite el centro. Puedes probar con otra o seguir sin cuenta.',
+  en: 'Didn’t Google let you in? Many school accounts only work on websites the school has allowed. You can try another one or carry on without an account.',
+  ca: 'Google no t’ha deixat entrar? Molts comptes de l’escola només serveixen als webs que permet el centre. Pots provar amb un altre o continuar sense compte.',
+}
+
 export const TEXTO_ERROR = {
   google:   { es: 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.', en: 'Could not sign in with Google. Please try again.', ca: 'No s’ha pogut iniciar sessió amb Google. Torna-ho a intentar.' },
   ventana:  { es: 'Tu navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes de esta página y prueba otra vez.', en: 'Your browser blocked the Google window. Allow pop-ups for this page and try again.', ca: 'El teu navegador ha bloquejat la finestra de Google. Permet les finestres emergents d’aquesta pàgina i torna-ho a provar.' },

@@ -20,6 +20,7 @@ const UNI = { C: '°C', K: 'K', F: '°F' }
 const deC = (c, u) => (u === 'C' ? c : u === 'K' ? aK(c) : aF(c))
 
 function TermometroDoble({ ronda, revelado, l, escrito }) {
+  const { tr } = useLang()
   const [de, a] = escalaDe(ronda)
   const c = ronda.c
   const cMin = -70, cMax = 165
@@ -38,7 +39,7 @@ function TermometroDoble({ ronda, revelado, l, escrito }) {
   )
   const nivel = Math.max(y(cMax - 5), Math.min(y(c), 214))
   return (
-    <svg viewBox="0 0 260 250" className="w-full max-w-[300px] mx-auto h-auto" role="img" aria-label="Termómetro">
+    <svg viewBox="0 0 260 250" className="w-full max-w-[300px] mx-auto h-auto" role="img" aria-label={tr({ es: 'Termómetro', en: 'Thermometer', ca: 'Termòmetre' })}>
       <text x="64" y="16" textAnchor="middle" fontSize="12" fontWeight="800" fill="#FDE68A">{UNI[de]}</text>
       <text x="196" y="16" textAnchor="middle" fontSize="12" fontWeight="800" fill="#FDE68A">{UNI[a]}</text>
       <rect x="120" y="18" width="20" height="208" rx="10" fill="#1E293B" stroke="#64748B" strokeWidth="2" />
@@ -68,9 +69,10 @@ function Vaso({ x, m, t, oculto }) {
 }
 
 function Mezcla({ ronda, revelado, elegida }) {
+  const { tr } = useLang()
   const [[m1, t1], [m2, t2]] = ronda.vasos
   return (
-    <svg viewBox="0 0 330 184" className="w-full h-auto" role="img" aria-label="Mezcla de agua">
+    <svg viewBox="0 0 330 184" className="w-full h-auto" role="img" aria-label={tr({ es: 'Mezcla de agua', en: 'Water mix', ca: 'Barreja d’aigua' })}>
       <Vaso x={4} m={m1} t={t1} />
       <text x="92" y="104" textAnchor="middle" fontSize="22" fontWeight="900" fill="#94A3B8">+</text>
       <Vaso x={112} m={m2} t={t2} />

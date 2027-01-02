@@ -194,7 +194,7 @@ export default function RayoDeLuz() {
       : resueltos < 8 ? tr({ es: '¡Bien hecho!', en: 'Well done!', ca: 'Ben fet!' })
       : tr({ es: '¡Maestro de la luz!', en: 'Master of light!', ca: 'Mestre de la llum!' })
     return (
-      <GameEndScreen game="rayo-de-luz" emoji="🔦" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })}
+      <GameEndScreen game="rayo-de-luz" emoji="🔦"
         score={score} message={msg}
         stats={[
           { label: tr({ es: 'Tableros', en: 'Boards', ca: 'Taulers' }), value: resueltos, emoji: '✅' },

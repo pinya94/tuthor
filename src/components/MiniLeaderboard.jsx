@@ -43,7 +43,7 @@ function LeaderboardRow({ entry, puesto, esMia }) {
   )
 }
 
-// yo: { uid, name, bannerId, avatarEmoji, frameId, sinCuenta? } o null.
+// yo: { uid, name, bannerId, avatarEmoji, frameId, sinCuenta?, conPremio? } o null.
 // onRegistro: al pulsar «crea tu cuenta» (solo quien juega sin ella).
 export default function MiniLeaderboard({ game, score, yo, onRegistro }) {
   const { tr } = useLang()
@@ -110,7 +110,9 @@ export default function MiniLeaderboard({ game, score, yo, onRegistro }) {
             {lista(5)}
             {mia?.sinCuenta && onRegistro && (
               <p className="mt-3 text-center text-sm text-white/60">
-                {tr({ es: 'Sin cuenta no se guarda tu fila.', en: 'Your row isn’t saved without an account.', ca: 'Sense compte no es desa la teva fila.' })}{' '}
+                {mia.conPremio
+                  ? tr({ es: 'Sin cuenta no se guardan tu fila ni tu premio.', en: 'Your row and your prize aren’t saved without an account.', ca: 'Sense compte no es desen la teva fila ni el teu premi.' })
+                  : tr({ es: 'Sin cuenta no se guarda tu fila.', en: 'Your row isn’t saved without an account.', ca: 'Sense compte no es desa la teva fila.' })}{' '}
                 <button type="button" onClick={onRegistro} className="font-bold text-violet-300 hover:text-violet-200 underline underline-offset-2">
                   {tr({ es: 'Crear cuenta gratis', en: 'Create a free account', ca: 'Crear compte gratis' })}
                 </button>

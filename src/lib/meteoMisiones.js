@@ -16,8 +16,9 @@ import { genRonda as genRondaClasica, esCorrecta as esCorrectaClasica, respuesta
 import { genMapa } from './elTiempoMapas'
 import {
   CIUDADES, ciudad, proyecta, VISTA, genCampo, viento, presion, RUMBOS, rumboDe,
-  entre, elige, baraja,
+  entre, elige, baraja, enIdioma, inicial,
 } from './meteo'
+import { contrae } from './numeros'
 
 const T = (es, en, ca) => ({ es, en, ca })
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
@@ -255,13 +256,13 @@ export function respuestaBuenaMeteo(r) {
 
 // ── Textos ──────────────────────────────────────────────────────────────
 const s = (l, o) => o[l] ?? o.es
-const nom = id => ciudad(id)?.nombre ?? id
+const nom = (id, l) => enIdioma(ciudad(id)?.nombre ?? id, l)
 export function enunciadoMeteo(r, l) {
   switch (r.tipo) {
-    case 'presenta': return s(l, T('Presenta el tiempo: pon cada símbolo en su ciudad según el parte', 'Present the weather: put each symbol on its city using the report', 'Presenta el temps: posa cada símbol a la seva ciutat segons el parte'))
+    case 'presenta': return s(l, T('Presenta el tiempo: pon cada símbolo en su ciudad según el parte', 'Present the weather: put each symbol on its city using the report', 'Presenta el temps: posa cada símbol a la seva ciutat segons el butlletí'))
     case 'alertas': return s(l, T(`Activa las alertas: ${ALERTAS[r.datos.fen].nombre.es.toLowerCase()}. Toca cada provincia hasta su color.`, `Issue the warnings: ${ALERTAS[r.datos.fen].nombre.en.toLowerCase()}. Tap each province until it shows its colour.`, `Activa els avisos: ${ALERTAS[r.datos.fen].nombre.ca.toLowerCase()}. Toca cada província fins al seu color.`))
     case 'viento': return s(l, T('¿En qué ciudad soplará más el viento?', 'In which city will the wind blow hardest?', 'A quina ciutat bufarà més el vent?'))
-    case 'direccion': return s(l, T(`Predice el viento: gira la flecha hacia donde sopla en ${nom(r.datos.ciudad)}`, `Predict the wind: turn the arrow to where it blows in ${nom(r.datos.ciudad)}`, `Prediu el vent: gira la fletxa cap on bufa a ${nom(r.datos.ciudad)}`))
+    case 'direccion': return s(l, T(`Predice el viento: gira la flecha hacia donde sopla en ${nom(r.datos.ciudad, l)}`, `Predict the wind: turn the arrow to where it blows in ${nom(r.datos.ciudad, l)}`, `Prediu el vent: gira la fletxa cap on bufa a ${nom(r.datos.ciudad, l)}`))
     case 'dibuja': return s(l, T(`Dibuja la isobara de ${r.datos.nivel} hPa: toca los puntos que tienen esa presión`, `Draw the ${r.datos.nivel} hPa isobar: tap the points with that pressure`, `Dibuixa la isòbara de ${r.datos.nivel} hPa: toca els punts que tenen aquesta pressió`))
     case 'excursion': return s(l, T('Organiza la excursión: toca la ciudad y la hora que cumplen las tres reglas', 'Plan the trip: tap the city and time that meet all three rules', 'Organitza l’excursió: toca la ciutat i l’hora que compleixen les tres regles'))
     case 'compara': return r.datos.sentido === 'baja'
@@ -274,7 +275,7 @@ export function enunciadoMeteo(r, l) {
 
 export function explicacionMeteo(r, l) {
   switch (r.tipo) {
-    case 'presenta': return r.datos.parte.map(p => `${nom(p.id)}: ${s(l, NOMBRE_CIELO[p.cielo])}, ${p.temp} °C`).join(' · ')
+    case 'presenta': return r.datos.parte.map(p => `${nom(p.id, l)}: ${s(l, NOMBRE_CIELO[p.cielo])}, ${p.temp} °C`).join(' · ')
     case 'alertas': {
       const A = ALERTAS[r.datos.fen]
       const [a, n, ro] = A.umbrales
@@ -283,32 +284,32 @@ export function explicacionMeteo(r, l) {
         `Groc des de ${a} ${A.unidad}, taronja des de ${n} i vermell des de ${ro}. L’AEMET fa servir llindars diferents segons la zona; aquí, els de la llegenda.`))
     }
     case 'viento': {
-      const v = r.datos.ciudades.map((id, i) => `${nom(id)} ${r.datos.kmh[i]} km/h`).join(', ')
+      const v = r.datos.ciudades.map((id, i) => `${nom(id, l)} ${r.datos.kmh[i]} km/h`).join(', ')
       return s(l, T(`Cuanto más juntas están las isobaras, más fuerte sopla el viento. ${v}.`, `The closer together the isobars, the stronger the wind. ${v}.`, `Com més juntes són les isòbares, més fort bufa el vent. ${v}.`))
     }
-    case 'direccion': return s(l, T(`En el hemisferio norte el viento rodea la borrasca (B) en sentido contrario a las agujas del reloj y el anticiclón (A) en el sentido de las agujas, casi paralelo a las isobaras. En ${nom(r.datos.ciudad)} sopla hacia ${NOMBRE_RUMBO[r.validos[0]].es} a unos ${r.datos.kmh} km/h.`,
-      `In the northern hemisphere the wind circles a low (L) anticlockwise and a high (H) clockwise, almost parallel to the isobars. In ${nom(r.datos.ciudad)} it blows towards ${NOMBRE_RUMBO[r.validos[0]].en} at about ${r.datos.kmh} km/h.`,
-      `A l’hemisferi nord el vent envolta la borrasca (B) en sentit contrari a les agulles del rellotge i l’anticicló (A) en el sentit de les agulles, gairebé paral·lel a les isòbares. A ${nom(r.datos.ciudad)} bufa cap a ${NOMBRE_RUMBO[r.validos[0]].ca} a uns ${r.datos.kmh} km/h.`))
+    case 'direccion': return s(l, T(`En el hemisferio norte el viento rodea la borrasca (B) en sentido contrario a las agujas del reloj y el anticiclón (A) en el sentido de las agujas, casi paralelo a las isobaras. En ${nom(r.datos.ciudad, l)} sopla hacia ${NOMBRE_RUMBO[r.validos[0]].es} a unos ${r.datos.kmh} km/h.`,
+      `In the northern hemisphere the wind circles a low (L) anticlockwise and a high (H) clockwise, almost parallel to the isobars. In ${nom(r.datos.ciudad, l)} it blows towards ${NOMBRE_RUMBO[r.validos[0]].en} at about ${r.datos.kmh} km/h.`,
+      `A l’hemisferi nord el vent envolta la borrasca (B) en sentit contrari a les agulles del rellotge i l’anticicló (A) en el sentit de les agulles, gairebé paral·lel a les isòbares. A ${nom(r.datos.ciudad, l)} bufa ${contrae(`cap a ${NOMBRE_RUMBO[r.validos[0]].ca}`, 'ca')} a uns ${r.datos.kmh} km/h.`))
     case 'dibuja': return s(l, T(`Una isobara une los puntos con la misma presión. Las de ${r.datos.nivel} hPa no se cortan con las demás: van entre las de ${r.datos.nivel - 4} y ${r.datos.nivel + 4}.`,
       `An isobar joins points with the same pressure. The ${r.datos.nivel} hPa line never crosses the others: it runs between ${r.datos.nivel - 4} and ${r.datos.nivel + 4}.`,
       `Una isòbara uneix els punts amb la mateixa pressió. La de ${r.datos.nivel} hPa no es creua amb les altres: va entre les de ${r.datos.nivel - 4} i ${r.datos.nivel + 4}.`))
     case 'excursion': {
       const [i, j] = r.bueno.split(':').map(Number)
       const f = r.datos.tabla[i][j]
-      return s(l, T(`${nom(r.datos.ciudades[i])} a las ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia} % de lluvia y viento de ${f.viento} km/h. Es la única que cumple las tres reglas.`,
-        `${nom(r.datos.ciudades[i])} at ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia}% chance of rain and a ${f.viento} km/h wind. It is the only one that meets all three rules.`,
-        `${nom(r.datos.ciudades[i])} a les ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia} % de pluja i vent de ${f.viento} km/h. És l’única que compleix les tres regles.`))
+      return s(l, T(`${inicial(nom(r.datos.ciudades[i], l))} a las ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia} % de lluvia y viento de ${f.viento} km/h. Es la única que cumple las tres reglas.`,
+        `${inicial(nom(r.datos.ciudades[i], l))} at ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia}% chance of rain and a ${f.viento} km/h wind. It is the only one that meets all three rules.`,
+        `${inicial(nom(r.datos.ciudades[i], l))} a les ${FRANJAS[j]}:00: ${f.temp} °C, ${f.lluvia} % de pluja i vent de ${f.viento} km/h. És l’única que compleix les tres regles.`))
     }
     case 'compara': {
       const i = r.datos.ciudades.indexOf(r.bueno)
       const d = r.datos.manana[i] - r.datos.hoy[i]
-      return s(l, T(`${nom(r.bueno)} pasa de ${r.datos.hoy[i]} °C a ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} grados, el cambio mayor. Hay que restar mañana menos hoy en cada ciudad.`,
-        `${nom(r.bueno)} goes from ${r.datos.hoy[i]} °C to ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} degrees, the biggest change. Subtract today from tomorrow in each city.`,
-        `${nom(r.bueno)} passa de ${r.datos.hoy[i]} °C a ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} graus, el canvi més gran. Cal restar demà menys avui a cada ciutat.`))
+      return s(l, T(`${inicial(nom(r.bueno, l))} pasa de ${r.datos.hoy[i]} °C a ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} grados, el cambio mayor. Hay que restar mañana menos hoy en cada ciudad.`,
+        `${inicial(nom(r.bueno, l))} goes from ${r.datos.hoy[i]} °C to ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} degrees, the biggest change. Subtract today from tomorrow in each city.`,
+        `${inicial(nom(r.bueno, l))} passa de ${r.datos.hoy[i]} °C a ${r.datos.manana[i]} °C: ${d > 0 ? '+' : ''}${d} graus, el canvi més gran. Cal restar demà menys avui a cada ciutat.`))
     }
-    case 'frente': return s(l, T(`En los mapas, los triángulos del frente frío apuntan hacia donde avanza. Detrás queda el aire frío: al pasar el frente llueve, baja la temperatura y luego se despeja. Ya ha pasado por: ${r.datos.detras.map(nom).join(', ')}.`,
-      `On weather maps, the triangles on a cold front point the way it is moving. Behind it is the cold air: as the front passes it rains, the temperature drops and then it clears. It has already passed: ${r.datos.detras.map(nom).join(', ')}.`,
-      `Als mapes, els triangles del front fred apunten cap on avança. Al darrere queda l’aire fred: quan passa el front plou, baixa la temperatura i després s’aclareix. Ja ha passat per: ${r.datos.detras.map(nom).join(', ')}.`))
+    case 'frente': return s(l, T(`En los mapas, los triángulos del frente frío apuntan hacia donde avanza. Detrás queda el aire frío: al pasar el frente llueve, baja la temperatura y luego se despeja. Ya ha pasado por: ${r.datos.detras.map(id => nom(id, l)).join(', ')}.`,
+      `On weather maps, the triangles on a cold front point the way it is moving. Behind it is the cold air: as the front passes it rains, the temperature drops and then it clears. It has already passed: ${r.datos.detras.map(id => nom(id, l)).join(', ')}.`,
+      `Als mapes, els triangles del front fred apunten cap on avança. Al darrere queda l’aire fred: quan passa el front plou, baixa la temperatura i després s’aclareix. Ja ha passat per: ${r.datos.detras.map(id => nom(id, l)).join(', ')}.`))
     default: return ''
   }
 }

@@ -547,7 +547,7 @@ export const CONTENIDO_TEMA = {
       ],
       ca: [
         'L\'electricitat és el moviment de càrregues, normalment electrons, a través d\'un material. Perquè circuli un corrent calen tres coses: una font que l\'impulsi (una pila), un camí tancat per on anar (els cables) i algun aparell que l\'aprofiti (una bombeta). Si el circuit s\'obre, per exemple amb un interruptor, el corrent s\'atura.',
-        'En un circuit, la tensió (volts) és l\'empenta que dona la pila, la intensitat (ampers) és la quantitat de corrent que passa, i la resistència (ohms) és el que dificulta el pas. La llei d\'Ohm els relaciona: V = I · R. Els components es poden connectar en sèrie, un darrere l\'altre en un sol camí, o en paral·lel, cadascun en el seu propi camí. En sèrie, si un falla s\'apaguen tots; en paral·lel, no.',
+        'En un circuit, la tensió (volts) és l\'empenta que dona la pila, la intensitat (amperes) és la quantitat de corrent que passa, i la resistència (ohms) és el que dificulta el pas. La llei d\'Ohm els relaciona: V = I · R. Els components es poden connectar en sèrie, un darrere l\'altre en un sol camí, o en paral·lel, cadascun en el seu propi camí. En sèrie, si un falla s\'apaguen tots; en paral·lel, no.',
       ],
     },
     puntosClave: {
@@ -572,7 +572,7 @@ export const CONTENIDO_TEMA = {
       ca: [
         'El corrent elèctric és el moviment de càrregues (electrons).',
         'Un circuit necessita font (pila), camí tancat (cables) i receptor (bombeta).',
-        'Tensió (V, volts), intensitat (I, ampers) i resistència (R, ohms).',
+        'Tensió (V, volts), intensitat (I, amperes) i resistència (R, ohms).',
         'Llei d\'Ohm: V = I × R.',
         'Els materials poden ser conductors (metalls) o aïllants (plàstic).',
         'En sèrie, tot va en un camí: si un falla, s\'apaguen tots.',
@@ -771,7 +771,7 @@ export const CONTENIDO_TEMA = {
       ],
       ca: [
         'Tota la matèria està feta d\'àtoms, les peces més petites de cada element químic. Un àtom té un nucli, amb protons (càrrega positiva) i neutrons (sense càrrega), i al seu voltant giren els electrons (càrrega negativa). El nombre de protons, anomenat nombre atòmic, és el que decideix de quin element es tracta: 1 protó és hidrogen, 6 és carboni i 8 és oxigen.',
-        'Els àtoms gairebé mai estan sols: s\'uneixen entre si formant molècules. Una molècula pot ser d\'un sol element, com l\'oxigen que respirem (O₂, dos àtoms d\'oxigen), o de diversos, com l\'aigua (H₂O, dos d\'hidrogen i un d\'oxigen). Quan molts àtoms o molècules iguals s\'ajunten formen una substància pura; si es barregen de tipus diferents, una mescla.',
+        'Els àtoms gairebé mai no estan sols: s\'uneixen entre si formant molècules. Una molècula pot ser d\'un sol element, com l\'oxigen que respirem (O₂, dos àtoms d\'oxigen), o de diversos, com l\'aigua (H₂O, dos d\'hidrogen i un d\'oxigen). Quan molts àtoms o molècules iguals s\'ajunten formen una substància pura; si es barregen de tipus diferents, una mescla.',
       ],
     },
     puntosClave: {
@@ -1969,7 +1969,7 @@ export const CONTENIDO_TEMA = {
       ],
       ca: [
         "Després de la Primera Guerra Mundial, el Tractat de Versalles (1919) va culpar Alemanya, li va treure territoris i li va imposar reparacions enormes. Els anys vint van ser de prosperitat als Estats Units, però recolzada en crèdits i especulació: l'octubre del 1929 la Borsa de Nova York es va enfonsar i va començar la Gran Depressió, amb bancs en fallida i milions d'aturats a tot el món. Roosevelt va respondre amb el New Deal, que va posar l'Estat a crear ocupació.",
-        "La crisi i la por a la revolució van ajudar que en diversos països caigués la democràcia. Mussolini va instaurar el feixisme a Itàlia (1922), Hitler va arribar al poder a Alemanya (1933) i a la URSS Stalin va imposar la seva dictadura. Aquests règims totalitaris tenien partit únic, culte al líder, propaganda i repressió. Hitler va trencar Versalles pas a pas —Renània, Àustria, els Sudets— davant la passivitat del Regne Unit i França, i la invasió de Polònia el setembre del 1939 va obrir la Segona Guerra Mundial.",
+        "La crisi i la por a la revolució van ajudar que en diversos països caigués la democràcia. Mussolini va instaurar el feixisme a Itàlia (1922), Hitler va arribar al poder a Alemanya (1933) i a l’URSS Stalin va imposar la seva dictadura. Aquests règims totalitaris tenien partit únic, culte al líder, propaganda i repressió. Hitler va trencar Versalles pas a pas —Renània, Àustria, els Sudets— davant la passivitat del Regne Unit i França, i la invasió de Polònia el setembre del 1939 va obrir la Segona Guerra Mundial.",
       ],
     },
     puntosClave: {

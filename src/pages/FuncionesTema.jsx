@@ -39,7 +39,7 @@ export default function FuncionesTema() {
     },
     {
       id: 'trayectoria',
-      titulo: 'Trayectoria',
+      titulo: tr({ es: 'Trayectoria', en: 'Trajectory', ca: 'Trajectòria' }),
       descripcion: ca
         ? '10 preguntes sense temps: rectes, paràboles i funcions a trossos. Descobreix la teva nota al final.'
         : en

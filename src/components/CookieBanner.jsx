@@ -1,5 +1,7 @@
 // Aviso de cookies: una tira abajo que no bloquea la página. «Aceptar» y
 // «Solo necesarias» pesan lo mismo. Se vuelve a abrir desde el pie (PieLegal).
+// En el móvil, baja (80 px como mucho): con 111 pisaba el botón de empezar de 74
+// de los 114 juegos en la primera visita (dic-2026).
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { useLang } from '../context/LangContext'
@@ -52,15 +54,15 @@ export default function CookieBanner({ onConsent }) {
 
   if (!visible) return null
 
-  const boton = 'flex-1 sm:flex-none rounded-lg bg-white text-slate-900 hover:bg-white/85 font-bold text-sm px-4 py-2 transition-colors'
+  const boton = 'flex-1 sm:flex-none rounded-lg bg-white text-slate-900 hover:bg-white/85 font-bold text-xs sm:text-sm leading-tight px-1 sm:px-4 py-2 transition-colors'
   return (
-    <div ref={caja} data-web role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] px-2 pb-2 pointer-events-none">
-      <div className="pointer-events-auto mx-auto max-w-3xl rounded-xl border border-white/15 bg-[#0d1324] shadow-2xl px-4 py-3 sm:flex sm:items-center sm:gap-4">
-        <p className="text-white/80 text-xs sm:text-sm leading-snug sm:flex-1">
+    <div ref={caja} data-web role="region" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-[9999] sm:px-2 sm:pb-2 pointer-events-none">
+      <div className="pointer-events-auto mx-auto max-w-3xl border-t sm:border sm:rounded-xl border-white/15 bg-[#0d1324] shadow-2xl px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2.5 sm:gap-4">
+        <p className="flex-1 text-white/80 text-[11.5px] sm:text-sm leading-snug">
           {tr({ es: '🍪 ¿Nos dejas contar las visitas con cookies de analítica?', en: '🍪 May we count visits with analytics cookies?', ca: '🍪 Ens deixes comptar les visites amb galetes d’analítica?' })}{' '}
           <Link to={localPath('/privacidad')} className="underline hover:text-white">{tr({ es: 'Más información', en: 'More info', ca: 'Més informació' })}</Link>
         </p>
-        <div className="flex gap-2 mt-2 sm:mt-0">
+        <div className="flex shrink-0 gap-1.5 sm:gap-2 w-44 sm:w-auto">
           <button type="button" onClick={() => elegir(false)} className={boton}>{tr({ es: 'Solo necesarias', en: 'Necessary only', ca: 'Només necessàries' })}</button>
           <button type="button" onClick={() => elegir(true)} className={boton}>{tr({ es: 'Aceptar', en: 'Accept', ca: 'Acceptar' })}</button>
         </div>

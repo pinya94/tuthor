@@ -4,7 +4,8 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaRonda, denomsDe, formatoEuro, esCorrecta } from '../lib/dinero'
+import { nuevaRonda, denomsDe, formatoEuro, esCorrecta, explicacion } from '../lib/dinero'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -169,7 +170,7 @@ export default function ElCambio() {
       ? `He encertat ${correct} quantitats a El Canvi 💶 — pots superar-me? https://tuthor.es/juegos/el-cambio`
       : `He acertado ${correct} cantidades en El Cambio 💶 — ¿puedes superarme? https://tuthor.es/juegos/el-cambio`
     return (
-      <GameEndScreen game="el-cambio" emoji="💶" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="el-cambio" emoji="💶" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}
@@ -258,7 +259,10 @@ export default function ElCambio() {
         {!isResult
           ? <button onClick={confirmar} disabled={total === 0}
               className="w-full py-3 rounded-xl bg-[#EDAE49] text-black font-black hover:bg-amber-300 disabled:opacity-40 transition">{tr({ es: 'Confirmar →', en: 'Confirm →', ca: 'Confirmar →' }, l)}</button>
-          : <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />}
+          : <>
+              {ritmo.fase === 'fallo' && <Explicacion>{explicacion(ronda, l)}</Explicacion>}
+              <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
+            </>}
       </div>
     </div>
   )

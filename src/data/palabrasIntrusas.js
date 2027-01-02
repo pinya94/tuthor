@@ -230,7 +230,7 @@ export const PREGUNTAS = {
       { w:['Demà aniré al metge','L\'any que ve estudiaré','Ara mateix surto de casa','Aviat sabrem la nota'],
         o:'Ara mateix surto de casa', c:'Futur simple', e:'"Surto" és present; aniré, estudiaré i sabrem són futur simple' },
       // ── Tipus d\'oracions (frases) ──
-      { w:['Estudia molt i aprova','Treballa dur però descansa','O véns o et quedes','Plou tot i que fa calor'],
+      { w:['Estudia molt i aprova','Treballa dur però descansa','O vens o et quedes','Plou tot i que fa calor'],
         o:'Plou tot i que fa calor', c:'Oracions coordinades', e:'"Tot i que" és una conjunció concessiva que subordina; les altres tres són coordinades (copulativa, adversativa, disjuntiva)' },
       { w:['Crec que tens raó','M\'alegra que hagis vingut','Espero que plogui aviat','En Joan i la Maria estudien junts'],
         o:'En Joan i la Maria estudien junts', c:'Oracions subordinades substantives', e:'"En Joan i la Maria estudien junts" és una oració simple; les altres tres tenen una subordinada substantiva introduïda per "que"' },

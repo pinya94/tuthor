@@ -73,3 +73,13 @@ export function nuevaPregunta(difId = 'facil', rand = Math.random) {
 export function esCorrecta(pregunta, eleccion) {
   return Number(eleccion) === pregunta.resultado
 }
+
+// Cómo sacarla si no te la sabes: sumando, o partiéndola con la tabla del 5.
+export function explicacion({ tipo, a, b, texto, resultado }, l = 'es') {
+  if (tipo === 'div') return `${texto} = ${resultado}, ${{ en: 'because', ca: 'perquè' }[l] ?? 'porque'} ${resultado} × ${b} = ${a * b}.`
+  const x = Math.max(a, b), n = Math.min(a, b)
+  if (n === 1) return `${{ en: 'Multiplying by 1 changes nothing', ca: 'Multiplicar per 1 no canvia res' }[l] ?? 'Multiplicar por 1 no cambia nada'}: ${texto} = ${resultado}.`
+  if (x === 10) return `${{ en: 'To multiply by 10, add a zero', ca: 'Per multiplicar per 10 s’afegeix un zero' }[l] ?? 'Para multiplicar por 10 se añade un cero'}: ${texto} = ${resultado}.`
+  if (n <= 5) return `${texto} = ${Array(n).fill(x).join(' + ')} = ${resultado}.`
+  return `${{ en: 'Split it using the 5 times table', ca: 'Parteix-la amb la taula del 5' }[l] ?? 'Pártela con la tabla del 5'}: ${x} × ${n} = ${x} × 5 + ${x} × ${n - 5} = ${x * 5} + ${x * (n - 5)} = ${resultado}.`
+}

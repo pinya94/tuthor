@@ -79,6 +79,26 @@ export function fnText(kind, p) {
   return fnParts(kind, p).map(s => s.text + (s.sup ? `^${s.sup}` : '')).join('')
 }
 
+// Cómo se lee cada parámetro en la gráfica, para enseñarlo al corregir.
+export function explicacion(round, l = 'es') {
+  const n = v => `${v < 0 ? MINUS : ''}${l === 'en' ? Math.abs(v) : String(Math.abs(v)).replace('.', ',')}`
+  const { m, a, b, c } = round.target
+  const paso = round.kind === 'linear' ? m : a
+  const mueve = { en: `y goes ${paso > 0 ? 'up' : 'down'} ${Math.abs(paso)}`, ca: `la y ${paso > 0 ? 'puja' : 'baixa'} ${Math.abs(paso)}` }[l] ?? `la y ${paso > 0 ? 'sube' : 'baja'} ${Math.abs(paso)}`
+  if (round.kind === 'linear') return {
+    en: `The line crosses the Y axis at ${n(b)}: b = ${n(b)}. When x moves 1 to the right, ${mueve}: m = ${n(m)}.`,
+    ca: `La recta talla l’eix Y a ${n(b)}: b = ${n(b)}. Quan la x avança 1, ${mueve}: m = ${n(m)}.`,
+  }[l] ?? `La recta corta al eje Y en ${n(b)}: b = ${n(b)}. Cuando la x avanza 1, ${mueve}: m = ${n(m)}.`
+  const xv = -b / (2 * a) || 0, conB = round.controls.some(k => k.key === 'b')
+  return ({
+    en: `It crosses the Y axis at ${n(c)}: c = ${n(c)}. From the vertex, when x moves 1, ${mueve}: a = ${n(a)}.`,
+    ca: `Talla l’eix Y a ${n(c)}: c = ${n(c)}. Des del vèrtex, quan la x avança 1, ${mueve}: a = ${n(a)}.`,
+  }[l] ?? `Corta al eje Y en ${n(c)}: c = ${n(c)}. Desde el vértice, cuando la x avanza 1, ${mueve}: a = ${n(a)}.`) + (conB ? {
+    en: ` The vertex is at x = ${n(xv)}, and b = −2 · a · x = ${n(b)}.`,
+    ca: ` El vèrtex és a x = ${n(xv)}, i b = −2 · a · x = ${n(b)}.`,
+  }[l] ?? ` El vértice está en x = ${n(xv)}, y b = −2 · a · x = ${n(b)}.` : '')
+}
+
 // ── Generador ─────────────────────────────────────────────────────────────────
 // Rango del plano dibujado (x, y ∈ [-VIEW, VIEW]).
 export const VIEW = 7

@@ -5,7 +5,8 @@
 // En «hora» y «vuelo» NO se pintan franjas: ahí manda la hora oficial (UTC)
 // y Madrid, por ejemplo, no va con la franja en la que cae.
 import { useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker, Line } from 'react-simple-maps'
+import { ComposableMap, Geography, Marker, Line } from 'react-simple-maps'
+import Paises from '../Paises'
 import { useLang } from '../../context/LangContext'
 import { ciudad, tx, hhmm, diaDe, husoDe, relojInicial, respuesta, enunciado, explicacion } from '../../lib/queHoraEs'
 import { MUNDO } from '../../lib/atlas'
@@ -29,12 +30,12 @@ function Mapa({ r, revelado, elegido, onHuso, l }) {
   return (
     <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733]">
       <ComposableMap projection="geoEquirectangular" projectionConfig={{ scale: W / (2 * Math.PI), center: [0, 11] }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-        <Geographies geography={MUNDO}>
+        <Paises mapa={MUNDO}>
           {({ geographies }) => geographies.map(geo => (
             <Geography key={geo.rsmKey} geography={geo} fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}
               style={{ default: { outline: 'none', pointerEvents: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
           ))}
-        </Geographies>
+        </Paises>
         {conFranjas && HUSOS.map(k => {
           const x0 = X(Math.max(-180, k * 15 - 7.5)), x1 = X(Math.min(180, k * 15 + 7.5))
           const borde = Math.abs(k) === 12

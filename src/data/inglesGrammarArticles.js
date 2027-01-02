@@ -11,16 +11,20 @@ const TODAS = [
     { es: ['A', 'An', 'The', '—'], en: ['A', 'An', 'The', '—'], ca: ['A', 'An', 'The', '—'] },
     1, '🍎', EN('Use "an" before words starting with a vowel SOUND: an apple, an egg, an orange. The word "apple" starts with the vowel /æ/.')),
 
-  q('ar-02', 'primaria', EN('Choose: "___ cat is sleeping on ___ sofa."'),
+  q('ar-02', 'primaria', EN('You have one cat and one sofa. Choose: "___ cat is sleeping on ___ sofa."'),
     { es: ['A / a', 'The / the', 'A / the', 'An / a'], en: ['A / a', 'The / the', 'A / the', 'An / a'], ca: ['A / a', 'The / the', 'A / the', 'An / a'] },
     1, '🐱', EN('Use "the" when referring to something already known or specific. If you say "the cat / the sofa", the listener knows which one you mean.')),
 
-  q('ar-03', 'primaria', EN('"I saw ___ dog in the park. ___ dog was very friendly."'),
+  q('ar-03', 'primaria', EN('"Yesterday I saw ___ dog I had never seen before. ___ dog was very friendly."'),
     { es: ['the / A', 'a / The', 'a / A', 'the / The'], en: ['the / A', 'a / The', 'a / A', 'the / The'], ca: ['the / A', 'a / The', 'a / A', 'the / The'] },
     1, '🐶', EN('First mention (unknown): "a dog". Second mention (now known): "the dog". This is the classic a → the rule.')),
 
   q('ar-04', 'primaria', EN('Which sentence is correct?'),
-    { es: ['She is a honest person.', 'She is an honest person.', 'She is the honest person.', 'She is honest person.'], en: ['She is a honest person.', 'She is an honest person.', 'She is the honest person.', 'She is honest person.'], ca: ['She is a honest person.', 'She is an honest person.', 'She is the honest person.', 'She is honest person.'] },
+    {
+      es: ['She is a honest person.', 'She is an honest person.', 'She is honest a person.', 'She is honest person.'],
+      en: ['She is a honest person.', 'She is an honest person.', 'She is honest a person.', 'She is honest person.'],
+      ca: ['She is a honest person.', 'She is an honest person.', 'She is honest a person.', 'She is honest person.'],
+    },
     1, '🤝', EN('"Honest" starts with a silent H — the first SOUND is a vowel /ɒ/. So use "an": an honest person, an hour, an honour.')),
 
   q('ar-05', 'primaria', EN('Which sentence uses "a/an" correctly?'),
@@ -52,7 +56,7 @@ const TODAS = [
     2, '🏫', EN('No article with meals (breakfast, lunch, dinner) or institutions used for their purpose (school, hospital, prison, church, university): "go to school", "go to hospital".')),
 
   q('ar-12', 'eso', EN('"It is ___ university in ___ United Kingdom."'),
-    { es: ['an / the', 'a / the', 'the / the', 'a / a'], en: ['an / the', 'a / the', 'the / the', 'a / a'], ca: ['an / the', 'a / the', 'the / the', 'a / a'] },
+    { es: ['an / the', 'a / the', 'a / an', 'a / a'], en: ['an / the', 'a / the', 'a / an', 'a / a'], ca: ['an / the', 'a / the', 'a / an', 'a / a'] },
     1, '🎓', EN('"University" starts with the sound /juː/ (a consonant sound, like "you"), so use "a". Countries with "Kingdom/States/Republic/Union" take "the": the United Kingdom, the USA.')),
 
   q('ar-13', 'eso', EN('Which noun NEEDS "the"?'),

@@ -249,11 +249,11 @@ export const IMPRIMIBLES = {
     // intercalarPorDorso más abajo).
     intercalar: true,
     asignatura: { es: 'Historia', en: 'History', ca: 'Història' },
-    titulo: { es: 'Titulares: ¿verdad o bulo?', en: 'Headlines: true or fake?', ca: 'Titulars: veritat o bulo?' },
+    titulo: { es: 'Titulares: ¿verdad o bulo?', en: 'Headlines: true or fake?', ca: 'Titulars: veritat o mentida?' },
     desc: {
-      es: 'Titulares de periódico reales y falsos, con la respuesta detrás.',
-      en: 'Real and fake newspaper headlines, with the answer on the back.',
-      ca: 'Titulars de diari reals i falsos, amb la resposta al darrere.',
+      es: 'Titulares de periódico, verdaderos y falsos, con la respuesta detrás.',
+      en: 'Newspaper headlines, true and false, with the answer on the back.',
+      ca: 'Titulars de diari, veritables i falsos, amb la resposta al darrere.',
     },
     comoUsarlo: {
       es: 'Reparte una tarjeta por grupo: leen el titular y deciden si pasó de verdad antes de girarla. Es la mejor entrada a por qué hay que contrastar una fuente.',

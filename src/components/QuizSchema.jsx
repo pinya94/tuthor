@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async'
+import { materiaEnIdioma } from '../lib/materiaEnIdioma'
 
 const BASE_URL = 'https://www.tuthor.es'
 
@@ -37,10 +38,14 @@ export default function QuizSchema({ name, description, path, lang = 'es', subje
   // paga en tiempo de carga sin ganar nada en indexación.
   const MAX_SCHEMA_QUESTIONS = 30
 
+  // Los niveles comparten preguntas (el alto suele ser el banco entero): cada
+  // una se publica y se cuenta una sola vez.
+  const unicas = questions && [...new Map(questions.map(q => [`${q.question}|${q.correctAnswer}`, q])).values()]
+
   // eduQuestionType + learningResourceType: es lo que pide Google para los
   // resultados enriquecidos de "problemas de práctica" (education Q&A). Sin
   // ellos el bloque se indexa como texto pero no opta a ese formato.
-  const hasPart = questions?.slice(0, MAX_SCHEMA_QUESTIONS).map(q => ({
+  const hasPart = unicas?.slice(0, MAX_SCHEMA_QUESTIONS).map(q => ({
     '@type': 'Question',
     'eduQuestionType': 'Multiple choice',
     'learningResourceType': 'Practice problem',
@@ -69,8 +74,8 @@ export default function QuizSchema({ name, description, path, lang = 'es', subje
     // 10 inventado: antes, sin `questions`, declaraba 10 preguntas en páginas
     // que no traían ninguna. Declarar algo que el propio HTML desmiente es
     // justo lo que hace desconfiar a un validador de datos estructurados.
-    'numberOfQuestions': kind === 'Quiz' ? questions?.length : undefined,
-    'about': subject ? { '@type': 'Thing', 'name': subject } : undefined,
+    'numberOfQuestions': kind === 'Quiz' ? unicas?.length : undefined,
+    'about': subject ? { '@type': 'Thing', 'name': materiaEnIdioma(subject, inLang) } : undefined,
     // `teaches` es la propiedad de schema.org para "qué se aprende usando
     // esto". Importa sobre todo en los ejercicios VISUALES (portero,
     // trayectoria, geomapa…), donde el enunciado es un dibujo y no se puede

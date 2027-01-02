@@ -436,7 +436,7 @@ export default function Tienda() {
       <div role="status" className="fixed bottom-[calc(5.5rem_+_var(--alto-cookies,0px))] lg:bottom-[calc(1.5rem_+_var(--alto-cookies,0px))] inset-x-4 z-50 flex justify-center pointer-events-none">
         {aviso && <span className="bg-white text-slate-900 font-bold px-5 py-3 rounded-2xl text-sm shadow-xl text-center">{aviso}</span>}
       </div>
-      {registro && <AuthModal regalo onClose={() => setRegistro(false)} />}
+      {registro && <AuthModal sitio="tienda" regalo onClose={() => setRegistro(false)} />}
     </div>
   )
 }

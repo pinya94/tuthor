@@ -4,8 +4,9 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES } from '../lib/escalera'
+import { nuevaConversion, esCorrecta, formatNum, factorTexto, MAGNITUDES, explicacion } from '../lib/escalera'
 import { EscaleraSVG, Teclado } from '../components/EscaleraUnidades'
+import Explicacion from '../components/Explicacion'
 import GameEndScreen from '../components/GameEndScreen'
 import SEOHead from '../components/SEOHead'
 import { CabeceraJuego, IconoIntro, NivelBarras, ComoSeJuega } from '../components/IntroJuego'
@@ -159,7 +160,7 @@ export default function EscaleraUnidades() {
       ? `He encertat ${correct} conversions d'unitats 🔟 — pots superar-me? https://tuthor.es/juegos/escalera-unidades`
       : `He acertado ${correct} conversiones de unidades 🔟 — ¿puedes superarme? https://tuthor.es/juegos/escalera-unidades`
     return (
-      <GameEndScreen game="escalera-unidades" emoji="🔟" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="escalera-unidades" emoji="🔟" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}
@@ -227,6 +228,7 @@ export default function EscaleraUnidades() {
       )}
       {isResult && (
         <div className="w-full max-w-[420px]">
+          {ritmo.fase === 'fallo' && <Explicacion>{explicacion(conv, l)}</Explicacion>}
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>
       )}

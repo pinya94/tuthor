@@ -35,9 +35,13 @@ const TODAS = [
     { es: ['When the agent is important and known', 'When the agent is unknown, unimportant or obvious', 'Only in formal writing', 'Only in questions'], en: ['When the agent is important and known', 'When the agent is unknown, unimportant or obvious', 'Only in formal writing', 'Only in questions'], ca: ['When the agent is important and known', 'When the agent is unknown, unimportant or obvious', 'Only in formal writing', 'Only in questions'] },
     1, '🔍', EN('Use passive when: the agent is unknown ("My bike was stolen"), unimportant ("The road is repaired every year"), or when we want to focus on the action, not the doer.')),
 
-  q('pv-08', 'eso', EN('"The thief ___ (arrest) by the police." Choose correctly.'),
-    { es: ['The thief is arrested by the police.', 'The thief was arrested by the police.', 'The thief arrested by the police.', 'The thief were arrested by the police.'], en: ['The thief is arrested by the police.', 'The thief was arrested by the police.', 'The thief arrested by the police.', 'The thief were arrested by the police.'], ca: ['The thief is arrested by the police.', 'The thief was arrested by the police.', 'The thief arrested by the police.', 'The thief were arrested by the police.'] },
-    1, '👮', EN('"The thief was arrested by the police." Past simple passive + by + agent. "Thief" is singular → "was".')),
+  q('pv-08', 'eso', EN('"The thief ___ (arrest) by the police last night." Choose correctly.'),
+    {
+      es: ['The thief is arrested by the police last night.', 'The thief was arrested by the police last night.', 'The thief arrested by the police last night.', 'The thief were arrested by the police last night.'],
+      en: ['The thief is arrested by the police last night.', 'The thief was arrested by the police last night.', 'The thief arrested by the police last night.', 'The thief were arrested by the police last night.'],
+      ca: ['The thief is arrested by the police last night.', 'The thief was arrested by the police last night.', 'The thief arrested by the police last night.', 'The thief were arrested by the police last night.'],
+    },
+    1, '👮', EN('"The thief was arrested by the police last night." Past simple passive + by + agent. "Last night" asks for the past, and "thief" is singular → "was".')),
 
   q('pv-09', 'eso', EN('What is the past participle of "write"?'),
     { es: ['wrote', 'written', 'writed', 'writing'], en: ['wrote', 'written', 'writed', 'writing'], ca: ['wrote', 'written', 'writed', 'writing'] },
@@ -59,9 +63,13 @@ const TODAS = [
     { es: ['A new hospital is built.', 'A new hospital was being built.', 'A new hospital is being built.', 'A new hospital has been built.'], en: ['A new hospital is built.', 'A new hospital was being built.', 'A new hospital is being built.', 'A new hospital has been built.'], ca: ['A new hospital is built.', 'A new hospital was being built.', 'A new hospital is being built.', 'A new hospital has been built.'] },
     2, '🏥', EN('Present continuous passive: is/are + being + past participle. "A new hospital is being built." The continuous aspect is preserved with "being".')),
 
-  q('pv-14', 'eso', EN('"Two people ___ (injure) in the accident." Choose correctly.'),
-    { es: ['Two people was injured in the accident.', 'Two people were injured in the accident.', 'Two people injured in the accident.', 'Two people are injured in the accident.'], en: ['Two people was injured in the accident.', 'Two people were injured in the accident.', 'Two people injured in the accident.', 'Two people are injured in the accident.'], ca: ['Two people was injured in the accident.', 'Two people were injured in the accident.', 'Two people injured in the accident.', 'Two people are injured in the accident.'] },
-    1, '🚑', EN('"Two people were injured" — plural subject → "were". Past simple passive. News and reports often use passive to describe events.')),
+  q('pv-14', 'eso', EN('"Two people ___ (injure) in yesterday\'s accident." Choose correctly.'),
+    {
+      es: ['Two people was injured in yesterday\'s accident.', 'Two people were injured in yesterday\'s accident.', 'Two people injured in yesterday\'s accident.', 'Two people are injured in yesterday\'s accident.'],
+      en: ['Two people was injured in yesterday\'s accident.', 'Two people were injured in yesterday\'s accident.', 'Two people injured in yesterday\'s accident.', 'Two people are injured in yesterday\'s accident.'],
+      ca: ['Two people was injured in yesterday\'s accident.', 'Two people were injured in yesterday\'s accident.', 'Two people injured in yesterday\'s accident.', 'Two people are injured in yesterday\'s accident.'],
+    },
+    1, '🚑', EN('"Two people were injured" — plural subject → "were", and "yesterday\'s" asks for the past: past simple passive. News and reports often use the passive to describe events.')),
 
   q('pv-15', 'eso', EN('Which sentence correctly uses "by" in the passive?'),
     { es: ["This book was written by me.", "This book was written by I.", "This book is written by Shakespeare yesterday.", "This book was written from Shakespeare."], en: ["This book was written by me.", "This book was written by I.", "This book is written by Shakespeare yesterday.", "This book was written from Shakespeare."], ca: ["This book was written by me.", "This book was written by I.", "This book is written by Shakespeare yesterday.", "This book was written from Shakespeare."] },

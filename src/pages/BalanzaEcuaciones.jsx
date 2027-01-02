@@ -4,7 +4,7 @@ import { useLang } from '../context/LangContext'
 import { useAuth } from '../context/AuthContext'
 import { saveActivity } from '../lib/activity'
 import { computeCoins } from '../lib/games'
-import { genRound, isCorrectCoefs, isBalanced } from '../lib/ecuaciones'
+import { genRound, isCorrectCoefs, isBalanced, ecuacionAjustada } from '../lib/ecuaciones'
 import GameEndScreen from '../components/GameEndScreen'
 import EcuacionBalanza from '../components/EcuacionBalanza'
 import SEOHead from '../components/SEOHead'
@@ -37,7 +37,6 @@ const C = {
   notMin: { es: 'Equilibrada, pero no es la forma más simple', en: 'Balanced, but not the simplest form', ca: 'Equilibrada, però no és la forma més simple' },
   wasAns: { es: 'Solución más simple:', en: 'Simplest solution:', ca: 'Solució més simple:' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'ecuaciones', en: 'equations', ca: 'equacions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -195,7 +194,7 @@ export default function BalanzaEcuaciones() {
       ? `He equilibrat ${correct} equacions a Àtoms en Equilibri ⚗️ — pots superar-me? https://tuthor.es/juegos/balanza-ecuaciones`
       : `He equilibrado ${correct} ecuaciones en Átomos en Equilibrio ⚗️ — ¿puedes superarme? https://tuthor.es/juegos/balanza-ecuaciones`
     return (
-      <GameEndScreen game="balanza-ecuaciones" emoji="⚗️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza-ecuaciones" emoji="⚗️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}
@@ -227,7 +226,7 @@ export default function BalanzaEcuaciones() {
             <p className={`font-black ${won ? 'text-green-400' : 'text-red-400'}`}>
               {won ? `⚖️ ${T('balanced', l)}` : (isBalanced(round, coefs) ? T('notMin', l) : T('notYet', l))}
             </p>
-            {!won && <p className="text-xs font-bold mt-0.5 text-red-400">{T('wasAns', l)} {round.answer.join('·')}</p>}
+            {!won && <p className="text-xs font-bold mt-0.5 text-red-400">{T('wasAns', l)} {ecuacionAjustada(round)}</p>}
           </div>
           <PanelRespuesta fase={ritmo.fase} delta={ritmo.delta} puntos={ganado} racha={streak} onSeguir={ritmo.seguir} />
         </div>

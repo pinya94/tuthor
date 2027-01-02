@@ -361,7 +361,6 @@ export default function QuienEsQuien() {
       <GameEndScreen
         game="quien-es-quien"
         emoji="🕵️"
-        title={lang === 'ca' ? "S'ha acabat el temps!" : en ? 'Time is up!' : '¡Tiempo agotado!'}
         score={puntos}
         stats={[
           { label: lang === 'ca' ? 'Rondes' : en ? 'Rounds' : 'Rondas', value: rondas },
@@ -504,7 +503,9 @@ export default function QuienEsQuien() {
         )}
         {!corregida && pistaIdx > 0 && (
           <p className="text-white/25 text-xs text-center -mt-1">
-            {lang === 'ca' ? `${pistaIdx} pista${pistaIdx > 1 ? 'es' : ''} anterior${pistaIdx > 1 ? 's' : ''} — recorda-les!` : en ? `${pistaIdx} previous clue${pistaIdx > 1 ? 's' : ''} — remember them!` : `${pistaIdx} pista${pistaIdx > 1 ? 's' : ''} anterior${pistaIdx > 1 ? 'es' : ''} — ¡recuérdalas!`}
+            {pistaIdx} {pistaIdx > 1
+              ? tr({ es: 'pistas anteriores — ¡recuérdalas!', en: 'previous clues — remember them!', ca: 'pistes anteriors — recorda-les!' })
+              : tr({ es: 'pista anterior — ¡recuérdala!', en: 'previous clue — remember it!', ca: 'pista anterior — recorda-la!' })}
           </p>
         )}
 

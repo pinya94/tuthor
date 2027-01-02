@@ -13,25 +13,29 @@ export const PREGUNTAS = [
     { es: 'Hay tres grandes tipos de roca: ígneas, sedimentarias y metamórficas. Cada una se forma de una manera distinta.', en: 'There are three main rock types: igneous, sedimentary and metamorphic. Each forms in a different way.', ca: 'Hi ha tres grans tipus de roca: ígnies, sedimentàries i metamòrfiques. Cadascuna es forma d\'una manera diferent.' }),
 
   q('rm-02', 'primaria',
-    { es: '¿De dónde vienen las rocas ígneas?', en: 'Where do igneous rocks come from?', ca: 'D\'on vénen les roques ígnies?' },
+    { es: '¿De dónde vienen las rocas ígneas?', en: 'Where do igneous rocks come from?', ca: 'D\'on venen les roques ígnies?' },
     { es: ['Del magma o la lava enfriados', 'De restos acumulados en capas', 'De otra roca transformada por calor', 'De los fósiles marinos'], en: ['From cooled magma or lava', 'From remains piled up in layers', 'From another rock transformed by heat', 'From marine fossils'], ca: ['Del magma o la lava refredats', 'De restes acumulades en capes', 'D\'una altra roca transformada per calor', 'Dels fòssils marins'] },
     { es: 'Del magma o la lava enfriados', en: 'From cooled magma or lava', ca: 'Del magma o la lava refredats' },
     '🌋',
-    { es: 'Las rocas ígneas se forman cuando el magma o la lava se enfrían y se solidifican. "Ígnea" viene de "ignición", fuego.', en: 'Igneous rocks form when magma or lava cools and solidifies. "Igneous" comes from "ignis", fire.', ca: 'Les roques ígnies es formen quan el magma o la lava es refreden i es solidifiquen. "Ígnia" ve d\'"ignició", foc.' }),
+    {
+      es: 'Las rocas ígneas se forman cuando el magma o la lava se enfrían y se solidifican. "Ígnea" viene del latín "ignis", que significa fuego.',
+      en: 'Igneous rocks form when magma or lava cools and solidifies. "Igneous" comes from the Latin "ignis", which means fire.',
+      ca: 'Les roques ígnies es formen quan el magma o la lava es refreden i se solidifiquen. "Ígnia" ve del llatí "ignis", que vol dir foc.',
+    }),
 
   q('rm-03', 'primaria',
     { es: '¿Qué roca ígnea tiene cristales grandes porque se enfrió despacio?', en: 'Which igneous rock has large crystals because it cooled slowly?', ca: 'Quina roca ígnia té cristalls grans perquè es va refredar a poc a poc?' },
     { es: ['El granito', 'El basalto', 'La caliza', 'La pizarra'], en: ['Granite', 'Basalt', 'Limestone', 'Slate'], ca: ['El granit', 'El basalt', 'La calcària', 'La pissarra'] },
     { es: 'El granito', en: 'Granite', ca: 'El granit' },
     '⛰️',
-    { es: 'El granito se enfría despacio bajo tierra, lo que le da tiempo a formar cristales grandes y visibles.', en: 'Granite cools slowly underground, giving it time to form large, visible crystals.', ca: 'El granit es refreda a poc a poc sota terra, la qual cosa li dóna temps a formar cristalls grans i visibles.' }),
+    { es: 'El granito se enfría despacio bajo tierra, lo que le da tiempo a formar cristales grandes y visibles.', en: 'Granite cools slowly underground, giving it time to form large, visible crystals.', ca: 'El granit es refreda a poc a poc sota terra, i això li dona temps de formar cristalls grans i visibles.' }),
 
   q('rm-04', 'primaria',
     { es: '¿Qué roca ígnea tiene cristales pequeños porque se enfrió rápido?', en: 'Which igneous rock has tiny crystals because it cooled fast?', ca: 'Quina roca ígnia té cristalls petits perquè es va refredar ràpid?' },
     { es: ['El basalto', 'El granito', 'El mármol', 'La arenisca'], en: ['Basalt', 'Granite', 'Marble', 'Sandstone'], ca: ['El basalt', 'El granit', 'El marbre', 'El gres'] },
     { es: 'El basalto', en: 'Basalt', ca: 'El basalt' },
     '🌑',
-    { es: 'El basalto se forma de lava que se enfría muy rápido en la superficie, por lo que no da tiempo a formar cristales grandes.', en: 'Basalt forms from lava that cools very quickly on the surface, so there is no time for large crystals to form.', ca: 'El basalt es forma de lava que es refreda molt ràpid a la superfície, per la qual cosa no dóna temps a formar cristalls grans.' }),
+    { es: 'El basalto se forma de lava que se enfría muy rápido en la superficie, por lo que no da tiempo a formar cristales grandes.', en: 'Basalt forms from lava that cools very quickly on the surface, so there is no time for large crystals to form.', ca: 'El basalt es forma de lava que es refreda molt ràpid a la superfície, i per això no té temps de formar cristalls grans.' }),
 
   q('rm-05', 'primaria',
     { es: '¿Cómo se forman las rocas sedimentarias?', en: 'How do sedimentary rocks form?', ca: 'Com es formen les roques sedimentàries?' },
@@ -84,11 +88,19 @@ export const PREGUNTAS = [
     { es: 'Cuanto más despacio se enfría el magma, más tiempo tienen los cristales para crecer: por eso el granito, que se enfría bajo tierra, tiene cristales grandes, y el basalto, que se enfría en superficie, los tiene diminutos.', en: 'The slower magma cools, the more time crystals have to grow: that is why granite, which cools underground, has large crystals, while basalt, which cools at the surface, has tiny ones.', ca: 'Com més a poc a poc es refreda el magma, més temps tenen els cristalls per créixer: per això el granit, que es refreda sota terra, té cristalls grans, i el basalt, que es refreda en superfície, els té diminuts.' }),
 
   q('rm-13', 'eso',
-    { es: '¿Por qué el cuarzo es uno de los minerales más comunes de la corteza terrestre?', en: 'Why is quartz one of the most common minerals in the Earth\'s crust?', ca: 'Per què el quars és un dels minerals més comuns de l\'escorça terrestre?' },
-    { es: ['Es muy duro y resistente a la erosión', 'Se forma solo en volcanes', 'Solo existe en el fondo del mar', 'Es el mineral más blando que existe'], en: ['It is very hard and resistant to erosion', 'It only forms in volcanoes', 'It only exists on the seafloor', 'It is the softest mineral there is'], ca: ['És molt dur i resistent a l\'erosió', 'Només es forma en volcans', 'Només existeix al fons del mar', 'És el mineral més tou que existeix'] },
-    { es: 'Es muy duro y resistente a la erosión', en: 'It is very hard and resistant to erosion', ca: 'És molt dur i resistent a l\'erosió' },
+    { es: '¿Por qué hay tanta arena de cuarzo en las playas?', en: 'Why is there so much quartz sand on beaches?', ca: 'Per què hi ha tanta sorra de quars a les platges?' },
+    {
+      es: ['Porque el cuarzo es muy duro y resiste la erosión', 'Porque el cuarzo solo se forma en los volcanes', 'Porque el cuarzo solo existe en el fondo del mar', 'Porque el cuarzo es el mineral más blando que existe'],
+      en: ['Because quartz is very hard and resists erosion', 'Because quartz only forms in volcanoes', 'Because quartz only exists on the seafloor', 'Because quartz is the softest mineral there is'],
+      ca: ['Perquè el quars és molt dur i resisteix l\'erosió', 'Perquè el quars només es forma als volcans', 'Perquè el quars només existeix al fons del mar', 'Perquè el quars és el mineral més tou que existeix'],
+    },
+    { es: 'Porque el cuarzo es muy duro y resiste la erosión', en: 'Because quartz is very hard and resists erosion', ca: 'Perquè el quars és molt dur i resisteix l\'erosió' },
     '💠',
-    { es: 'El cuarzo es uno de los minerales más duros y resistentes que existen, lo que hace que perdure mucho tiempo en la corteza terrestre en vez de erosionarse y desaparecer.', en: 'Quartz is one of the hardest and most resistant minerals there is, which means it endures for a long time in the Earth\'s crust instead of eroding away.', ca: 'El quars és un dels minerals més durs i resistents que existeixen, la qual cosa fa que perduri molt de temps a l\'escorça terrestre en lloc d\'erosionar-se i desaparèixer.' }),
+    {
+      es: 'Cuando una roca como el granito se desgasta, sus otros minerales se deshacen antes. El cuarzo aguanta, viaja con los ríos y acaba en la costa convertido en granos de arena.',
+      en: 'When a rock such as granite wears away, its other minerals break down first. Quartz lasts, travels down the rivers and ends up on the coast as grains of sand.',
+      ca: 'Quan una roca com el granit es desgasta, els altres minerals es desfan abans. El quars aguanta, viatja amb els rius i acaba a la costa convertit en grans de sorra.',
+    }),
 
   q('rm-14', 'eso',
     { es: '¿Qué tienen en común el granito y el basalto?', en: 'What do granite and basalt have in common?', ca: 'Què tenen en comú el granit i el basalt?' },
@@ -163,7 +175,7 @@ export const PREGUNTAS = [
 
   q('rm-37', 'primaria',
     { es: '¿De qué está hecha la mina de un lápiz?', en: 'What is a pencil lead made of?', ca: 'De què està feta la mina d\'un llapis?' },
-    { es: ['De grafito, un mineral muy blando', 'De plomo', 'De hierro', 'De diamante molido'], en: ['Graphite, a very soft mineral', 'Lead', 'Iron', 'Ground diamond'], ca: ['De grafit, un mineral molt tou', 'De plom', 'De ferro', 'De diamant mòlt'] },
+    { es: ['De grafito, un mineral muy blando', 'De plomo', 'De hierro', 'De diamante molido'], en: ['Graphite, a very soft mineral', 'Lead', 'Iron', 'Ground diamond'], ca: ['De grafit, un mineral molt tou', 'De plom', 'De ferro', 'De pols de diamant'] },
     { es: 'De grafito, un mineral muy blando', en: 'Graphite, a very soft mineral', ca: 'De grafit, un mineral molt tou' },
     '✏️',
     { es: 'Escribe justamente porque es blando: al rozar el papel se van soltando capas finísimas. Y aquí está lo curioso: el grafito y el diamante están hechos exactamente del mismo elemento, el carbono, solo que colocado de otra forma.', en: 'It writes precisely because it is soft: rubbing the paper releases very fine layers. And here is the curious part: graphite and diamond are made of exactly the same element, carbon, just arranged differently.', ca: 'Escriu justament perquè és tou. El grafit i el diamant estan fets del mateix element, el carboni, col·locat d\'una altra manera.' }),

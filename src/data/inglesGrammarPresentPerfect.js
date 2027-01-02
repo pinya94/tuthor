@@ -15,15 +15,15 @@ const TODAS = [
     { es: ['I have saw that film.', 'I have seen that film.', 'I has seen that film.', 'I have see that film.'], en: ['I have saw that film.', 'I have seen that film.', 'I has seen that film.', 'I have see that film.'], ca: ['I have saw that film.', 'I have seen that film.', 'I has seen that film.', 'I have see that film.'] },
     1, '🎬', EN('"Seen" is the past participle of "see" (see→saw→seen). Use "have" with I/you/we/they. "Has" is for he/she/it.')),
 
-  q('pp-03', 'primaria', EN('Complete: "She ___ (never / try) sushi."'),
+  q('pp-03', 'primaria', EN('Complete with the present perfect: "She ___ (never / try) sushi."'),
     { es: ['She has never tried sushi.', 'She never has tried sushi.', 'She has tried never sushi.', 'She never tried sushi.'], en: ['She has never tried sushi.', 'She never has tried sushi.', 'She has tried never sushi.', 'She never tried sushi.'], ca: ['She has never tried sushi.', 'She never has tried sushi.', 'She has tried never sushi.', 'She never tried sushi.'] },
     0, '🍣', EN('"Never" goes between have/has and the past participle: "She has never tried sushi." This is a correct present perfect with "never".')),
 
-  q('pp-04', 'primaria', EN('"Have you finished your homework ___?" Choose the correct word.'),
+  q('pp-04', 'primaria', EN('"I haven\'t finished my homework ___." Choose the correct word.'),
     { es: ['already', 'yet', 'just', 'ever'], en: ['already', 'yet', 'just', 'ever'], ca: ['already', 'yet', 'just', 'ever'] },
-    1, '📝', EN('"Yet" is used in questions and negatives: "Have you finished yet?" / "I haven\'t finished yet." "Already" is for affirmatives: "I have already finished."')),
+    1, '📝', EN('"Yet" is used in negatives and questions: "I haven\'t finished yet." / "Have you finished yet?" "Already" usually goes in affirmatives: "I have already finished."')),
 
-  q('pp-05', 'primaria', EN('I ___ just ___ (eat) lunch. Choose the correct form.'),
+  q('pp-05', 'primaria', EN('Complete with the present perfect: "I ___ just ___ (eat) lunch."'),
     { es: ['I just ate lunch.', 'I have just eating lunch.', 'I have just eaten lunch.', 'I just have eaten lunch.'], en: ['I just ate lunch.', 'I have just eating lunch.', 'I have just eaten lunch.', 'I just have eaten lunch.'], ca: ['I just ate lunch.', 'I have just eating lunch.', 'I have just eaten lunch.', 'I just have eaten lunch.'] },
     2, '🍽️', EN('"Just" goes between have/has and the past participle to show something very recently happened: "I have just eaten."')),
 
@@ -43,11 +43,11 @@ const TODAS = [
     { es: ['writed', 'wrote', 'written', 'writing'], en: ['writed', 'wrote', 'written', 'writing'], ca: ['writed', 'wrote', 'written', 'writing'] },
     2, '✍️', EN('Write → wrote (past simple) → written (past participle). Other -en participles: break→broken, drive→driven, speak→spoken.')),
 
-  q('pp-10', 'eso', EN('"She ___ already ___ (finish) the exam." Choose correctly.'),
+  q('pp-10', 'eso', EN('Complete with the present perfect: "She ___ already ___ (finish) the exam."'),
     { es: ['She already has finished the exam.', 'She has finished already the exam.', 'She has already finished the exam.', 'She already finished the exam.'], en: ['She already has finished the exam.', 'She has finished already the exam.', 'She has already finished the exam.', 'She already finished the exam.'], ca: ['She already has finished the exam.', 'She has finished already the exam.', 'She has already finished the exam.', 'She already finished the exam.'] },
     2, '✅', EN('"Already" goes between have/has and the past participle: "She has already finished." In affirmative sentences, already signals something happened sooner than expected.')),
 
-  q('pp-11', 'eso', EN('Complete: "I ___ (not / see) that film yet."'),
+  q('pp-11', 'eso', EN('Complete with the present perfect: "I ___ (not / see) that film yet."'),
     { es: ["I haven't seen that film yet.", "I didn't see that film yet.", "I haven't saw that film yet.", "I don't see that film yet."], en: ["I haven't seen that film yet.", "I didn't see that film yet.", "I haven't saw that film yet.", "I don't see that film yet."], ca: ["I haven't seen that film yet.", "I didn't see that film yet.", "I haven't saw that film yet.", "I don't see that film yet."] },
     0, '🎥', EN('"Yet" is used in present perfect negatives/questions. "I haven\'t seen it yet." — note: past participle "seen", not "saw".')),
 

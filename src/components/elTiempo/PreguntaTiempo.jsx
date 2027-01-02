@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { NIVELES, NOMBRE_PRENDA, PRENDAS, KM_CASILLA, explicacion, esCorrecta } from '../../lib/elTiempo'
 import { PREGUNTAS_MAPA } from '../../lib/elTiempoMapas'
+import { enIdioma } from '../../lib/meteo'
 import { TarjetaPrevision, GraficaHoras, Radar, DibujoTraje, IconoPrenda, IconoParaguas, IconoSol, MapaTiempo, MapaIsobaras } from './Vistas'
 
 const pad = h => `${h}:00`
@@ -146,8 +147,8 @@ export default function PreguntaTiempo({ ronda, revelado, elegida, onResponder }
     const { ciudad, horas } = ronda.datos
     pregunta = tr({
       es: `¿Dónde estará la lluvia dentro de ${horas} hora${horas > 1 ? 's' : ''}? Muévela y mira si llega a ${ciudad.nombre}`,
-      en: `Where will the rain be in ${horas} hour${horas > 1 ? 's' : ''}? Move it and see if it reaches ${ciudad.nombre}`,
-      ca: `On serà la pluja d’aquí a ${horas} hora${horas > 1 ? 'es' : ''}? Mou-la i mira si arriba a ${ciudad.nombre}`,
+      en: `Where will the rain be in ${horas} hour${horas > 1 ? 's' : ''}? Move it and see if it reaches ${enIdioma(ciudad.nombre, 'en')}`,
+      ca: `On serà la pluja d’aquí a ${horas} hor${horas > 1 ? 'es' : 'a'}? Mou-la i mira si arriba a ${enIdioma(ciudad.nombre, 'ca')}`,
     })
   } else if (ronda.tipo === 'horas') {
     pregunta = `${tr(ronda.situacion)} ${tr({ es: 'de', en: 'from', ca: 'de' })} ${pad(ronda.datos.inicio)} ${tr({ es: 'a', en: 'to', ca: 'a' })} ${pad(ronda.datos.fin)}. ${tr({ es: '¿Qué te llevas?', en: 'What do you take?', ca: 'Què t’emportes?' })}`

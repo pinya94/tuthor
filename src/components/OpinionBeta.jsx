@@ -11,10 +11,11 @@ import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
 import { avisarAdmin } from '../lib/avisoAdmin'
 
-const CARAS = [['😞', 'Nada'], ['😐', 'Poco'], ['🙂', 'Bien'], ['😀', 'Mucho'], ['🤩', '¡Me encanta!']]
+const T = (es, en, ca) => ({ es, en, ca })
+const CARAS = [['😞', T('Nada', 'Not at all', 'Gens')], ['😐', T('Poco', 'Not much', 'Poc')], ['🙂', T('Bien', 'It’s fine', 'Bé')], ['😀', T('Mucho', 'A lot', 'Molt')], ['🤩', T('¡Me encanta!', 'I love it!', 'M’encanta!')]]
 
-export default function OpinionBeta({ juego, nombre, pagina, contexto = '', frases = [], compacto = false, pista = '¿Algo que mejorar? ¿Te marcó mal una frase que estaba bien? Cuéntanoslo.' }) {
-  const { lang } = useLang()
+export default function OpinionBeta({ juego, nombre, pagina, contexto = '', frases = [], compacto = false, pista = T('¿Algo que mejorar? ¿Te marcó mal una frase que estaba bien? Cuéntanoslo.', 'Anything to improve? Did it mark a right sentence as wrong? Tell us.', 'Alguna cosa a millorar? T’ha marcat malament una frase que estava bé? Explica’ns-ho.') }) {
+  const { lang, tr } = useLang()
   const [nota, setNota] = useState(0)
   const [texto, setTexto] = useState('')
   const [adjuntar, setAdjuntar] = useState(false)
@@ -25,7 +26,7 @@ export default function OpinionBeta({ juego, nombre, pagina, contexto = '', fras
     if (!nota && !texto.trim()) return
     setEstado('enviando')
     const lineas = [
-      `[${nombre} · beta] Valoración: ${nota ? `${nota}/5 (${CARAS[nota - 1][1]})` : 'sin valorar'}`,
+      `[${nombre} · beta] Valoración: ${nota ? `${nota}/5 (${CARAS[nota - 1][1].es})` : 'sin valorar'}`,
       contexto && `Contexto: ${contexto}`,
       texto.trim() && `Comentario: ${texto.trim()}`,
       adjuntar && frases.length > 0 && `Frases no aceptadas:\n${frases.map(f => `- «${f.texto}» (misión: ${f.mision})`).join('\n')}`,
@@ -48,7 +49,7 @@ export default function OpinionBeta({ juego, nombre, pagina, contexto = '', fras
 
   if (estado === 'ok') return (
     <div className="rounded-xl border border-emerald-400/30 bg-emerald-950/40 text-emerald-100 px-4 py-3 text-sm text-center">
-      ¡Gracias! Lo leemos todo y nos ayuda a mejorarlo.
+      {tr(T('¡Gracias! Lo leemos todo y nos ayuda a mejorarlo.', 'Thank you! We read everything and it helps us improve it.', 'Gràcies! Ho llegim tot i ens ajuda a millorar-lo.'))}
     </div>
   )
 
@@ -56,31 +57,33 @@ export default function OpinionBeta({ juego, nombre, pagina, contexto = '', fras
     <form onSubmit={enviar} className="rounded-xl border border-violet-400/30 bg-violet-950/30 px-4 py-3 text-left">
       <p className="text-white font-bold text-sm">
         <span className="mr-1.5 rounded bg-violet-500 text-white text-[10px] font-black uppercase tracking-wide px-1.5 py-0.5 align-middle">Beta</span>
-        {compacto ? '¿Te gusta este tipo de ejercicio?' : 'Está en pruebas: ¿te gusta este tipo de ejercicio?'}
+        {tr(compacto ? T('¿Te gusta este tipo de ejercicio?', 'Do you like this kind of exercise?', 'T’agrada aquest tipus d’exercici?')
+          : T('Está en pruebas: ¿te gusta este tipo de ejercicio?', 'It is being tested: do you like this kind of exercise?', 'Està en proves: t’agrada aquest tipus d’exercici?'))}
       </p>
-      <div className="flex gap-1.5 mt-2" role="radiogroup" aria-label="Valoración">
+      <div className="flex gap-1.5 mt-2" role="radiogroup" aria-label={tr(T('Valoración', 'Rating', 'Valoració'))}>
         {CARAS.map(([cara, txt], k) => (
-          <button key={k} type="button" role="radio" aria-checked={nota === k + 1} aria-label={txt} title={txt} onClick={() => setNota(k + 1)}
+          <button key={k} type="button" role="radio" aria-checked={nota === k + 1} aria-label={tr(txt)} title={tr(txt)} onClick={() => setNota(k + 1)}
             className={`flex-1 rounded-lg py-1.5 text-2xl transition-all ${nota === k + 1 ? 'bg-violet-500/50 ring-2 ring-violet-300 scale-105' : 'bg-white/5 hover:bg-white/10'}`}>
             {cara}
           </button>
         ))}
       </div>
       <textarea value={texto} onChange={ev => setTexto(ev.target.value)} rows={compacto ? 2 : 3} maxLength={1200}
-        placeholder={pista}
+        placeholder={tr(pista)}
         className="w-full mt-2 rounded-lg bg-white/10 border border-white/15 text-white text-sm px-3 py-2 placeholder-white/35 focus:outline-none focus:border-white/40" />
       {frases.length > 0 && (
         <label className="flex items-start gap-2 mt-2 text-white/70 text-xs cursor-pointer">
           <input type="checkbox" checked={adjuntar} onChange={ev => setAdjuntar(ev.target.checked)} className="mt-0.5" />
-          <span>{frases.length === 1 ? 'Adjuntar la frase que no me aceptó' : `Adjuntar las ${frases.length} frases que no me aceptó`}, para que la revisen.</span>
+          <span>{tr(frases.length === 1 ? T('Adjuntar la frase que no me aceptó, para que la revisen.', 'Attach the sentence it did not accept, so it can be checked.', 'Adjuntar la frase que no em va acceptar, perquè la revisin.')
+            : T(`Adjuntar las ${frases.length} frases que no me aceptó, para que las revisen.`, `Attach the ${frases.length} sentences it did not accept, so they can be checked.`, `Adjuntar les ${frases.length} frases que no em va acceptar, perquè les revisin.`))}</span>
         </label>
       )}
       <div className="flex items-center gap-3 mt-2">
         <button type="submit" disabled={estado === 'enviando' || (!nota && !texto.trim())}
           className="rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-white font-bold text-sm px-4 py-2">
-          {estado === 'enviando' ? 'Enviando…' : 'Enviar opinión'}
+          {tr(estado === 'enviando' ? T('Enviando…', 'Sending…', 'Enviant…') : T('Enviar opinión', 'Send feedback', 'Enviar opinió'))}
         </button>
-        {estado === 'error' && <span className="text-red-300 text-xs">No se ha podido enviar. Prueba otra vez.</span>}
+        {estado === 'error' && <span className="text-red-300 text-xs">{tr(T('No se ha podido enviar. Prueba otra vez.', 'It could not be sent. Try again.', 'No s’ha pogut enviar. Torna-ho a provar.'))}</span>}
       </div>
     </form>
   )

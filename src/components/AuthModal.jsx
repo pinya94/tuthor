@@ -24,6 +24,7 @@ import CajaDibujo from './caja/CajaDibujo'
 // usuario acaba donde estaba: el niño que teclea su código se queda mirando la
 // landing de venta, y quien inicia sesión para pagar tiene que volver a pulsar
 // el plan. Cerrar el modal no es lo mismo que haber entrado.
+// `sitio`: desde qué botón se abre (SITIOS de lib/pruebaRegistro.js), para /admin.
 // `novedadesInicial`: ver EntrarConGoogle.
 // `actividad`: la partida recién acabada; al entrar se guarda en la cuenta.
 // `regalo`: anuncia la caja sorpresa. Con cualquiera de los dos, a quien se crea
@@ -53,7 +54,7 @@ function EntrarEnTuthor({ onClose }) {
   )
 }
 
-function Ventana({ onClose, onSuccess, defaultMode = 'login', novedadesInicial = false, actividad, regalo = false }) {
+function Ventana({ sitio, onClose, onSuccess, defaultMode = 'login', novedadesInicial = false, actividad, regalo = false }) {
   const { loginWithChildCode } = useAuth()
   const { tr = o => o.es } = useLang() // puede montarse fuera del LangProvider: cae al español
   const done = onSuccess ?? onClose
@@ -150,15 +151,15 @@ function Ventana({ onClose, onSuccess, defaultMode = 'login', novedadesInicial =
                   : tr({ es: 'Entrar', en: 'Sign in', ca: 'Entrar' })}
               </button>
             </form>
-          ) : <EntrarConGoogle onEntrar={haEntrado} novedadesInicial={novedadesInicial} />}
+          ) : <EntrarConGoogle sitio={sitio} onEntrar={haEntrado} novedadesInicial={novedadesInicial} />}
 
           {CHILD_CODE_LOGIN_ENABLED && (
             <div className="mt-6 pt-4 border-t border-white/5">
               <button onClick={() => switchMode(isChild ? 'login' : 'child')}
                 className="text-violet-400 hover:text-violet-300 text-xs font-bold transition-colors">
                 {isChild
-                  ? tr({ es: '← Soy el padre o la madre', en: '← I’m the parent', ca: '← Sóc el pare o la mare' })
-                  : tr({ es: '🧒 Soy peque: entrar con mi código', en: '🧒 I’m a kid: sign in with my code', ca: '🧒 Sóc petit: entrar amb el meu codi' })}
+                  ? tr({ es: '← Soy el padre o la madre', en: '← I’m the parent', ca: '← Soc el pare o la mare' })
+                  : tr({ es: '🧒 Soy peque: entrar con mi código', en: '🧒 I’m a kid: sign in with my code', ca: '🧒 Soc petit: entrar amb el meu codi' })}
               </button>
             </div>
           )}

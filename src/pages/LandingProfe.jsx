@@ -8,6 +8,7 @@ import { useLang } from '../context/LangContext'
 import SEOEstatico from '../components/SEOEstatico'
 import BreadcrumbSchema from '../components/BreadcrumbSchema'
 import { LANDINGS_PROFE, LANDING_PROFE } from '../data/landingsProfe'
+import { porTemporada } from '../lib/fechasClase'
 import { trackEvent } from '../lib/analytics'
 import { DEMOS } from '../components/profesor/DemosLanding'
 import { PasarLista, Cuaderno, Candado, Pupitre } from '../components/IconosProfesor'
@@ -36,7 +37,10 @@ export default function LandingProfe() {
   // Solo existen en castellano y catalán (público: profes de España)
   if (!l || lang === 'en') return <Navigate to={localPath('/profesores')} replace />
   const path = `/profesores/${l.slug}`
-  const boton = (c, principal) => (c.soloEs && lang !== 'es') ? null : (
+  // Lo de Navidad, primero solo en sus fechas. En catalán no: es el único que hay.
+  const ordena = xs => (lang === 'es' ? porTemporada(xs) : xs)
+  const [cta, cta2] = ordena([l.cta, l.cta2].filter(c => c && (!c.soloEs || lang === 'es')))
+  const boton = (c, principal) => (
     <Link key={c.to} to={localPath(c.to)} onClick={() => trackEvent('landing_profe_cta', { item_id: l.slug, destino: c.to })}
       className={principal
         ? 'inline-flex items-center px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-sm sm:text-base'
@@ -68,8 +72,8 @@ export default function LandingProfe() {
           <h1 className="text-white font-black text-3xl sm:text-5xl leading-[1.08] mt-2">{tr(l.h1)}</h1>
           <p className="text-white/70 text-lg sm:text-xl mt-4 leading-snug">{tr(l.sub)}</p>
           <div className="flex flex-wrap gap-3 mt-6">
-            {boton(l.cta, true)}
-            {l.cta2 && boton(l.cta2, false)}
+            {boton(cta, true)}
+            {cta2 && boton(cta2, false)}
           </div>
           <p className="text-white/40 text-xs mt-3">
             {l.libre
@@ -83,7 +87,7 @@ export default function LandingProfe() {
 
       <section className="mt-14">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {l.puntos.map(p => (
+          {ordena(l.puntos).map(p => (
             <div key={p.e + tr(p.t)} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <p className="text-3xl">{p.e}</p>
               <h2 className="text-white font-black text-[15px] mt-2 leading-tight">{tr(p.t)}</h2>
@@ -103,7 +107,7 @@ export default function LandingProfe() {
             </li>
           ))}
         </ol>
-        <div className="flex justify-center mt-6">{boton(l.cta, true)}</div>
+        <div className="flex justify-center mt-6">{boton(cta, true)}</div>
       </section>
 
       <section className="mt-12 rounded-2xl border border-teal-400/30 bg-teal-500/[0.07] p-6">
@@ -115,7 +119,7 @@ export default function LandingProfe() {
           })}
         </p>
         <div className="flex flex-wrap gap-3 mt-4">
-          {boton(l.libre ? { to: '/profesores#empezar', label: { es: 'Crear mi cuenta de profesor gratis', ca: 'Crear el meu compte de professor gratis' } } : l.cta, true)}
+          {boton(l.libre ? { to: '/profesores#empezar', label: { es: 'Crear mi cuenta de profesor gratis', ca: 'Crear el meu compte de professor gratis' } } : cta, true)}
         </div>
       </section>
 

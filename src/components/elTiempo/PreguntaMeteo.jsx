@@ -8,15 +8,16 @@ import MapaMeteo, { Ciudad } from './MapaMeteo'
 import { CieloEn, IconoCielo } from './Vistas'
 import { cieloDe, explicacion as explicacionClasica } from '../../lib/elTiempo'
 import { PREGUNTAS_MAPA } from '../../lib/elTiempoMapas'
-import { CIUDADES, isobaras, viento as vientoEn, RUMBOS, VISTA } from '../../lib/meteo'
+import { CIUDADES, isobaras, viento as vientoEn, RUMBOS, VISTA, enIdioma } from '../../lib/meteo'
 import {
   esCorrectaMeteo, enunciadoMeteo, explicacionMeteo, NOMBRE_CIELO, ALERTAS, NIVELES_AVISO, nivelAviso,
   FRANJAS, REGLAS_EXCURSION, NOMBRE_RUMBO,
 } from '../../lib/meteoMisiones'
+import { contrae } from '../../lib/numeros'
 
 const T = (es, en, ca) => ({ es, en, ca })
 const xyDe = id => CIUDADES.find(c => c.id === id)?.xy ?? [0, 0]
-const nombre = id => CIUDADES.find(c => c.id === id)?.nombre ?? id
+const nombre = (id, l) => enIdioma(CIUDADES.find(c => c.id === id)?.nombre ?? id, l)
 const COLOR_AVISO = { verde: '#22C55E', amarillo: '#FACC15', naranja: '#F97316', rojo: '#DC2626' }
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30'
 
@@ -67,7 +68,7 @@ function Presenta({ r, revelado, elegida, onResponder, tr, l }) {
       <div className="grid grid-cols-2 gap-1.5 mb-2">
         {parte.map(p => (
           <div key={p.id} className="rounded-xl bg-white/[0.06] border border-white/10 px-2.5 py-1.5 text-[13px] text-white">
-            <b>{nombre(p.id)}</b>: {tr(NOMBRE_CIELO[p.cielo])}, {p.temp} °C
+            <b>{nombre(p.id, l)}</b>: {tr(NOMBRE_CIELO[p.cielo])}, {p.temp} °C
           </div>
         ))}
       </div>
@@ -171,7 +172,7 @@ function Viento({ r, revelado, elegida, onResponder, tr }) {
 }
 
 // ── Predice el viento ───────────────────────────────────────────────────
-function Direccion({ r, revelado, elegida, onResponder, tr }) {
+function Direccion({ r, revelado, elegida, onResponder, tr, l }) {
   const { campo, ciudad } = r.datos
   const [i, setI] = useState(6) // norte
   const [x, y] = xyDe(ciudad)
@@ -214,7 +215,7 @@ function Direccion({ r, revelado, elegida, onResponder, tr }) {
             <button type="button" onClick={() => setI(k => (k + 7) % 8)} className="h-12 rounded-xl bg-white/10 text-white font-black text-xl" aria-label={tr(T('Girar a la izquierda', 'Turn left', 'Girar a l’esquerra'))}>⟲</button>
             <button type="button" onClick={() => setI(k => (k + 1) % 8)} className="h-12 rounded-xl bg-white/10 text-white font-black text-xl" aria-label={tr(T('Girar a la derecha', 'Turn right', 'Girar a la dreta'))}>⟳</button>
           </div>
-          <p className="text-white/60 text-xs text-center mt-1">{tr(T('Sopla hacia', 'Blowing towards', 'Bufa cap a'))} {tr(NOMBRE_RUMBO[RUMBOS[i]])}</p>
+          <p className="text-white/60 text-xs text-center mt-1">{contrae(`${tr(T('Sopla hacia', 'Blowing towards', 'Bufa cap a'))} ${tr(NOMBRE_RUMBO[RUMBOS[i]])}`, l)}</p>
           <Comprobar listo onClick={() => onResponder(RUMBOS[i])} tr={tr} />
         </>
       )}
@@ -251,7 +252,7 @@ function Dibuja({ r, revelado, elegida, onResponder, tr }) {
 }
 
 // ── Excursión ───────────────────────────────────────────────────────────
-function Excursion({ r, revelado, elegida, onResponder, tr }) {
+function Excursion({ r, revelado, elegida, onResponder, tr, l }) {
   const { ciudades, tabla } = r.datos
   const [sel, setSel] = useState(null)
   const actual = revelado ? elegida : sel
@@ -267,7 +268,7 @@ function Excursion({ r, revelado, elegida, onResponder, tr }) {
         </div>
         {ciudades.map((id, i) => (
           <div key={id} className="grid grid-cols-[72px_repeat(4,1fr)] border-t border-white/10">
-            <span className="text-white text-[12px] font-bold px-1.5 self-center leading-tight">{nombre(id)}</span>
+            <span className="text-white text-[12px] font-bold px-1.5 self-center leading-tight">{nombre(id, l)}</span>
             {tabla[i].map((f, j) => {
               const clave = `${i}:${j}`
               const bueno = revelado && clave === r.bueno

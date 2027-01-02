@@ -102,3 +102,26 @@ export function esCorrecta(objetivo, puesta) {
   if (d > 180) d = 360 - d
   return d < MARGEN_HORA
 }
+
+// Dónde va cada aguja y por qué, para enseñarlo al corregir.
+export function explicacion({ hora, minuto }, lang = 'es') {
+  const n = minuto / 5 || 12, sig = siguiente(hora)
+  const cuenta = minuto ? `: ${n} × 5 = ${minuto}.` : '.'
+  if (lang === 'en') {
+    const corta = minuto === 0 ? `points exactly to ${hora}` : minuto < 30 ? `is past ${hora}, on its way to ${sig}`
+      : minuto === 30 ? `is halfway between ${hora} and ${sig}` : `is closer to ${sig} than to ${hora}`
+    return `The long hand (minutes) points to ${n}${cuenta} The short hand (the hour) ${corta}.`
+  }
+  if (lang === 'ca') {
+    // «l’1» i «l’11» s’apostrofen
+    const el = k => (k === 1 || k === 11 ? `l’${k}` : `el ${k}`)
+    const al = k => (k === 1 || k === 11 ? `a l’${k}` : `al ${k}`)
+    const del = k => (k === 1 || k === 11 ? `de l’${k}` : `del ${k}`)
+    const corta = minuto === 0 ? `just ${al(hora)}` : minuto < 30 ? `passat ${el(hora)} i camí ${del(sig)}`
+      : minuto === 30 ? `a mig camí entre ${el(hora)} i ${el(sig)}` : `més a prop ${del(sig)} que ${del(hora)}`
+    return `L’agulla llarga (els minuts) va ${al(n)}${cuenta} La curta (l’hora), ${corta}.`
+  }
+  const corta = minuto === 0 ? `justo al ${hora}` : minuto < 30 ? `pasado el ${hora} y camino del ${sig}`
+    : minuto === 30 ? `a medio camino entre el ${hora} y el ${sig}` : `más cerca del ${sig} que del ${hora}`
+  return `La aguja larga (los minutos) va al ${n}${cuenta} La corta (la hora), ${corta}.`
+}

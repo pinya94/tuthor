@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useLang } from '../../context/LangContext'
 import { enunciado, explicacion, TRAMOS, ETIQUETAS, queHace, nombreCorto, esCorrecta, respuestaBuena, leeNumero, unidad } from '../../lib/leeMovimiento'
 import GraficaMovimiento from './GraficaMovimiento'
+import { BOTON } from '../../lib/nombresBoton'
 
 const boton = 'w-full py-3 rounded-2xl bg-[#EDAE49] text-black font-black disabled:opacity-30 transition-opacity'
 const tecla = 'rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white text-lg font-black py-2.5'
@@ -104,7 +105,7 @@ function Teclea({ r, revelado, elegida, onResponder, l, tr }) {
         <>
           <div className="grid grid-cols-5 gap-1.5 mb-3">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '−', sep].map(t => <button key={t} className={tecla} onClick={() => escribe(t)}>{t}</button>)}
-            <button className={`${tecla} col-span-3`} onClick={() => escribe('⌫')}>⌫</button>
+            <button aria-label={tr(BOTON.borrar)} className={`${tecla} col-span-3`} onClick={() => escribe('⌫')}>⌫</button>
           </div>
           <button className={boton} disabled={leeNumero(v) == null} onClick={() => onResponder(v)}>{tr(comprobar)}</button>
         </>

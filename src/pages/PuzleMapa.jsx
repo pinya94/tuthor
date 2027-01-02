@@ -222,7 +222,7 @@ export default function PuzleMapa() {
       ...(backPath ? [{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (
-      <GameEndScreen game="puzle-mapa" emoji="🧩" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
+      <GameEndScreen game="puzle-mapa" emoji="🧩" score={pts} message={msg}
         stats={[{ label: tr({ es: 'piezas', en: 'pieces', ca: 'peces' }), value: aciertos, emoji: '✅' },
           ...(completos ? [{ label: tr({ es: 'mapas completos', en: 'maps completed', ca: 'mapes complets' }), value: completos, emoji: '🗺️' }] : []),
           { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}

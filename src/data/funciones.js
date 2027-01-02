@@ -74,11 +74,11 @@ const PREGUNTAS = [
     { es: 'Si la recta pasa por el origen (0, 0), entonces b = 0. Con pendiente m = 3: y = 3x + 0 = 3x. Las rectas que pasan por el origen tienen la forma y = mx (proporcionalidad directa).', en: 'If the line passes through the origin (0, 0), then b = 0. With slope m = 3: y = 3x + 0 = 3x. Lines through the origin have the form y = mx (direct proportionality).', ca: 'Si la recta passa per l\'origen (0, 0), aleshores b = 0. Amb pendent m = 3: y = 3x + 0 = 3x. Les rectes que passen per l\'origen tenen la forma y = mx (proporcionalitat directa).' }
   ),
   q('f11', 'eso',
-    { es: 'Dos funciones son paralelas. ¿Qué tienen en común?', en: 'Two functions are parallel. What do they have in common?', ca: 'Dues funcions són paral·leles. Què tenen en comú?' },
+    { es: 'Dos rectas son paralelas. ¿Qué tienen en común sus funciones?', en: 'Two lines are parallel. What do their functions have in common?', ca: 'Dues rectes són paral·leles. Què tenen en comú les seves funcions?' },
     { es: ['La misma pendiente (m)', 'La misma ordenada en el origen (b)', 'El mismo valor máximo', 'El mismo dominio'], en: ['The same slope (m)', 'The same y-intercept (b)', 'The same maximum value', 'The same domain'], ca: ['El mateix pendent (m)', 'La mateixa ordenada a l\'origen (b)', 'El mateix valor màxim', 'El mateix domini'] },
     { es: 'La misma pendiente (m)', en: 'The same slope (m)', ca: 'El mateix pendent (m)' },
     '⟶',
-    { es: 'Las rectas paralelas tienen la misma pendiente pero distinta ordenada en el origen. Por ejemplo: y = 2x + 1 e y = 2x − 3 son paralelas (ambas tienen m = 2). Nunca se cortan.', en: 'Parallel lines have the same slope but different y-intercepts. For example: y = 2x + 1 and y = 2x − 3 are parallel (both have m = 2). They never intersect.', ca: 'Les rectes paral·leles tenen el mateix pendent però diferent ordenada a l\'origen. Per exemple: y = 2x + 1 i y = 2x − 3 són paral·leles (totes dues tenen m = 2). Mai es tallen.' }
+    { es: 'Las rectas paralelas tienen la misma pendiente pero distinta ordenada en el origen. Por ejemplo: y = 2x + 1 e y = 2x − 3 son paralelas (ambas tienen m = 2). Nunca se cortan.', en: 'Parallel lines have the same slope but different y-intercepts. For example: y = 2x + 1 and y = 2x − 3 are parallel (both have m = 2). They never intersect.', ca: 'Les rectes paral·leles tenen el mateix pendent però diferent ordenada a l\'origen. Per exemple: y = 2x + 1 i y = 2x − 3 són paral·leles (totes dues tenen m = 2). No es tallen mai.' }
   ),
   q('f12', 'eso',
     { es: '¿Qué es el dominio de una función?', en: 'What is the domain of a function?', ca: 'Què és el domini d\'una funció?' },
@@ -99,7 +99,7 @@ const PREGUNTAS = [
     { es: ['2', '1', '3', '4'], en: ['2', '1', '3', '4'], ca: ['2', '1', '3', '4'] },
     { es: '2', en: '2', ca: '2' },
     '✏️',
-    { es: 'Con 2 puntos distintos se determina una única recta. En la práctica, calculamos (al menos) 2 puntos de la función (por ejemplo x = 0 y x = 1) y los unimos para trazar la gráfica.', en: 'Two distinct points determine a unique straight line. In practice, we calculate at least 2 points of the function (e.g. x = 0 and x = 1) and join them to draw the graph.', ca: 'Amb 2 punts distincts es determina una única recta. En la pràctica, calculem (almenys) 2 punts de la funció (per exemple x = 0 i x = 1) i els unim per traçar la gràfica.' }
+    { es: 'Con 2 puntos distintos se determina una única recta. En la práctica, calculamos (al menos) 2 puntos de la función (por ejemplo x = 0 y x = 1) y los unimos para trazar la gráfica.', en: 'Two distinct points determine a unique straight line. In practice, we calculate at least 2 points of the function (e.g. x = 0 and x = 1) and join them to draw the graph.', ca: 'Amb 2 punts diferents es determina una única recta. En la pràctica, calculem (almenys) 2 punts de la funció (per exemple x = 0 i x = 1) i els unim per traçar la gràfica.' }
   ),
   q('f15', 'eso',
     { es: '¿Qué indica que una función sea "creciente" en un intervalo?', en: 'What does it mean for a function to be "increasing" on an interval?', ca: 'Què indica que una funció sigui "creixent" en un interval?' },
