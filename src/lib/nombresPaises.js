@@ -16,7 +16,7 @@ const OTROS = {
   USA: ['EEUU', 'EE.UU.', 'EE. UU.', 'EUA', 'USA', 'US', 'Estados Unidos de América', 'United States of America', 'Estats Units d’Amèrica'],
   GBR: ['Gran Bretaña', 'Great Britain', 'Gran Bretanya', 'UK'], TUR: ['Türkiye'], SAU: ['Arabia Saudí'],
   ARE: ['EAU', 'UAE', 'Emiratos Árabes', 'Emirats Àrabs', 'Emirates'], COD: ['Congo', 'RD Congo', 'DR Congo'],
-  CIV: ['Côte d’Ivoire'], KOR: ['Corea', 'Korea'], KAZ: ['Kazajstán'], PNG: ['Papúa', 'Papua'], TTO: ['Trinidad i Tobago'],
+  CIV: ['Côte d’Ivoire'], KOR: ['Corea', 'Korea'], KAZ: ['Kazajstán'], PNG: ['Papúa', 'Papua'], TTO: ['Trinitat i Tobago'],
 }
 // Todas las formas de un país, primero la del idioma de la página
 export const nombresPais = (pais, lang = 'es') => [nombrePais(pais, lang), ...Object.values(CAMPO).map(c => pais[c]), ...(OTROS[pais.iso] ?? [])]

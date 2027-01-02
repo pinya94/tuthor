@@ -63,7 +63,7 @@ const ESTADO = {
   '05': T('Arkansas', 'Arkansas', 'Arkansas'), '06': T('California', 'California', 'Califòrnia'),
   '12': T('Florida', 'Florida', 'Florida'), '13': T('Georgia', 'Georgia', 'Geòrgia'),
   '15': T('Hawái', 'Hawaii', 'Hawaii'), '22': T('Luisiana', 'Louisiana', 'Louisiana'),
-  '26': T('Míchigan', 'Michigan', 'Michigan'), '28': T('Misisipi', 'Mississippi', 'Mississipí'),
+  '26': T('Míchigan', 'Michigan', 'Michigan'), '28': T('Misisipi', 'Mississippi', 'Mississipi'),
   '29': T('Misuri', 'Missouri', 'Missouri'), '33': T('Nuevo Hampshire', 'New Hampshire', 'Nou Hampshire'),
   '34': T('Nueva Jersey', 'New Jersey', 'Nova Jersey'), '35': T('Nuevo México', 'New Mexico', 'Nou Mèxic'),
   '36': T('Nueva York', 'New York', 'Nova York'), '37': T('Carolina del Norte', 'North Carolina', 'Carolina del Nord'),

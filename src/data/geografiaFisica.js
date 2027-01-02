@@ -99,7 +99,7 @@ export const PREGUNTAS = [
 
   q('gf-13', 'primaria',
     { es: '¿Cuál es el río más caudaloso del mundo?', en: 'Which is the world\'s largest river by flow?', ca: 'Quin és el riu més cabalós del món?' },
-    { es: ['El Amazonas', 'El Nilo', 'El Misisipi', 'El Danubio'], en: ['The Amazon', 'The Nile', 'The Mississippi', 'The Danube'], ca: ['L\'Amazones', 'El Nil', 'El Mississipí', 'El Danubi'] },
+    { es: ['El Amazonas', 'El Nilo', 'El Misisipi', 'El Danubio'], en: ['The Amazon', 'The Nile', 'The Mississippi', 'The Danube'], ca: ['L\'Amazones', 'El Nil', 'El Mississipi', 'El Danubi'] },
     { es: 'El Amazonas', en: 'The Amazon', ca: 'L\'Amazones' },
     '🌎',
     { es: 'Lleva él solo cerca de la quinta parte del agua dulce que llega al mar en todo el planeta. Su cuenca es la mayor del mundo, y en ella está la selva amazónica.', en: 'On its own it carries close to a fifth of all the fresh water reaching the sea on the planet. Its basin is the world\'s largest, and holds the Amazon rainforest.', ca: 'Porta ell sol prop de la cinquena part de l\'aigua dolça que arriba al mar de tot el planeta.' }),

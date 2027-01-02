@@ -40,7 +40,7 @@ describe('nombres de los países', () => {
   })
 
   it('valen también los nombres antiguos, las siglas y sin puntos ni apóstrofos', () => {
-    const vale = { NLD: 'Holanda', CZE: 'Chequia', MMR: 'Birmania', USA: 'EE. UU.', GBR: 'U.K.', CIV: "Cote d'Ivoire", TTO: 'Trinidad i Tobago', ZAF: 'sudafrica', KOR: 'corea', ARE: 'emiratos arabes' }
+    const vale = { NLD: 'Holanda', CZE: 'Chequia', MMR: 'Birmania', USA: 'EE. UU.', GBR: 'U.K.', CIV: "Cote d'Ivoire", TTO: 'Trinitat i Tobago', ZAF: 'sudafrica', KOR: 'corea', ARE: 'emiratos arabes' }
     for (const [iso, escrito] of Object.entries(vale)) expect(buscaPais(escrito)?.iso, escrito).toBe(iso)
     expect(sugierePaises('holanda', 'es')).toEqual(['Países Bajos'])
   })
