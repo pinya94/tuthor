@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { juegoDelDia, juegosDelDiaPosibles, pasoPara, numeroDeDia } from '../juegoDelDia.js'
 import { GAMES as CATALOGO } from '../../data/constants.js'
 import { disponibleEn } from '../games.js'
+import { fueraDeTemporada } from '../fechasClase.js'
 
 const diaN = n => new Date(2026, 0, 1 + n) // días locales consecutivos
 
@@ -14,11 +15,10 @@ describe('el juego del día', () => {
   })
 
   for (const lang of ['es', 'en', 'ca']) {
-    it(`en ${lang}: N días seguidos = los N juegos, sin repetir`, () => {
-      const n = juegosDelDiaPosibles(lang).length
-      const vistos = new Set()
-      for (let d = 0; d < n; d++) vistos.add(juegoDelDia(lang, diaN(d)).slug)
-      expect(vistos.size).toBe(n)
+    it(`en ${lang}: N días seguidos = los N juegos, sin repetir (el de Navidad, solo en sus fechas)`, () => {
+      const posibles = juegosDelDiaPosibles(lang), vistos = new Set()
+      for (let d = 0; d < posibles.length; d++) vistos.add(juegoDelDia(lang, diaN(d)).slug)
+      for (const g of posibles) if (!g.temporada) expect(vistos, g.path).toContain(g.path.split('/')[2])
     })
 
     it(`en ${lang}: nunca propone un juego que no existe en ese idioma`, () => {
@@ -32,6 +32,19 @@ describe('el juego del día', () => {
     for (let d = 0; d < 200; d++) {
       expect(juegoDelDia('es', diaN(d)).slug).not.toBe(juegoDelDia('es', diaN(d + 1)).slug)
     }
+  })
+
+  it('el escape room de Navidad solo toca de diciembre a Reyes', () => {
+    const dias = Array.from({ length: 1500 }, (_, d) => diaN(d)).filter(d => juegoDelDia('ca', d).slug === 'taller-congelado')
+    expect(dias.length).toBeGreaterThan(0)
+    for (const d of dias) expect([`${d.getMonth()}`, d.getMonth() === 11 || d.getDate() <= 6]).toEqual([expect.stringMatching(/^(11|0)$/), true])
+  })
+
+  it('un juego de temporada lo es solo en sus fechas', () => {
+    const fuera = (...f) => fueraDeTemporada({ temporada: 'navidad' }, new Date(...f))
+    expect([fuera(2026, 10, 30), fuera(2026, 11, 1), fuera(2027, 0, 6), fuera(2027, 0, 7)]).toEqual([true, false, false, true])
+    expect(fueraDeTemporada({}, new Date(2027, 5, 1))).toBe(false)
+    for (const g of CATALOGO) expect(() => fueraDeTemporada(g), g.title).not.toThrow() // ninguna temporada sin fechas
   })
 
   it('cambia a medianoche local, no a la UTC', () => {

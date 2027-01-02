@@ -23,6 +23,7 @@ export const PARA_TODOS = [
   'senal-a-senal', // señales de tráfico
   'europa-27', 'coordenadas', 'geomapa', 'numpath', 'que-estilo', 'epocas-historicas',
   'taller-congelado', // escape room de Navidad con nivel de Primaria
+  'maquina-loca', // lees la orden en inglés y la haces en la máquina; empieza por «press the red button»
 ]
 
 // Foto del 22-oct al 18-nov 2026: Nombra el Compuesto 29 jugadores y 6 min
@@ -31,16 +32,17 @@ export const PARA_TODOS = [
 // 20-nov: el usuario eligió Portadas («me parece un super juego»), por encima
 // de los datos: es para todos y se entiende al momento.
 // 9-dic: para diciembre, el escape room de Navidad (decisión del usuario).
-// `texto` (opcional) sustituye al subtítulo del catálogo en la tarjeta. En
-// inglés no existe: la tarjeta cae al más jugado (ver JuegoDestacado).
+// 2-ene-2027: el último juego nuevo, La Máquina Loca (decisión del usuario).
+// `texto` (opcional) sustituye al subtítulo del catálogo en la tarjeta. Si el
+// destacado no existe en un idioma, la tarjeta cae al más jugado (JuegoDestacado).
 export const DESTACADO = {
-  mes: '2026-12',
-  slug: 'taller-congelado',
-  motivo: { es: 'Especial Navidad', en: 'Christmas special', ca: 'Especial Nadal' },
+  mes: '2027-01',
+  slug: 'maquina-loca',
+  motivo: { es: 'Nuevo', en: 'New', ca: 'Nou' },
   texto: {
-    es: 'Una actividad diferente para la última semana antes de vacaciones: ciencias, matemáticas, arte y geografía en una misma aventura para resolver con toda la clase.',
-    en: 'A different activity for the last week before the holidays.',
-    ca: 'Una activitat diferent per a l’última setmana abans de vacances: ciències, matemàtiques, art i geografia en una mateixa aventura per resoldre amb tota la classe.',
+    es: 'Lee la orden en inglés y cúmplela: pulsa, gira, sube la palanca… Empieza muy fácil. Se juega solo, en pareja o con toda la clase.',
+    en: 'Read the order and carry it out: press, turn, pull the lever… It starts very easy. Play solo, in pairs or with the whole class.',
+    ca: 'Llegeix l’ordre en anglès i compleix-la: prem, gira, puja la palanca… Comença molt fàcil. S’hi juga sol, en parella o amb tota la classe.',
   },
 }
 

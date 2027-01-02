@@ -18,6 +18,7 @@
 // (disponibleEn) no salen en en/ca.
 import { GAMES as CATALOGO } from '../data/constants.js'
 import { GAMES as REGISTRO, disponibleEn } from './games.js'
+import { fueraDeTemporada } from './fechasClase.js'
 
 const slugDeRuta = path => (path || '').match(/^\/juegos\/([^/?#]+)/)?.[1] ?? null
 
@@ -47,7 +48,10 @@ export function pasoPara(n) {
 export function juegoDelDia(lang = 'es', fecha = new Date()) {
   const lista = juegosDelDiaPosibles(lang)
   if (lista.length === 0) return null
-  const juego = lista[(numeroDeDia(fecha) * pasoPara(lista.length)) % lista.length]
+  let i = (numeroDeDia(fecha) * pasoPara(lista.length)) % lista.length
+  // El de Navidad en abril no pega: ese día sale el siguiente de la lista
+  while (fueraDeTemporada(lista[i], fecha)) i = (i + 1) % lista.length
+  const juego = lista[i]
   return { ...juego, slug: slugDeRuta(juego.path) }
 }
 

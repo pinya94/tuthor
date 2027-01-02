@@ -12,6 +12,7 @@ import { GAMES as REGISTRO, disponibleEn } from '../lib/games'
 import { SUBJECT_DEFS } from '../lib/statsAggregation'
 import { MAS_JUGADOS } from '../data/destacados'
 import { useMasJugados } from '../lib/masJugados'
+import { fueraDeTemporada } from '../lib/fechasClase'
 import { useLang } from '../context/LangContext'
 import { trackEvent } from '../lib/analytics'
 import { ESTADO_JUGAR } from '../lib/arranqueDirecto'
@@ -23,7 +24,8 @@ const MATERIA_POR_RUTA = {}
 for (const g of Object.values(REGISTRO)) if (g.route && !MATERIA_POR_RUTA[g.route]) MATERIA_POR_RUTA[g.route] = g.subject
 
 // `orden`: slugs de más a menos jugados según los datos (lib/masJugados.js).
-// Los que no salen ahí van después, en el orden de la lista a mano.
+// Los que no salen ahí van después, en el orden de la lista a mano. Al final,
+// los de temporada fuera de sus fechas (el escape room de Navidad en enero).
 export function juegosDelCatalogo(lang, orden = null) {
   const rango = g => {
     const i = orden ? orden.indexOf(g.slug) : -1
@@ -34,7 +36,7 @@ export function juegosDelCatalogo(lang, orden = null) {
   return CATALOGO
     .filter(g => g.ready && g.path && disponibleEn(slugDeRuta(g.path), lang))
     .map(g => ({ ...g, slug: slugDeRuta(g.path), materia: MATERIA_POR_RUTA[g.path] ?? 'otros' }))
-    .sort((a, b) => rango(a) - rango(b))
+    .sort((a, b) => fueraDeTemporada(a) - fueraDeTemporada(b) || rango(a) - rango(b))
 }
 
 export default function CatalogoJuegos({ excluir = null, className = '' }) {
