@@ -37,7 +37,6 @@ const C = {
   notMin: { es: 'Equilibrada, pero no es la forma más simple', en: 'Balanced, but not the simplest form', ca: 'Equilibrada, però no és la forma més simple' },
   wasAns: { es: 'Solución más simple:', en: 'Simplest solution:', ca: 'Solució més simple:' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'ecuaciones', en: 'equations', ca: 'equacions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -195,7 +194,7 @@ export default function BalanzaEcuaciones() {
       ? `He equilibrat ${correct} equacions a Àtoms en Equilibri ⚗️ — pots superar-me? https://tuthor.es/juegos/balanza-ecuaciones`
       : `He equilibrado ${correct} ecuaciones en Átomos en Equilibrio ⚗️ — ¿puedes superarme? https://tuthor.es/juegos/balanza-ecuaciones`
     return (
-      <GameEndScreen game="balanza-ecuaciones" emoji="⚗️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza-ecuaciones" emoji="⚗️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

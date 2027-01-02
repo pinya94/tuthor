@@ -346,6 +346,7 @@ export default function PentagramaPath() {
       bestStreak: survBestStreakRef.current,
       nivel,
       esRecord,
+      sinVidas: survFailsRef.current >= FAILS_LIMIT,
     })
     setPantalla('survivor-fin')
   }
@@ -468,7 +469,9 @@ export default function PentagramaPath() {
       <GameEndScreen
         game="pentagrama-path"
         emoji="🔥"
-        title={tr({ es: `${FAILS_LIMIT} fallos — fin de la partida`, en: `${FAILS_LIMIT} misses — run over`, ca: `${FAILS_LIMIT} errades — fi de la partida` })}
+        title={survFinal.sinVidas
+          ? tr({ es: `${FAILS_LIMIT} fallos — fin de la partida`, en: `${FAILS_LIMIT} misses — run over`, ca: `${FAILS_LIMIT} errades — fi de la partida` })
+          : undefined}
         score={survFinal.score}
         message={survFinal.esRecord
           ? tr({ es: '¡Nueva mejor puntuación! 🏆', en: 'New high score! 🏆', ca: 'Nova millor puntuació! 🏆' })

@@ -41,7 +41,6 @@ const C = {
   wrong:  { es: 'No del todo', en: 'Not quite', ca: 'No del tot' },
   fundida:{ es: 'fundida', en: 'blown', ca: 'fosa' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'aciertos', en: 'correct', ca: 'encerts' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -204,7 +203,7 @@ export default function CircuitoCerrado() {
       ? `He encertat ${correct} circuits a Circuit Complet 💡 — pots superar-me? https://tuthor.es/juegos/circuito-cerrado`
       : `He acertado ${correct} circuitos en Circuito Cerrado 💡 — ¿puedes superarme? https://tuthor.es/juegos/circuito-cerrado`
     return (
-      <GameEndScreen game="circuito-cerrado" emoji="💡" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="circuito-cerrado" emoji="💡" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

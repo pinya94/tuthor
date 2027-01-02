@@ -203,7 +203,7 @@ export default function RepartePastel() {
       <GameEndScreen
         game="reparte-pastel"
         emoji="🍰"
-        title={`${tr({ es: '¡Tiempo agotado!', en: 'Time is up!', ca: 'Temps esgotat!' })} · ${tr(DIF_LABEL[difId])}`}
+        detalle={tr(DIF_LABEL[difId])}
         score={score}
         stats={[
           { label: tr({ es: 'Aciertos', en: 'Correct', ca: 'Encerts' }), value: `${aciertos}/${rondasJugadas}`, emoji: '✅' },

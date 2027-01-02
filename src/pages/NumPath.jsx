@@ -32,7 +32,7 @@ const UI = {
     titulo: 'NumPath', desc: 'Navega por la cuadrícula y alcanza una meta con la puntuación exacta',
     empezar: '¡Empezar! →', salir: '← Salir',
     puntuacion: 'Puntuación', meta: 'Meta', tiempo: 'Tiempo',
-    tableros: 'Tableros', tiempoAgotado: '¡Tiempo agotado!',
+    tableros: 'Tableros',
     compartir: '🔗 Compartir resultado', reintentar: 'Intentarlo de nuevo',
     cambiarDif: 'Cambiar dificultad', resetear: '🔄 Reiniciar tablero',
     comoFunciona: 'Cómo funciona', reglas: 'Reglas',
@@ -49,7 +49,7 @@ const UI = {
     titulo: 'NumPath', desc: 'Navigate the grid and reach a goal with the exact score',
     empezar: 'Start! →', salir: '← Exit',
     puntuacion: 'Score', meta: 'Goal', tiempo: 'Time',
-    tableros: 'Boards', tiempoAgotado: 'Time is up!',
+    tableros: 'Boards',
     compartir: '🔗 Share result', reintentar: 'Try again',
     cambiarDif: 'Change difficulty', resetear: '🔄 Reset board',
     comoFunciona: 'How it works', reglas: 'Rules',
@@ -66,7 +66,7 @@ const UI = {
     titulo: 'NumPath', desc: 'Navega per la quadrícula i arriba a una meta amb la puntuació exacta',
     empezar: 'Comença! →', salir: '← Sortir',
     puntuacion: 'Puntuació', meta: 'Meta', tiempo: 'Temps',
-    tableros: 'Taulers', tiempoAgotado: 'Temps esgotat!',
+    tableros: 'Taulers',
     compartir: '🔗 Compartir resultat', reintentar: 'Tornar-ho a provar',
     cambiarDif: 'Canviar dificultat', resetear: '🔄 Reiniciar tauler',
     comoFunciona: 'Com funciona', reglas: 'Regles',
@@ -419,7 +419,7 @@ export default function NumPath() {
       <GameEndScreen
         game="numpath"
         emoji="🧮"
-        title={`${u.tiempoAgotado} · ${dl(dif)}`}
+        detalle={dl(dif)}
         score={boards * 100}
         stats={[{ label: u.tableros, value: boards, emoji: '🧮' }]}
         shareText={shareText}

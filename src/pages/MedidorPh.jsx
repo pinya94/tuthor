@@ -179,7 +179,7 @@ export default function MedidorPh() {
       ...(backPath ? [{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (
-      <GameEndScreen game="medidor-ph" emoji="🧪" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={puntos} message={msg}
+      <GameEndScreen game="medidor-ph" emoji="🧪" score={puntos} message={msg}
         stats={stats} shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />
     )

@@ -37,7 +37,6 @@ const C = {
   clear:  { es: 'Borrar', en: 'Clear', ca: 'Esborrar' },
   skip:   { es: 'Paso', en: 'Skip', ca: 'Passo' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'frases', en: 'sentences', ca: 'frases' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   changeDif:{ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' },
@@ -237,7 +236,7 @@ export default function OrdenaFrase() {
       ? `He ordenat ${correctCount} frases a Ordena la Frase 🔤 — pots superar-me? https://tuthor.es/juegos/ordena-frase`
       : `He ordenado ${correctCount} frases en Ordena la Frase 🔤 — ¿puedes superarme? https://tuthor.es/juegos/ordena-frase`
     return (
-      <GameEndScreen game="ordena-frase" emoji="🔤" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="ordena-frase" emoji="🔤" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(difficulty)}

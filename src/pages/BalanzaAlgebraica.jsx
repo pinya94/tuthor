@@ -36,7 +36,6 @@ const C = {
   solved: { es: '¡Resuelta!', en: 'Solved!', ca: 'Resolta!' },
   failed: { es: 'Otra vez será', en: 'Next time', ca: 'Una altra vegada' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'ecuaciones', en: 'equations', ca: 'equacions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -202,7 +201,7 @@ export default function BalanzaAlgebraica() {
       ? `He resolt ${correct} equacions a Balança Algebraica ⚖️ — pots superar-me? https://tuthor.es/juegos/balanza-algebraica`
       : `He resuelto ${correct} ecuaciones en Balanza Algebraica ⚖️ — ¿puedes superarme? https://tuthor.es/juegos/balanza-algebraica`
     return (
-      <GameEndScreen game="balanza-algebraica" emoji="⚖️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza-algebraica" emoji="⚖️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

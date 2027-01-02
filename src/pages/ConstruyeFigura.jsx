@@ -165,7 +165,7 @@ export default function ConstruyeFigura() {
       ...(backPath ? [{ label: tr({ es: '← Volver', en: '← Back', ca: '← Tornar' }), onClick: () => navigate(localPath(backPath)) }] : []),
     ]
     return (
-      <GameEndScreen game="construye-figura" emoji="🔲" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
+      <GameEndScreen game="construye-figura" emoji="🔲" score={pts} message={msg}
         stats={[{ label: tr({ es: 'figuras', en: 'shapes', ca: 'figures' }), value: aciertos, emoji: '✅' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(nivel)} secondaryActions={secondary} />

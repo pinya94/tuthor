@@ -361,7 +361,6 @@ export default function QuienEsQuien() {
       <GameEndScreen
         game="quien-es-quien"
         emoji="🕵️"
-        title={lang === 'ca' ? "S'ha acabat el temps!" : en ? 'Time is up!' : '¡Tiempo agotado!'}
         score={puntos}
         stats={[
           { label: lang === 'ca' ? 'Rondes' : en ? 'Rounds' : 'Rondas', value: rondas },

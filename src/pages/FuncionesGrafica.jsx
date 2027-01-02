@@ -37,7 +37,6 @@ const C = {
   notYet: { es: 'Aún no encaja', en: 'Not matching yet', ca: 'Encara no encaixa' },
   wasAns: { es: 'Era:', en: 'It was:', ca: 'Era:' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'funciones', en: 'functions', ca: 'funcions' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -198,7 +197,7 @@ export default function FuncionesGrafica() {
       ? `He caçat ${correct} funcions a Caça la Funció 📈 — pots superar-me? https://tuthor.es/juegos/funciones-grafica`
       : `He cazado ${correct} funciones en Caza la Función 📈 — ¿puedes superarme? https://tuthor.es/juegos/funciones-grafica`
     return (
-      <GameEndScreen game="funciones-grafica" emoji="📈" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="funciones-grafica" emoji="📈" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

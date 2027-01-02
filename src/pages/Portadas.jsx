@@ -346,7 +346,7 @@ export default function Portadas() {
       <GameEndScreen
         game="portadas"
         emoji={emoji}
-        title={`${pu.tiempoAgotadoFin} · ${dl(dif)}`}
+        detalle={dl(dif)}
         score={puntos}
         stats={[
           { label: pu.aciertos, value: `${aciertos}/${total}` },

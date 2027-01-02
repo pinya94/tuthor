@@ -110,7 +110,7 @@ const UI = {
     intentaResponder: 'Intenta responder (si fallas, avanzamos):',
     noReconocido: 'País no reconocido', noCumple: 'no cumple esta pista', dudoso: 'dudoso', noEs: 'No es',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Elige recompensa',
-    tiempoAgotado: '¡Tiempo agotado!', puntuacion: 'Puntuación', paises: 'Países', mejorRacha: 'Mejor racha',
+    puntuacion: 'Puntuación', paises: 'Países', mejorRacha: 'Mejor racha',
     compartir: '🔗 Compartir resultado', reintentar: 'Intentarlo de nuevo', cambiarDif: 'Cambiar dificultad',
     ultimoPais: 'Último país', tienes: 'tienes',
   },
@@ -132,7 +132,7 @@ const UI = {
     intentaResponder: 'Try to answer (if wrong, we move on):',
     noReconocido: 'Country not recognised', noCumple: "doesn't match this clue", dudoso: 'debatable', noEs: 'Not',
     saltarPais: 'Skip country (−10s)', eligeRecompensa: 'Choose reward',
-    tiempoAgotado: 'Time is up!', puntuacion: 'Score', paises: 'Countries', mejorRacha: 'Best streak',
+    puntuacion: 'Score', paises: 'Countries', mejorRacha: 'Best streak',
     compartir: '🔗 Share result', reintentar: 'Try again', cambiarDif: 'Change difficulty',
     ultimoPais: 'Last country', tienes: 'you have',
   },
@@ -154,7 +154,7 @@ const UI = {
     intentaResponder: 'Intenta respondre (si falles, avancem):',
     noReconocido: 'País no reconegut', noCumple: 'no compleix aquesta pista', dudoso: 'dubtós', noEs: 'No és',
     saltarPais: 'Saltar país (−10s)', eligeRecompensa: 'Tria la recompensa',
-    tiempoAgotado: 'S\'ha acabat el temps!', puntuacion: 'Puntuació', paises: 'Països', mejorRacha: 'Millor ratxa',
+    puntuacion: 'Puntuació', paises: 'Països', mejorRacha: 'Millor ratxa',
     compartir: '🔗 Compartir resultat', reintentar: 'Tornar-ho a provar', cambiarDif: 'Canviar dificultat',
     ultimoPais: 'Últim país', tienes: 'tens',
   },
@@ -428,7 +428,7 @@ export default function GeoRush() {
       <GameEndScreen
         game="georush"
         emoji="🌍"
-        title={`${u.tiempoAgotado} · ${tr(dif.label)}`}
+        detalle={tr(dif.label)}
         score={puntos}
         stats={[
           { label: u.paises, value: paisesAcertados },

@@ -39,7 +39,6 @@ const C = {
   right:  { es: 'Derecha', en: 'Right', ca: 'Dreta' },
   wasNotch:{ es: 'La muesca correcta era la', en: 'The correct notch was', ca: 'La osca correcta era la' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'aciertos', en: 'correct', ca: 'encerts' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -191,7 +190,7 @@ export default function Balanza() {
       ? `He equilibrat ${correct} balances a Balança ⚖️ — pots superar-me? https://tuthor.es/juegos/balanza`
       : `He equilibrado ${correct} balanzas en Balanza ⚖️ — ¿puedes superarme? https://tuthor.es/juegos/balanza`
     return (
-      <GameEndScreen game="balanza" emoji="⚖️" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="balanza" emoji="⚖️" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty)} playAgainLabel={T('again', l)}
         secondaryActions={[{ label: T('changeDif', l), onClick: () => setScreen('difficulty') }]}

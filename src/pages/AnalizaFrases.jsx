@@ -36,7 +36,6 @@ const C = {
   correct:{ es: '¡Correcto!', en: 'Correct!', ca: 'Correcte!' },
   wrong:  { es: 'No exacto', en: 'Not quite', ca: 'No exacte' },
   next:   { es: 'Siguiente →', en: 'Next →', ca: 'Següent →' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'aciertos', en: 'correct', ca: 'encerts' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   again:  { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
@@ -320,7 +319,7 @@ export default function AnalizaFrases() {
       ? `He encertat ${correct} a Analitza la Frase 🧐 — pots superar-me? https://tuthor.es/juegos/analiza-frases`
       : `He acertado ${correct} en Analiza la Frase 🧐 — ¿puedes superarme? https://tuthor.es/juegos/analiza-frases`
     return (
-      <GameEndScreen game="analiza-frases" emoji="🧐" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="analiza-frases" emoji="🧐" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => startGame(difficulty, activeTopic)} playAgainLabel={T('again', l)}
         secondaryActions={[{

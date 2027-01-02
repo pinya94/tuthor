@@ -26,7 +26,8 @@ a un juego homónimo, su id lleva sufijo `-test` (`balanza` / `balanza-test`).
 
 1. **Página** `src/pages/MiJuego.jsx`: al terminar la partida →
    `computeCoins('mi-juego', result)` → `saveActivity({ game: 'mi-juego', type: 'juego', score, timeSpent, coinsEarned })`
-   → `<GameEndScreen>` (nunca pantalla final a mano). La fórmula de monedas
+   → `<GameEndScreen>` (nunca pantalla final a mano; contrarreloj, sin `title`:
+   él sabe si se ha acabado el tiempo o se ha pulsado «Terminar partida»). La fórmula de monedas
    vive SOLO en games.js — la página no la duplica.
    Desde la lista se entra JUGANDO, en fácil: `useArranqueDirecto(startGame)`
    antes del primer return (cinco antiguos arrancan en medio: los decide el

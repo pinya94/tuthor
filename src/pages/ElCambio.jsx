@@ -170,7 +170,7 @@ export default function ElCambio() {
       ? `He encertat ${correct} quantitats a El Canvi 💶 — pots superar-me? https://tuthor.es/juegos/el-cambio`
       : `He acertado ${correct} cantidades en El Cambio 💶 — ¿puedes superarme? https://tuthor.es/juegos/el-cambio`
     return (
-      <GameEndScreen game="el-cambio" emoji="💶" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' }, l)} score={pts} message={msg}
+      <GameEndScreen game="el-cambio" emoji="💶" score={pts} message={msg}
         stats={[{ label: tr({ es: 'aciertos', en: 'correct', ca: 'encerts' }, l), value: correct, emoji: '✅' }]}
         shareText={shareText} onPlayAgain={() => empezar(dif)} playAgainLabel={tr({ es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' }, l)}
         secondaryActions={[{ label: tr({ es: 'Cambiar dificultad', en: 'Change difficulty', ca: 'Canviar dificultat' }, l), onClick: () => setScreen('difficulty') }]}

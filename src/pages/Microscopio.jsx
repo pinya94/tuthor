@@ -42,7 +42,6 @@ const C = {
   quEs:    { es: '¿Qué es lo señalado?', en: 'What is circled?', ca: 'Què és el que està marcat?' },
   buscar:  { es: 'Toca', en: 'Tap', ca: 'Toca' },
   elQue:   { es: 'Toca el que…', en: 'Tap the one that…', ca: 'Toca el que…' },
-  end:     { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:    { es: 'aciertos', en: 'correct', ca: 'encerts' },
   hit:     { es: 'acierto', en: 'correct', ca: 'encert' },
   realLbl: { es: 'Preparación real', en: 'Real slide', ca: 'Preparació real' },
@@ -230,7 +229,7 @@ export default function Microscopio() {
     const secondary = [{ label: T('otroModo', l), onClick: () => setScreen('intro') }]
     if (backPath) secondary.push({ label: T('back', l), onClick: () => navigate(localPath(backPath)) })
     return (
-      <GameEndScreen game="microscopio" emoji="🔬" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="microscopio" emoji="🔬" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(fuente, nivel)}

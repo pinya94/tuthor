@@ -50,7 +50,7 @@ const UI = {
     alFallar: 'Sin acierto', fallar: '−10s',
     tiempo: 'Tiempo', puntos: 'Puntos',
     escribePais: 'Escribe un país…', enviar: 'Enviar',
-    tiempoAgotado: '¡Tiempo agotado!', puntuacion: 'Puntuación',
+    puntuacion: 'Puntuación',
     paises: 'Países', reintentar: 'Intentarlo de nuevo',
     salir: '← Salir', intentos: 'intentos', intento1: '1er intento',
     pistaFlag: 'Pista: bandera', pistaCapital: 'Pista: capital',
@@ -69,7 +69,7 @@ const UI = {
     alFallar: 'No answer', fallar: '−10s',
     tiempo: 'Time', puntos: 'Points',
     escribePais: 'Type a country…', enviar: 'Submit',
-    tiempoAgotado: 'Time is up!', puntuacion: 'Score',
+    puntuacion: 'Score',
     paises: 'Countries', reintentar: 'Try again',
     salir: '← Exit', intentos: 'attempts', intento1: '1st attempt',
     pistaFlag: 'Hint: flag', pistaCapital: 'Hint: capital',
@@ -88,7 +88,7 @@ const UI = {
     alFallar: 'Sense encert', fallar: '−10s',
     tiempo: 'Temps', puntos: 'Punts',
     escribePais: 'Escriu un país…', enviar: 'Enviar',
-    tiempoAgotado: 'S\'ha acabat el temps!', puntuacion: 'Puntuació',
+    puntuacion: 'Puntuació',
     paises: 'Països', reintentar: 'Tornar-ho a provar',
     salir: '← Sortir', intentos: 'intents', intento1: '1r intent',
     pistaFlag: 'Pista: bandera', pistaCapital: 'Pista: capital',
@@ -370,7 +370,6 @@ export default function GeoMapa() {
       <GameEndScreen
         game="geomapa"
         emoji="🗺️"
-        title={u.tiempoAgotado}
         score={puntos}
         stats={[{ label: u.paises, value: aciertos, emoji: '🗺️' }]}
         shareText={shareText}

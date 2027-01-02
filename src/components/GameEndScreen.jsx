@@ -5,7 +5,8 @@ import RankingClaseFin from './RankingClaseFin'
 import ShareButton from './ShareButton'
 import { computeCoins, GAMES as REGISTRO } from '../lib/games'
 import { consumeCompletedAssignments } from '../lib/activity'
-import { trackFin } from '../lib/analytics'
+import { terminadaAMano, trackFin } from '../lib/analytics'
+import { useLang } from '../context/LangContext'
 import ReferralCard from './ReferralCard'
 import { ARTE_JUEGOS, ArteJuego, slugDeRuta } from './arte'
 import { Acierto } from './Iconos'
@@ -28,6 +29,8 @@ const L = {
   playAgain: { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
   taskDone:  { es: 'Tarea de', en: 'Task for', ca: 'Tasca de' },
   taskDoneEnd: { es: 'completada', en: 'completed', ca: 'completada' },
+  tiempo:    { es: '¡Se acabó el tiempo!', en: 'Time’s up!', ca: 'S’ha acabat el temps!' },
+  aMano:     { es: 'Partida terminada', en: 'Game over', ca: 'Partida acabada' },
 }
 
 /**
@@ -40,7 +43,10 @@ const L = {
  *  - game        id del registro (src/lib/games.js) — calcula monedas y alimenta el ranking
  *  - result      objeto para computeCoins (p.ej. { score }); por defecto { score }
  *  - emoji       emoji grande de cabecera
- *  - title       texto pequeño sobre la puntuación ("Partido finalizado", "Fin de la run"…)
+ *  - title       texto pequeño sobre la puntuación ("Partido finalizado", "Fin de la run"…). Los
+ *                juegos contrarreloj NO lo ponen: sale «¡Se acabó el tiempo!» o, si se ha
+ *                pulsado «Terminar partida», «Partida terminada»
+ *  - detalle     lo que va detrás del título (el nivel), opcional
  *  - score       puntuación mostrada en grande (y enviada al ranking)
  *  - scoreLabel  etiqueta bajo la puntuación (por defecto "puntos"); puede ser string u objeto {es,en,ca}
  *  - message     frase de valoración (opcional, ámbar)
@@ -55,10 +61,14 @@ const L = {
  *  - children    contenido específico del juego (detalles, mejoras…), encima del ranking
  */
 export default function GameEndScreen({
-  game, result, emoji, title, score, scoreLabel, message, stats,
+  game, result, emoji, title, detalle, score, scoreLabel, message, stats,
   shareText, onPlayAgain, playAgainLabel, secondaryActions = [], variante,
-  user, lang = 'es', children,
+  user, lang: idioma, children,
 }) {
+  const { lang: deLaPagina } = useLang()
+  const lang = idioma ?? deLaPagina
+  const [aMano] = useState(terminadaAMano)
+  const titulo = [title ?? L[aMano ? 'aMano' : 'tiempo'][lang], detalle].filter(Boolean).join(' · ')
   const coins = computeCoins(game, result ?? { score })
   // Una partida terminada = un evento en Analytics (una vez por pantalla final)
   // (la ref evita contarla dos veces si React monta el componente dos veces)
@@ -95,7 +105,7 @@ export default function GameEndScreen({
             {arte ? <ArteJuego slug={arte} className="shrink-0 w-[42%] max-w-[250px] aspect-video block" />
               : emoji && <div className="shrink-0 text-6xl">{emoji}</div>}
             <div className={arte || emoji ? 'flex-1 min-w-0 max-w-[20rem]' : ''}>
-              {title && <p className="text-white/50 text-sm leading-tight mb-1">{title}</p>}
+              {titulo && <p className="text-white/50 text-sm leading-tight mb-1">{titulo}</p>}
               <p className="text-5xl sm:text-6xl font-black text-white tabular-nums tracking-tight leading-none">{(score ?? 0).toLocaleString()}</p>
               <p className="text-white/50 text-base leading-tight mt-1.5">{sLabel}</p>
             </div>

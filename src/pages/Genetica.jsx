@@ -30,7 +30,6 @@ const C = {
   pts:    { es: 'Puntos', en: 'Points', ca: 'Punts' },
   ptsVal: { es: '10 por acierto', en: '10 per right answer', ca: '10 per encert' },
   start:  { es: '▶ Empezar', en: '▶ Start', ca: '▶ Començar' },
-  end:    { es: 'Tiempo', en: "Time's up", ca: 'Temps' },
   hits:   { es: 'cruces', en: 'crosses', ca: 'creuaments' },
   scoreLbl:{ es: 'puntos', en: 'points', ca: 'punts' },
   changeDif:{ es: 'Cambiar nivel', en: 'Change level', ca: 'Canviar nivell' },
@@ -177,7 +176,7 @@ export default function Genetica() {
       ? `He resolt ${correctCount} creuaments a Genètica 🧬 — pots superar-me? https://tuthor.es/juegos/genetica`
       : `He resuelto ${correctCount} cruces en Genética 🧬 — ¿puedes superarme? https://tuthor.es/juegos/genetica`
     return (
-      <GameEndScreen game="genetica-juego" emoji="🧬" title={T('end', l)} score={pts} message={msg}
+      <GameEndScreen game="genetica-juego" emoji="🧬" score={pts} message={msg}
         stats={[{ label: T('hits', l), value: correctCount, emoji: '✅' }]}
         shareText={shareText} user={user} lang={l}
         onPlayAgain={() => startGame(difficulty)}

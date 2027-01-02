@@ -180,7 +180,7 @@ export default function MaquinaLoca() {
       ca: aciertos === 0 ? 'Continua practicant!' : aciertos < 5 ? 'Bon començament' : aciertos < 10 ? 'Màquines arreglades!' : 'Enginyer/a d’elit!',
     })
     return (
-      <GameEndScreen game="maquina-loca" emoji="🤖" title={tr({ es: 'Tiempo', en: "Time's up", ca: 'Temps' })} score={pts} message={msg}
+      <GameEndScreen game="maquina-loca" emoji="🤖" score={pts} message={msg}
         stats={[{ label: tr({ es: 'órdenes cumplidas', en: 'orders done', ca: 'ordres complertes' }), value: aciertos, emoji: '✅' },
           { label: tr({ es: 'segundos', en: 'seconds', ca: 'segons' }), value: jugado, emoji: '⏱️' }]}
         shareText={tr({

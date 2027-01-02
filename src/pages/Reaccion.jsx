@@ -224,7 +224,7 @@ export default function Reaccion() {
         emoji={motivoFin === 'completado' ? '🏆' : '🚑'}
         title={motivoFin === 'completado'
           ? tr({ es: '¡Has resuelto todos los escenarios!', en: 'You\'ve resolved every scenario!', ca: 'Has resolt tots els escenaris!' })
-          : tr({ es: 'Se acabó el tiempo — fin de la partida', en: 'Time\'s up — run over', ca: 'S\'ha acabat el temps — fi de la partida' })}
+          : undefined}
         score={score}
         message={peligrosas.length > 0
           ? tr({ es: 'Revisa las decisiones peligrosas antes de la próxima', en: 'Review the dangerous decisions before your next run', ca: 'Revisa les decisions perilloses abans de la propera' })
