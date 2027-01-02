@@ -3,7 +3,8 @@
 // comprueba. Mapa equirectangular: x/y lineales en lon/lat, así que al tocar
 // un país a caballo entre dos continentes se sabe en qué lado se ha tocado.
 import { useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { useLang } from '../../context/LangContext'
 import {
   CONTINENTES, OCEANOS, MARES, SIN_CONTINENTE, tx, lugar, continentesDe, tocaContinente,
@@ -89,7 +90,7 @@ export default function PreguntaContinentes({ ronda: r, revelado, onResponder })
       <p className="text-white font-bold text-center mb-3 leading-snug">{enunciado(r, l)}</p>
       <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733] mb-3">
         <ComposableMap projection="geoEquirectangular" projectionConfig={{ scale: W / (2 * Math.PI), center: [0, 0] }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-          <Geographies geography={MUNDO}>
+          <Paises mapa={MUNDO}>
             {({ geographies }) => geographies.map(geo => {
               const nombre = geo.properties.name
               const tocable = conPaises && !SIN_CONTINENTE.includes(nombre)
@@ -103,7 +104,7 @@ export default function PreguntaContinentes({ ronda: r, revelado, onResponder })
                   }} />
               )
             })}
-          </Geographies>
+          </Paises>
           {r.tipo === 'ruta' && [lugar(r.a), lugar(r.b)].map((p, i) => (
             <Marker key={p.id} coordinates={p.coord}>
               <circle r={7} fill={i ? '#fbbf24' : '#f472b6'} stroke="#fff" strokeWidth={2} style={{ pointerEvents: 'none' }} />

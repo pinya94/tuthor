@@ -3,7 +3,8 @@
 // salen los kilómetros del nuevo. El mapa se encuadra solo en los dos
 // trayectos: España entera si son cortos, medio mundo si son largos.
 import { useState } from 'react'
-import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps'
+import { ComposableMap, Geography, Line, Marker } from 'react-simple-maps'
+import Paises from '../Paises'
 import { useLang } from '../../context/LangContext'
 import { NIVELES, esCorrecta, explicacion, etiqueta, nombre, fmtKm } from '../../lib/masLejos'
 import { W, H, coord, encuadre, colocaRotulos } from '../../lib/masLejosMapa'
@@ -51,12 +52,12 @@ export default function PreguntaDistancia({ ronda: r, revelado, onResponder }) {
 
       <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0a1733] mb-3">
         <ComposableMap key={r.id} projection="geoEquirectangular" projectionConfig={{ rotate: enc.rotate, center: enc.center, scale: enc.scale }} width={W} height={H} style={{ width: '100%', height: 'auto', display: 'block' }}>
-          <Geographies geography={enc.detalle ? MUNDO_DETALLE : MUNDO}>
+          <Paises mapa={enc.detalle ? MUNDO_DETALLE : MUNDO} recorta>
             {({ geographies }) => geographies.map(geo => (
               <Geography key={geo.rsmKey} geography={geo} fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}
                 style={{ default: { outline: 'none', pointerEvents: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
             ))}
-          </Geographies>
+          </Paises>
           <Line from={coord(p.a)} to={coord(p.b)} stroke={GRIS} strokeWidth={3.5} strokeDasharray="7 5" strokeLinecap="round" />
           <Line from={coord(t.a)} to={coord(t.b)} stroke={AMBAR} strokeWidth={4} strokeLinecap="round" />
           <Extremo id={p.a} color={GRIS} l={l} sitio={rotulos[p.a]} />

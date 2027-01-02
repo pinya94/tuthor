@@ -10,7 +10,8 @@
 // react-simple-maps (geoEqualEarth, escala 140, lienzo 800×400).
 import { useRef, useMemo } from 'react'
 import { geoEqualEarth } from 'd3-geo'
-import { ComposableMap, Geographies, Geography, Graticule, Marker, Line } from 'react-simple-maps'
+import { ComposableMap, Geography, Graticule, Marker, Line } from 'react-simple-maps'
+import Paises from './Paises'
 import { MUNDO } from '../lib/atlas'
 
 const MAP_W = 800
@@ -71,13 +72,13 @@ export default function MapaCoordenadas({ guessLat, guessLon, real, revelado, on
     >
       <ComposableMap projectionConfig={{ scale: MAP_SCALE }} width={MAP_W} height={MAP_H} style={{ width: '100%', height: '100%' }}>
         <Graticule stroke="#ffffff14" step={[30, 30]} />
-        <Geographies geography={MUNDO}>
+        <Paises mapa={MUNDO}>
           {({ geographies }) => geographies.map(geo => (
             <Geography key={geo.rsmKey} geography={geo}
               fill="#2b3a6b" stroke="#ffffff30" strokeWidth={0.5}
               style={{ default: { outline: 'none', pointerEvents: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />
           ))}
-        </Geographies>
+        </Paises>
 
         {/* Ecuador y Greenwich: las dos líneas desde las que se miden la
             latitud y la longitud. Con ellas a la vista el 0° deja de ser

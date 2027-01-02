@@ -310,7 +310,7 @@ alguien importa el archivo entero.
 
 ## Mapas, países y nombres que se escriben
 
-- Mapa del mundo: `MUNDO` (o `MUNDO_DETALLE`, para encuadrar un país) de `src/lib/atlas.js`. España y Estados Unidos por regiones: `<MapaRegiones>`. Nunca una dirección de fuera: recibe la IP de quien juega y hay colegios que la tienen cerrada (`atlas.test.js`).
+- Mapa del mundo: `MUNDO` (o `MUNDO_DETALLE`, para encuadrar un país) de `src/lib/atlas.js`, pintado con `<Paises>` y no con `<Geographies>`, que lo lee y lo proyecta entero en cada pregunta (1,3 s de mapa en blanco en un móvil corriente). En un mapa fijo de un trozo del mundo, `recorta`. España y Estados Unidos por regiones: `<MapaRegiones>`. Nunca una dirección de fuera: recibe la IP de quien juega y hay colegios que la tienen cerrada (`atlas.test.js`).
 - Los datos de los 112 países, en `src/data/paises.js` (sus reglas, al principio del archivo). Un dato que se discute no se pregunta.
 - Enseñar, reconocer y sugerir un país, siempre con `src/lib/nombresPaises.js`: tres idiomas, nombres antiguos y siglas. Las pistas, en `src/lib/pistasPaises.js`.
 - Para comparar cualquier otra cosa escrita con el teclado, `llano()` de `src/lib/llano.js` (tildes, mayúsculas, apóstrofos y guiones).
