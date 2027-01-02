@@ -15,10 +15,13 @@
 //   altas   cuenta nueva de quien vio la invitación en esa visita, aunque se
 //           registre desde otro botón
 // «tienda» se cuenta igual y aparte: visitas sin cuenta a la tienda.
-import { registrarInvitacion } from './estadisticasInternas'
+import { registrarInvitacion, registrarSitios, haySesion } from './estadisticasInternas'
 import { trackEvent } from './analytics'
 
 export const VARIANTES = ['monedas', 'ranking', 'caja']
+// ?invita=caja (o monedas, o ranking) en la dirección del juego: para ver cada
+// una sin que cuente
+export const FORZADA = VARIANTES.find(v => v === new URLSearchParams(globalThis.location?.search).get('invita'))
 export const INICIO_PRUEBA = '2026-12-14'
 // De cada 100 personas, cuántas ven la caja; el resto, monedas o ranking a
 // medias, como antes. Con 100 se acaba la prueba y la ve todo el mundo.
@@ -51,6 +54,58 @@ export function apuntarVista(canal) {
 export const apuntarClic = canal => apunta(canal, 'clics')
 export const apuntarGoogle = () => { for (const c of visita.keys()) apunta(c, 'google') }
 export const apuntarAlta = () => { for (const c of visita.keys()) apunta(c, 'altas') }
+
+// ── Por dónde se registra la gente (2-ene-2027) ─────────────────────────────
+// Lo de arriba solo sigue a quien ve la invitación, y casi todas las cuentas
+// nuevas llegaban por otros botones. Esto cuenta el camino de todos, según el
+// SITIO desde el que se llega al botón de Google (prop `sitio` de AuthModal y
+// EntrarConGoogle), una vez por visita y sin decir quién:
+//   abre    tiene delante el botón de Google (en la caja, al salir el premio)
+//   google  lo pulsa
+//   nueva   acaba con cuenta nueva
+//   vuelve  ya tenía cuenta
+//   cierra  vuelve de la ventana de Google sin entrar
+//   falla   un error; su código se suma en `errores`
+export const SITIOS = ['caja', 'final', 'ranking', 'menu', 'tienda', 'top', 'diario', 'amigos', 'reto', 'novedades', 'familias', 'profes', 'acceso']
+export const PASOS_SITIO = ['abre', 'google', 'nueva', 'vuelve', 'cierra', 'falla']
+
+const contados = new Set() // «sitio paso»
+let cola = [] // lo que espera a que haya sesión
+
+export function apuntarSitio(sitio, paso, error = null) {
+  const clave = `${sitio} ${paso}`
+  if (FORZADA || !SITIOS.includes(sitio) || contados.has(clave)) return
+  contados.add(clave)
+  cola.push({ sitio, paso, error })
+  escribirSitios()
+}
+// Quien abre la ventana sin haber jugado no tiene sesión, y aquí no se le crea
+// una: con la ventana de Google a medias se pisarían. Se escribe cuando entra o
+// empieza una partida (AuthContext); si se va antes, no se cuenta.
+export function escribirSitios() {
+  if (!cola.length || !haySesion()) return
+  const pasos = cola
+  cola = []
+  registrarSitios(pasos)
+}
+
+// Suma los días ({ id, registro }) para el panel: una fila por sitio, primero
+// los que más cuentas traen, y los códigos de error de más a menos.
+export function resumenSitios(dias) {
+  const filas = {}, errores = {}
+  for (const d of dias) {
+    for (const [s, pasos] of Object.entries(d.registro?.sitios ?? {})) {
+      const f = (filas[s] ??= Object.fromEntries(PASOS_SITIO.map(p => [p, 0])))
+      for (const p of PASOS_SITIO) f[p] += pasos[p] ?? 0
+    }
+    for (const [c, n] of Object.entries(d.registro?.errores ?? {})) errores[c] = (errores[c] ?? 0) + n
+  }
+  return {
+    desde: dias.filter(d => d.registro?.sitios).map(d => d.id).sort()[0] ?? null,
+    filas: Object.entries(filas).sort(([, a], [, b]) => b.nueva - a.nueva || b.abre - a.abre),
+    errores: Object.entries(errores).sort((a, b) => b[1] - a[1]),
+  }
+}
 
 // ¿Es ya una diferencia de verdad? Compara dos proporciones (z de 95 %) y
 // exige al menos 100 vistas por lado. Devuelve la variante ganadora o null.

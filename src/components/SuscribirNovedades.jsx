@@ -66,7 +66,7 @@ export default function SuscribirNovedades({ origen = '', className = '' }) {
       {!user && <p className="text-white/40 text-xs mt-2 text-center">{tr({ es: 'Con la cuenta, además, se guardan tus partidas y tus monedas.', en: 'With an account, your games and coins are saved too.', ca: 'Amb el compte, a més, es desen les teves partides i monedes.' })}</p>}
       <p className="text-white/35 text-[11px] mt-2 text-center"><Link to={localPath('/privacidad')} className="underline hover:text-white/60">{tr({ es: 'Privacidad', en: 'Privacy', ca: 'Privacitat' })}</Link></p>
       {registro && (
-        <AuthModal novedadesInicial onClose={() => setRegistro(false)}
+        <AuthModal sitio="novedades" novedadesInicial onClose={() => setRegistro(false)}
           onSuccess={() => {
             setRegistro(false)
             // Solo «apuntado» si de verdad dejó marcada la casilla del registro

@@ -25,7 +25,7 @@ const SECCIONES = [
 • Si en su día contrataste un plan: los datos de esa suscripción. El pago lo gestiona Stripe y no vemos tu tarjeta.
 • Voz en «Dilo en Inglés», solo si pulsas el micrófono: la convierte en texto el servicio de tu navegador (Google en Chrome, Microsoft en Edge). No recibimos ni guardamos el audio. Solo guardamos las frases no aceptadas si marcas la casilla para adjuntarlas a tu opinión.
 • Micrófono en «Toca con la Orquesta»: el sonido se analiza en tu dispositivo. No se graba ni se envía.
-• Recuentos de uso: cuántas veces se juega cada juego y en qué nivel, sin decir quién.`,
+• Recuentos de uso: cuántas veces se juega cada juego y en qué nivel, y desde dónde y hasta qué paso llega quien va a crear su cuenta, sin decir quién.`,
       en: `• If you do not have an account: when you play a game or visit the shop, a random identifier is created. It adds your points to the leaderboard under an automatic nickname and decides what is in your surprise box. We do not know who you are.
 • If you create an account with Google: name, email, photo, language, last sign-in and your games, results, coins, streaks, the shop items you own and wear, and the prize from your surprise box.
 • Leaderboards are public and only show points, a drawing and your first name (or an automatic nickname if you play without an account). Never your surname or photo. Also, in Tuthor Time you type the nickname your score is saved under.
@@ -36,7 +36,7 @@ const SECCIONES = [
 • If you once bought a plan: the details of that subscription. Stripe handles payment and we never see your card.
 • Voice in “Dilo en Inglés”, only if you press the microphone: your browser’s service turns it into text (Google in Chrome, Microsoft in Edge). We neither receive nor store the audio. We only store rejected sentences if you tick the box to attach them to your feedback.
 • Microphone in “Play with the Orchestra”: the sound is analysed on your device. It is not recorded or sent.
-• Usage counts: how many times each game is played and at what level, without saying by whom.`,
+• Usage counts: how many times each game is played and at what level, and where people start signing up and how far they get, without saying who.`,
       ca: `• Si no tens compte: en jugar una partida o entrar a la botiga es crea un identificador aleatori. Amb ell sumes punts al rànquing amb un àlies automàtic i es decideix què surt a la teva caixa sorpresa. No sabem qui ets.
 • Si crees un compte amb Google: nom, correu, foto, idioma, última connexió i les teves partides, resultats, monedes, ratxes, el que tens i portes posat de la botiga i el premi de la teva caixa sorpresa.
 • Rànquings: són públics i només mostren els punts, un dibuix i el teu nom de pila (o un àlies automàtic si jugues sense compte). Mai els teus cognoms ni la teva foto. A més, a Tuthor Time escrius tu l’àlies amb què deses la puntuació.
@@ -47,7 +47,7 @@ const SECCIONES = [
 • Si en el seu moment vas contractar un pla: les dades d’aquesta subscripció. El pagament el gestiona Stripe i no veiem la teva targeta.
 • Veu a «Dilo en Inglés», només si prems el micròfon: la converteix en text el servei del teu navegador (Google a Chrome, Microsoft a Edge). No rebem ni desem l’àudio. Només desem les frases no acceptades si marques la casella per adjuntar-les a la teva opinió.
 • Micròfon a «Toca amb l’Orquestra»: el so s’analitza al teu dispositiu. No es grava ni s’envia.
-• Recomptes d’ús: quantes vegades es juga cada joc i en quin nivell, sense dir qui.`,
+• Recomptes d’ús: quantes vegades es juga cada joc i en quin nivell, i des d’on i fins a quin pas arriba qui va a crear el seu compte, sense dir qui.`,
     },
   },
   {
@@ -139,6 +139,6 @@ export default function Privacidad() {
     <PaginaLegal path="/privacidad" icono="🔒" secciones={SECCIONES}
       titulo={{ es: 'Política de privacidad y cookies', en: 'Privacy and cookie policy', ca: 'Política de privacitat i galetes' }}
       intro={{ es: 'Qué datos guardamos, para qué y qué puedes hacer con ellos.', en: 'What data we store, why, and what you can do about it.', ca: 'Quines dades desem, per a què i què pots fer-hi.' }}
-      actualizado={{ es: '25 de diciembre de 2026', en: '25 December 2026', ca: '25 de desembre de 2026' }} />
+      actualizado={{ es: '2 de enero de 2027', en: '2 January 2027', ca: '2 de gener de 2027' }} />
   )
 }

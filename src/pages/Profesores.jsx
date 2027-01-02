@@ -369,7 +369,7 @@ export default function Profesores() {
         </section>
       </div>
 
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthModal sitio="profes" onClose={() => setShowAuth(false)} />}
     </div>
   )
 }

@@ -1043,6 +1043,22 @@ export default function ProfesorClase() {
           </div>
         )}
 
+        {/* Google no deja entrar en otras webs a las cuentas de centro de menores
+            de 18 si el centro no las ha permitido (support.google.com/a/answer/13288950) */}
+        <details className="mt-3 rounded-xl bg-white/[0.03] border border-white/10 px-4 py-2.5 text-[13px] text-white/65">
+          <summary className="cursor-pointer font-bold text-white/80 select-none">{tr({ es: '¿Google no les deja entrar con la cuenta del centro?', en: 'Won’t Google let them in with their school account?', ca: 'Google no els deixa entrar amb el compte del centre?' })}</summary>
+          <p className="mt-2 leading-relaxed">{tr({
+            es: 'Es lo normal con menores de 18 años: Google bloquea las webs que el centro no ha permitido. Quien administra Google en el centro puede permitir Tuthor en la consola de administración, en «Aplicaciones pendientes de revisión», donde aparece cuando un alumno lo pide. Basta con «Con acceso restringido»: solo usamos el nombre, el correo y la foto.',
+            en: 'That’s normal for under-18s: Google blocks any website the school hasn’t allowed. Whoever manages Google at your school can allow Tuthor in the Admin console, under “Apps pending review”, where it appears once a student asks for it. “Limited” access is enough: we only use the name, email and photo.',
+            ca: 'És el normal amb menors de 18 anys: Google bloqueja els webs que el centre no ha permès. Qui administra Google al centre pot permetre Tuthor a la consola d’administració, a «Aplicacions pendents de revisió», on apareix quan un alumne ho demana. N’hi ha prou amb l’accés restringit: només fem servir el nom, el correu i la foto.',
+          })}</p>
+          <p className="mt-1.5 mb-1 leading-relaxed">{tr({
+            es: 'Mientras tanto, los juegos y tests con código no piden cuenta: entran con su nombre.',
+            en: 'In the meantime, games and quizzes with a code don’t need an account: they join with their name.',
+            ca: 'Mentrestant, els jocs i tests amb codi no demanen compte: hi entren amb el seu nom.',
+          })}</p>
+        </details>
+
         {/* ── Fichas sin cuenta ──────────────────────────────────────────── */}
         <div className="mt-6">
           <h3 className="font-black text-[13px] uppercase tracking-wide text-white/40 mb-1">

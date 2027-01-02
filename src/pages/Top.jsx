@@ -87,7 +87,7 @@ export default function Top() {
           🎮 {tr({ es: 'A jugar', en: 'Go play', ca: 'A jugar' })}
         </Link>
       </div>
-      {auth && <AuthModal regalo onClose={() => setAuth(false)} />}
+      {auth && <AuthModal sitio="top" regalo onClose={() => setAuth(false)} />}
     </div>
   )
 }

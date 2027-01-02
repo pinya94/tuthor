@@ -8,7 +8,8 @@ import { upsertUserProfile } from '../lib/activity'
 import { trackEvent } from '../lib/analytics'
 import { applyPendingReferral } from '../lib/referral'
 import { datosQueFaltan } from '../lib/datosGoogle'
-import { apuntarAlta, apuntarGoogle } from '../lib/pruebaRegistro'
+import { errorGoogle } from '../lib/authErrors'
+import { apuntarAlta, apuntarGoogle, escribirSitios } from '../lib/pruebaRegistro'
 
 // Nombre y foto de Google para quien se registró jugando como invitado
 async function completarConGoogle(u) {
@@ -39,9 +40,11 @@ export function AuthProvider({ children }) {
   // ranking general con su apodo (lib/ranking.js → sumarComoInvitado). Para
   // el resto de la web sigue siendo «sin cuenta»: user = null.
   const [invitadoUid, setInvitadoUid] = useState(null)
+  const sinVincular = useRef(false) // vincular al invitado ya ha fallado una vez
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
+      if (u) escribirSitios()
       if (u?.isAnonymous) { setInvitadoUid(u.uid); setUser(null); setChildMode(false); return }
       setInvitadoUid(null)
       setUser(u)
@@ -79,34 +82,33 @@ export function AuthProvider({ children }) {
     // onAuthStateChanged, así que el estado se actualiza a mano. Si esa cuenta
     // de Google ya existía, se entra en ella (los puntos de invitado se pierden).
     const actual = auth.currentUser
-    if (actual?.isAnonymous) {
-      let vinculada = false
+    if (actual?.isAnonymous && !sinVincular.current) {
       try {
         await linkWithPopup(actual, googleProvider)
-        vinculada = true
       } catch (e) {
         if (e?.code === 'auth/credential-already-in-use') {
           const credencial = GoogleAuthProvider.credentialFromError(e)
           if (credencial) { await signInWithCredential(auth, credencial); return { nueva: false } }
         }
-        // Cerró la ventana, o el navegador no la deja abrir: otra no ayudaría
-        if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/popup-blocked'].includes(e?.code)) throw e
-        // Cualquier otro fallo: se sigue con el inicio de sesión normal
+        // Aquí no se abre otra ventana: sin un toque por medio, el navegador la
+        // bloquea, y a quien había pulsado «Cancelar» le salía «permite las
+        // ventanas emergentes». Si lo que falla es vincular (p. ej. la sesión
+        // de invitado ya no existe), el siguiente intento entra sin vincular.
+        sinVincular.current = !!errorGoogle(e) && !['auth/popup-blocked', 'auth/network-request-failed'].includes(e?.code)
+        throw e
       }
       // Fuera del try: con la cuenta ya creada, un fallo de red al completar el
-      // perfil no puede volver a abrir la ventana de Google
-      if (vinculada) {
-        await auth.currentUser.reload().catch(() => {})
-        const u = auth.currentUser
-        await completarConGoogle(u)
-        setInvitadoUid(null); setChildMode(false); setUser(u)
-        lastUpsertedUid.current = u.uid
-        await upsertUserProfile(u).catch(() => {})
-        trackEvent('sign_up', { method: 'google', desde: 'invitado' })
-        apuntarAlta()
-        applyPendingReferral()
-        return { nueva: true }
-      }
+      // perfil no puede contarse como que no ha podido entrar
+      await auth.currentUser.reload().catch(() => {})
+      const u = auth.currentUser
+      await completarConGoogle(u)
+      setInvitadoUid(null); setChildMode(false); setUser(u)
+      lastUpsertedUid.current = u.uid
+      await upsertUserProfile(u).catch(() => {})
+      trackEvent('sign_up', { method: 'google', desde: 'invitado' })
+      apuntarAlta()
+      applyPendingReferral()
+      return { nueva: true }
     }
     const cred = await signInWithPopup(auth, googleProvider)
     // isNewUser viene de Firebase, no de nada que se pueda falsear desde

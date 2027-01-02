@@ -342,7 +342,7 @@ export default function Navbar() {
         )}
       </nav>
 
-      {showAuth && <AuthModal regalo onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthModal sitio="menu" regalo onClose={() => setShowAuth(false)} />}
     </>
   )
 }

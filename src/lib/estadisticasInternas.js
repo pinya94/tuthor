@@ -69,6 +69,25 @@ export async function registrarInvitacion(variante, paso) {
   } catch { /* no crítico */ }
 }
 
+// Por dónde se registra la gente (lib/pruebaRegistro.js → apuntarSitio):
+// `registro.sitios.{sitio}.{paso}` y, si algo falla, `registro.errores.{código}`.
+// pasos: [{ sitio, paso, error? }]. Solo con sesión abierta: no se crea otra.
+export const haySesion = () => LOCAL || !!auth.currentUser
+export async function registrarSitios(pasos) {
+  try {
+    if (LOCAL) { for (const p of pasos) console.debug('[estadisticas] registro', p.sitio, p.paso, p.error ?? ''); return }
+    const sitios = {}, errores = {}
+    for (const { sitio, paso, error } of pasos) {
+      (sitios[sitio] ??= {})[paso] = increment(1)
+      if (error) errores[error] = increment(1)
+    }
+    await setDoc(doc(db, '_estadisticas', fechaEspana()), {
+      registro: { sitios, ...(Object.keys(errores).length ? { errores } : {}) },
+      actualizado: serverTimestamp(),
+    }, { merge: true })
+  } catch { /* no crítico */ }
+}
+
 export async function registrarEmpezada(slug, lang = 'es') {
   try {
     if (!slug) return

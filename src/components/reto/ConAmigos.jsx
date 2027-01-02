@@ -72,7 +72,7 @@ export default function ConAmigos({ gameId, levels, title }) {
           <p className="text-white/40 text-[11px]">{tr({ es: 'Tus amigos no necesitan cuenta: entran en tuthor.es/reto con el código. La partida caduca en 24 horas. ¿Eres profe? Los retos de clase, con notas, se crean en tu panel.', en: 'Your friends don’t need an account: they join at tuthor.es/en/reto with the code. The game expires in 24 hours. Teacher? Class challenges, with marks, are created in your dashboard.', ca: 'Els teus amics no necessiten compte: entren a tuthor.es/ca/reto amb el codi. La partida caduca en 24 hores. Ets profe? Els reptes de classe, amb notes, es creen al teu tauler.' })}</p>
         </div>
       )}
-      {auth && <AuthModal onClose={() => setAuth(false)} defaultMode="register" />}
+      {auth && <AuthModal sitio="amigos" onClose={() => setAuth(false)} defaultMode="register" />}
     </div>
   )
 }

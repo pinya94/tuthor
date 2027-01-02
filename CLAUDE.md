@@ -37,7 +37,7 @@ Los tests de invariantes fallan señalando el paso olvidado. Resumen:
 - «Para empezar» (100-500 monedas) es lo que se puede comprar el primer día; no sale en la caja.
 - `/tienda` se abre también sin cuenta (se prueba todo; para quedárselo, la cuenta).
 - Caja sorpresa: `src/lib/caja.js`. Una por cuenta, gratis, con las probabilidades a la vista. No venderla ni repetirla, tampoco con monedas: aquí juegan menores.
-- Entrar con Google: siempre con `<EntrarConGoogle>` (botón, casilla de novedades y texto legal). `<AuthModal regalo>` enseña la caja a quien se registra.
+- Entrar con Google: siempre con `<EntrarConGoogle sitio="…">` (botón, casilla de novedades, texto legal y qué pasa si Google no deja). `sitio` es uno de `SITIOS` (`src/lib/pruebaRegistro.js`): en /admin se ve por dónde se registran y dónde se quedan. `<AuthModal regalo>` enseña la caja a quien se registra.
 
 ## i18n
 

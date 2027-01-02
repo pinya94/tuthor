@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { readFileSync, readdirSync } from 'node:fs'
+import { signInAnonymously } from 'firebase/auth'
 
 const escrituras = []
 let usuario = { uid: 'anon1', isAnonymous: true }
@@ -12,7 +14,7 @@ vi.mock('firebase/firestore', () => ({
 vi.mock('firebase/auth', () => ({ signInAnonymously: vi.fn() }))
 vi.mock('../firebase', () => ({ db: {}, auth: { get currentUser() { return usuario } } }))
 
-const { varianteDe, ganadora, ganadoraDe, resumenPrueba, apuntarVista, apuntarClic, apuntarGoogle, apuntarAlta, REPARTO_CAJA } = await import('../pruebaRegistro')
+const { varianteDe, ganadora, ganadoraDe, resumenPrueba, resumenSitios, apuntarVista, apuntarClic, apuntarGoogle, apuntarAlta, apuntarSitio, escribirSitios, REPARTO_CAJA, SITIOS, PASOS_SITIO } = await import('../pruebaRegistro')
 const { sumarComoInvitado, sumarAlRanking } = await import('../ranking')
 
 describe('prueba A/B de la invitación a registrarse', () => {
@@ -48,6 +50,57 @@ describe('prueba A/B de la invitación a registrarse', () => {
       { ranking: { google: uno } }, { tienda: { google: uno } }, { ranking: { altas: uno } }, { tienda: { altas: uno } },
     ])
     expect(JSON.stringify(escrituras)).not.toMatch(/anon1/)
+  })
+
+  it('por sitio: una vez por visita, y sin sesión espera en vez de crear una', async () => {
+    const uno = { inc: 1 }
+    usuario = null
+    signInAnonymously.mockClear()
+    apuntarSitio('menu', 'abre'); apuntarSitio('menu', 'abre'); apuntarSitio('menu', 'google')
+    apuntarSitio('no-existe', 'abre'); apuntarSitio(undefined, 'abre')
+    await new Promise(r => setTimeout(r, 0))
+    expect(escrituras).toEqual([])
+    expect(signInAnonymously).not.toHaveBeenCalled()
+    usuario = { uid: 'anon1', isAnonymous: true }
+    escribirSitios()
+    apuntarSitio('menu', 'falla', 'popup-blocked')
+    escribirSitios() // nada pendiente
+    await new Promise(r => setTimeout(r, 0))
+    expect(escrituras.map(e => e.datos.registro)).toEqual([
+      { sitios: { menu: { abre: uno, google: uno } } },
+      { sitios: { menu: { falla: uno } }, errores: { 'popup-blocked': uno } },
+    ])
+    // Las reglas de _estadisticas solo dejan estas claves
+    for (const e of escrituras) expect(Object.keys(e.datos).sort()).toEqual(['actualizado', 'registro'])
+    expect(JSON.stringify(escrituras)).not.toMatch(/anon1/)
+  })
+
+  it('el panel suma los sitios y los errores de todos los días', () => {
+    const r = resumenSitios([
+      { id: '2027-01-08', registro: { sitios: { menu: { abre: 4, google: 3, nueva: 1, cierra: 2 } }, errores: { 'popup-blocked': 1 } } },
+      { id: '2027-01-07', registro: { sitios: { caja: { abre: 2, google: 2, nueva: 2 }, menu: { abre: 1 } }, errores: { 'internal-error': 3 } } },
+      { id: '2027-01-02', registro: { caja: { vistas: 9 } } }, { id: '2027-01-03' },
+    ])
+    expect(r.desde).toBe('2027-01-07')
+    expect(r.filas.map(([s]) => s)).toEqual(['caja', 'menu'])
+    expect(r.filas[1][1]).toEqual({ abre: 5, google: 3, nueva: 1, vuelve: 0, cierra: 2, falla: 0 })
+    expect(r.errores).toEqual([['internal-error', 3], ['popup-blocked', 1]])
+    expect(resumenSitios([])).toEqual({ desde: null, filas: [], errores: [] })
+  })
+
+  it('todo botón de registro dice su sitio, y el panel sabe nombrarlos', () => {
+    const src = new URL('../../', import.meta.url)
+    const usados = new Set()
+    for (const f of readdirSync(src, { recursive: true }).map(x => String(x).replace(/\\/g, '/')).filter(x => x.endsWith('.jsx'))) {
+      for (const [, resto] of readFileSync(new URL(f, src), 'utf8').matchAll(/<(?:AuthModal|EntrarConGoogle)\b([^>]*)/g)) {
+        const sitio = resto.match(/\bsitio=(?:"([^"]*)"|\{sitio\})/)
+        expect(sitio, `${f}: falta \`sitio\``).toBeTruthy()
+        if (sitio[1] !== undefined) { expect(SITIOS, f).toContain(sitio[1]); usados.add(sitio[1]) }
+      }
+    }
+    expect([...usados].sort()).toEqual([...SITIOS].sort())
+    const panel = readFileSync(new URL('components/admin/PruebaRegistro.jsx', src), 'utf8')
+    for (const x of [...SITIOS, ...PASOS_SITIO]) expect(panel, x).toMatch(new RegExp(`\\b${x}: '`))
   })
 
   it('no declara ganadora con pocos datos ni con diferencias pequeñas', () => {

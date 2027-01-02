@@ -7,13 +7,9 @@ import { useLang } from '../context/LangContext'
 import AuthModal from './AuthModal'
 import TarjetaCaja from './caja/TarjetaCaja'
 import { apodoDe, apodoTexto } from '../lib/apodoAuto'
-import { VARIANTES, varianteDe, apuntarVista, apuntarClic } from '../lib/pruebaRegistro'
+import { FORZADA, varianteDe, apuntarVista, apuntarClic } from '../lib/pruebaRegistro'
 import { useInvitado } from '../lib/useInvitado'
 import { estaInsertado } from '../lib/insertado'
-
-// ?invita=caja (o monedas, o ranking) en la dirección del juego: para ver cada
-// una sin que cuente
-const FORZADA = VARIANTES.find(v => v === new URLSearchParams(window.location.search).get('invita'))
 
 // Dentro de otra web no se puede entrar con Google: ni caja ni recuento
 const INSERTADO = estaInsertado()
@@ -60,7 +56,7 @@ export default function InvitaRegistro({ actividad }) {
         className="self-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-2 px-5 rounded-xl text-sm transition">
         {tr({ es: 'Regístrate, es gratis', en: 'Sign up, it’s free', ca: 'Registra’t, és gratis' })}
       </button>
-      {abierto && <AuthModal actividad={actividad} onClose={() => setAbierto(false)} />}
+      {abierto && <AuthModal sitio="final" actividad={actividad} onClose={() => setAbierto(false)} />}
     </div>
   )
 }

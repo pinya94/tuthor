@@ -2,7 +2,7 @@
 // endpoints a una clave única. Si una clave nueva no tiene mensaje en
 // TEXTO_ERROR, el usuario ve un hueco: por eso el test cruza ambos lados.
 import { describe, it, expect } from 'vitest'
-import { authErrorKey, errorGoogle, TEXTO_ERROR } from '../authErrors.js'
+import { authErrorKey, codigoError, errorGoogle, TEXTO_CERRADA, TEXTO_ERROR } from '../authErrors.js'
 import { esNavegadorDeApp } from '../navegadorApp.js'
 
 describe('authErrorKey', () => {
@@ -34,9 +34,17 @@ describe('authErrorKey', () => {
 
 describe('entrar con Google', () => {
   it('cerrar la ventana no es un error', () => {
-    for (const code of ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']) expect(errorGoogle({ code })).toBeNull()
+    for (const code of ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled']) expect(errorGoogle({ code })).toBeNull()
     expect(errorGoogle({ code: 'auth/popup-blocked' })).toBe('ventana')
     expect(errorGoogle(undefined)).toBe('google')
+  })
+
+  it('a quien vuelve sin entrar se le dice por qué puede ser, y el código sirve de clave', () => {
+    for (const l of ['es', 'en', 'ca']) expect(TEXTO_CERRADA[l]).toBeTruthy()
+    expect(codigoError({ code: 'auth/popup-blocked' })).toBe('popup-blocked')
+    expect(codigoError({ code: 'auth/internal-error. (raro: a/b)' })).toMatch(/^[\w-]{1,40}$/)
+    expect(codigoError(new TypeError('x'))).toBe('TypeError')
+    expect(codigoError(undefined)).toBe('desconocido')
   })
 
   it('avisa solo dentro del navegador de otra app', () => {

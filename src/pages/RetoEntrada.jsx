@@ -86,7 +86,7 @@ export default function RetoEntrada() {
       </div>
       {/* Al entrar, se vuelve a probar el mismo código: ahora sí se puede
           saber si es de una clase */}
-      {pideCuenta === 'modal' && <AuthModal onClose={() => setPideCuenta(true)} onSuccess={() => { setPideCuenta(false); setReintenta(escrito || codigo) }} />}
+      {pideCuenta === 'modal' && <AuthModal sitio="reto" onClose={() => setPideCuenta(true)} onSuccess={() => { setPideCuenta(false); setReintenta(escrito || codigo) }} />}
       {/* Lo del profe está en su zona; aquí solo el camino para llegar */}
       <p className="text-center mt-6">
         <Link to={user ? `${localPath('/profesor')}?tab=retos` : `${localPath('/profesores')}#retos`} className="text-white/40 hover:text-white/70 text-xs font-bold">

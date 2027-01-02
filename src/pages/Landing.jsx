@@ -968,7 +968,7 @@ export default function Landing() {
       </footer>
 
       {showAuth && (
-        <AuthModal
+        <AuthModal sitio="familias"
           onClose={() => { setShowAuth(false) }}
           onSuccess={handleAuthSuccess}
         />
