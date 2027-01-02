@@ -29,7 +29,7 @@ const L = {
   playAgain: { es: '▶ Jugar de nuevo', en: '▶ Play again', ca: '▶ Jugar de nou' },
   taskDone:  { es: 'Tarea de', en: 'Task for', ca: 'Tasca de' },
   taskDoneEnd: { es: 'completada', en: 'completed', ca: 'completada' },
-  tiempo:    { es: '¡Se acabó el tiempo!', en: 'Time’s up!', ca: 'S’ha acabat el temps!' },
+  tiempo:    { es: '¡Tiempo agotado!', en: 'Time’s up!', ca: 'Temps esgotat!' },
   aMano:     { es: 'Partida terminada', en: 'Game over', ca: 'Partida acabada' },
 }
 
@@ -44,7 +44,7 @@ const L = {
  *  - result      objeto para computeCoins (p.ej. { score }); por defecto { score }
  *  - emoji       emoji grande de cabecera
  *  - title       texto pequeño sobre la puntuación ("Partido finalizado", "Fin de la run"…). Los
- *                juegos contrarreloj NO lo ponen: sale «¡Se acabó el tiempo!» o, si se ha
+ *                juegos contrarreloj NO lo ponen: sale «¡Tiempo agotado!» o, si se ha
  *                pulsado «Terminar partida», «Partida terminada»
  *  - detalle     lo que va detrás del título (el nivel), opcional
  *  - score       puntuación mostrada en grande (y enviada al ranking)
@@ -68,7 +68,7 @@ export default function GameEndScreen({
   const { lang: deLaPagina } = useLang()
   const lang = idioma ?? deLaPagina
   const [aMano] = useState(terminadaAMano)
-  const titulo = [title ?? L[aMano ? 'aMano' : 'tiempo'][lang], detalle].filter(Boolean).join(' · ')
+  const titulo = [title ?? L[aMano ? 'aMano' : 'tiempo'][lang], detalle].filter(Boolean).join(' ·\u00A0')
   const coins = computeCoins(game, result ?? { score })
   // Una partida terminada = un evento en Analytics (una vez por pantalla final)
   // (la ref evita contarla dos veces si React monta el componente dos veces)
