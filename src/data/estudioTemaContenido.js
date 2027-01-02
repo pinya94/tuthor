@@ -2593,7 +2593,7 @@ export const CONTENIDO_TEMA = {
       ],
       ca: [
         'Els Estats Units són un país d\'Amèrica del Nord format per 50 estats, a més de la capital federal, Washington D. C. Quaranta-vuit estats estan junts entre el Canadà i Mèxic; els altres dos estan a part: Alaska, al nord-oest, i Hawaii, un arxipèlag a l\'oceà Pacífic.',
-        'És un dels països més grans i poblats del món. El seu territori és molt variat: la serralada de les Muntanyes Rocoses a l\'oest, les grans planes al centre, els Grans Llacs al nord i rius com el Mississipí. Cada estat té el seu propi govern i les seves lleis, dins d\'un sistema federal.',
+        'És un dels països més grans i poblats del món. El seu territori és molt variat: la serralada de les Muntanyes Rocoses a l\'oest, les grans planes al centre, els Grans Llacs al nord i rius com el Mississipi. Cada estat té el seu propi govern i les seves lleis, dins d\'un sistema federal.',
       ],
     },
     puntosClave: {
@@ -2621,7 +2621,7 @@ export const CONTENIDO_TEMA = {
         'Alaska (nord-oest) i Hawaii (Pacífic) estan separats de la resta.',
         'És un dels països més grans i poblats del món.',
         'Relleu variat: Muntanyes Rocoses, grans planes i Grans Llacs.',
-        'El Mississipí és un dels seus grans rius.',
+        'El Mississipi és un dels seus grans rius.',
         'És un país federal: cada estat té el seu govern i les seves lleis.',
       ],
     },

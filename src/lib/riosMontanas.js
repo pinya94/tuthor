@@ -113,7 +113,7 @@ const RIOS_MUNDO = [
     nace: T('en los Andes de Perú', 'in the Andes of Peru', 'als Andes del Perú'),
     desemboca: T('en el Atlántico, en Brasil: es el río más caudaloso del mundo', 'into the Atlantic, in Brazil: it carries more water than any other river', 'a l’Atlàntic, al Brasil: és el riu més cabalós del món'),
     puntos: [[-72.5, -15.5], [-73.0, -13.0], [-73.5, -9.0], [-73.25, -3.75], [-69.9, -4.2], [-65.0, -3.5], [-60.0, -3.1], [-54.7, -2.4], [-51.5, -1.0], [-50.0, 0.0]] },
-  { id: 'misisipi', nombre: T('Misisipi', 'Mississippi', 'Mississipí'), vertiente: 'atlantico', nivel: 'facil',
+  { id: 'misisipi', nombre: T('Misisipi', 'Mississippi', 'Mississipi'), vertiente: 'atlantico', nivel: 'facil',
     nace: T('en el lago Itasca (Minnesota, Estados Unidos)', 'at Lake Itasca (Minnesota, United States)', 'al llac Itasca (Minnesota, Estats Units)'),
     desemboca: T('en el golfo de México (océano Atlántico), cerca de Nueva Orleans', 'into the Gulf of Mexico (Atlantic Ocean), near New Orleans', 'al golf de Mèxic (oceà Atlàntic), a prop de Nova Orleans'),
     puntos: [[-95.2, 47.2], [-93.3, 45.0], [-91.2, 43.0], [-90.2, 38.6], [-90.05, 35.15], [-91.1, 32.3], [-91.2, 30.45], [-90.07, 29.95], [-89.3, 29.1]] },
@@ -183,13 +183,13 @@ export const MARES_EEUU = {
   atlantico: T('Atlántico', 'Atlantic', 'Atlàntic'),
 }
 const RIOS_EEUU = [
-  { id: 'misisipi-eeuu', nombre: T('Misisipi', 'Mississippi', 'Mississipí'), vertiente: 'golfo', nivel: 'facil',
+  { id: 'misisipi-eeuu', nombre: T('Misisipi', 'Mississippi', 'Mississipi'), vertiente: 'golfo', nivel: 'facil',
     nace: T('en el lago Itasca (Minnesota)', 'at Lake Itasca (Minnesota)', 'al llac Itasca (Minnesota)'),
     desemboca: T('en el golfo de México, en un gran delta junto a Nueva Orleans', 'into the Gulf of Mexico, in a great delta near New Orleans', 'al golf de Mèxic, en un gran delta al costat de Nova Orleans'),
     puntos: [[-95.2, 47.24], [-94.2, 46.4], [-93.27, 44.98], [-91.6, 44.0], [-90.7, 42.5], [-91.1, 40.8], [-90.2, 38.63], [-89.2, 37.0], [-89.6, 36.0], [-90.05, 35.15], [-91.0, 33.4], [-90.9, 32.3], [-91.4, 31.0], [-91.19, 30.45], [-90.07, 29.95], [-89.25, 29.15]] },
   { id: 'misuri', nombre: T('Misuri', 'Missouri', 'Missouri'), vertiente: 'golfo', nivel: 'facil', afluenteDe: 'misisipi-eeuu',
     nace: T('en las Montañas Rocosas de Montana', 'in the Rocky Mountains of Montana', 'a les Muntanyes Rocoses de Montana'),
-    desemboca: T('en el Misisipi, junto a San Luis (Misuri): es el río más largo de Estados Unidos', 'into the Mississippi, near St Louis (Missouri): it is the longest river in the United States', 'al Mississipí, al costat de Saint Louis (Missouri): és el riu més llarg dels Estats Units'),
+    desemboca: T('en el Misisipi, junto a San Luis (Misuri): es el río más largo de Estados Unidos', 'into the Mississippi, near St Louis (Missouri): it is the longest river in the United States', 'al Mississipi, al costat de Saint Louis (Missouri): és el riu més llarg dels Estats Units'),
     puntos: [[-111.5, 45.9], [-111.3, 47.5], [-108.9, 47.6], [-104.0, 48.0], [-101.3, 47.5], [-100.8, 46.8], [-100.35, 44.37], [-97.4, 42.9], [-96.0, 41.25], [-94.6, 39.1], [-92.3, 38.6], [-90.2, 38.8]] },
   { id: 'colorado', nombre: T('Colorado', 'Colorado', 'Colorado'), vertiente: 'pacifico', nivel: 'facil',
     nace: T('en las Montañas Rocosas de Colorado', 'in the Rocky Mountains of Colorado', 'a les Muntanyes Rocoses de Colorado'),
@@ -205,7 +205,7 @@ const RIOS_EEUU = [
     puntos: [[-115.85, 50.2], [-117.0, 49.0], [-118.2, 48.0], [-119.5, 47.0], [-119.3, 46.2], [-120.5, 45.7], [-121.5, 45.65], [-122.7, 45.6], [-123.9, 46.25]] },
   { id: 'ohio', nombre: T('Ohio', 'Ohio', 'Ohio'), vertiente: 'golfo', nivel: 'medio', afluenteDe: 'misisipi-eeuu',
     nace: T('en Pittsburgh (Pensilvania), al juntarse dos ríos de los Apalaches', 'in Pittsburgh (Pennsylvania), where two Appalachian rivers meet', 'a Pittsburgh (Pennsilvània), on s’ajunten dos rius dels Apalatxes'),
-    desemboca: T('en el Misisipi, en Cairo (Illinois)', 'into the Mississippi, at Cairo (Illinois)', 'al Mississipí, a Cairo (Illinois)'),
+    desemboca: T('en el Misisipi, en Cairo (Illinois)', 'into the Mississippi, at Cairo (Illinois)', 'al Mississipi, a Cairo (Illinois)'),
     puntos: [[-80.0, 40.44], [-80.7, 40.0], [-81.6, 38.9], [-82.6, 38.4], [-84.5, 39.1], [-85.76, 38.25], [-87.6, 37.95], [-88.6, 37.1], [-89.18, 37.0]] },
   { id: 'hudson', nombre: T('Hudson', 'Hudson', 'Hudson'), vertiente: 'atlantico', nivel: 'medio',
     nace: T('en los montes Adirondack (Nueva York)', 'in the Adirondack Mountains (New York)', 'a les muntanyes Adirondack (Nova York)'),
@@ -275,7 +275,7 @@ const RIOS_EUROPA = [
     nace: T('en los Cárpatos (Polonia)', 'in the Carpathians (Poland)', 'als Carpats (Polònia)'),
     desemboca: T('en el mar Báltico, en Gdansk, tras pasar por Cracovia y Varsovia', 'into the Baltic Sea, at Gdańsk, after flowing through Kraków and Warsaw', 'al mar Bàltic, a Gdańsk, després de passar per Cracòvia i Varsòvia'),
     puntos: [[19.0, 49.6], [19.94, 50.06], [21.6, 50.6], [21.0, 52.23], [18.6, 53.0], [18.95, 54.35]] },
-  { id: 'dnieper', nombre: T('Dniéper', 'Dnieper', 'Dnièper'), vertiente: 'mediterranea', nivel: 'medio',
+  { id: 'dnieper', nombre: T('Dniéper', 'Dnieper', 'Dniéper'), vertiente: 'mediterranea', nivel: 'medio',
     nace: T('en las colinas de Valdái (Rusia)', 'in the Valdai Hills (Russia)', 'als turons de Valdai (Rússia)'),
     desemboca: T('en el mar Negro, tras pasar por Kiev', 'into the Black Sea, after flowing through Kyiv', 'al mar Negre, després de passar per Kíiv'),
     puntos: [[33.6, 55.85], [32.05, 54.78], [30.33, 53.9], [30.5, 52.0], [30.52, 50.45], [32.0, 49.5], [35.04, 48.46], [35.14, 47.84], [33.5, 46.8], [32.6, 46.63], [31.8, 46.5]] },
@@ -407,7 +407,7 @@ export const REGIONES = {
     expVertiente: T(
       'Los ríos de América del Sur y de África occidental (Amazonas, Congo, Níger) van al Atlántico, como el Misisipi por el golfo de México. Los grandes ríos de China, como el Yangtsé, van al Pacífico; el Ganges, al Índico. Los de Siberia y el norte de Canadá (Lena, Mackenzie), al Ártico.',
       'The rivers of South America and West Africa (Amazon, Congo, Niger) flow into the Atlantic, as does the Mississippi through the Gulf of Mexico. The great rivers of China, like the Yangtze, flow into the Pacific; the Ganges into the Indian Ocean. Those of Siberia and northern Canada (Lena, Mackenzie) flow into the Arctic.',
-      'Els rius d’Amèrica del Sud i de l’Àfrica occidental (Amazones, Congo, Níger) van a l’Atlàntic, com el Mississipí pel golf de Mèxic. Els grans rius de la Xina, com l’Iang-Tsé, van al Pacífic; el Ganges, a l’Índic. Els de Sibèria i el nord del Canadà (Lena, Mackenzie), a l’Àrtic.'),
+      'Els rius d’Amèrica del Sud i de l’Àfrica occidental (Amazones, Congo, Níger) van a l’Atlàntic, com el Mississipi pel golf de Mèxic. Els grans rius de la Xina, com l’Iang-Tsé, van al Pacífic; el Ganges, a l’Índic. Els de Sibèria i el nord del Canadà (Lena, Mackenzie), a l’Àrtic.'),
     rios: RIOS_MUNDO, montes: MONTES_MUNDO,
   },
   eeuu: {
@@ -422,7 +422,7 @@ export const REGIONES = {
     expVertiente: T(
       'Las Montañas Rocosas reparten las aguas: al oeste, los ríos van al Pacífico (el Columbia, y el Colorado por el golfo de California). Al este, casi todo acaba en el Misisipi y con él en el golfo de México (el Misuri y el Ohio son sus afluentes), igual que el Río Bravo. Al otro lado de los Apalaches, el Hudson y el Potomac van al Atlántico.',
       'The Rocky Mountains divide the waters: to the west, rivers flow into the Pacific (the Columbia, and the Colorado through the Gulf of California). To the east, almost everything ends up in the Mississippi and with it in the Gulf of Mexico (the Missouri and the Ohio are its tributaries), as does the Rio Grande. Beyond the Appalachians, the Hudson and the Potomac flow into the Atlantic.',
-      'Les Muntanyes Rocoses reparteixen les aigües: a l’oest, els rius van al Pacífic (el Columbia, i el Colorado pel golf de Califòrnia). A l’est, gairebé tot acaba al Mississipí i amb ell al golf de Mèxic (el Missouri i l’Ohio en són afluents), igual que el Riu Bravo. A l’altra banda dels Apalatxes, el Hudson i el Potomac van a l’Atlàntic.'),
+      'Les Muntanyes Rocoses reparteixen les aigües: a l’oest, els rius van al Pacífic (el Columbia, i el Colorado pel golf de Califòrnia). A l’est, gairebé tot acaba al Mississipi i amb ell al golf de Mèxic (el Missouri i l’Ohio en són afluents), igual que el Riu Bravo. A l’altra banda dels Apalatxes, el Hudson i el Potomac van a l’Atlàntic.'),
     rios: RIOS_EEUU, montes: MONTES_EEUU,
   },
   europa: {
@@ -437,7 +437,7 @@ export const REGIONES = {
     expVertiente: T(
       'Atlántica: los ríos que van al océano y a sus mares, el del Norte y el Báltico (Rin, Sena, Loira, Elba, Vístula, Támesis). Mediterránea: los que van al Mediterráneo y al mar Negro (Ródano, Po, Danubio, Dniéper). Del Caspio: el Volga y el Ural. Ártica: los del norte de Rusia, como el Dvina.',
       'Atlantic: the rivers that reach the ocean and its seas, the North Sea and the Baltic (Rhine, Seine, Loire, Elbe, Vistula, Thames). Mediterranean: those that reach the Mediterranean and the Black Sea (Rhône, Po, Danube, Dnieper). Caspian: the Volga and the Ural. Arctic: those of northern Russia, such as the Northern Dvina.',
-      'Atlàntic: els rius que van a l’oceà i als seus mars, el del Nord i el Bàltic (Rin, Sena, Loira, Elba, Vístula, Tàmesi). Mediterrani: els que van a la Mediterrània i al mar Negre (Roine, Po, Danubi, Dnièper). Del Caspi: el Volga i l’Ural. Àrtic: els del nord de Rússia, com el Dvinà.'),
+      'Atlàntic: els rius que van a l’oceà i als seus mars, el del Nord i el Bàltic (Rin, Sena, Loira, Elba, Vístula, Tàmesi). Mediterrani: els que van a la Mediterrània i al mar Negre (Roine, Po, Danubi, Dniéper). Del Caspi: el Volga i l’Ural. Àrtic: els del nord de Rússia, com el Dvinà.'),
     rios: RIOS_EUROPA, montes: MONTES_EUROPA,
   },
   'reino-unido': {
