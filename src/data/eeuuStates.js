@@ -23,7 +23,7 @@ export const ESTADOS = [
   { nombre: 'Massachusetts',  nombreEs: 'Massachusetts',  nombreCa: 'Massachusetts',  capital: 'Boston' },
   { nombre: 'Michigan',       nombreEs: 'Míchigan',       nombreCa: 'Michigan',       capital: 'Lansing' },
   { nombre: 'Minnesota',      nombreEs: 'Minnesota',      nombreCa: 'Minnesota',      capital: 'Saint Paul' },
-  { nombre: 'Mississippi',    nombreEs: 'Misisipi',       nombreCa: 'Mississipí',     capital: 'Jackson' },
+  { nombre: 'Mississippi',    nombreEs: 'Misisipi',       nombreCa: 'Mississipi',     capital: 'Jackson' },
   { nombre: 'Missouri',       nombreEs: 'Misuri',         nombreCa: 'Missouri',       capital: 'Jefferson City' },
   { nombre: 'Montana',        nombreEs: 'Montana',        nombreCa: 'Montana',        capital: 'Helena' },
   { nombre: 'Nebraska',       nombreEs: 'Nebraska',       nombreCa: 'Nebraska',       capital: 'Lincoln' },

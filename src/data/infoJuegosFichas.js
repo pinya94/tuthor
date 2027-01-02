@@ -7234,7 +7234,7 @@ export const FICHAS_CA = {
     beneficios: [
       { titulo: 'Espanya al món', texto: 'Comparar comunitats amb països ajuda a situar-les al món: la Comunitat de Madrid té més habitants que Irlanda o Noruega, i Andalusia en té gairebé tants com Suïssa.' },
       { titulo: 'Dades del temari', texto: 'Població, superfície, relleu i rius són continguts de Geografia de Primària i ESO. Aquí s’aprenen comparant, que és com de debò es recorden.' },
-      { titulo: 'Sense paranys a les dades', texto: 'Només es comparen llocs amb prou diferència perquè cap font no hi doni la volta, i es deixen fora els casos discutits (ciutats, països amb territoris d’ultramar, el Mississipí).' },
+      { titulo: 'Sense paranys a les dades', texto: 'Només es comparen llocs amb prou diferència perquè cap font no hi doni la volta, i es deixen fora els casos discutits (ciutats, països amb territoris d’ultramar, el Mississipi).' },
     ],
     ejemplo: 'Surt Catalunya: 8,2 milions d’habitants. Després, Portugal. L’alumne prem «Més habitants» i encerta: Portugal en té 11,4 milions. Ara Portugal és el que cal superar.',
     enPapel: {
