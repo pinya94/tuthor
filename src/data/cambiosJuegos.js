@@ -46,6 +46,13 @@ export const CAMBIOS = [
     cambio: 'En fácil empieza por los grandes y conocidos; con tres aciertos entran los medianos y con seis, todos.',
     siFalla: 'Probar el mapa ampliado por zonas; si tampoco, juntarlo con los otros juegos de mapas.',
   },
+  {
+    slug: 'rios-montanas', fecha: '2027-01-02', periodo: '10 dic 2026 – 2 ene 2027',
+    antes: { empezadas: 11, terminadas: 1 },
+    problema: 'Tres mapas seguidos (unas 30 preguntas en fácil y 50 en difícil) y 3,5 s de espera obligada tras cada una: no se acababa nunca.',
+    cambio: 'Parada al acabar cada mapa, para seguir o terminar ahí: cuenta como terminada quien recorre al menos uno. El acierto pasa solo y el fallo espera a que lo leas, con el reloj parado.',
+    siFalla: 'Diez preguntas por mapa ya es lo que dura cualquier otro: juntarlo con los otros juegos de mapas.',
+  },
 ]
 
 // Con menos partidas, el porcentaje baila demasiado para decidir nada.

@@ -605,7 +605,7 @@ export function explicacion(r, l) {
       const e = elemento(r.objetivo)
       if (e.clase === 'rio') return frase(e, l)
       const pista = pistaMonte(e)
-      return s(l, `${tx(e.nombre, l)}: la línea marrón del mapa. ${pista?.es ?? ''}`, `${tx(e.nombre, l)}: the brown line on the map. ${pista?.en ?? ''}`, `${tx(e.nombre, l)}: la línia marró del mapa. ${pista?.ca ?? ''}`)
+      return s(l, `${tx(e.nombre, l)}: la línea verde del mapa. ${pista?.es ?? ''}`, `${tx(e.nombre, l)}: the green line on the map. ${pista?.en ?? ''}`, `${tx(e.nombre, l)}: la línia verda del mapa. ${pista?.ca ?? ''}`)
     }
     case 'etiqueta': return r.marcados.map((id, i) => `${i + 1} = ${nombre(id, l)}`).join(' · ')
     case 'vertiente': return tx(regionDe(r).expVertiente, l)
