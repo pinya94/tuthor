@@ -14,10 +14,10 @@ export function Lienzo({ className, children }) {
 // pinta con su espejo, que entra un pelo (.4) por debajo de ella: por mitades
 // enteras, en el centro asomaba una línea. sil: silueta en sombra.
 export function Cara({ sil, sombra = 0.16, children }) {
-  const lleva = (c, t) => cloneElement(c, { transform: c.props.transform ? `${t} ${c.props.transform}` : t })
+  const lleva = (c, key, t) => cloneElement(c, { key, transform: c.props.transform ? `${t} ${c.props.transform}` : t })
   return (
     <>
-      {Children.map(children, c => <>{lleva(c, 'translate(64.4 0) scale(-1 1)')}{lleva(c, 'translate(64 0)')}</>)}
+      {Children.map(children, c => <>{lleva(c, 'espejo', 'translate(64.4 0) scale(-1 1)')}{lleva(c, 'pieza', 'translate(64 0)')}</>)}
       <path transform="translate(64 0)" d={sil} fill="#050817" opacity={sombra} />
     </>
   )
