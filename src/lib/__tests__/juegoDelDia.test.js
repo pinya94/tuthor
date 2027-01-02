@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest'
 import { juegoDelDia, juegosDelDiaPosibles, pasoPara, numeroDeDia } from '../juegoDelDia.js'
 import { GAMES as CATALOGO } from '../../data/constants.js'
 import { disponibleEn } from '../games.js'
-import { fueraDeTemporada } from '../fechasClase.js'
+import { fueraDeTemporada, porTemporada } from '../fechasClase.js'
+import { LANDING_PROFE } from '../../data/landingsProfe.js'
 
 const diaN = n => new Date(2026, 0, 1 + n) // días locales consecutivos
 
@@ -45,6 +46,14 @@ describe('el juego del día', () => {
     expect([fuera(2026, 10, 30), fuera(2026, 11, 1), fuera(2027, 0, 6), fuera(2027, 0, 7)]).toEqual([true, false, false, true])
     expect(fueraDeTemporada({}, new Date(2027, 5, 1))).toBe(false)
     for (const g of CATALOGO) expect(() => fueraDeTemporada(g), g.title).not.toThrow() // ninguna temporada sin fechas
+  })
+
+  it('en las páginas para profes, el escape room de Navidad va primero solo en sus fechas', () => {
+    const l = LANDING_PROFE['escape-room-educativo'], primero = (xs, ...f) => porTemporada(xs, new Date(...f))[0]
+    for (const xs of [[l.cta, l.cta2], l.puntos.slice(0, 2)]) {
+      expect(primero(xs, 2026, 11, 20)).toBe(xs[0])
+      expect(primero(xs, 2027, 0, 7)).toBe(xs[1])
+    }
   })
 
   it('cambia a medianoche local, no a la UTC', () => {

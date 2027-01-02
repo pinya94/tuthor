@@ -187,7 +187,7 @@ export const LANDINGS_PROFE = [
       'Una activitat diferent per a l’últim dia abans de vacances, una sessió de repàs o una guàrdia: projectes l’escape room i la classe sencera discuteix, prova i resol les sales en grup. Un porta l’ordinador i tothom pensa. Sense registres, sense preparar res i amb solucionari per al professor.'
     ),
     puntos: [
-      { e: '❄️', t: T('El Taller Congelado (Navidad)', 'El Taller Glaçat (Nadal)'), d: T('La máquina de los regalos se ha congelado. Seis salas de ciencias, matemáticas, arte y geografía, con tres niveles: Primaria, ESO y Experto. Versión exprés de 20 minutos o completa de 40.', 'La màquina dels regals s’ha glaçat. Sis sales de ciències, matemàtiques, art i geografia, amb tres nivells: Primària, ESO i Expert. Versió exprés de 20 minuts o completa de 40.') },
+      { e: '❄️', temporada: 'navidad', t: T('El Taller Congelado (Navidad)', 'El Taller Glaçat (Nadal)'), d: T('La máquina de los regalos se ha congelado. Seis salas de ciencias, matemáticas, arte y geografía, con tres niveles: Primaria, ESO y Experto. Versión exprés de 20 minutos o completa de 40.', 'La màquina dels regals s’ha glaçat. Sis sales de ciències, matemàtiques, art i geografia, amb tres nivells: Primària, ESO i Expert. Versió exprés de 20 minuts o completa de 40.') },
       { e: '📜', t: T('El Códice Robado (Historia)', 'El Còdex Robat (Història)'), d: T('Alguien ha robado las páginas de la crónica de España: seis salas de la Prehistoria a la Transición y un sospechoso que descubrir. Para ESO, 45 minutos.', 'Algú ha robat les pàgines de la crònica d’Espanya: sis sales de la Prehistòria a la Transició i un sospitós per descobrir. Per a ESO, 45 minuts. Només en castellà.') },
       { e: '🧠', t: T('Salas que se resuelven pensando', 'Sales que es resolen pensant'), d: T('Nada de copiar códigos letra a letra: colocar, ordenar, pintar y razonar con lo que se ha estudiado. Cada sala es contenido del currículo.', 'Res de copiar codis lletra a lletra: col·locar, ordenar, pintar i raonar amb el que s’ha estudiat. Cada sala és contingut del currículum.') },
       { e: '💡', t: T('Pistas y solucionario', 'Pistes i solucionari'), d: T('Tres pistas por sala por si la clase se atasca, y un solucionario para el profe en la portada.', 'Tres pistes per sala per si la classe s’encalla, i un solucionari per al professor a la portada.') },
@@ -203,7 +203,7 @@ export const LANDINGS_PROFE = [
       { q: T('¿Se puede jugar por equipos?', 'Es pot jugar per equips?'), a: T('Sí: cada equipo en un ordenador o tableta, y gana el que escape con más tiempo de sobra. La partida se guarda si hay que parar.', 'Sí: cada equip en un ordinador o tauleta, i guanya el que escapi amb més temps de sobres. La partida es desa si cal parar.') },
       { q: T('¿Para qué edades?', 'Per a quines edats?'), a: T('El de Navidad tiene niveles de Primaria, ESO y uno Experto para los mayores. El de historia es para ESO.', 'El de Nadal té nivells de Primària, ESO i un d’Expert per als grans. El d’història és per a ESO.') },
     ],
-    cta: { to: '/juegos/taller-congelado', label: T('Jugar El Taller Congelado', 'Jugar El Taller Glaçat') },
+    cta: { to: '/juegos/taller-congelado', temporada: 'navidad', label: T('Jugar El Taller Congelado', 'Jugar El Taller Glaçat') },
     cta2: { to: '/juegos/codice-robado', label: T('Jugar El Códice Robado', 'Jugar El Còdex Robat'), soloEs: true },
     libre: true,
     rel: ['juegos-para-proyectar', 'concurso-en-clase', 'plano-de-clase'],
